@@ -1,0 +1,23 @@
+const ts=require('typescript'),fs=require('node:fs'),assert=require('node:assert/strict');
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {createGameDataRegistry}=require('../src/engine/data/registry.ts');
+const {createEncounter}=require('../src/engine/core/encounter.ts');
+const {createRulesetSnapshot}=require('../src/engine/core/rules.ts');
+const {applyCombat}=require('../src/engine/core/persistent-combat.ts');
+const {PendingDice}=require('../src/engine/core/random.ts');
+const r=createGameDataRegistry(...['pokemon_master_list','move_list','nature_list'].map(n=>JSON.parse(fs.readFileSync(`${__dirname}/../public/data/${n}.json`))));
+let s=createEncounter('test','wild',createRulesetSnapshot('classic',{rollMode:'manual'}),123);
+const run=(c,f=[])=>applyCombat(s,r,c,[],'normal',true,f);
+for(const [side,speciesId] of [[0,'charmander'],[1,'bulbasaur']])s=run({action:'register',side,selection:{kind:'species',speciesId}}).result.state;
+assert.throws(()=>run({action:'start'}),PendingDice);
+assert.throws(()=>run({action:'start'},[21]));
+assert.throws(()=>run({action:'start'},[20,1,1]));
+const start=run({action:'start'},[20,1]);assert.equal(start.result.state.status,'active');assert.equal(start.result.state.rules.rollMode,'manual');assert.equal(start.rolls[0].value,20);assert.equal(s.status,'setup');s=start.result.state;
+const actorId=s.initiative[s.turn.slotIndex].combatantIds[0],targetId=s.combatants.find(c=>c.id!==actorId).id,moveId=s.combatants.find(c=>c.id===actorId).pokemon.learnedMoves[0].moveId;
+const cmd={action:'attack',actorId,targetId,moveId};assert.throws(()=>run(cmd),PendingDice);assert.throws(()=>run({action:'ai',actorId}));
+let faces=[];let result;for(let i=0;i<30;i++){try{result=run(cmd,faces);break;}catch(e){if(!(e instanceof PendingDice))throw e;faces.push(e.prompt.min);}}
+assert.ok(result);assert.equal(result.result.state.rules.rollMode,'manual');assert.ok(result.result.state.version>s.version);
+assert.throws(()=>run({action:'switch',actorId,incomingId:targetId}));
+assert.throws(()=>run({action:'trainer',actorId,targetId,kind:'attack'}));
+const ruling=run({action:'ruling',actorId,targetId,moveId,amount:1,reason:'test'});assert.ok(ruling.result.state.version>s.version);
+console.log('14 advanced command assertions passed');

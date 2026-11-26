@@ -1,0 +1,11 @@
+const ts=require('typescript'),fs=require('node:fs'),assert=require('node:assert/strict');
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {createGameDataRegistry}=require('../src/engine/data/registry.ts');const {createEncounter}=require('../src/engine/core/encounter.ts');const {createRulesetSnapshot}=require('../src/engine/core/rules.ts');const {applyCombat}=require('../src/engine/core/persistent-combat.ts');const {PendingDice}=require('../src/engine/core/random.ts');
+const r=createGameDataRegistry(...['pokemon_master_list','move_list','nature_list'].map(n=>JSON.parse(fs.readFileSync(`${__dirname}/../public/data/${n}.json`))));let s=createEncounter('test','wild',createRulesetSnapshot('classic',{weather:true,terrain:true}),123);const run=(c,f=[])=>applyCombat(s,r,c,[],'normal',true,f);const commit=c=>s=run(c).result.state;
+for(const [side,speciesId] of [[0,'charmander'],[1,'bulbasaur']])commit({action:'register',side,selection:{kind:'species',speciesId}});
+commit({action:'configure',difficulty:'hard',dice:'hybrid'});assert.equal(s.difficultyOverride,'hard');assert.equal(s.hybridDice,true);assert.equal(s.rules.rollMode,'manual');
+assert.throws(()=>run({action:'map',terrain:{'0,0':'wall'}}));commit({action:'map',terrain:{'10,10':'water'}});assert.equal(s.battlefieldTerrain['10,10'],'water');
+assert.throws(()=>run({action:'place',actorId:'generated-0-0',position:{x:5,y:0,elevation:0}}));commit({action:'place',actorId:'generated-0-0',position:{x:0,y:5,elevation:0}});assert.equal(s.combatants[0].position.y,5);
+assert.throws(()=>run({action:'start'}),PendingDice);const started=run({action:'start'},[null,1]);assert.equal(started.rolls[1].value,1);assert.equal(started.result.state.status,'active');s=started.result.state;
+assert.throws(()=>run({action:'map',terrain:{}}));commit({action:'environment',weather:'rain',terrain:'grassy',rounds:3});assert.equal(s.environment.weather,'rain');assert.equal(s.environment.terrain,'grassy');
+console.log('13 Phase 7C.2 assertions passed');

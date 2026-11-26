@@ -1,7 +1,8 @@
-export interface DicePrompt { min:number; max:number; value:number; label:string }
+export interface DicePrompt { min:number; max:number; value:number; label:string; roller?:string }
 export class PendingDice extends Error { constructor(public readonly prompt:DicePrompt){super('Dice input required');} }
-let scope: {faces:readonly (number|null)[]; manual:boolean; rolls:DicePrompt[]; label:string}|undefined;
+let scope: {faces:readonly (number|null)[]; manual:boolean; rolls:DicePrompt[]; label:string; roller?:string; purpose?:string}|undefined;
 export function diceLabel<T>(label:string,fn:()=>T):T {const old=scope?.label;if(scope)scope.label=label;try{return fn();}finally{if(scope)scope.label=old??'Roll';}}
+export function diceOwner<T>(roller:string,purpose:string,fn:()=>T):T {const old=scope?.roller,prior=scope?.purpose;if(scope){scope.roller=roller;scope.purpose=purpose;}try{return fn();}finally{if(scope){scope.roller=old;scope.purpose=prior;}}}
 /** Synchronous transactional replay: no encounter state is committed until all dice resolve. */
 export function withDice<T>(faces:readonly (number|null)[],manual:boolean,fn:()=>T){
  if(scope)throw new Error('Nested dice transaction');const local={faces,manual,rolls:[] as DicePrompt[],label:'Status / other roll'};scope=local;
@@ -36,7 +37,7 @@ export function createRandom(seed: number): RandomSource {
       const generated=min+value%span;
       if(!scope)return generated;
       const i=scope.rolls.length,face=scope.faces[i];
-      const prompt={min,max,value:generated,label:scope.label};
+      const prompt={min,max,value:generated,label:scope.purpose?`${scope.purpose} · ${scope.label}`:scope.label,roller:scope.roller};
       if(scope.manual&&i>=scope.faces.length)throw new PendingDice(prompt);
       const chosen=face===null||face===undefined?generated:face;
       if(!Number.isInteger(chosen)||chosen<min||chosen>max)throw new RangeError('Invalid physical die result');

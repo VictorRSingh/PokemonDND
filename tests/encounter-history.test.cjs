@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const {summarizeEncounter}=require(process.argv[2]);
+const s={status:'completed',result:{kind:'victory',winner:'side-0'},combatants:[{id:'a',name:'Charmander',sideId:'side-0',currentHP:2,maximumHP:10}]};
+assert.throws(()=>summarizeEncounter({...s,status:'active'},1,[]));assert.throws(()=>summarizeEncounter(s,0,[]));assert.throws(()=>summarizeEncounter({...s,result:undefined},1,[]));const r=summarizeEncounter(s,3,Array(600).fill('x'.repeat(600)));assert.equal(r.round,3);assert.equal(r.participants[0].currentHP,2);assert.equal(r.log.length,500);assert.equal(r.log[0].length,500);assert.deepEqual(r.result,s.result);console.log('8 history assertions passed');

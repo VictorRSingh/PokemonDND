@@ -1,0 +1,2 @@
+# Phase 7D.1
+Extract into project root after Phase 7D. No migration or dependencies. Run `npx tsc --noEmit` and `npm run dev`. Test a persistent critical hit: each recorded die appears individually, Continue advances one die, final summary appears after the last die. Test auto-dismiss off/on, fast mode, hybrid and physical inputs, enemy AI and refresh. Recovery must not replay historical dice. Server commits remain atomic; the animation is presentation only. Full browser and application type checking were not available in the patch environment.

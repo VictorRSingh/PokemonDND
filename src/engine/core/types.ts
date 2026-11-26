@@ -78,6 +78,8 @@ export interface TurnState {
 }
 export type BattleResult = { readonly kind: "victory"; readonly winner: string } | { readonly kind: "draw" | "terminated"; readonly winner: null };
 export interface EncounterState {
+  readonly difficultyOverride?: "campaign"|"easy"|"normal"|"hard";
+  readonly hybridDice?: boolean;
   readonly environment?: import('./environment').Environment;
   readonly environmentEvents?: readonly string[];
   readonly battlefieldTerrain?: Readonly<Record<string, string>>;

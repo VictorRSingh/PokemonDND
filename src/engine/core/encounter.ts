@@ -1,5 +1,5 @@
 import type { Combatant, EncounterState, EncounterKind, InitiativeSlot, RulesetSnapshot, TurnState } from './types';
-import { createRandom, restoreRandom } from './random';
+import { createRandom, restoreRandom, diceOwner } from './random';
 import { rollD20, recordManualD20, type D20Result } from './d20';
 import { getAbilityModifier, validateAbilityScores } from './ability-scores';
 import { getProficiencyBonus } from './progression';
@@ -44,7 +44,7 @@ export function startEncounter(state:EncounterState,version:number,manualRolls?:
   if(state.rules.rollMode==='manual'&&(!manualRolls||Object.keys(manualRolls).length!==groups.size||[...groups.keys()].some(k=>!Object.prototype.hasOwnProperty.call(manualRolls,k)))) throw new Error('Manual initiative requires one roll per slot');
   if(state.rules.rollMode!=='manual'&&manualRolls!==undefined) throw new Error('Manual initiative not enabled');
   const slots:InitiativeSlot[]=[];
-  for(const [key,members] of groups){const actor=state.combatants.find(c=>c.id===key)!; const modifier=getAbilityModifier(actor.abilityScores.dex); const result=state.rules.rollMode==='manual'?recordManualD20(modifier,[manualRolls![key]]):rollD20(modifier,rng,{},state.rules.rollMode); rolls.push({slotId:key,actorId:actor.id,result}); slots.push({id:key,combatantIds:members.map(c=>c.id),initiative:result.total});}
+  for(const [key,members] of groups){const actor=state.combatants.find(c=>c.id===key)!; const modifier=getAbilityModifier(actor.abilityScores.dex); const result=state.rules.rollMode==='manual'?recordManualD20(modifier,[manualRolls![key]]):diceOwner(actor.name,'Initiative',()=>rollD20(modifier,rng,{},(state.rules.rollMode==='digital'?'digital':'automatic'))); rolls.push({slotId:key,actorId:actor.id,result}); slots.push({id:key,combatantIds:members.map(c=>c.id),initiative:result.total});}
   slots.sort((a,b)=>b.initiative-a.initiative||(a.id<b.id?-1:a.id>b.id?1:0));
   const next={...state,initiative:slots};
   return freeze({state:initializeBattleTurn(update(state,{status:'active',initiative:slots,turn:makeTurn(next,0,1),reactionAvailable:Object.fromEntries(active.map(c=>[c.id,state.rules.reactions])),rngState:rng.snapshot()}),manualStatus),rolls});

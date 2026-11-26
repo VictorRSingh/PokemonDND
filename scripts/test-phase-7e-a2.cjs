@@ -1,0 +1,13 @@
+const ts=require('typescript'),fs=require('node:fs'),assert=require('node:assert/strict');
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {authorizeMultiplayer:a}=require('../src/engine/core/multiplayer.ts');
+const s={status:'setup',combatants:[{id:'a',kind:'pokemon',sideId:'side-0'},{id:'b',kind:'pokemon',sideId:'side-0'},{id:'e',kind:'pokemon',sideId:'side-1'}]},l={owners:{a:'one',b:'two'},ready:{}},p={memberId:'one',manager:true,player:true,automated:true};
+assert.equal(a(s,l,p,{action:'remove-setup',actorId:'a'}),undefined);
+assert.ok(a(s,l,p,{action:'remove-setup',actorId:'b'}));
+assert.equal(a(s,l,p,{action:'deploy-setup',actorId:'a',reserve:true}),undefined);
+assert.ok(a(s,l,p,{action:'deploy-setup',actorId:'b',reserve:true}));
+assert.equal(a(s,l,p,{action:'remove-setup',actorId:'e'}),undefined);
+assert.ok(a(s,l,{...p,manager:false},{action:'remove-setup',actorId:'e'}));
+assert.ok(a(s,l,p,{action:'deploy-setup',actorId:'e',reserve:true}));
+assert.ok(a({...s,status:'active'},l,p,{action:'remove-setup',actorId:'a'}));
+console.log('8 setup authorization assertions passed');

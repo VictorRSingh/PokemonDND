@@ -1,0 +1,8 @@
+# Phase 7C — Persistent HUD integration
+Apply over Phase 7B completion. No migrations or dependencies. Back up or commit first.
+
+Run `npx tsc --noEmit`, `node scripts/test-phase-7a.cjs`, `node scripts/test-phase-7b.cjs`, `node scripts/test-phase-7b-completion.cjs`, `node scripts/test-engine.mjs`, then `npm run dev`.
+
+Open the existing campaign Battle arena. The new persistent controls sit under the header. Create a persistent encounter, choose species using existing setup selectors, add ally and enemy, then Start persistent battle. For saved Pokémon use roster setup selectors and Add saved ally/enemy/reserve. Attack, end turn, utility actions, walking, reaction selection, trainer actions, switching and DM damage rulings submit versioned commands. Manual dice prompt accepts physical faces; cancel discards the uncommitted command. Refresh the page to recover the last encounter, or choose an encounter from the list. Pause/resume/terminate use lifecycle API. Reload server state on conflict. Return to sandbox does not terminate the encounter.
+
+Persistent mode uses campaign rules/difficulty and server positions; custom map/environment editing, placement, local difficulty override and hybrid dice remain sandbox-only. Persistent history is the event log; legacy client history save is not used. No roster progression, player authorization expansion, cross-tab polling, or persistence of unsubmitted physical dice. Existing sandbox remains the default when no saved encounter is selected. Live browser verification and full app typecheck required; only syntax and existing engine regression suites were run here.

@@ -1,0 +1,4 @@
+# Phase 7E A.2
+Extract over A.1 plus compilation hotfix. No migration or dependency changes. Run `npx tsc --noEmit`, `node scripts/test-phase-7e-a2.cjs`, then `npm run dev`.
+The lobby uses responsive trainer cards, sprite/HP rows, an immediate-save team modal, enemy removal and addition, readiness progress and the existing battlefield studio in a host-only drawer. Team edits reset readiness. Remove/demotion commands are setup-only and ownership-checked. To replace an active Pokémon at the active limit, demote the existing one first. Current-turn actor selection prefers authorized combatants.
+Known limitations: no atomic multi-selection confirmation; shared dice still uses A.1 polling without a server timing barrier; no browser visual verification; full TypeScript check blocked by missing dependencies in this environment. Existing map editor limitations remain. Test with two accounts before deployment.

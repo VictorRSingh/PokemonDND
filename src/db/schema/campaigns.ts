@@ -98,3 +98,34 @@ export const campaignPokemon = pgTable("campaign_pokemon", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [index("campaign_pokemon_character_idx").on(t.characterId)]);
+
+// Client-reported battle records are informational, not authoritative roster updates.
+export const campaignEncounterHistory = pgTable('campaign_encounter_history', {
+  id: uuid('id').primaryKey(),
+  campaignId: uuid('campaign_id').notNull().references(() => campaigns.id, {onDelete:'cascade'}),
+  recordedBy: text('recorded_by').references(() => users.id, {onDelete:'set null'}),
+  summary: jsonb('summary').notNull(),
+  source: text('source').$type<'legacy'|'authoritative'>().notNull().default('legacy'),
+  createdAt: createdAt(),
+}, t => [index('campaign_encounter_history_campaign_idx').on(t.campaignId,t.createdAt)]);
+
+// Authoritative encounter snapshots; separate from legacy informational history.
+export const campaignEncounters = pgTable('campaign_encounters', {
+  id: uuid('id').primaryKey(),
+  campaignId: uuid('campaign_id').notNull().references(() => campaigns.id, {onDelete:'cascade'}),
+  createdBy: text('created_by').notNull().references(() => users.id, {onDelete:'restrict'}),
+  status: text('status').$type<import('@/engine/core/types').EncounterState['status']>().notNull(),
+  version: integer('version').notNull(),
+  lobby: jsonb('lobby').$type<import('@/engine/core/multiplayer').Lobby>(),
+  state: jsonb('state').$type<import('@/engine/core/types').EncounterState>().notNull(),
+  createdAt: createdAt(), updatedAt: updatedAt(),
+}, t => [index('campaign_encounters_campaign_idx').on(t.campaignId,t.createdAt),
+  check('campaign_encounters_status_check',sql`${t.status} in ('setup','active','paused','completed')`),
+  check('campaign_encounters_version_check',sql`${t.version} >= 0`)]);
+export const campaignEncounterEvents = pgTable('campaign_encounter_events', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  encounterId: uuid('encounter_id').notNull().references(() => campaignEncounters.id,{onDelete:'cascade'}),
+  version: integer('version').notNull(),
+  actorId: text('actor_id').notNull().references(() => users.id,{onDelete:'restrict'}),
+  kind: text('kind').notNull(), details: jsonb('details'), createdAt: createdAt(),
+}, t => [uniqueIndex('campaign_encounter_events_version_idx').on(t.encounterId,t.version)]);

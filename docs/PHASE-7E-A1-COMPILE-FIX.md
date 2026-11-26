@@ -1,0 +1,2 @@
+# A.1 compilation correction
+Apply over A.1 partial. Removes unreachable lobby readiness JSX from legacy setup and explicitly narrows Pokémon combatants. No migration. Run `npm ci` (if needed), `npx tsc --noEmit`, and `npm run dev` locally. Full compilation was blocked here by unavailable dependencies; 98 existing targeted assertions and 14 engine suites passed. Remaining multiplayer features are not completed by this patch.
