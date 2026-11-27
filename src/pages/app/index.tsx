@@ -1,116 +1,80 @@
-import { requireSession } from "@/lib/require-session";
-import { characterTableAtom, selectedCharacterAtom, gameActionAtom, gameBusyAtom } from "@/atoms/atoms";
-import { Character } from "@/classes/Character";
+﻿import Head from 'next/head';
+import { useSession } from 'next-auth/react';
+import { useRef, useState, type FormEvent } from 'react';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { FaPlus } from 'react-icons/fa';
+import { characterTableAtom, gameActionAtom, gameBusyAtom, gameErrorAtom } from '@/atoms/atoms';
+import { GameButton, GameEmptyState, GameLink, GameLoadingState, PokemonSprite } from '@/components/game/GameUI';
+import { TrainerAvatar } from '@/components/game/GameLayout';
+import CampaignDialog from '@/components/campaign/CampaignDialog';
+import { requireSession } from '@/lib/require-session';
 
-import Modal from "@/components/Modal";
-import { useAtom, useSetAtom, useAtomValue } from "jotai";
-import { useRouter } from "next/router";
-import { useState } from "react";
-import toast from "react-hot-toast";
-
-export default function App() {
-  const router = useRouter();
+export const getServerSideProps = requireSession;
+export default function TrainersPage() {
   const table = useAtomValue(characterTableAtom);
   const run = useSetAtom(gameActionAtom);
   const busy = useAtomValue(gameBusyAtom);
-  const [selected, setSelected] = useAtom(selectedCharacterAtom);
-  const [creating, setCreating] = useState(false);
-  const [name, setName] = useState("");
-  const [deleting, setDeleting] = useState<Character | null>(null);
-  const [search, setSearch] = useState("");
-  const characters = table?.records ?? [];
-  const total = characters.reduce((sum, c) => sum + c.ownedPokemon.length, 0);
-  const visible = characters.filter(c => c.name.toLowerCase().includes(search.trim().toLowerCase()));
-
-  async function create() {
-    if (!table || busy) return;
+  const gameError = useAtomValue(gameErrorAtom);
+  const { data: session } = useSession();
+  const [search, setSearch] = useState('');
+  const [name, setName] = useState('');
+  const [dialog, setDialog] = useState<{ kind: 'create' } | { kind: 'remove'; name: string; id: string }>();
+  const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const opener = useRef<HTMLElement | null>(null);
+  const createButton = useRef<HTMLButtonElement>(null);
+  const cards = table?.records.filter(trainer => trainer.name.toLowerCase().includes(search.trim().toLowerCase()));
+  function close() {
+    setDialog(undefined);
+    requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : createButton.current)?.focus());
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!table || !dialog || busy) return;
+    setError('');
     const trimmed = name.trim();
-    if (!trimmed || trimmed.length > 15 || /[/?#]/.test(trimmed)) {
-      toast.error("Enter a valid character name (1–15 characters, no /, ? or #).");
+    if (dialog.kind === 'create' && (!trimmed || trimmed.length > 15 || /[/?#]/.test(trimmed) || table.exists(trimmed))) {
+      setError('Use a unique trainer name of 1–15 characters without /, ? or #.');
       return;
     }
-    if (table.exists(trimmed)) {
-      toast.error("Character with this name already exists");
-      return;
-    }
-    if (!await run({path: "/api/characters", method: "POST", body: {name: trimmed}})) return;
-    setCreating(false);
-    setName("");
-    toast.success("Character created successfully");
+    const action = dialog.kind === 'create'
+      ? { path: '/api/characters', method: 'POST' as const, body: { name: trimmed } }
+      : { path: `/api/characters/${encodeURIComponent(dialog.id)}`, method: 'DELETE' as const };
+    if (!await run(action)) { setError('Trainer could not be saved.'); return; }
+    setFeedback(dialog.kind === 'create' ? 'Trainer created.' : 'Trainer deleted.');
+    close();
   }
-
-  async function remove() {
-    if (!table || !deleting || busy) return;
-    if (!await run({path: `/api/characters/${deleting.id}`, method: "DELETE"})) return;
-    if (selected?.id === deleting.id) setSelected(undefined);
-    setDeleting(null);
-    toast.success("Character deleted successfully");
-  }
-
-  function open(character: Character) {
-    setSelected(character);
-    void router.push({ pathname: "/dm/[name]", query: { name: character.name } });
-  }
-
-  return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-yellow-400">Trainer headquarters</p>
-          <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Your adventure</h1>
-          <p className="mt-2 text-slate-400">Manage your characters and their Pokémon teams.</p>
-        </div>
-        <button disabled={!table} onClick={() => { setName(""); setCreating(true); }} className="rounded-lg bg-yellow-400 px-5 py-3 font-semibold text-slate-950 hover:bg-yellow-300 disabled:opacity-50">+ Create character</button>
-      </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        {[{ label: "Characters", value: characters.length }, { label: "Owned Pokémon", value: total }, { label: "Characters with Pokémon", value: characters.filter(c => c.ownedPokemon.length > 0).length }].map(stat => (
-          <div key={stat.label} className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-            <p className="text-sm text-slate-400">{stat.label}</p>
-            <p className="mt-2 text-3xl font-bold text-yellow-400">{table ? stat.value : "—"}</p>
-          </div>
-        ))}
-      </div>
-      <section className="mt-10">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">Your characters</h2>
-          {characters.length > 0 && <input aria-label="Search characters" placeholder="Search characters..." value={search} onChange={e => setSearch(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-slate-100" />}
-        </div>
-        {!table ? <p role="status" className="text-slate-400">Loading characters...</p> : characters.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-700 p-10 text-center">
-            <h3 className="text-xl font-semibold">Your journey starts here</h3>
-            <p className="mt-2 text-slate-400">Create your first character to start building a Pokémon team.</p>
-            <button onClick={() => { setName(""); setCreating(true); }} className="mt-5 rounded-lg bg-yellow-400 px-5 py-2 font-semibold text-slate-950">Create your first character</button>
-          </div>
-        ) : visible.length === 0 ? <p className="text-slate-400">No matching characters.</p> : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map(c => (
-              <article key={c.id} className="flex flex-col rounded-xl border border-slate-800 bg-slate-900 p-5">
-                <div className="flex items-center gap-4">
-                  <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-xl font-bold text-yellow-400">{c.name.slice(0, 1).toUpperCase()}</div>
-                  <div className="min-w-0"><h3 className="break-words text-lg font-semibold">{c.name}</h3><p className="text-sm text-slate-400">{c.ownedPokemon.length} Pokémon</p></div>
-                </div>
-                <div className="mt-5 min-h-[48px] text-sm text-slate-400">{c.ownedPokemon.length ? c.ownedPokemon.slice(0, 3).map(p => p.name).join(", ") + (c.ownedPokemon.length > 3 ? ` +${c.ownedPokemon.length - 3} more` : "") : "No Pokémon yet"}</div>
-                <div className="mt-auto flex gap-2 border-t border-slate-800 pt-4">
-                  <button onClick={() => open(c)} className="flex-1 rounded-lg bg-yellow-400 px-3 py-2 font-semibold text-slate-950 hover:bg-yellow-300">Open character</button>
-                  <button onClick={() => setDeleting(c)} aria-label={`Delete ${c.name}`} className="rounded-lg border border-slate-700 px-3 py-2 text-red-400 hover:bg-slate-800">Delete</button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-      <p className="mt-8 text-xs text-slate-500">Characters and Pokémon are saved to your account in PostgreSQL.</p>
-      <Modal modal_id="create_character" modalTitle="Create character" showModal={creating} setShowModal={setCreating} actionButton={<button type="submit" form="character-form" disabled={busy || !name.trim()} className="rounded bg-green-600 px-4 py-2 text-white disabled:opacity-50">Create</button>}>
-        <form id="character-form" onSubmit={e => { e.preventDefault(); create(); }}>
-          <label htmlFor="character-name" className="font-semibold">Character name</label>
-          <input id="character-name" autoFocus required maxLength={15} value={name} onChange={e => setName(e.target.value)} className="mt-2 w-full rounded border border-slate-400 px-3 py-2" />
-        </form>
-      </Modal>
-      <Modal modal_id="delete_character" modalTitle="Delete character?" showModal={!!deleting} setShowModal={v => { if (!v) setDeleting(null); }} actionButton={<button onClick={remove} disabled={busy} className="rounded bg-red-600 px-4 py-2 text-white">Delete permanently</button>}>
-        <p>Delete {deleting?.name} and all of their owned Pokémon? This cannot be undone.</p>
-      </Modal>
-    </div>
-  );
+  return <div className="game-container collection-page">
+    <Head><title>Your Trainers | Pokémon DND</title></Head>
+    <header className="campaign-heading"><div><p className="campaign-kicker">Personal Collection</p><h1>Your Trainers</h1>
+      <p>Build your personal teams and bring a copy into campaigns that allow imports.</p></div>
+      <button className="game-button game-button--primary" ref={createButton} disabled={!table || busy} type="button" onClick={event => {
+        opener.current = event.currentTarget; setName(''); setError(''); setDialog({ kind: 'create' });
+      }}><FaPlus aria-hidden="true" />Create Trainer</button>
+    </header>
+    {feedback && <p role="status">{feedback}</p>}
+    {!!table?.records.length && <label className="trainer-search">Find a trainer<input className="game-field" value={search} onChange={event => setSearch(event.target.value)} /></label>}
+    {!table ? <GameLoadingState>Loading trainers…</GameLoadingState>
+      : !cards?.length ? <GameEmptyState title={table.records.length ? 'No matching trainers' : 'Your journey starts here'}>
+        <p>{table.records.length ? 'Try a different name.' : 'Create a trainer to start building your personal collection.'}</p>
+      </GameEmptyState>
+      : <section className="adventure-grid" aria-label="Personal trainers">{cards.map(trainer => <article className="campaign-panel trainer-menu-card" key={trainer.id}>
+        <div><TrainerAvatar name={trainer.name} image={session?.user?.image} /><h2>{trainer.name}</h2></div>
+        <p>{trainer.ownedPokemon.length} Pokémon</p>
+        {!!trainer.ownedPokemon.length && <div className="adventure-team">{trainer.ownedPokemon.slice(0, 4).map(pokemon => <PokemonSprite key={pokemon.id} number={pokemon.number} name={pokemon.name} />)}</div>}
+        <div className="sheet-links"><GameLink href={`/dm/${encodeURIComponent(trainer.name)}`} variant="secondary">View Trainer</GameLink>
+          {trainer.id && <GameButton variant="secondary" aria-label={`Delete ${trainer.name}`} disabled={busy} onClick={event => {
+            opener.current = event.currentTarget; setError(''); setDialog({ kind: 'remove', name: trainer.name, id: trainer.id! });
+          }}>Delete…</GameButton>}</div>
+      </article>)}</section>}
+    {dialog && <CampaignDialog title={dialog.kind === 'create' ? 'Create Trainer' : 'Delete trainer?'} onClose={close}>
+      <form className="game-form" onSubmit={submit}>
+        {dialog.kind === 'create' ? <label>Trainer name<input className="game-field" required maxLength={15} value={name} onChange={event => setName(event.target.value)} /></label>
+          : <p>Delete {dialog.name} and their personal Pokémon? Campaign copies are independent.</p>}
+        {error && <p role="alert">{gameError || error}</p>}
+        <div className="sheet-links"><GameButton type="submit" disabled={busy}>{dialog.kind === 'create' ? 'Create Trainer' : 'Delete permanently'}</GameButton>
+          <GameButton variant="secondary" onClick={close}>Cancel</GameButton></div>
+      </form>
+    </CampaignDialog>}
+  </div>;
 }
-
-export const getServerSideProps = requireSession;

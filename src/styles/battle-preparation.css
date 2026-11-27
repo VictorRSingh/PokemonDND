@@ -1,0 +1,168 @@
+﻿.prep-shell { min-height: 0; padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); overflow-wrap: anywhere; border-radius: 1rem; }
+.prep-hero { padding: clamp(1rem, 4vw, 2.5rem); border-bottom: 1px solid #a88b58; border-radius: 1rem 1rem 0 0; background: linear-gradient(90deg,#101d2eea,#101d2e5c),url('/game/adventure-valley.png') center 48% / cover; }
+.prep-hero h1 { font-size: clamp(1.7rem, 5vw, 3.2rem); font-weight: 900; line-height: 1.08; margin-block: .35rem; }
+.prep-hero details { margin-top: .45rem; color: #e7eef7; }
+.prep-hero details p { font-size: .85rem; }
+.prep-controls, .prep-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.prep-controls label { display: grid; gap: .25rem; min-width: min(100%,6rem); }
+.prep-hero .prep-controls { margin-top: .7rem; }
+.prep-heading { justify-content: space-between; margin-bottom: .6rem; }
+.prep-heading > div { flex: 1; }
+.prep-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1rem; }
+.prep-main, .prep-aside, .prep-party { display: grid; gap: 1rem; min-width: 0; }
+.prep-party { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.prep-trainer { min-width: 0; background: #101e2d; border: 1px solid #536d80; border-radius: .8rem; padding: .85rem; }
+.prep-trainer h3, .prep-pokemon strong { font-weight: 800; }
+.prep-trainer h4 { color: #ffda8b; margin: .8rem 0 .3rem; font-weight: 750; }
+.prep-trainer .game-avatar { width: 2.75rem; height: 2.75rem; }
+.prep-empty { padding: .65rem; border: 1px dashed #587184; border-radius: .6rem; margin: .4rem 0; }
+.prep-muted, .prep-map-legend { color: #c9dbe5; font-size: .83rem; }
+.prep-pokemon { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; padding: .55rem; margin: .4rem 0; background: #23394b; border: 1px solid #557186; border-radius: .7rem; min-width: 0; }
+.prep-pokemon .game-sprite { width: 4rem; height: 4rem; }
+.prep-pokemon-info { flex: 1; min-width: min(100%,6rem); }
+.prep-pokemon-info p, .prep-pokemon-info > span { font-size: .85rem; color: #deebf2; }
+.prep-pokemon progress { display: block; width: 100%; height: .65rem; accent-color: #8ad579; }
+.prep-pokemon .campaign-types { margin-block: .16rem; }
+.prep-map { display: grid; grid-template-columns: repeat(15,minmax(0,1fr)); gap: 1px; padding: 4px; border-radius: .5rem; background: #0b1723; margin-block: .55rem; }
+.prep-map > * { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0; font-size: clamp(.46rem,1vw,.9rem); border: 1px solid #ffffff22; border-radius: 2px; background: #385c45; color: #fff7d2; }
+.prep-map [data-terrain=wall] { background: #657280; }
+.prep-map [data-terrain=blocked] { background: #1b2534; }
+.prep-map [data-terrain=difficult] { background: #8b632e; }
+.prep-map [data-terrain=water] { background: #315c82; }
+.prep-map [data-terrain=hazard] { background: #803936; }
+.prep-map [data-selected=true], .prep-map button:hover { border: 2px solid #ffe2a3; }
+.prep-aside .game-button { margin-top: .5rem; }
+.prep-aside ul { list-style: disc inside; margin-block: .4rem; }
+.prep-launch { position: fixed; z-index: 8; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: .55rem; flex-wrap: wrap; padding: .65rem clamp(.8rem,4vw,4rem) calc(.65rem + env(safe-area-inset-bottom,0px)); border-top: 1px solid #b59763; background: #122131; box-shadow: 0 -4px 18px #060e1880; }
+.prep-feedback [role=alert] { color: #ffd0c6; }
+.prep-feedback [role=status] { color: #b6f4be; }
+.prep-shell .campaign-context-dialog { width: min(100% - 1.5rem, 54rem); }
+.prep-picker { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+.prep-picker > article, .prep-species { border: 1px solid #68859a; border-radius: .7rem; padding: .55rem; background: #20354c; min-width: 0; }
+.prep-picker > article[data-selected=true], .prep-species[aria-pressed=true] { box-shadow: inset 0 0 0 1px #ffda83; border-color: #ffda83; }
+.prep-picker .prep-pokemon { display: grid; justify-items: start; }
+.prep-deployment { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .4rem; }
+.prep-deployment .game-button { flex: 1; min-height: 44px; padding: .32rem; font-size: .8rem; }
+.prep-species { text-align: left; }
+.prep-species:hover { background: #30475c; }
+@media (max-width: 850px) {
+  .prep-columns { grid-template-columns: minmax(0,1fr); }
+  .prep-shell { padding-bottom: calc(11rem + env(safe-area-inset-bottom,0px)); }
+}
+@media (max-width: 560px) {
+  .prep-columns { padding: .6rem; }
+  .prep-party { grid-template-columns: minmax(0,1fr); }
+  .prep-picker { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .prep-picker .prep-pokemon { padding: .35rem; }
+  .prep-launch .prep-controls { width: 100%; }
+  .prep-launch .game-button { flex: 1; }
+}
+
+.prep-editor { display: grid; gap: .55rem; min-width: 0; }
+.prep-editor-tools { display: grid; gap: .55rem; min-width: 0; align-content: start; }
+.prep-tool-rail { display: flex; gap: .45rem; overflow-x: auto; padding: .25rem .3rem .45rem; min-width: 0; }
+.prep-tool-card { display: flex; min-height: 44px; flex: none; align-items: center; gap: .45rem; padding: .35rem .55rem; color: #fff3dd; background: #253b51; border: 2px solid #647f95; border-radius: .65rem; text-align: left; }
+.prep-tool-card:hover:not(:disabled) { background: #304a65; }
+.prep-tool-card[aria-pressed=true] { border-color: #ffda83; background: #423b2b; }
+.prep-tool-card[aria-pressed=true]::after { content: '✓'; color: #ffe3a0; }
+.prep-tool-card:disabled { opacity: .7; }
+.prep-tool-card strong, .prep-tool-card small { display: block; max-width: 12rem; overflow-wrap: anywhere; }
+.prep-tool-card small { color: #d4e4ec; }
+.prep-tool-portrait { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; }
+.prep-tool-portrait .game-sprite { width: 100%; height: 100%; }
+.prep-tool-portrait .game-avatar { width: 2.25rem; height: 2.25rem; }
+.prep-terrain-swatch { display: inline-grid; place-items: center; flex: none; border-radius: .35rem; border: 1px solid #ffffff55; width: 1.55rem; height: 1.55rem; background: #385c45; color: #fff7d2; }
+.prep-terrain-swatch[data-terrain=wall] { background: #657280; }
+.prep-terrain-swatch[data-terrain=blocked] { background: #1b2534; }
+.prep-terrain-swatch[data-terrain=difficult] { background: #8b632e; }
+.prep-terrain-swatch[data-terrain=water] { background: #315c82; }
+.prep-terrain-swatch[data-terrain=hazard] { background: #803936; }
+.prep-brush-size .game-button, .prep-view-tools .game-button { padding-block: .45rem; }
+.prep-map > * { position: relative; overflow: hidden; }
+.prep-map > *:focus-visible { outline-offset: -2px; outline-color: #fff2bf; }
+.prep-map-token { display: grid; position: absolute; inset: 1px; place-items: center; border: 1px solid #9df1ff; border-radius: 35%; background: #112b41b8; overflow: hidden; pointer-events: none; }
+.prep-map-token[data-side=Opponent] { border-color: #ff9e8f; background: #481f32bf; }
+.prep-map-token[data-active=true] { border-color: #ffe9a7; box-shadow: inset 0 0 0 1px #ffe9a7; }
+.prep-map-token .game-sprite, .prep-map-token .game-avatar { width: 100%; height: 100%; min-width: 0; font-size: clamp(.35rem, 1vw, .85rem); }
+.prep-map-token .game-ball { width: 45%; height: auto; }
+.prep-map-legend { display: flex; flex-wrap: wrap; gap: .25rem .55rem; }
+.prep-map-legend > span { display: inline-flex; align-items: center; gap: .2rem; }
+.prep-map-legend .prep-terrain-swatch { width: .7rem; height: .7rem; border-radius: .15rem; }
+.prep-legend-ring::before { content: ''; display: inline-block; width: .7rem; height: .7rem; border: 1px solid #9df1ff; border-radius: 50%; }
+.prep-legend-ring[data-side=Opponent]::before { border-color: #ff9e8f; }
+.prep-legend-ring[data-side=Selected]::before { border-color: #ffe9a7; }
+.prep-map-feedback [role=alert] { color: #ffd0c6; }
+.prep-map-feedback:empty { display: none; }
+.prep-map-feedback .prep-feedback:empty { display: none; }
+
+.prep-shell .prep-map-dialog {
+  width: min(90vw, 1200px); max-width: none; height: 88dvh; max-height: 88dvh;
+  padding: 0; overflow: hidden; grid-template-rows: 48px minmax(0, 1fr); gap: 0;
+}
+.prep-map-dialog > header {
+  display: flex; align-items: center; gap: .55rem; padding: 0 .65rem; margin: 0;
+  background: #1c2c42; border-bottom: 1px solid #567086; min-width: 0;
+}
+.prep-map-dialog > header h2 { margin: 0 auto 0 0; font-size: clamp(.86rem, 2.7vw, 1.15rem); line-height: 1.1; }
+.prep-map-dialog > header .game-button { min-height: 36px; padding: .3rem .55rem; }
+.prep-map-status { font-size: .75rem; color: #ffe3a0; white-space: nowrap; }
+.prep-map-dialog .prep-editor { grid-template-rows: minmax(0, 1fr) auto; gap: 0; min-height: 0; overflow: hidden; }
+.prep-editor-body { display: grid; min-height: 0; min-width: 0; grid-template-columns: 248px minmax(0, 1fr); }
+.prep-editor-tools { min-height: 0; overflow: auto; gap: .4rem; padding: .5rem; border-right: 1px solid #567086; }
+.prep-editor-tools .game-button, .prep-view-tools .game-button, .prep-map-footer .game-button {
+  min-height: 36px; padding: .3rem .5rem; font-size: .8rem;
+}
+.prep-editor-tools [aria-label="Editing mode"] .game-button { flex: 1 0 auto; }
+.prep-editor-tools .prep-muted { margin: 0; }
+.prep-editor-board { display: flex; flex-direction: column; min-height: 0; min-width: 0; gap: .25rem; padding: .4rem .55rem; }
+.prep-editor-tools .prep-tool-rail { display: grid; gap: .35rem; overflow: visible; padding: .15rem; }
+.prep-tool-rail h3, .prep-tool-rail summary { margin: .15rem 0 .2rem; font-size: .8rem; color: #ffe1a1; }
+.prep-tool-rail section > div, .prep-tool-rail details > div { display: grid; gap: .2rem; }
+.prep-tool-rail summary { cursor: pointer; }
+.prep-tool-card { width: 100%; min-width: 0; min-height: 42px; padding: .15rem .25rem; font-size: .82rem; }
+.prep-tool-card .prep-card-name { flex: 1; min-width: 0; }
+.prep-card-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prep-tool-card .prep-tool-portrait { width: 2rem; height: 2rem; flex: none; }
+.prep-tool-card .game-avatar { width: 1.8rem; height: 1.8rem; }
+.prep-drag-handle { display: inline-grid; place-items: center; cursor: grab; touch-action: none; padding: .45rem .25rem; }
+.prep-map [data-draggable=true] { touch-action: none; cursor: grab; }
+.prep-editor { user-select: none; }
+.prep-map-viewport { flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+.prep-map-viewport .prep-map { box-sizing: border-box; }
+.prep-map button[data-drop=valid] { outline: 2px solid #b0ffac; outline-offset: -2px; }
+.prep-map button[data-drop=invalid] { outline: 2px dashed #ffb19e; outline-offset: -2px; }
+.prep-drag-preview {
+  position: fixed; z-index: 3; pointer-events: none; transform: translate(12px, 12px);
+  display: flex; align-items: center; gap: .25rem; max-width: 10rem; overflow: hidden;
+  background: #182b40; color: #fff3dd; border: 1px solid #ffe1a1; border-radius: .5rem; padding: .2rem .4rem;
+}
+.prep-drag-preview strong { min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.prep-map-footer {
+  position: relative; display: flex; align-items: center; justify-content: flex-end;
+  gap: .35rem; padding: .35rem .55rem; border-top: 1px solid #567086; background: #1c2c42;
+}
+.prep-map-advanced { margin-right: auto; min-width: 0; }
+.prep-map-advanced summary { cursor: pointer; color: #ffe1a1; padding: .25rem 0; font-size: .82rem; }
+.prep-map-advanced form {
+  position: absolute; z-index: 2; bottom: 100%; left: .55rem; max-width: calc(100% - 1.1rem);
+  background: #182b40; border: 1px solid #567086; border-radius: .5rem; padding: .45rem; align-items: end;
+}
+.prep-map-advanced input { width: 5.4rem; }
+@media (max-width: 860px) {
+  .prep-shell .prep-map-dialog { width: 96vw; }
+  .prep-editor-body { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
+  .prep-editor-tools { max-height: min(32dvh, 13rem); border-right: 0; border-bottom: 1px solid #567086; }
+  .prep-editor-tools .prep-tool-rail, .prep-tool-rail section > div, .prep-tool-rail details > div { display: flex; }
+  .prep-editor-tools .prep-tool-rail { overflow-x: auto; padding-bottom: .35rem; align-items: flex-start; }
+  .prep-tool-rail section, .prep-tool-rail details, .prep-tool-card { flex: none; width: auto; }
+  .prep-card-name { max-width: 7rem; }
+  .prep-editor-board .prep-map-legend { gap: .1rem .38rem; font-size: .68rem; }
+}
+
+.prep-requirements { display:grid; gap:.35rem; margin:.5rem 0; padding:0; list-style:none; }
+.prep-requirements li { display:flex; align-items:center; gap:.42rem; flex-wrap:wrap; padding:.4rem; border-radius:.4rem; background:#172a3c; }
+.prep-requirements li svg,.prep-requirements li strong { color:#ffd88d; }
+.prep-requirements [data-status=ready] :is(svg,strong) { color:#a7e7b8; }
+.prep-requirements [data-status=blocked] :is(svg,strong) { color:#ffb5ae; }
+.prep-requirements .game-button { min-height:36px; margin-left:auto; }
+.prep-ready-count { font-size:.76rem; }

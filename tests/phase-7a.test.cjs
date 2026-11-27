@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const {createEncounter}=require('../src/engine/core/encounter.ts');
+const {createRulesetSnapshot}=require('../src/engine/core/rules.ts');
+const {publicEncounter,transitionEncounter,canManageEncounter}=require('../src/engine/core/persistent-lifecycle.ts');
+const s=createEncounter('test','wild',createRulesetSnapshot(),123);
+assert.equal(s.status,'setup');assert.equal(s.version,0);assert.ok(s.rngState);assert.ok(!('rngState' in publicEncounter(s)));assert.ok(s.rngState);
+assert.throws(()=>transitionEncounter(s,'pause',0));assert.throws(()=>transitionEncounter(s,'resume',0));assert.throws(()=>transitionEncounter(s,'terminate',1));
+const ended=transitionEncounter(s,'terminate',0);assert.equal(ended.status,'completed');assert.equal(ended.version,1);assert.equal(ended.result.kind,'terminated');assert.throws(()=>transitionEncounter(ended,'terminate',1));
+const active={...s,status:'active'};const paused=transitionEncounter(active,'pause',0);assert.equal(paused.status,'paused');assert.equal(paused.version,1);assert.equal(transitionEncounter(paused,'resume',1).status,'active');assert.throws(()=>transitionEncounter(paused,'resume',0));
+assert.equal(canManageEncounter({owner:true,dm:false},'a','b',false),true);assert.equal(canManageEncounter({owner:false,dm:true},'a','b',false),true);assert.equal(canManageEncounter({owner:false,dm:false},'a','a',false),false);assert.equal(canManageEncounter({owner:false,dm:false},'a','a',true),true);assert.equal(canManageEncounter({owner:false,dm:false},'a','b',true),false);
+console.log('21 lifecycle assertions passed');

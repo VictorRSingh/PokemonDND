@@ -1,6 +1,76 @@
 import {useEffect,useState} from 'react';
 import {useRouter} from 'next/router';
-import Link from 'next/link';
-import type {summarizeEncounter} from '@/engine/core/encounter-history';
-type RecordRow={id:string;createdAt:string;source:'legacy'|'authoritative';summary:ReturnType<typeof summarizeEncounter>};
-export default function History(){const {query}=useRouter();const id=query.id;const [rows,setRows]=useState<RecordRow[]>([]);const [status,setStatus]=useState('Loading…');const [filter,setFilter]=useState('all');useEffect(()=>{if(typeof id!=='string')return;let live=true;setStatus('Loading…');setRows([]);fetch(`/api/campaigns/${id}/history`).then(async r=>{if(!r.ok)throw Error('Unable to load history');return r.json()}).then(r=>{if(live){setRows(r);setStatus(r.length?'':'No encounters recorded.')}}).catch(e=>{if(live)setStatus(e.message)});return()=>{live=false}},[id]);const outcome=(r:RecordRow)=>r.summary.result.kind==='victory'&&r.summary.result.winner==='side-1'?'defeat':r.summary.result.kind;const visible=rows.filter(r=>filter==='all'||outcome(r)===filter);return <main className="mx-auto max-w-5xl space-y-6 p-6 text-slate-100"><Link className="text-yellow-400" href={`/campaigns/${id}`}>← Campaign</Link><header><p className="text-xs uppercase tracking-widest text-yellow-400">Campaign journal</p><h1 className="text-3xl font-bold">Encounter history</h1><p className="text-sm text-slate-400">Server-recorded battles and legacy records · roster progression not applied</p></header><section className="grid grid-cols-3 gap-3">{[['Recorded',rows.length],['Victories',rows.filter(r=>outcome(r)==='victory').length],['Defeats',rows.filter(r=>outcome(r)==='defeat').length]].map(([label,count])=><div key={label} className="rounded-xl border border-slate-700 bg-slate-900 p-4"><p className="text-sm text-slate-400">{label}</p><strong className="text-2xl">{count}</strong></div>)}</section><label className="flex items-center gap-3">Outcome <select className="rounded bg-slate-800 p-2" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All encounters</option>{Array.from(new Set(rows.map(outcome))).map(k=><option key={k} value={k}>{k}</option>)}</select></label><p role="status">{status||(!visible.length?'No matching encounters.':'')}</p>{visible.map(r=><article key={r.id} className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5"><header className="flex flex-wrap items-center justify-between gap-2"><div><h2 className={`text-xl font-bold capitalize ${outcome(r)==='victory'?'text-emerald-400':'text-slate-100'}`}>{outcome(r)}</h2><p className="text-xs text-slate-400">{new Date(r.createdAt).toLocaleString()} · {r.source==='authoritative'?'Server verified':'Legacy · unverified'}</p></div><span className="rounded bg-slate-800 px-3 py-2">Round {r.summary.round}</span></header><div className="grid gap-3 sm:grid-cols-2">{r.summary.participants.map(p=><div key={p.id} className="rounded-lg bg-slate-800 p-3"><div className="flex justify-between gap-2"><strong>{p.name}</strong><span>{p.currentHP}/{p.maximumHP} HP</span></div><progress className="w-full accent-emerald-500" max={Math.max(1,p.maximumHP)} value={p.currentHP}/><p className="text-xs text-slate-400">{p.currentHP===0?'Fainted':p.sideId==='side-1'?'Enemy':'Ally'}</p></div>)}</div><details className="rounded border border-slate-700 p-3"><summary className="cursor-pointer font-semibold">Combat log · {r.summary.log.length} entries</summary><ol className="mt-3 max-h-96 space-y-2 overflow-auto text-sm text-slate-300">{r.summary.log.map((line,i)=><li key={i} className="border-b border-slate-800 pb-2">{i+1}. {line}</li>)}</ol></details></article>)}</main>}
+import {GameLink} from '@/components/game/GameUI';
+import {archiveDate,archivedParty,archivedLog,encounterTitle,outcome,outcomeLabels,resultsHref,type JournalRow} from '@/lib/battle-results';
+
+type Journal={campaignName:string;rows:JournalRow[];hasMore:boolean;active:{id:string;kind:string;status:string}[]};
+const categories=['all','victory','defeat','terminated','draw','unknown'] as const;
+const value=(input:string|string[]|undefined)=>typeof input==='string'?input:'';
+
+
+function JournalPreview({entry,href}:{entry:JournalRow;href:string}){return <><h2>{encounterTitle(entry.kind)}</h2><p>{outcomeLabels[outcome(entry.summary.result)]} · {entry.source==='legacy'?'Legacy summary':'Server recorded'}</p>
+    <h3>Recorded combatants</h3><ul>{archivedParty(entry.summary).map(actor=><li key={actor.id}>{actor.name} · {actor.currentHP}/{actor.maximumHP} HP</li>)}</ul>
+    <h3>Recent battle events</h3>{archivedLog(entry.summary).length?<ol>{archivedLog(entry.summary).slice(-4).map((line,index)=><li key={index}>{line}</li>)}</ol>:<p>No archived log excerpt.</p>}
+    <GameLink href={href}>View Results</GameLink></>;}
+
+export default function AdventureJournal(){
+ const router=useRouter();
+ const id=value(router.query.id);
+ const query=value(router.query.q);
+ const oldest=value(router.query.oldest)==='1';
+ const requestedFilter=value(router.query.filter);
+ const filter=categories.find(item=>item===requestedFilter)??'all';
+ const page=Math.floor(Math.max(0,Math.min(100000,Number(value(router.query.page))||0)));
+ const selection=value(router.query.entry);
+ const [search,setSearch]=useState(query);
+ const [data,setData]=useState<Journal>();
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState('');
+ const [retry,setRetry]=useState(0);
+ useEffect(()=>setSearch(query),[query]);
+ const params=new URLSearchParams({page:String(page),filter,q:query.slice(0,120)});
+ if(oldest)params.set('oldest','1');
+ const request=params.toString();
+ useEffect(()=>{
+  if(!id)return;
+  const abort=new AbortController();
+  setLoading(true);setError('');
+  fetch('/api/campaigns/'+encodeURIComponent(id)+'/history?'+request,{signal:abort.signal}).then(async response=>{
+   if(!response.ok)throw new Error(response.status===403||response.status===401?'This adventure journal is unavailable.':'Unable to load encounters.');
+   const result:Journal=await response.json();
+   if(!abort.signal.aborted)setData(result);
+  }).catch(error=>{if(!abort.signal.aborted){setError(error.message);setData(undefined);}}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});
+  return()=>abort.abort();
+ },[id,request,retry]);
+ function update(patch:Record<string,string|undefined>){
+  const next={...router.query,...patch};
+  Object.keys(next).forEach(key=>{if(next[key]===undefined||next[key]==='')delete next[key];});
+  void router.push({pathname:router.pathname,query:next},undefined,{shallow:true,scroll:false});
+ }
+ const selected=data?.rows.find(row=>row.id===selection)??data?.rows[0];
+ const base='/campaigns/'+encodeURIComponent(id);
+ const makeResults=(entry:JournalRow)=>resultsHref(id,entry.id)+'?'+request;
+ return <main className="archive-page adventure-journal">
+  <header className="archive-banner"><p>{data?.campaignName}</p><h1>Adventure Journal</h1><p>Revisit completed encounters and recorded battle events.</p><GameLink href={base} variant="secondary">Return to Headquarters</GameLink></header>
+  <form className="journal-search" onSubmit={event=>{event.preventDefault();update({q:search.trim(),page:undefined,entry:undefined});}}>
+   <label>Find an encounter<input type="search" value={search} maxLength={120} onChange={event=>setSearch(event.target.value)} placeholder="Encounter name or identifier"/></label>
+   <button type="submit">Search</button>
+   <label>Sort<select value={oldest?'1':'0'} onChange={event=>update({oldest:event.target.value==='1'?'1':undefined,page:undefined,entry:undefined})}><option value="0">Newest first</option><option value="1">Oldest first</option></select></label>
+  </form>
+  <div className="journal-buttons" role="group" aria-label="Outcome filter">{categories.map(category=><button key={category} aria-pressed={category===filter} onClick={()=>update({filter:category,page:undefined,entry:undefined})}>{category==='all'?'All completed':outcomeLabels[category]}</button>)}</div>
+  {loading?<p role="status">Loading journal…</p>:error?<section className="archive-empty"><p role="alert">{error}</p><button onClick={()=>setRetry(value=>value+1)}>Try again</button></section>:<>
+  {data?.active.length? <details className="journal-active"><summary>Unfinished encounters</summary>{data.active.map(row=><div key={row.id}><strong>{encounterTitle(row.kind)} · {row.status==='setup'?'Preparing':row.status==='paused'?'Paused':'In progress'}</strong><GameLink href={base+'/battle?encounter='+encodeURIComponent(row.id)} variant="secondary">{row.status==='setup'?'Open preparation':'Resume encounter'}</GameLink></div>)}</details>:null}
+  {data?.rows.length?<div className="journal-columns">
+   <section aria-label="Completed encounters" className="journal-list">{data.rows.map(row=>{
+    const category=outcome(row.summary.result);
+    return <article key={row.id} data-outcome={category}><button aria-pressed={selected?.id===row.id} onClick={()=>update({entry:row.id})}><strong>{encounterTitle(row.kind)}</strong><span>{outcomeLabels[category]}</span><small>{archiveDate(row.createdAt,true)??'Date unavailable'} · Final round {row.summary.round} · {archivedParty(row.summary).length} combatants</small></button>
+     <div className="journal-mobile-result">{selected?.id===row.id?<JournalPreview entry={row} href={makeResults(row)}/>:<GameLink href={makeResults(row)} variant="secondary">View Results</GameLink>}</div></article>;
+   })}</section>
+   {selected&&<section className="journal-preview" aria-label="Selected encounter">
+    <JournalPreview entry={selected} href={makeResults(selected)}/>
+   </section>}
+  </div>:<section className="archive-empty"><h2>No matching battles</h2><p>{query||filter!=='all'?'Try another search or outcome.':'Completed campaign battles appear here.'}</p></section>}
+  {(page>0||data?.hasMore)&&<nav className="journal-buttons" aria-label="Journal pages"><button disabled={page===0} onClick={()=>update({page:String(page-1),entry:undefined})}>Previous</button><span>Page {page+1}</span><button disabled={!data?.hasMore} onClick={()=>update({page:String(page+1),entry:undefined})}>Next</button></nav>}
+  </>}
+ </main>;
+}

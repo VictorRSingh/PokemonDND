@@ -1,4 +1,4 @@
-import {authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
+import {registeredTrainersEligible,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
 import {recordCompletion} from './persistent-history';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -39,7 +39,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
    const reason=authorizeMultiplayer(row.state,lobby,principal,command,roster[0]?.memberId);if(reason)throw new ApiError(403,reason);
    if(command.action==='start'){
     const active=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true)));
-    if(Object.values(lobby.owners).some(id=>!active.some(m=>m.id===id)))throw new ApiError(409,'Registered trainer is no longer active');
+    if(!registeredTrainersEligible(lobby,new Set(active.map(member=>member.id))))throw new ApiError(409,'Registered trainer is no longer active');
    }
   }
   const r=data();let result:ReturnType<typeof applyCombat>;

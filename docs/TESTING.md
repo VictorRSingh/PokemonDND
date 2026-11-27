@@ -94,3 +94,151 @@ Use two independent browser profiles and two Discord accounts. Verify a signed-o
 - [ ] Record what happens if a player closes the tab, leaves or loses trainer access. Track unresolved recovery separately. Verify responsive layout, keyboard-accessible controls and modal dismissal in the agreed browser matrix.
 
 Record evidence per item with environment and result. Browser, Discord and database acceptance require a live local integration environment.
+
+## Phase UX.3 headquarters acceptance
+
+Run `node tests/campaign-adventure.test.cjs` for decision and URL checks, `npx tsc --noEmit`, `git diff --check`, the existing Phase 7 runners, and `node scripts/test-engine.mjs`.
+
+Use local test accounts and a disposable campaign. Leave Phase 7E A.2 battle acceptance paused.
+
+1. Open headquarters at about 1920, 1440, 1024, 768 and 390 px. Verify the global header and campaign rail, visible next action, readable text and no horizontal overflow. Tab through the page and repeat with reduced motion.
+2. As a trainer without a campaign trainer, use Choose Your Trainer. In an unrestricted campaign import a fixture with Pokémon and confirm the showcase and previews update. Check restricted and empty-roster guidance separately. Compare the personal roster before and after to confirm it was preserved.
+3. Tab to a Pokémon, open its read-only preview, press Escape and verify focus returns to the card. Check sprite fallback, level, type, and saved HP. Active or Reserve should reflect the single available battle snapshot when applicable.
+4. As an owner or authorized GM, verify settings, invitations and Prepare Encounter. Check that a GM-only participant can prepare without a team. As an ordinary waiting player without creation permission, verify Check for battles and no management tools.
+5. In separate browser profiles open the same setup encounter through Join Battle, refresh and compare the saved state. Repeat with active and paused encounters. A player can view a paused encounter and an authorized manager can use Resume in the arena. When multiple battles exist, choose a row explicitly. Confirm completed battles leave preparation available.
+6. Open an invalid or missing saved battle link and try a protected link with a nonmember account. Verify the recovery message and headquarters link. Check that Battle sandbox opens only through its explicit path from headquarters.
+7. Open Party, Inventory and Adventure Journal. Verify real member/trainer names and roles, an informational inventory state, and existing history navigation. Review the destructive actions on a disposable fixture only, including confirmation and role gating.
+
+### UX.3.1 refinement checks
+
+- At 390px and 768px, scroll to the last team card. Check that the opaque Home, Battle, Team, Trainer and More bar stays fixed, touch targets remain reachable, and content clears the bar and device safe area. Open More and follow Party, Inventory, Adventure Journal and Campaign information. Verify the desktop sidebar still works.
+- From the next-adventure prompt and Trainer navigation, open the same onboarding dialog. Use Tab and Shift+Tab, press Escape, and verify focus returns to the control that opened it. In a disposable campaign, test Create and Import separately, including policy restrictions, fresh-trainer warning, and an unchanged personal collection.
+- Check large sprite tiles, long nicknames, HP readability and the Pokémon preview dialog on touch and keyboard. Verify deployment labels reflect the saved encounter and that the duplicate text roster is absent.
+- As a player, verify that GM Tools are absent. As an owner or assigned GM, check the tools available to that role and that confirmations protect existing leave/delete actions. Campaign information contains explicit sandbox access where previously available.
+- In a campaign with two or more encounters, expand Battle details. Compare the displayed kind, time, status and registered combatants with the saved encounter, then verify each link and refresh target the same battle. An inaccessible link should show the recovery message.
+
+## Phase UX.4 collection acceptance
+
+Run `node tests/collection-sheet.test.cjs`, `node tests/campaign-adventure.test.cjs`, `npx tsc --noEmit`, `git diff --check`, all eight Phase 7 runners and `node scripts/test-engine.mjs`. Collection tests check selection, incomplete metadata, personal edit validation, import policies, ownership predicates and campaign-only copy writes with fixtures.
+
+1. Sign in and open My Pokémon from headquarters. Open one Pokémon directly from the quick preview, switch through the roster, and inspect Overview, Stats, Moves and Abilities. Check real values, move expansion, unknown metadata, and first-item fallback for an invalid selection.
+2. Open My Trainer. In separate disposable campaigns test unrestricted import with a selected trainer count, restricted import, and the fresh trainer warning and resulting empty team. Confirm the source personal trainer and Pokémon are unchanged.
+3. Open global Trainers. Create a personal trainer and Pokémon, including the existing level, moves and ability choices. Edit HP and nickname, cancel a second edit, refresh to confirm persistence, then test confirmed removal on the disposable fixture.
+4. Check 1920, 1440, 1024, 768, 390 and 360 px. Verify the campaign sidebar or bottom bar, two-column roster on narrow screens, no horizontal overflow, arrow-key tabs, visible focus, Escape and focus return for dialogs.
+5. In two authenticated profiles, confirm each player sees their own collection and unauthorized changes are rejected. Return to headquarters and open the same saved encounter directly to confirm routing still works. This is collection regression coverage. Full Phase 7E A.2 acceptance stays paused.
+
+UX.4 verification passed TypeScript, Git whitespace checks, collection and headquarters decision tests, all eight Phase 7 runners, and 14 engine and normalized-data suites. Chrome fixture checks passed at all six widths for layout, selection, keyboard tabs and missing move metadata. Signed-out HTTP checks verified the page redirects and API rejection. Live Discord sign-in, authenticated database writes and two-profile acceptance remain pending.
+
+The campaign Pokémon screen updates its selected companion in the URL without a page reload or scroll reset. Verify that changing cards updates the direct link and that refreshing keeps the selected companion. Trainer companion previews open those same direct links.
+
+## Phase UX.5 multiplayer preparation acceptance
+
+Run `node tests/battle-preparation.test.cjs`, `node tests/campaign-adventure.test.cjs`, `node tests/collection-sheet.test.cjs`, `npx tsc --noEmit`, `git diff --check`, all eight Phase 7 runners and `node scripts/test-engine.mjs`. Setup coverage includes deployment validity, ownership, launch gates, terrain and positions, stale snapshots and encounter identity. Local Chrome fixtures exercise the real lobby, map, and dialogs at 1920, 1440, 1024, 768, 390 and 360 px.
+
+Use two independent Discord profiles in a disposable multiplayer campaign. Browser A is owner/GM and participates as a trainer for the first pass. Browser B is an ordinary player.
+
+1. A creates a persistent encounter. B opens the same saved encounter from Headquarters. Compare the encounter reference and refresh both tabs. Confirm both recover the same setup lobby.
+2. Open Select Pokémon in both profiles. Choose one active and one reserve. Try exceeding the active limit and check the inline message. Close and reopen, then confirm both selections persisted.
+3. Change each team and wait for the other browser to update. Confirm the other trainer is read-only. Ready both, edit one team and verify only that trainer loses readiness.
+4. A adds and removes an opponent through the bestiary. Verify B receives both updates and has no enemy or map editing controls.
+5. A paints terrain and moves a combatant with both a tile and the coordinate action. Attempt an illegal placement. Close and reopen to confirm that each successful edit saved immediately. There is no unsaved draft to cancel.
+6. Try launch with a missing or unready team and without enemies, then meet the existing requirements and start. Both profiles should enter the same active encounter. Compare initiative, ownership and saved terrain. Refresh and recover the same ID.
+7. Repeat key checks with a GM-only owner, ordinary player, automated DM and empty roster. Confirm the empty roster links to trainer and team views. If an ineligible registered trainer blocks start, record the explanation and leave recovery for its separate milestone.
+8. Repeat selection and readiness at mobile widths. Verify no overflow, launch-bar clearance, long nicknames, sprite fallback, keyboard navigation, Escape and returned focus.
+
+Chrome fixture checks are separate from live Discord, database writes and two-player polling acceptance. The strict raw-data audit findings remain known debt.
+
+### UX.5.1 battlefield editor acceptance
+
+1. In a saved grid encounter, open Configure Battlefield as GM. Select an allied or opposing card and click an empty tile. Confirm the selected token and the saving and success messages. Select an existing token and verify that selection alone sends no edit.
+2. Select Paint Terrain and apply a brush on empty tiles. Try painting a wall under a combatant or placing a combatant onto a wall. Confirm an inline rejection and check that the last saved terrain and positions are still shown. Make another valid edit after the rejection.
+3. Use Tab to enter the board, arrow keys to move between squares, and Enter or Space to apply the current mode. Expand Advanced Controls and use numeric X/Y inputs and Apply at coordinates. Confirm Export Map is available and Escape restores focus to Configure Battlefield.
+4. Check Fit to View and Zoom In at 1920, 1440, 1024, 768, 390 and 360 px. At mobile widths, swipe the tool rail and pan the zoomed map. Verify that the board stays square and zoom scroll stays inside the editor.
+5. In a second authenticated browser, verify the ordinary player can see saved map updates and has no editor. Refresh both profiles. With two authorized profiles, attempt conflicting writes and verify that the rejected editor refreshes to the latest saved state. Phase 7E A.2 stays paused.
+
+Run `node tests/battlefield-editor.browser.cjs` with Node 22+ and local Chrome or Chromium. Set `CHROME_PATH` if the browser lives outside the default Windows Chrome install location. The fixture starts a local loopback server and uses installed repository dependencies.
+
+The local headless Chrome fixture exercised all six widths, ordinary-player controls, card and token selection, arrow-key focus, immediate placement and painting, duplicate-click suppression, blocked-placement recovery and advanced coordinates. It used the real editor and combat engine, with a simulated network delay and no live database or Discord session.
+
+### UX.5.2 compact battlefield editor acceptance
+
+Run the Chrome fixture above. It covers six viewport widths at heights of 768, 900 and 1080 px. Pointer interactions use Chrome input events and fixture encounter state.
+
+1. As GM, open Configure Battlefield in a saved grid encounter. At desktop size, confirm the entire board fits between the fixed modal header and footer. Zoom in and scroll the map and sidebar independently, then reset with Fit to View.
+2. Drag a sidebar card onto an empty tile and drag its token again. On a touchscreen, use the card grip or token. Confirm the original token stays visible until the save succeeds. Try occupied, blocked, same-tile and outside drops, and cancel a drag with Escape. Confirm no invalid or cancelled drop writes.
+3. Try Paint Terrain, click placement and keyboard placement. Check collapsed Advanced Controls, map export, Done and focus restoration. At mobile size, verify tool scrolling away from the grip and select-and-tap placement.
+4. With a second authorized profile, save a change during the first GM's drag. Confirm polling cancels the drag and shows the newer board. Test a rejected placement and refresh both profiles. Check that an ordinary player sees confirmed updates without editor access. Phase 7E A.2 remains paused.
+
+## UX.6 immersive combat acceptance
+
+Run `node tests/combat-hud.browser.cjs` using Node 22+ and installed Chrome or Chromium. Set `CHROME_PATH` for a non-default browser location. The fixture mounts the real route and uses the actual combat engine and simulated encounter responses. It exercises representative UI interactions and viewport fit. Authentication, live PostgreSQL persistence, and cross-browser delivery require the checks below.
+
+Use a disposable campaign. Browser A is an authorized GM, also playing a trainer where appropriate. Browser B is an ordinary player.
+
+1. Prepare a saved battle, ready both trainers and start from A. Confirm both profiles show the same encounter, initiative, positions and first turn.
+2. Confirm the complete board fits at desktop default zoom. Move by click, keyboard and dragging. Compare remaining movement and positions. Try occupied, blocked, out-of-range, original and outside tiles. Verify B cannot move A's actor.
+3. Open Moves, inspect metadata, select a move and confirm no roll occurs before target confirmation. Test cover and range, cancel once and then execute a valid attack. Compare PP, damage and turn resources.
+4. Check digital dice, remote replay, and available manual or hybrid input. Compare faces and resolved totals in the log. Exercise a supported saving throw and an opportunity prompt. Record any reaction handoff issue separately.
+5. End a turn and advance one complete round. Compare the active card, action, bonus action and reaction indicators across profiles.
+6. Inspect from the battlefield and initiative. Switch a healthy reserve on an eligible turn and test a disabled option. Compare position, action cost and resulting team.
+7. Open the GM drawer in A. Check authorization, pause, resume and explicit overrides. Verify B lacks the drawer. Use a disposable encounter for termination.
+8. Exercise an automated opponent turn and confirm one authoritative transition. Refresh both profiles while active, compare identity, HP, PP, statuses and round, then recover the same battle from headquarters.
+9. Repeat movement, targeting, log and End Turn on mobile. Check touch, keyboard focus, Escape, zoom, initiative scrolling and panel layout.
+10. Repeat supported actions in sandbox, solo automated mode, a GM-only profile, and a GM participating as a trainer. Keep Phase 7E A.2 paused.
+
+Local UX.6 verification passed TypeScript, Git whitespace, collection, headquarters, battle preparation, the UX.5.2 editor fixture, the eight Phase 7 runners, fourteen engine and normalized-data validators, standalone AI and history assertions, and the active combat fixture. The active fixture passed all 18 combinations of 1920, 1440, 1024, 768, 390 and 360 px widths with 768, 900 and 1080 px heights. It covered fit, touch and mouse interaction, valid and rejected movement, inspection, stale targeting, attack confirmation, remote dice replay, opportunity prompts, initiative overflow, permissions and encounter recovery. Known strict raw-data findings remain tracked separately.
+
+### UX.6.1 combatant visibility and mobile HUD
+
+The combat fixture checked 1920, 1440, 1024, 768, 390 and 360 px at heights of 768, 900 and 1080 px. At 390 and 360 px the mobile action bar measured 85.64 px at all three heights. It covered toolbar containment, non-overlap, accessible action economy labels, mobile movement and targeting, failed placement recovery and ordinary-player restrictions. The no-hover screenshot asserts painted pixel colors for a deterministic mock Pokémon image and trainer avatar. The fixture also checks image fallback, terrain layering and a moved trainer from a newer encounter snapshot. Set `COMBAT_HUD_SCREENSHOT` to an output path before running the fixture to save the idle screenshot.
+
+1. Open a saved active battle in two authenticated profiles. Keep the pointer outside the board. Confirm every visible combatant has artwork or a fallback, an HP bar, and ally or opponent styling.
+2. Hover and focus a reachable tile. Confirm the blue treatment leaves the configured terrain visible and that movement cost appears in feedback. Open a move and check the distinct targeting outline. Drag the acting token and confirm the source remains visible until the move resolves.
+3. At 390 and 360 px, verify the back button, encounter title, scrollable initiative, Fit, zoom, Map and Roster. Check both rows of the HUD, action indicators, and Log and authorized GM access under More.
+4. Change positions and end a turn in the first profile. Verify the second profile sees the new positions and turn without hovering. Repeat at more than one zoom level. UX.6 remains under acceptance review. Phase 7E A.2 stays paused.
+
+## UX.7 battle results acceptance
+
+Run `node tests/battle-results.test.cjs` and `node tests/battle-results.browser.cjs` from the repository root. The Chrome fixture uses the actual page components with mocked archive responses. The unit suite checks the actual handler's GET-only contract, membership gate, campaign predicates, unfinished status and event identity using mocked queries. These checks do not contact a live database. The existing completion runner verifies terminal transaction and history behavior. The independent raw-data audit remains documented debt.
+
+1. Browser A is the GM and Browser B is an ordinary campaign member in a disposable campaign. Complete a victory and open View Results in both browsers. Verify the campaign and encounter IDs, final HP and PP, and recorded command counts.
+2. Repeat with defeat and authorized GM termination. Confirm the outcome label and opening the record as an ordinary member. Attempt access with an unauthorized account and with the same encounter ID under another campaign.
+3. Inspect a Pokémon and a participating trainer. Compare recorded command attribution and the ordered event/dice details. Check missing historical data and the legacy log excerpt if a suitable legacy record exists.
+4. Record campaign and personal HP, PP, XP and rewards before completion, immediately after completion and after repeated results refreshes and journal revisits from both browsers. Current completion records history and does not apply campaign progression. Verify that reads cause no state changes.
+5. Search, filter and sort the journal. Open a historical result and return to the same filter and selection. Resume an unfinished encounter separately and return to headquarters without starting a new one.
+6. For an existing authorized roster edit, change the current record and revisit the earlier result. Verify its saved final values are stable.
+7. Repeat navigation and keyboard inspection on mobile, and finish a sandbox battle. Confirm sandbox results stay local. Repeat representative completion in solo automated mode and GM-only ownership. Keep Phase 7E A.2 paused.
+
+Local verification passed TypeScript, Git whitespace, the UX.7 unit and Chrome fixtures, headquarters, collection, preparation, battlefield editor and active HUD regressions, the standalone history suite, all eight Phase 7 runners, and all fourteen engine/data suites. Results passed six widths from 360 to 1920 px at heights of 768, 900 and 1080 px. The journal passed the same six widths.
+
+### UX.7.1 archive and combat accessibility
+
+Run the existing combat HUD and battle results Chrome fixtures. Set `UX71_SCREENSHOTS` to a directory to save desktop and mobile Pokémon and trainer turns and three same-size results tab screenshots. In authenticated profiles, check identical result widths on refresh and tab changes, portrait scale and opponent card width. Take a Pokémon turn and a trainer turn. Check gold eligible actions, disabled spent or unauthorized actions, target selection before confirmation, and the action strip changing with initiative. On mobile, swipe the strip, inspect move details, and verify End Turn and battlefield fit. Test the existing opportunity prompt separately. Keep Phase 7E A.2 paused.
+
+The UX.7.1 fixtures passed all requested widths and heights. The archive shell measured 1200 px at a 1440 px viewport across all three tabs and reload, and 375 px in the 390 px fixture after the scrollbar. Portrait frames measured 80 px desktop and 48 px mobile. The trainer turn HUD measured 57.19 px desktop and 85.64 px mobile, with separate action strips of 68.38 px and 73.38 px. Trainer checks exercised eligible gold styling, unavailable potions, target confirmation, single execution and the spent-action state.
+
+### UX.7.2 Battle navigation and encounter management
+
+Run `node tests/encounter-management.test.cjs` and `node tests/encounter-management.browser.cjs`. Set `UX72_SCREENSHOTS` to an output directory for headquarters and Battle screenshots at desktop and mobile widths. The browser mounts real headquarters and Battle components with fixture responses. The service test exercises mock query boundaries, exact identities, role denial, campaign scoping, inactive creation, stale versions and one completion. Neither test uses Discord or live database writes.
+
+1. In disposable owner/GM and player profiles, open headquarters with two saved preparations. Follow Battle on desktop and mobile, then verify the campaign, counts, and distinct preparation links.
+2. Create from headquarters, verify exactly one new saved ID and its preparation lobby, then return to Battle and create again if allowed. Refresh and use back/forward to confirm they create nothing.
+3. Join the original preparations by ID. Start one through the existing readiness workflow and verify Resume Battle opens its ongoing HUD. As an authorized GM, pause and resume it, then confirm ordinary players lack management controls.
+4. Dismiss cancellation for a disposable preparation, then confirm cancellation and check the journal entry. Trigger a version conflict from two authorized profiles and verify only the intended current record changes.
+5. Complete an encounter and verify results and journal links. Compare campaign and personal records before and after results refreshes. Verify sandbox access remains explicit.
+6. Check denied and wrong-campaign access. Repeat representative flows for solo automated DM, human GM and GM-only owners. Check narrow navigation, dialogs and retry behavior. UX.7 remains under acceptance review and Phase 7E A.2 stays paused.
+
+Local UX.7.2 verification passed TypeScript, Git whitespace, encounter management service and Chrome fixtures, headquarters and collection tests, preparation and editor tests, combat HUD and archive fixtures, standalone history, all eight Phase 7 runners, and all 14 engine and normalized-data suites. Headquarters and Battle passed 1920, 1440 and 1024 px at 768, 900 and 1080 px heights, plus 768, 390 and 360 px at 768 px height. Four fixture screenshots were saved. Authenticated multiplayer acceptance remains pending, and the separate strict raw-data audit was not rerun.
+
+### UX.7.3 combat quality of life
+
+Run `node tests/combat-target-memory.test.cjs`, `node tests/battle-preparation.test.cjs`, `node tests/battlefield-editor.browser.cjs`, `node tests/combat-hud.browser.cjs`, `node tests/battle-results.browser.cjs`, and `node tests/encounter-management.browser.cjs`. Set `UX73_SCREENSHOTS` to a directory for results fixture screenshots. The fixtures use local game components and mock persistent responses.
+
+1. As GM, open a disposable preparation with trainers ready and no opponent. Confirm the opponent is the remaining blocker, then add one and verify the ready checklist. Test missing team, unready party, and invalid starting placement. Compare GM shortcuts and ordinary-player waiting explanations.
+2. Select a hostile target and confirm an attack. Repeat after another round and verify the target is remembered and the move still needs confirmation. Switch acting combatants and verify independent preferences. Try an allied trainer action and an opportunity prompt, then check the hostile preference.
+3. In a second profile, move the remembered target out of range. Verify the selection remains visible and execution is blocked. Faint or remove it and verify it clears. Try unauthorized actions and compare independent saved encounters and sandbox.
+4. Complete the battle, open results, switch tabs and filters, expand dice and record details, then scroll. Verify that the scenery scale and position stay fixed and results refresh grants no progression. Repeat on mobile.
+
+Authenticated two-player verification is pending. UX.7 stays under acceptance review. Phase 7E A.2 remains paused. Durable reaction handoff and stale-participant recovery remain separate.
+
+Local UX.7.3 verification passed TypeScript, Git whitespace, targeted preparation, target-memory, archive and encounter-management tests, all eight Phase 7 runners, and all 14 engine and normalized-data suites. The editor, HUD and results fixtures passed the six requested widths at heights of 768, 900 and 1080 px. Browser checks covered a missing opponent as the sole blocker, selection across a round, out-of-range and fainted updates, and stable scenery pixels through tabs, timeline filtering, details and scrolling. The separate strict raw-data audit was not rerun.

@@ -1,0 +1,270 @@
+﻿const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
+const wp=require('next/dist/compiled/webpack/webpack');wp.init();
+const root=path.resolve(__dirname,'..'), temp=fs.mkdtempSync(path.join(os.tmpdir(),'pokemon-dnd-ux51-'));
+const chromePath=process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const put=(name,data)=>{const file=path.join(temp,name);fs.writeFileSync(file,data);return file;};
+const loader=put('ts.cjs',`const ts=require(${JSON.stringify(require.resolve('typescript'))});module.exports=function(source){return ts.transpileModule(source,{fileName:this.resourcePath,compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText;};`);
+const router=put('router.js',"export const useRouter=()=>({pathname:'/campaigns/[id]/pokemon',query:{id:'campaign-fixture'},push:async()=>true});");
+const link=put('link.js',"import React from 'react';export default function Link(props){return React.createElement('a',props);}");
+const noop=put('noop.js',"export const requireSession=()=>null;export const useSession=()=>({data:null});export const signOut=()=>{};export default function Noop(){return null;}");
+const entry=put('entry.js',`
+import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import Lobby from '@/components/campaign/MultiplayerLobby';
+import {createEncounter} from '@/engine/core/encounter';
+import {createRulesetSnapshot} from '@/engine/core/rules';
+import {applyCombat} from '@/engine/core/persistent-combat';
+import {setReady} from '@/engine/core/multiplayer';
+import {createGameDataRegistry} from '@/engine/data/registry';
+const realFetch=fetch;
+const role=new URL(location.href).searchParams.get('role');
+window.fetch=(url,...args)=>String(url).endsWith('/members')?Promise.resolve(Response.json([{id:'mine',name:'Fixture player',isPlayer:true,status:'active'}])):String(url).endsWith('/character')?Promise.resolve(Response.json(null)):realFetch(url,...args);
+Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/data/'+name+'.json').then(r=>r.json()))).then(raw=>{
+ const registry=createGameDataRegistry(...raw);
+ const species=registry.getSpecies('bulbasaur');
+ const manager=role!=='player', player=role!=='gmonly';
+ const roster=role==='empty'||!player?[]:['p1','p2'].map(id=>({id,trainerId:'t1',trainerName:'My Trainer',name:species.name,number:species.number,data:{given_name:'LongNicknameWithNoBreaksAtAllForMobile',current_level:species.baseLevel,level:species.baseLevel,armor_class:species.armorClass,hit_points:species.baseHP,current_hit_points:species.baseHP,stats:Object.fromEntries(Object.entries(species.abilityScores).map(([k,value])=>[k,{value}])),selected_moves:['Vine Whip']}}));
+ function Fixture() {
+  const [state,setState]=useState({...createEncounter('12000000-0000-4000-8000-000000000000','wild',createRulesetSnapshot('classic',{activePokemonLimit:1}),123),campaignId:'fixture'});
+  window.remoteAdvance=()=>setState(previous=>({...previous,version:previous.version+1,battlefieldTerrain:{...previous.battlefieldTerrain,'40,40':'hazard'}}));
+  const [lobby,setLobby]=useState({owners:{},ready:{}});
+  const [error,setError]=useState('');
+  const send=async command=>{
+   (window.commands??=[]).push(command.action);
+   window.lastCommand=command;
+   if(['place','map'].includes(command.action)) await new Promise(resolve=>setTimeout(resolve,400));
+   setError('');
+   try {
+    if (window.rejectPlacement && command.action==='place') throw Error('Fixture rejected placement');
+    if(command.action==='ready'){setLobby(setReady(state,lobby,{memberId:'mine',manager,player,automated:false},command.ready));return true;}
+    const result=applyCombat(state,registry,command,roster,'normal',false).result.state;
+    if (command.action==='register'&&command.side===0) setLobby({owners:{...lobby.owners,[command.selection.pokemonId]:'mine','trainer-t1':'mine'},ready:{mine:false}});
+    if (['deploy-setup','remove-setup'].includes(command.action)&&lobby.owners[command.actorId]) setLobby({...lobby,ready:{mine:false}});
+    setState(result);return true;
+   } catch(e){setError(e.message);return false;}
+  };
+  return state.status==='active'?React.createElement('p',{id:'started'},state.id):React.createElement(Lobby,{state,lobby,memberId:'mine',manager,player,roster,registry,busy:false,send,campaignName:'Fixture campaign',dmMode:'human',error,onExport:()=>{window.mapExported=true;}});
+ }
+ createRoot(document.querySelector('#root')).render(React.createElement(Fixture));
+});
+`);
+const config={mode:'production',optimization:{minimize:false},entry,output:{path:temp,filename:'bundle.js'},resolve:{extensions:['.tsx','.ts','.js'],modules:[path.join(root,'node_modules'),'node_modules'],alias:{'@/lib/require-session$':noop,'next/router$':router,'next/link$':link,'next/head$':noop,'next-auth/react$':noop,'@':path.join(root,'src')}},module:{rules:[{test:/\.tsx?$/,include:path.join(root,'src'),use:loader}]}};
+const styles=['game.css','campaign-hq.css','collection.css','battle-preparation.css'].map(n=>fs.readFileSync(path.join(root,'src/styles',n),'utf8')).join('\n');
+const html='<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}button{font:inherit}a{color:inherit;text-decoration:none}'+styles+'</style><div id="root"></div><script src="/bundle.js"></script>';
+const server=http.createServer((req,res)=>{if(req.url==='/bundle.js'){res.setHeader('content-type','text/javascript; charset=utf-8');fs.createReadStream(path.join(temp,'bundle.js')).pipe(res);}else if(/^\/data\/[a-z_]+\.json$/.test(req.url)){res.setHeader('content-type','application/json');fs.createReadStream(path.join(root,'public',req.url.slice(1))).pipe(res);}else if(req.url.startsWith('/game/')){res.statusCode=404;res.end();}else{res.setHeader('content-type','text/html; charset=utf-8');res.end(html);}});
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function run(){
+ await new Promise((resolve,reject)=>wp.webpack(config,(err,stats)=>err||stats.hasErrors()?reject(err||Error(stats.toString({all:false,errors:true}))):resolve()));
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port, profile=path.join(temp,'chrome');
+ if (!fs.existsSync(chromePath)) throw Error('Set CHROME_PATH to a local Chrome or Chromium executable.');
+ const chrome=spawn(chromePath,['--headless=new','--remote-debugging-port=0','--user-data-dir='+profile,'--disable-gpu','--disable-background-networking','--host-resolver-rules=MAP raw.githubusercontent.com ~NOTFOUND','--no-first-run','about:blank'],{stdio:'ignore',windowsHide:true});
+ let ws;
+ try{
+  const flag=path.join(profile,'DevToolsActivePort');for(let i=0;!fs.existsSync(flag)&&i<80;i++)await sleep(100);
+  const port=fs.readFileSync(flag,'utf8').split(/\r?\n/)[0];
+  const targets=await fetch('http://127.0.0.1:'+port+'/json/list').then(r=>r.json());
+  ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
+  let seq=0;const waiting=new Map();ws.addEventListener('message',event=>{const msg=JSON.parse(event.data);if(waiting.has(msg.id)){const {resolve,reject}=waiting.get(msg.id);waiting.delete(msg.id);if(msg.error)reject(Error(msg.error.message));else resolve(msg.result);}});
+  const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;waiting.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+  const js=async expression=>{const out=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(out.exceptionDetails)throw Error(out.exceptionDetails.text);return out.result.value;};
+  async function waitFor(expr){for(let i=0;i<100;i++){if(await js(expr))return;await sleep(75);}throw Error('Timed out: '+expr+' '+await js("JSON.stringify({feedback:document.querySelector('.prep-map-feedback')?.textContent,drop:document.querySelector('[data-drop]')?.dataset,commands:window.commands,lastCommand:window.lastCommand,active:document.activeElement?.outerHTML.slice(0,250),tokens:Array.from(document.querySelectorAll('.prep-map-dialog [data-tile] .prep-map-token')).map(t=>t.parentElement.dataset.tile)})"));}
+  const click=expr=>js('('+expr+').click()');
+  await cdp('Page.bringToFront');
+  const key=async (key,code,keyCode)=>{for(const type of ['keyDown','keyUp'])await cdp('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:keyCode});};
+  let visit=0;
+  const load=async (role,width,height=900)=>{
+    await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    const search='?role='+role+'&visit='+ ++visit;
+    await cdp('Page.navigate',{url:origin+'/'+search});
+    await waitFor('location.search==='+JSON.stringify(search)+' && !!document.querySelector(".prep-launch")');
+  };
+  const button=label=>"Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==="+JSON.stringify(label)+")";
+  for (const width of [1920,1440,1024,768,390,360]) {
+    await load('player',width);
+    assert.equal(await js("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+    assert.equal(await js("getComputedStyle(document.querySelector('.prep-launch')).position"),'fixed');
+    assert.equal(await js("getComputedStyle(document.querySelector('.prep-columns')).gridTemplateColumns.split(' ').length"),width<=850?1:2);
+    assert.equal(await js("!document.body.textContent.includes('Start Encounter') && !document.body.textContent.includes('Add enemy')"),true);
+    for (const height of [768,900,1080]) {
+      await load('gm',width,height);
+      await click(button('Configure Battlefield'));
+      await waitFor("document.querySelector('.prep-map-dialog .prep-map')?.getBoundingClientRect().width>100");
+      assert.equal(await js("(()=>{const d=document.querySelector('.prep-map-dialog'),h=d.querySelector('header').getBoundingClientRect(),f=d.querySelector('footer').getBoundingClientRect(),v=d.querySelector('.prep-map-viewport').getBoundingClientRect(),m=d.querySelector('.prep-map').getBoundingClientRect(),t=d.querySelector('[data-tile]').getBoundingClientRect();return d.getBoundingClientRect().width<=1201 && h.height<=49 && m.bottom<=v.bottom+1 && m.right<=v.right+1 && h.bottom<=v.top && f.top>=v.bottom && Math.abs(t.width-t.height)<1 && document.documentElement.scrollWidth===document.documentElement.clientWidth})()"),true,width+'x'+height);
+      await click("document.querySelector('[aria-label=\"Zoom in\"]')");
+      assert.equal(await js("(()=>{const v=document.querySelector('.prep-map-viewport');return v.scrollWidth>v.clientWidth||v.scrollHeight>v.clientHeight})()"),true);
+      await click("document.querySelector('[aria-label=\"Zoom out\"]')");
+    }
+    console.log(width+'px at heights 768, 900 and 1080: fit, square tiles and header/footer separation passed');
+  }
+  await load('gm',390);
+  const team="document.getElementById('prep-team-action')";
+  await js(team+'.focus()');await click(team);
+  await waitFor("!!document.querySelector('dialog[open]')");
+  assert.equal(await js("document.activeElement.getAttribute('aria-label')"),'Close dialog');
+  await key('Tab','Tab',9);assert.equal(await js("!!document.activeElement.closest('dialog[open]')"),true);
+  const choice=(index, label)=>"Array.from(document.querySelectorAll('.prep-picker article')["+index+"].querySelectorAll('button')).find(b=>b.textContent.trim()==="+JSON.stringify(label)+")";
+  await click(choice(0,'Active'));
+  await waitFor("document.querySelector('dialog[open]').textContent.includes('Active 1/1')");
+  await click(choice(1,'Active'));
+  await waitFor("document.querySelector('dialog[open] [role=alert]')?.textContent.includes('limit reached')");
+  await click(choice(1,'Reserve'));
+  await waitFor("document.querySelector('dialog[open]').textContent.includes('Reserve 1')");
+  await key('Escape','Escape',27);
+  await waitFor("!document.querySelector('dialog[open]') && document.activeElement.id==='prep-team-action'");
+  await click(button('Ready Up'));
+  await waitFor("document.querySelector('.prep-launch').textContent.includes('1 of 1 trainers ready')");
+  assert.equal(await js(button('Start Encounter')+'.disabled'),true);
+  assert.equal(await js("Array.from(document.querySelectorAll('.prep-requirements li[data-status=blocked]')).map(el=>el.textContent).join('').includes('Add an opponent before starting')"),true);
+  assert.equal(await js("document.querySelectorAll('.prep-requirements li:not([data-status=ready])').length"),1);
+  await click(button('Add enemy'));
+  await waitFor("!!document.querySelector('dialog[open] input')");
+  await js("document.querySelector('dialog[open] input').focus()");await cdp('Input.insertText',{text:'Charmander'});
+  await waitFor("document.querySelectorAll('dialog[open] .prep-species').length===1");
+  await click("document.querySelector('dialog[open] .prep-species')");
+  await click(button('Add selected opponent'));
+  await waitFor("!document.querySelector('dialog[open]') && document.querySelector('.prep-main').textContent.includes('Charmander')");
+  await click(button('Configure Battlefield'));
+  await waitFor("document.querySelectorAll('dialog[open] .prep-map button').length===225");
+
+  const grid=key=>'.prep-map-dialog [data-tile="'+key+'"]';
+  const tile=key=>'document.querySelector('+JSON.stringify(grid(key))+')';
+  const firstCard="document.querySelector('[aria-label=Combatants] button')";
+  const enemyToken="document.querySelector('.prep-map-dialog [data-side=Opponent].prep-map-token').closest('button')";
+  const count=await js('window.commands.length');
+  await click(firstCard);
+  assert.equal(await js(firstCard+".getAttribute('aria-pressed')"),'true');
+  await click(enemyToken);
+  assert.equal(await js("document.querySelector('[aria-label=Combatants] [aria-pressed=true]').textContent.includes('Charmander')"),true);
+  assert.equal(await js('window.commands.length'),count);
+  await js(tile('10,10')+'.click();'+tile('15,10')+'.click()');
+  await waitFor("document.querySelector('.prep-map-feedback [role=status]')?.textContent==='Saving…'");
+  await waitFor("document.querySelector('dialog[open]').textContent.includes('Battlefield saved.')");
+  assert.equal(await js(tile('10,10')+".textContent!==undefined && !!"+tile('10,10')+".querySelector('.prep-map-token')"),true);
+  assert.equal(await js('window.commands.length'),count+1);
+  await js(tile('10,10')+'.focus()');await key('ArrowRight','ArrowRight',39);
+  assert.equal(await js("document.activeElement.dataset.tile"),'15,10');
+  await click(button('Paint Terrain'));
+  await click(button('Wall'));
+  assert.equal(await js(button('Wall')+".getAttribute('aria-pressed')"),'true');
+  await click(tile('15,10'));
+  await waitFor(tile('15,10')+".dataset.terrain==='wall'");
+  await click(button('Place Combatants'));
+  await click(tile('15,10'));
+  await waitFor("document.querySelector('dialog[open]').textContent.includes('Change not saved')");
+  assert.equal(await js("!!"+tile('10,10')+".querySelector('.prep-map-token') && !"+tile('15,10')+".querySelector('.prep-map-token')"),true);
+  assert.equal(await js("document.querySelector('.prep-map-advanced').open"),false);
+  await click("document.querySelector('.prep-map-advanced summary')");
+  const coords="document.querySelectorAll('.prep-map-advanced input')";
+  assert.equal(await js(coords+"[0].step"),'5');
+  await js(coords+"[0].focus()");await key('ArrowUp','ArrowUp',38);
+  await click(button('Apply at coordinates'));
+  await waitFor(tile('20,10')+".querySelector('.prep-map-token')!==null");
+  await click("document.querySelector('.prep-map-advanced summary')");
+  const center=expression=>js('(()=>{const el='+expression+';el.scrollIntoView({block:"nearest",inline:"nearest"});const r=el.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()');
+  const mouse=(type,p)=>cdp('Input.dispatchMouseEvent',{type,...p,button:type==='mouseMoved'?'none':'left',clickCount:type==='mouseMoved'?0:1,buttons:type==='mouseReleased'?0:1});
+  async function startDrag(from,to,touch=false) {
+    await waitFor("document.querySelector('.prep-map-dialog [data-tile]')?.getAttribute('aria-disabled')==='false'");
+    await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+    const target=await center(to), source=await center(from);
+    if(touch) {
+      await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[source]});
+      await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[target]});
+    } else {
+      await mouse('mousePressed',source);
+      await mouse('mouseMoved',target);
+    }
+    return ()=>touch ? cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}) : mouse('mouseReleased',target);
+  }
+  async function drag(from,to,valid,touch=false) {
+    const release=await startDrag(from,to,touch);
+    if(valid) await waitFor(to+'.dataset.drop==='+JSON.stringify(valid));
+    await release();
+  }
+  const commandCount=()=>js('window.commands.length');
+  const hasToken=position=>tile(position)+".querySelector('.prep-map-token')!==null";
+  const opponentCard="Array.from(document.querySelectorAll('[aria-label=Combatants] button')).find(b=>b.textContent.includes('Charmander'))";
+  let baseline=await commandCount();
+  const release=await startDrag(opponentCard,tile('25,10'));
+  await waitFor(tile('25,10')+".dataset.drop==='valid'");
+  assert.equal(await commandCount(),baseline);
+  assert.equal(await js(hasToken('20,10')),true);
+  await release();
+  await waitFor(hasToken('25,10'));
+  assert.equal(await commandCount(),++baseline);
+  await drag(tile('25,10'),tile('30,10'),'valid',true);
+  await waitFor(hasToken('30,10'));
+  assert.equal(await commandCount(),++baseline);
+  await drag(tile('30,10'),tile('0,0'),'invalid');
+  assert.equal(await commandCount(),baseline,'occupied drop');
+  await drag(tile('30,10'),tile('15,10'),'invalid');
+  assert.equal(await commandCount(),baseline,'wall drop');
+  await drag(tile('30,10'),"document.querySelector('.prep-map-dialog header h2')");
+  assert.equal(await commandCount(),baseline,'outside drop');
+  const samePosition=await center(tile('30,10'));
+  await mouse('mousePressed',samePosition);
+  await mouse('mouseMoved',await center(tile('35,10')));
+  await mouse('mouseMoved',samePosition);
+  await mouse('mouseReleased',samePosition);
+  assert.equal(await commandCount(),baseline,'same tile drop');
+  let finish=await startDrag(tile('30,10'),tile('35,10'));
+  await key('Escape','Escape',27);
+  await finish();
+  assert.equal(await js("!!document.querySelector('.prep-map-dialog[open]')"),true);
+  assert.equal(await commandCount(),baseline);
+  finish=await startDrag(tile('30,10'),tile('35,10'));
+  await js('window.remoteAdvance();true');
+  await waitFor("document.querySelector('.prep-map-feedback').textContent.includes('battlefield changed')");
+  await finish();
+  assert.equal(await commandCount(),baseline);
+  assert.equal(await js(tile('40,40')+".dataset.terrain"),'hazard');
+  await startDrag(tile('30,10'),tile('35,10'),true);
+  await waitFor(tile('35,10')+".dataset.drop==='valid'");
+  await cdp('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+  await waitFor("!document.querySelector('.prep-drag-preview')");
+  assert.equal(await commandCount(),baseline);
+  await js('window.rejectPlacement=true');
+  await drag(tile('30,10'),tile('35,10'),'valid');
+  await waitFor("document.querySelector('.prep-map-feedback').textContent.includes('Fixture rejected placement')");
+  assert.equal(await js(hasToken('30,10')),true);
+  assert.equal(await js(hasToken('35,10')),false);
+  assert.equal(await commandCount(),++baseline);
+  await js('window.rejectPlacement=false');
+  await click(button('Paint Terrain'));
+  assert.equal(await js(tile('30,10')+".dataset.draggable"),'false');
+  await drag(tile('30,10'),tile('35,10'));
+  assert.equal(await commandCount(),baseline);
+  await click(button('Place Combatants'));
+  await drag(opponentCard+".querySelector('.prep-drag-handle')",tile('35,10'),'valid',true);
+  await waitFor(hasToken('35,10'));
+  assert.equal(await commandCount(),++baseline);
+  await waitFor(tile('35,10')+".getAttribute('aria-disabled')==='false'");
+  await js(tile('35,10')+'.focus()');
+  await key('ArrowRight','ArrowRight',39);
+  assert.equal(await js("document.activeElement.dataset.tile"),'40,10');
+  await key(' ','Space',32);
+  await waitFor(hasToken('40,10'));
+  assert.equal(await commandCount(),++baseline);
+  console.log('Pointer and touch placement, advisory invalid destinations, same tile, outside, Escape, remote-version cancellation and failed persistence passed');
+  await click(button('Export Map'));
+  assert.equal(await js('window.mapExported'),true);
+  console.log('Combatant cards and tokens, pending lock, immediate saves, terrain brush, rejection recovery, keyboard coordinates and export passed');
+  await click(button('Done'));
+  await waitFor("!document.querySelector('dialog[open]')");
+  assert.equal(await js("document.querySelectorAll('.prep-requirements li:not([data-status=ready])').length"),0);
+  await click(button('Start Encounter'));
+  await waitFor("document.querySelector('#started')?.textContent==='12000000-0000-4000-8000-000000000000'");
+  await load('empty',360);
+  await click(team);
+  await waitFor("document.querySelector('dialog[open]')?.textContent.includes('Choose or import')");
+  await load('gmonly',1024);
+  assert.equal(await js("document.getElementById('prep-team-action')===null && document.body.textContent.includes('Start Encounter')"),true);
+  console.log('Native dialog focus, active/reserve limits, readiness, bestiary, immediate map save, launch identity, empty roster and GM-only paths passed');
+ } finally {if(ws)ws.close();
+  chrome.kill();
+  server.close();
+  if (chrome.exitCode === null && chrome.signalCode === null) await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),sleep(1000)]);
+  try { fs.rmSync(temp,{recursive:true,force:true,maxRetries:5,retryDelay:100}); } catch {}}
+}
+run().catch(error=>{console.error(error);server.close();process.exitCode=1});

@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ts=require('typescript');
+require.extensions['.ts']=(module,file)=>module._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,file);
+const {rememberedHostile,reconcileHostileTargets,isHostileTarget}=require('../src/lib/combat-target-memory.ts');
+const actor=(id,sideId,extra={})=>({id,sideId,name:'Duplicate',kind:'pokemon',deployment:'active',currentHP:10,...extra});
+const state={combatants:[actor('trainer','side-0',{kind:'trainer'}),actor('ally','side-0'),actor('one','side-1'),actor('two','side-1')]};
+const memory={scope:'one encounter',targets:{trainer:'one',ally:'two'}};
+assert.equal(rememberedHostile(memory,memory.scope,state,'trainer'),'one');
+assert.equal(rememberedHostile(memory,memory.scope,state,'ally'),'two');
+assert.equal(rememberedHostile(memory,'different account',state,'ally'),'');
+assert.equal(isHostileTarget(state,'trainer','ally'),false);
+assert.deepEqual(reconcileHostileTargets(memory,'sandbox',state),{scope:'sandbox',targets:{}});
+const next={combatants:state.combatants.map(actor=>actor.id==='one'?{...actor,currentHP:0}:actor)};
+assert.deepEqual(reconcileHostileTargets(memory,memory.scope,next),{scope:memory.scope,targets:{ally:'two'}});
+assert.deepEqual(reconcileHostileTargets(memory,memory.scope,{combatants:state.combatants.filter(actor=>actor.id!=='two')}),{scope:memory.scope,targets:{trainer:'one'}});
+assert.equal(reconcileHostileTargets(memory,memory.scope,state),memory);
+console.log('Distinct actor preferences, duplicate names, invalid targets and account/encounter isolation passed');

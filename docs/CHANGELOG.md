@@ -14,3 +14,39 @@ Reconstructed from local Git history, migrations, phase reports, tests and sourc
 | Phase 7E A, A.1 and A.2 | Working-tree migration and tests cover lobby ownership/readiness, scoped rosters and override policy, then immediate-save team editing, enemy management and the battlefield drawer. Browser acceptance remains open. |
 
 The handoff baseline is branch `feat/core-rules-engine` at `677e50f` plus local changes. A Git commit title, historical assertion count or a phase plan is insufficient evidence of deployed behavior.
+
+## Local UX.4 working tree
+
+- Added dedicated campaign trainer and Pokémon screens and linked them from headquarters.
+- Reworked the personal trainer menu and roster using the shared Pokémon summary and existing personal APIs.
+- Kept campaign roster data independent and retained the existing encounter lifecycle and authorization. Authenticated acceptance is pending.
+
+## Local UX.5 working tree
+
+- Rebuilt persistent multiplayer battle preparation with party cards, immediate-save team selection, searchable enemy preparation, and a battlefield preview and editor.
+- Added inline setup feedback, role-aware readiness and launch controls, and snapshot-order validation for the existing poller.
+- Preserved battle routing, authorizations, state transitions and the existing combat HUD. Authenticated multiplayer acceptance remains pending.
+
+### UX.6 immersive active arena
+
+Added the Layout B battlefield-first shell, interactive initiative and inspection, tactical movement dragging, explicit move targeting, reserve cards, and contextual action, log and GM panels. Existing tactical execution, saved encounter commands, dice replay, sandbox and results paths remain in use. Authenticated acceptance is pending.
+
+### UX.6.1 combatant rendering and compact mobile HUD
+
+Fixed battlefield tokens disappearing between hovers and removed the CSS question-mark marker from reachable tiles. Restored readable configured terrain, compact zoom controls, mobile initiative portraits and a two-row action bar with accessible action economy indicators.
+
+### UX.7 battle results and adventure journal
+
+Added illustrated saved and local results, read-only final combatant cards, structured command counters, the ordered timeline and explicit progression availability. Added campaign-scoped journal search, outcome filters, sorting, pagination and direct results navigation.
+
+### UX.7.1 results consistency and accessible combat actions
+
+Stabilized archive width and campaign navigation, enlarged historical portraits, added final lineup statistics and readable event titles, and made Pokémon and trainer actions directly accessible above the turn HUD.
+
+### UX.7.2 encounter management and navigation
+
+Added a dedicated Battle destination, shared explicit creation, paged saved encounters with counts, and contextual versioned lifecycle controls. Replaced the old fragment and mount-driven create links.
+
+### UX.7.3 combat quality of life
+
+Added actionable readiness rows, encounter-scoped hostile target memory and viewport-anchored scenery on campaign and archive screens.

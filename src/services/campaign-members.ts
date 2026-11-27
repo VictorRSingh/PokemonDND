@@ -1,6 +1,6 @@
 import { and, eq, asc, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { campaigns, campaignMembers, campaignInvitations } from "@/db/schema/campaigns";
+import { campaigns, campaignMembers, campaignInvitations, campaignCharacters } from "@/db/schema/campaigns";
 import { users } from "@/db/schema/auth";
 import { ApiError } from "@/lib/game-api";
 import { requireCampaignMember, requireCampaignOwner } from "./campaign-permissions";
@@ -8,9 +8,9 @@ import { requireCampaignMember, requireCampaignOwner } from "./campaign-permissi
 export async function listCampaignMembers(userId: string, campaignId: string) {
   const access = await requireCampaignMember(userId, campaignId);
   return db.select({ id: campaignMembers.id, userId: campaignMembers.userId,
-    name: users.name, image: users.image, isDm: campaignMembers.isDm,
+    name: users.name, image: users.image, trainerName: campaignCharacters.name, isDm: campaignMembers.isDm,
     isPlayer: campaignMembers.isPlayer, status: campaignMembers.status, joinedAt: campaignMembers.joinedAt })
-    .from(campaignMembers).innerJoin(users, eq(users.id, campaignMembers.userId))
+    .from(campaignMembers).innerJoin(users, eq(users.id, campaignMembers.userId)).leftJoin(campaignCharacters, eq(campaignCharacters.memberId, campaignMembers.id))
     .where(and(eq(campaignMembers.campaignId, campaignId), access.campaign.ownerId === userId ? undefined : eq(campaignMembers.status, "active")))
     .orderBy(asc(campaignMembers.joinedAt));
 }

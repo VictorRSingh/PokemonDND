@@ -1,0 +1,106 @@
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { PokemonSprite } from '@/components/game/GameUI';
+import { TrainerAvatar } from '@/components/game/GameLayout';
+import type { EncounterState, Position } from '@/engine/core/types';
+import type { GameDataRegistry } from '@/engine/data';
+
+type Actor = EncounterState['combatants'][number];
+
+export function CombatPortrait({ actor, registry, trainerImage }: { actor: Actor; registry: GameDataRegistry; trainerImage?: string | null }) {
+  if (actor.kind === 'trainer') return <TrainerAvatar name={actor.name} image={trainerImage} />;
+  const species = registry.getSpecies(actor.pokemon.speciesId);
+  return species ? <PokemonSprite number={species.number} name={actor.name} /> : <span className="game-ball" aria-hidden="true" />;
+}
+
+export function CombatHealth({ actor }: { actor: Actor }) {
+  return <progress aria-label={actor.name + ' health'} value={actor.currentHP} max={Math.max(1, actor.maximumHP)} />;
+}
+
+export function CombatConditions({ actor }: { actor: Actor }) {
+  const conditions = [
+    ...(actor.kind === 'pokemon' ? [actor.nonvolatile?.kind, ...actor.volatile.map(condition => condition.kind)] : []),
+    ...actor.modifiers?.map(modifier => modifier.kind) ?? [],
+    actor.dodging ? 'Dodging' : undefined,
+  ].filter(Boolean);
+  return conditions.length ? <small title={conditions.join(', ')}>{conditions.join(', ')}</small> : null;
+}
+
+export function CombatPanel({ title, onClose, children, className = '' }: {
+  title: string; onClose: () => void; children: ReactNode; className?: string;
+}) {
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    close.current?.focus();
+    return () => { if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true }); };
+  }, []);
+  return <section className={'combat-panel ' + className} role="region" aria-label={title}>
+    <header><h2>{title}</h2><button type="button" ref={close} onClick={onClose}>Close</button></header>
+    {children}
+  </section>;
+}
+
+type Hover = { x: number; y: number; key?: string };
+type Grab = { pointerId: number; version: number; source: HTMLButtonElement; x: number; y: number; moved: boolean };
+
+export function useCombatDrag(version: number, enabled: boolean, onDrop: (position: Position) => void, onStale: () => void) {
+  const [drag, setDrag] = useState<Hover>();
+  const grab = useRef<Grab | undefined>(undefined);
+  const suppressClick = useRef(false);
+  function cancel() {
+    const active = grab.current;
+    if (!active) return false;
+    grab.current = undefined;
+    if (active.source.hasPointerCapture(active.pointerId)) active.source.releasePointerCapture(active.pointerId);
+    setDrag(undefined);
+    return true;
+  }
+  useEffect(() => {
+    if (grab.current && (grab.current.version !== version || !enabled)) {
+      cancel();
+      onStale();
+    }
+  }, [version, enabled, onStale]);
+  function tileAt(event: PointerEvent) {
+    const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLButtonElement>('[data-combat-position]');
+    return cell && event.currentTarget.contains(cell) ? cell : undefined;
+  }
+  return {
+    drag, cancel,
+    begin(event: PointerEvent<HTMLButtonElement>) {
+      if (!enabled || !event.isPrimary || event.button !== 0) return;
+      const source = event.currentTarget;
+      grab.current = { pointerId: event.pointerId, version, source, x: event.clientX, y: event.clientY, moved: false };
+      source.setPointerCapture(event.pointerId);
+    },
+    board: {
+      onPointerDownCapture() { if (!grab.current) suppressClick.current = false; },
+      onPointerMove(event: PointerEvent<HTMLDivElement>) {
+        const active = grab.current;
+        if (!active || active.pointerId !== event.pointerId) return;
+        if (!active.moved && Math.hypot(event.clientX - active.x, event.clientY - active.y) < 7) return;
+        active.moved = true;
+        suppressClick.current = true;
+        setDrag({ x: event.clientX, y: event.clientY, key: tileAt(event)?.dataset.combatPosition });
+      },
+      onPointerUp(event: PointerEvent<HTMLDivElement>) {
+        const active = grab.current;
+        if (!active || active.pointerId !== event.pointerId) return;
+        const target = tileAt(event);
+        cancel();
+        if (!active.moved || !enabled || active.version !== version || !target || target === active.source || target.dataset.reachable !== 'true') return;
+        const [x, y, elevation] = target.dataset.combatPosition!.split(',').map(Number);
+        onDrop({ x, y, elevation });
+      },
+      onPointerCancel(event: PointerEvent<HTMLDivElement>) { if (grab.current?.pointerId === event.pointerId) cancel(); },
+      onLostPointerCapture(event: PointerEvent<HTMLDivElement>) { if (grab.current?.pointerId === event.pointerId) cancel(); },
+      onDragStart(event: React.DragEvent) { event.preventDefault(); },
+      onClickCapture(event: React.MouseEvent) {
+        if (!suppressClick.current || !((event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType) || event.detail)) return;
+        suppressClick.current = false;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+    },
+  };
+}

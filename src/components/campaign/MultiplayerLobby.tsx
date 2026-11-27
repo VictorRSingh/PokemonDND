@@ -1,22 +1,272 @@
-import {useState,type ReactNode} from 'react';
-import type {EncounterState,PokemonCombatant} from '@/engine/core/types';
-import type {Lobby} from '@/engine/core/multiplayer';
-import type {RosterEntry} from '@/engine/core/roster-prototype';
-import type {GameDataRegistry} from '@/engine/data';
-import type {CombatAction} from '@/engine/core/persistent-combat';
-import {prototypeChoices} from '@/engine/core/prototype';
-const button='rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold hover:bg-slate-700 disabled:opacity-40';
-const primary='rounded-lg bg-yellow-400 px-5 py-3 font-bold text-slate-950 hover:bg-yellow-300 disabled:opacity-40';
-const panel='rounded-xl border border-slate-700 bg-[#131d2e] p-4 space-y-3';
-function PokemonRow({name,number,level,hp,max,children}:{name:string;number?:number;level:number;hp:number;max:number;children?:ReactNode}){return <div className="flex items-center gap-3 rounded-lg bg-slate-950/50 p-3"><img alt="" className="h-16 w-16 object-contain" src={number?`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${number}.png`:undefined}/><div className="min-w-0 flex-1"><strong className="block truncate">{name}</strong><p className="text-xs text-slate-400">Level {level} · {hp}/{max} HP</p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-700"><div className="h-full bg-emerald-500" style={{width:`${Math.max(0,Math.min(100,hp/Math.max(1,max)*100))}%`}}/></div></div>{children}</div>}
-export default function MultiplayerLobby({state,lobby,memberId,manager,roster,registry,busy,send,campaignName,dmMode,battlefield}:{state:EncounterState;lobby:Lobby;memberId:string;manager:boolean;roster:RosterEntry[];registry:GameDataRegistry;busy:boolean;send:(c:CombatAction|{action:'ready';ready:boolean})=>void;campaignName:string;dmMode?:string;battlefield:ReactNode}){
- const [edit,setEdit]=useState(false),[map,setMap]=useState(false),[enemy,setEnemy]=useState('');
- const pokemon=state.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon');
- const trainers=state.combatants.filter(c=>c.kind==='trainer'&&c.sideId==='side-0');
- const ids=[...new Set(Object.values(lobby.owners))];const ready=ids.filter(id=>lobby.ready[id]).length;
- const ownActive=pokemon.some(p=>p.deployment==='active'&&lobby.owners[p.id]===memberId);
- const enemies=pokemon.filter(p=>p.sideId==='side-1');
- const choices=prototypeChoices(registry);
- const row=(p:PokemonCombatant,controls?:ReactNode)=><PokemonRow key={p.id} name={p.name} number={registry.getSpecies(p.pokemon.speciesId)?.number} level={p.level} hp={p.currentHP} max={p.maximumHP}>{controls}</PokemonRow>;
- return <section className="space-y-6 rounded-2xl border border-slate-700 bg-[#080e1c] p-5 sm:p-7"><header><p className="text-xs font-bold uppercase tracking-widest text-yellow-400">{campaignName}</p><h2 className="mt-1 text-3xl font-black">Encounter lobby</h2><p className="text-sm text-slate-400">{dmMode==='automated'?'Automated DM':'Human DM'} · {state.rules.initiative} initiative</p></header><div className="grid gap-4 md:grid-cols-2">{trainers.map(t=>{const owner=lobby.owners[t.id],mine=owner===memberId,team=pokemon.filter(p=>p.trainerId===t.id);return <article key={t.id} className={panel}><header className="flex justify-between border-b border-slate-700 pb-3"><div><h3 className="text-lg font-bold">{t.name}</h3><p className="text-xs text-slate-400">{mine?'Your trainer':'Party member'}</p></div><span className={lobby.ready[owner]?'text-emerald-400':'text-yellow-400'}>{lobby.ready[owner]?'✓ Ready':'Selecting'}</span></header>{(['active','recalled'] as const).map(d=><div key={d} className="space-y-2"><h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">{d==='active'?'Active Pokémon':'Reserve Pokémon'}</h4>{team.filter(p=>p.deployment===d).map(p=>row(p))}{!team.some(p=>p.deployment===d)&&<p className="rounded border border-dashed border-slate-700 p-3 text-sm text-slate-400">None selected</p>}</div>)}{mine?<button className={`${button} w-full`} onClick={()=>setEdit(true)}>Edit team</button>:<p className="text-center text-xs text-slate-400">Controlled by {t.name}</p>}</article>})}{!trainers.some(t=>lobby.owners[t.id]===memberId)&&<article className={panel}><h3 className="font-bold">Your team</h3><p className="text-sm text-slate-400">Choose Pokémon from your campaign roster to join.</p><button className={primary} onClick={()=>setEdit(true)}>Select Pokémon</button></article>}</div><section className="space-y-3"><h3 className="text-lg font-bold">Enemy team</h3>{enemies.map(p=><div key={p.id} className="rounded-xl border border-red-900 bg-red-950/20 p-2">{row(p,manager?<button className={button} disabled={busy} onClick={()=>send({action:'remove-setup',actorId:p.id})}>Remove</button>:undefined)}</div>)}{manager&&<div className="flex flex-wrap gap-2"><select aria-label="Enemy species" className="rounded-lg border border-slate-600 bg-slate-800 p-3" value={enemy||choices[0]?.id||''} onChange={e=>setEnemy(e.target.value)}>{choices.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><button className={button} disabled={busy||!choices.length} onClick={()=>send({action:'register',side:1,selection:{kind:'species',speciesId:enemy||choices[0].id}})}>+ Add enemy Pokémon</button></div>}</section>{manager&&<><button className={`${button} w-full text-left`} onClick={()=>setMap(true)}>▦ Battlefield configuration <span className="float-right">›</span><span className="block text-xs font-normal text-slate-400">{state.rules.battlefield} · {state.rules.trainerParticipation?'Trainers participate':'Trainers spectate'}</span></button>{map&&<div role="dialog" aria-modal="true" aria-label="Battlefield configuration" className="fixed inset-0 z-40 bg-black/70"><div className="absolute inset-y-0 right-0 w-full max-w-6xl overflow-auto bg-slate-900 p-5"><button className={button} onClick={()=>setMap(false)}>Close battlefield</button>{battlefield}</div></div>}</>}<footer className="space-y-3 border-t border-slate-700 pt-4"><div className="flex justify-between text-sm"><span className={ready===ids.length&&ready>0?'text-emerald-400':'text-yellow-400'}>{ready===ids.length&&ready>0?'All registered trainers ready':'Waiting for trainers'}</span><span>{ready}/{ids.length} ready</span></div><div className="h-2 rounded-full bg-slate-700"><div className="h-full rounded-full bg-emerald-500" style={{width:`${ids.length?ready/ids.length*100:0}%`}}/></div><div className="flex gap-3"><button className={`${button} flex-1`} disabled={busy||!ownActive} onClick={()=>send({action:'ready',ready:!lobby.ready[memberId]})}>{lobby.ready[memberId]?'Not ready':'Ready up'}</button>{manager&&<button className={`${primary} flex-[2]`} disabled={busy||!ids.length||ready!==ids.length||!enemies.length} onClick={()=>send({action:'start'})}>Start encounter</button>}</div></footer>{edit&&<div role="dialog" aria-modal="true" aria-label="Select your Pokémon" className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4"><div className="max-h-[90vh] w-full max-w-3xl overflow-auto rounded-2xl border border-slate-600 bg-[#101827] p-5 space-y-4"><header className="flex justify-between"><div><h3 className="text-2xl font-bold">Select your Pokémon</h3><p className="text-sm text-slate-400">Changes save immediately and reset readiness.</p></div><button className={button} onClick={()=>setEdit(false)}>Close</button></header><div className="grid gap-3 sm:grid-cols-2">{roster.map(p=>{const selected=pokemon.find(c=>c.id===p.id);const value=selected?.deployment??'none';return <article key={p.id} className={`rounded-xl border p-3 space-y-3 ${value==='active'?'border-yellow-400 bg-yellow-400/10':value==='recalled'?'border-blue-400 bg-blue-400/10':'border-slate-700 bg-slate-800'}`}><PokemonRow name={p.data.given_name||p.name} number={p.number} level={p.data.current_level??p.data.level} hp={p.data.current_hit_points??p.data.hit_points} max={p.data.hit_points}/><p className="text-xs text-slate-400">{p.trainerName} · {p.name}</p><div className="flex flex-wrap gap-2">{(['active','recalled','none'] as const).map(d=><button key={d} aria-pressed={value===d} className={`${button} ${value===d?'ring-2 ring-yellow-400':''}`} disabled={busy||value===d} onClick={()=>{if(d==='none')send({action:'remove-setup',actorId:p.id});else if(selected)send({action:'deploy-setup',actorId:p.id,reserve:d==='recalled'});else send({action:'register',side:0,selection:{kind:'roster',pokemonId:p.id},reserve:d==='recalled'});}}>{d==='active'?'Active':d==='recalled'?'Reserve':'None'}</button>)}</div></article>})}</div><button className={`${primary} w-full`} onClick={()=>setEdit(false)}>Done</button></div></div>}</section>
+﻿import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { FaCheck, FaCrosshairs, FaMap, FaPlus, FaUsers, FaExclamationTriangle, FaClock } from 'react-icons/fa';
+import { GameBadge, GameButton, GameLink, PokemonSprite } from '@/components/game/GameUI';
+import { TrainerAvatar } from '@/components/game/GameLayout';
+import { deploymentCommand, registeredOwners, startBlocker, startRequirements, type Deployment } from '@/lib/battle-preparation';
+import { listMembers, type Member } from '@/lib/campaign-client';
+import { request } from '@/lib/game-client';
+import type { Lobby } from '@/engine/core/multiplayer';
+import type { CombatAction } from '@/engine/core/persistent-combat';
+import { prototypeChoices } from '@/engine/core/prototype';
+import { rosterCombatant, type RosterEntry } from '@/engine/core/roster-prototype';
+import type { EncounterState, PokemonCombatant } from '@/engine/core/types';
+import type { GameDataRegistry } from '@/engine/data';
+import CampaignDialog from './CampaignDialog';
+import PreparationMap from './PreparationMap';
+
+type Command = CombatAction | { action: 'ready'; ready: boolean };
+type Resource = 'checking' | 'missing' | 'empty' | 'unavailable';
+const labels = { active: 'Active', recalled: 'Reserve', none: 'None' };
+const kinds: Record<EncounterState['kind'], string> = {
+  wild: 'Wild encounter', trainer: 'Trainer battle', gym: 'Gym battle', boss: 'Boss battle',
+  raid: 'Raid', pvp: 'Trainer duel', custom: 'Custom encounter',
+};
+
+function PokemonTile({ name, species, number, level, hp, max, types, children }: {
+  name: string; species?: string; number?: number; level?: number; hp?: number; max?: number;
+  types?: readonly string[]; children?: ReactNode;
+}) {
+  return <div className="prep-pokemon">
+    {number ? <PokemonSprite number={number} name={species || name} /> : <span className="game-ball" aria-hidden="true" />}
+    <div className="prep-pokemon-info">
+      <strong>{name}</strong>
+      <p>{species && species !== name ? `${species} · ` : ''}{level !== undefined && `Lv. ${level}`}</p>
+      {!!types?.length && <div className="campaign-types">{types.map(type => <span className="campaign-type" data-type={type.toLowerCase()} key={type}>{type}</span>)}</div>}
+      {hp !== undefined && max !== undefined && <><span>{hp}/{max} HP</span><progress aria-label={`${name} health`} max={Math.max(1, max)} value={Math.max(0, hp)} /></>}
+    </div>
+    {children}
+  </div>;
+}
+
+function SavedPokemon({ pokemon, registry, children }: { pokemon: PokemonCombatant; registry: GameDataRegistry; children?: ReactNode }) {
+  const species = registry.getSpecies(pokemon.pokemon.speciesId);
+  return <PokemonTile name={pokemon.name} species={species?.name} number={species?.number} level={pokemon.level}
+    hp={pokemon.currentHP} max={pokemon.maximumHP} types={species?.types}>{children}</PokemonTile>;
+}
+
+export default function MultiplayerLobby({ state, lobby, memberId, manager, player, roster, registry, busy, send,
+  campaignName, dmMode, error, onExport }: {
+  state: EncounterState; lobby: Lobby; memberId: string; manager: boolean; player: boolean; roster: RosterEntry[];
+  registry: GameDataRegistry; busy: boolean; send: (command: Command) => Promise<boolean>;
+  campaignName: string; dmMode?: string; error: string; onExport: () => void;
+}) {
+  const [dialog, setDialog] = useState<'team' | 'enemy' | 'map'>();
+  const [filter, setFilter] = useState('');
+  const [enemy, setEnemy] = useState('');
+  const [message, setMessage] = useState('');
+  const [localError, setLocalError] = useState('');
+  const [members, setMembers] = useState<Member[]>();
+  const [resource, setResource] = useState<Resource>('checking');
+  const opener = useRef<HTMLElement | null>(null);
+  const base = `/campaigns/${state.campaignId}`;
+
+  useEffect(() => {
+    if (!state.campaignId) return;
+    let active = true;
+    listMembers(state.campaignId).then(rows => { if (active) setMembers(rows); }).catch(() => {});
+    if (player && !roster.length) {
+      request<object | null>(`/api${base}/character`).then(result => {
+        if (active) setResource(result ? 'empty' : 'missing');
+      }).catch(() => { if (active) setResource('unavailable'); });
+    }
+    return () => { active = false; };
+  }, [base, player, roster.length, state.campaignId]);
+
+  const pokemon = state.combatants.filter((combatant): combatant is PokemonCombatant => combatant.kind === 'pokemon');
+  const trainers = state.combatants.filter(combatant => combatant.kind === 'trainer' && combatant.sideId === 'side-0')
+    .sort((left, right) => Number(lobby.owners[right.id] === memberId) - Number(lobby.owners[left.id] === memberId));
+  const trainerProfiles = Object.fromEntries(state.combatants.filter(actor => actor.kind === 'trainer')
+    .map(actor => [actor.id, members?.find(member => member.id === lobby.owners[actor.id])]));
+  const ownTeam = pokemon.filter(combatant => lobby.owners[combatant.id] === memberId);
+  const activeCount = ownTeam.filter(combatant => combatant.deployment === 'active').length;
+  const reserveCount = ownTeam.length - activeCount;
+  const enemies = pokemon.filter(combatant => combatant.sideId === 'side-1');
+  const ownerIds = registeredOwners(lobby);
+  const readyCount = ownerIds.filter(owner => lobby.ready[owner] === true).length;
+  const ready = lobby.ready[memberId] === true;
+  const canReady = player && activeCount > 0;
+  const limit = state.rules.activePokemonLimit;
+  const principal={memberId,manager,player,automated:dmMode==='automated'};
+  const eligibleMembers=members&&new Set(members.filter(member=>member.status==='active'&&member.isPlayer).map(member=>member.id));
+  const requirements=startRequirements(state,lobby,principal,eligibleMembers);
+  const blocked=manager?startBlocker(state,lobby,principal,eligibleMembers):undefined;
+  const remaining=requirements.filter(row=>row.status!=='ready').length;
+  const missingRegistration = members?.filter(member => member.status === 'active' && member.isPlayer && !ownerIds.includes(member.id));
+  const stale = members && ownerIds.some(owner => !members.some(member => member.id === owner && member.status === 'active' && member.isPlayer));
+  const choices = prototypeChoices(registry);
+  const query = filter.trim().toLowerCase();
+  const matching = choices.filter(choice => {
+    const species = registry.getSpecies(choice.id);
+    return !query || [choice.name, String(species?.number ?? ''), ...(species?.types ?? [])].some(value => value.toLowerCase().includes(query));
+  });
+  const selectedEnemy = matching.find(choice => choice.id === enemy);
+
+  function open(next: typeof dialog) {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setDialog(next);
+    setMessage('');
+    setLocalError('');
+  }
+  function close() {
+    if (busy) return;
+    setDialog(undefined);
+    requestAnimationFrame(() => {
+      if (opener.current?.isConnected) opener.current.focus();
+      else document.getElementById('prep-team-action')?.focus();
+    });
+  }
+
+  async function operate(command: Command, success: string, dismiss?: boolean) {
+    if (busy) return false;
+    setLocalError('');
+    setMessage('');
+    if (!await send(command)) return false;
+    setMessage(success);
+    if (dismiss) close();
+    return true;
+  }
+
+  function choose(row: RosterEntry, next: Deployment) {
+    const existing = pokemon.find(combatant => combatant.id === row.id);
+    if (existing && lobby.owners[existing.id] !== memberId) { setLocalError('This Pokémon belongs to another trainer.'); return; }
+    if (next === 'active' && existing?.deployment !== 'active' && activeCount >= limit) {
+      setLocalError('Active limit reached. Move an active Pokémon to Reserve or None first.');
+      return;
+    }
+    if (!existing && next !== 'none') {
+      try { rosterCombatant(row, registry, 'side-0', 0); }
+      catch (failure) { setLocalError(failure instanceof Error ? failure.message : 'This Pokémon is unavailable.'); return; }
+    }
+    const command = deploymentCommand(row.id, existing, next);
+    if (command) void operate(command, 'Team saved. Ready up again after your changes.');
+  }
+
+  const notice = localError || error;
+  const rosterHint = { checking: 'Checking your campaign trainer…', missing: 'Choose or import a campaign trainer first.',
+    empty: 'Your campaign trainer has no Pokémon. Review the campaign roster and import policy.', unavailable: 'Your campaign roster could not be loaded.' }[resource];
+  const trainerControls = <GameButton id="prep-team-action" aria-haspopup="dialog" variant={activeCount ? 'secondary' : 'primary'}
+    onClick={() => open('team')}>{ownTeam.length ? 'Edit Team' : 'Select Pokémon'}</GameButton>;
+  const feedback = <div className="prep-feedback">
+    {busy ? <p role="status">Saving…</p> : notice ? <p role="alert">{notice}</p> : message ? <p role="status">{message}</p> : null}
+  </div>;
+  return <section className="game-layout prep-shell" aria-label="Multiplayer battle preparation">
+    <header className="prep-hero"><div>
+      <p className="campaign-kicker">{campaignName} · {kinds[state.kind]}</p>
+      <h1>Prepare for battle</h1>
+      <p>Multiplayer · {dmMode === 'automated' ? 'Automated DM' : dmMode === 'assisted' ? 'Assisted DM' : 'Human DM'} · {state.rules.initiative === 'individual' ? 'Individual initiative' : 'Shared initiative'} · {state.rules.battlefield === 'grid' ? 'Grid battlefield' : 'Shared arena'}</p>
+      <div className="prep-controls"><GameBadge>Preparing</GameBadge><GameLink href={base} variant="secondary">Campaign Headquarters</GameLink></div>
+      <details><summary>Encounter reference</summary><p>{state.id}</p></details>
+    </div></header>
+    <div className="prep-columns">
+      <div className="prep-main">
+        <section className="campaign-panel"><header className="prep-heading"><h2><FaUsers aria-hidden="true" /> Your party</h2><GameBadge tone={readyCount && readyCount === ownerIds.length ? 'green' : 'neutral'}>{readyCount}/{ownerIds.length} ready</GameBadge></header>
+          <div className="prep-party">
+            {player && !ownTeam.length && <article className="prep-trainer"><h3>Your Trainer</h3>
+              <p>{roster.length ? 'Select an active companion to join the battle.' : rosterHint}</p>{trainerControls}</article>}
+            {trainers.map(trainer => {
+              const owner = lobby.owners[trainer.id];
+              const profile = members?.find(member => member.id === owner);
+              const mine = owner === memberId;
+              const team = pokemon.filter(combatant => combatant.trainerId === trainer.id);
+              const active = team.filter(combatant => combatant.deployment === 'active');
+              const reserves = team.filter(combatant => combatant.deployment === 'recalled');
+              return <article key={trainer.id} className="prep-trainer">
+                <header className="prep-heading"><TrainerAvatar image={profile?.image} name={trainer.name} />
+                  <div><h3>{trainer.name}</h3><p>{mine ? 'Your Trainer' : profile?.name || 'Party trainer'}</p></div>
+                  <GameBadge tone={lobby.ready[owner] ? 'green' : 'amber'}>{lobby.ready[owner] ? 'Ready' : active.length ? 'Not Ready' : 'Choose an active Pokémon'}</GameBadge>
+                </header>
+                <h4>Active · {active.length}/{limit}</h4>
+                {active.map(combatant => <SavedPokemon key={combatant.id} pokemon={combatant} registry={registry} />)}
+                {active.length < limit && <p className="prep-empty">{limit - active.length} active {limit - active.length === 1 ? 'slot' : 'slots'} open</p>}
+                <h4>Reserve · {reserves.length}</h4>
+                {reserves.map(combatant => <SavedPokemon key={combatant.id} pokemon={combatant} registry={registry} />)}
+                {!reserves.length && <p className="prep-empty">No reserves selected</p>}
+                {mine && player && trainerControls}
+              </article>;
+            })}
+          </div>
+          {!ownerIds.length && <p className="prep-empty">No trainers have registered a team yet.</p>}
+          {!!missingRegistration?.length && <p className="prep-muted">Team not selected: {missingRegistration.map(member => member.trainerName || member.name || 'Trainer').join(', ')}</p>}
+          {stale && <p role="status">A registered trainer may no longer be eligible. The server checks membership at launch.</p>}
+        </section>
+        <section className="campaign-panel"><header className="prep-heading"><h2><FaCrosshairs aria-hidden="true" /> Opposing team</h2>
+          <GameBadge>{enemies.length} {enemies.length === 1 ? 'opponent' : 'opponents'}</GameBadge>
+          {manager && <GameButton variant="secondary" aria-haspopup="dialog" onClick={() => open('enemy')}><FaPlus aria-hidden="true" />Add enemy</GameButton>}</header>
+          {!enemies.length && <p className="prep-empty">No opponents yet.</p>}
+          {enemies.map(combatant => <SavedPokemon key={combatant.id} pokemon={combatant} registry={registry}>
+            {manager && <GameButton variant="secondary" disabled={busy} aria-label={`Remove ${combatant.name}`}
+              onClick={() => void operate({ action: 'remove-setup', actorId: combatant.id }, 'Opponent removed.')}>Remove</GameButton>}
+          </SavedPokemon>)}
+        </section>
+      </div>
+      <aside className="prep-aside">
+        <section className="campaign-panel"><h2><FaMap aria-hidden="true" /> Battlefield</h2>
+          <PreparationMap state={state} registry={registry} trainerProfiles={trainerProfiles} />
+          {manager && state.rules.battlefield === 'grid' && <GameButton variant="secondary" aria-haspopup="dialog" onClick={() => open('map')}>Configure Battlefield</GameButton>}
+        </section>
+        <section className="campaign-panel"><h2>Before you begin</h2>
+          <ul className="prep-requirements" aria-label="Start requirements">{requirements.map(row=>{
+            const Icon=row.status==='ready'?FaCheck:row.status==='waiting'?FaClock:FaExclamationTriangle;
+            const shortcut=(row.id==='team'||row.id==='readiness'&&!canReady)&&player&&row.status==='blocked'?'team':row.id==='opponent'&&manager?'enemy':row.id==='placement'&&manager&&state.rules.battlefield==='grid'?'map':undefined;
+            return <li key={row.id} data-status={row.status}><Icon aria-hidden="true"/><span><strong>{row.status==='ready'?'Ready':row.status==='waiting'?'Waiting':'Action needed'}</strong> · {row.text}</span>
+              {row.status!=='ready'&&shortcut&&<GameButton variant="secondary" disabled={busy} onClick={()=>open(shortcut)}>{shortcut==='team'?'Choose team':shortcut==='enemy'?'Choose opponents':'Edit map'}</GameButton>}</li>;
+          })}</ul>
+          <p>Team changes reset that trainer’s readiness. The GM starts the encounter.</p>
+        </section>
+      </aside>
+    </div>
+    <footer className="prep-launch"><div><strong>{remaining?remaining+' start requirement'+(remaining===1?'':'s')+' remaining':'All start requirements met'}</strong><span className="prep-ready-count"> · {readyCount} of {ownerIds.length} trainers ready</span>
+      <p aria-live="polite">{manager && blocked ? blocked : player && !canReady ? 'Select an active Pokémon before readying up.'
+        : ready ? readyCount < ownerIds.length ? 'Waiting for the party.' : 'Waiting for the GM to start.'
+        : canReady ? 'Your team has an active Pokémon.' : 'Ready to launch.'}</p>
+      {!dialog && feedback}
+    </div><div className="prep-controls">
+      {player && !canReady && <GameButton variant="secondary" onClick={() => open('team')}>Select Pokémon</GameButton>}
+      {canReady && <GameButton variant={manager ? 'secondary' : 'primary'} disabled={busy} onClick={() => void operate({ action: 'ready', ready: !ready }, ready ? 'Readiness cancelled.' : 'You’re ready.')}><FaCheck aria-hidden="true" />{ready ? 'Cancel Ready' : 'Ready Up'}</GameButton>}
+      {manager && <GameButton disabled={busy || !!blocked} onClick={() => void operate({ action: 'start' }, 'Battle started.')}>Start Encounter</GameButton>}
+    </div></footer>
+
+    {dialog && <CampaignDialog title={{ team: 'Choose your battle team', enemy: 'Choose an opponent', map: 'Battlefield configuration' }[dialog]} onClose={close} className={dialog === 'map' ? 'prep-map-dialog' : undefined}
+      status={dialog === 'map' && <span className="prep-map-status" role="status">{busy ? 'Saving...' : notice ? 'Failed' : message ? 'Saved' : 'Autosave'}</span>}>
+      {dialog !== 'map' && feedback}
+      {dialog === 'team' && <>
+        <p>{trainers.find(trainer => lobby.owners[trainer.id] === memberId)?.name ?? roster[0]?.trainerName ?? 'Campaign roster'} · Active {activeCount}/{limit} · Reserve {reserveCount}</p>
+        <p>Choices save immediately. Done closes the picker. Team changes reset readiness.</p>
+        {!roster.length ? <div className="prep-empty"><p>{rosterHint}</p>
+          <div className="prep-controls"><GameLink href={`${base}/trainer`}>My Trainer</GameLink><GameLink href={`${base}/pokemon`} variant="secondary">My Pokémon</GameLink></div>
+        </div> : <div className="prep-picker">
+          {roster.map(row => {
+            const existing = pokemon.find(combatant => combatant.id === row.id);
+            const species = registry.getSpecies(row.name);
+            const value = existing?.deployment ?? 'none';
+            return <article key={row.id} data-selected={value !== 'none'}>
+              <PokemonTile name={row.data.given_name || row.name} species={row.name} number={row.number}
+                level={existing?.level ?? row.data.current_level ?? row.data.level} types={species?.types}
+                hp={existing?.currentHP ?? row.data.current_hit_points ?? row.data.hit_points} max={existing?.maximumHP ?? row.data.hit_points} />
+              <p>Deployment: {labels[value]}</p>
+              <div className="prep-deployment">{(['active', 'recalled', 'none'] as const).map(next => <GameButton key={next}
+                variant={value === next ? 'primary' : 'secondary'} aria-pressed={value === next} disabled={busy || value === next}
+                onClick={() => choose(row, next)}>{labels[next]}</GameButton>)}</div>
+            </article>;
+          })}
+        </div>}
+        <GameButton disabled={busy} onClick={close}>Done</GameButton>
+      </>}
+      {dialog === 'enemy' && manager && <>
+        <label>Search bestiary<input className="game-field" placeholder="Species, type or Pokédex number" value={filter} onChange={event => setFilter(event.target.value)} /></label>
+        <div className="prep-picker">{matching.map(choice => {
+          const species = registry.getSpecies(choice.id);
+          return <button key={choice.id} type="button" className="prep-species" aria-pressed={enemy === choice.id} onClick={() => setEnemy(choice.id)}>
+            <PokemonTile name={choice.name} number={species?.number} level={choice.level} types={species?.types} />
+            {species && <span>Pokédex #{species.number}</span>}
+          </button>;
+        })}</div>
+        {!matching.length && <p>No eligible species match that search.</p>}
+        <GameButton disabled={!selectedEnemy || busy} onClick={() => {
+          if (selectedEnemy) void operate({ action: 'register', side: 1, selection: { kind: 'species', speciesId: selectedEnemy.id } }, 'Opponent added.', true);
+        }}>Add selected opponent</GameButton>
+      </>}
+      {dialog === 'map' && manager && <PreparationMap state={state} registry={registry} trainerProfiles={trainerProfiles} edit busy={busy} onDone={close} onExport={onExport} feedback={feedback} send={command => operate(command, 'Battlefield saved.')} />}
+    </CampaignDialog>}
+  </section>;
 }

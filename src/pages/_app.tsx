@@ -1,7 +1,15 @@
-import SiteHeader from "@/components/layout/SiteHeader";
+import "@/styles/battle-archive.css";
+﻿import SiteHeader from "@/components/layout/SiteHeader";
+import GameLayout from "@/components/game/GameLayout";
+import { GameLoadingState } from "@/components/game/GameUI";
 import { gameActionAtom, gameErrorAtom, gameBusyAtom } from "@/atoms/atoms";
 
 import "@/styles/globals.css";
+import "@/styles/game.css";
+import "@/styles/campaign-hq.css";
+import "@/styles/collection.css";
+import "@/styles/battle-preparation.css";
+import "@/styles/combat-immersive.css";
 import { Provider, useSetAtom, useAtomValue } from "jotai";
 import type { AppProps } from "next/app";
 import { useEffect } from "react";
@@ -22,13 +30,14 @@ function CharacterStorage({ userId }: { userId?: string }) {
 function AppContent({ Component, pageProps, router }: AppProps) {
   const { data: session, status } = useSession();
   const userId = status === "authenticated" ? session?.user?.id : undefined;
+  const gameMenu = ["/campaigns", "/campaigns/create", "/campaigns/join", "/campaigns/[id]", "/campaigns/[id]/pokemon", "/campaigns/[id]/trainer", "/campaigns/[id]/history", "/campaigns/[id]/encounters", "/campaigns/[id]/encounters/[encounterId]/results", "/app", "/dm/[name]"].includes(router.pathname);
   const inApp = router.pathname === "/app" || router.pathname.startsWith("/dm/") || router.pathname === "/campaigns" || router.pathname.startsWith("/campaigns/");
   return (
     <Provider key={userId || "signed-out"}>
       <CharacterStorage userId={userId} />
       <div className="h-full w-full">
         <Head><title>PokemonDND Generator | pokemon.victorsingh.ca</title></Head>
-        {inApp ? (
+        {gameMenu ? (<GameLayout>{router.pathname === "/campaigns/join" || userId ? <Component {...pageProps} /> : status === "loading" ? <div className="game-container"><GameLoadingState>Checking session…</GameLoadingState></div> : <div className="game-container"><button className="game-button game-button--primary" onClick={() => void signIn("discord", { callbackUrl: router.asPath })}>Sign in with Discord</button></div>}</GameLayout>) : inApp ? (
           <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
             <SiteHeader inApp />
             <main className="flex-1 min-w-0 flex flex-col">

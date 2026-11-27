@@ -1,0 +1,55 @@
+﻿.collection-page { display: grid; gap: 1rem; max-width: 84rem; }
+.collection-page > .game-button { justify-self: start; }
+.sheet-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.pokemon-collection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 1rem; align-items: start; }
+.sheet-roster h2 { justify-content: space-between; flex-wrap: wrap; }
+.sheet-roster ul { display: grid; gap: .5rem; margin-top: .7rem; max-height: min(65vh, 48rem); overflow: auto; padding: .35rem; }
+.sheet-roster-card { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); align-items: center; gap: .5rem; width: 100%; min-height: 68px; padding: .5rem; border: 2px solid #607b92; border-radius: .65rem; background: #17283d; text-align: left; }
+.sheet-roster-card:hover { background: #293e56; }
+.sheet-roster-card[aria-pressed=true] { border-color: #ffd682; box-shadow: inset 0 0 0 1px #ad874b; }
+.sheet-roster-card[aria-pressed=true] > span > strong::after { content: ' ✓'; color: #ffd682; }
+.sheet-roster-card .game-sprite { width: 3.5rem; height: 3.5rem; }
+.sheet-roster-card strong, .sheet-roster-card small { display: block; overflow-wrap: anywhere; }
+.sheet-roster-card small { color: #cbd9e4; }
+.sheet-health { display: grid; gap: .18rem; width: 100%; max-width: 26rem; margin-top: .3rem; color: #e4edf2; font-size: .8rem; }
+.sheet-health > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem; }
+.sheet-health progress { width: 100%; height: .7rem; accent-color: #8ad579; }
+.sheet-showcase { display: grid; grid-template-columns: minmax(8rem, .85fr) minmax(0, 1.15fr); gap: 1rem; align-items: center; }
+.sheet-showcase h2 { font-size: clamp(1.6rem, 4vw, 2.75rem); line-height: 1.05; margin: .25rem 0; }
+.sheet-showcase .campaign-types { margin-block: .55rem; }
+.sheet-sprite-stage { display: grid; place-items: center; border: 1px solid #718ca4; border-radius: .8rem; background: radial-gradient(ellipse at 50% 70%, #476a82, #172b42 72%); }
+.sheet-sprite-stage .game-sprite { width: min(100%, 12rem); height: clamp(7rem, 20vw, 13rem); }
+.sheet-actions { display: grid; justify-items: start; gap: .4rem; margin-top: .75rem; }
+.sheet-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin: 1.1rem 0 .85rem; }
+.sheet-tabs button { display: flex; gap: .4rem; justify-content: center; align-items: center; min-height: 44px; padding: .3rem; border: 1px solid #607b92; border-radius: .55rem; font-weight: 750; background: #13263b; }
+.sheet-tabs button[aria-selected=true] { color: #281a0d; border-color: #ffe3a1; background: linear-gradient(#ffe4a2, #f2b653); }
+.sheet-tabs button:hover:not([aria-selected=true]) { background: #304962; }
+.sheet-facts, .sheet-attributes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .55rem; margin-top: .6rem; }
+.sheet-facts > div, .sheet-attributes > div { padding: .55rem .65rem; border-left: 2px solid #7793ab; background: #14263a; }
+.sheet-facts dt, .sheet-attributes span { color: #cfdae5; font-size: .82rem; }
+.sheet-facts dd { margin-top: .12rem; }
+.sheet-attributes > div { display: grid; gap: .15rem; }
+.sheet-attributes strong { color: #ffe3a2; font-size: 1.4rem; }
+.sheet-entry { margin-top: .55rem; padding: .2rem .7rem .35rem; border: 1px solid #5a788f; border-radius: .65rem; background: #15283d; }
+.sheet-entry p { white-space: pre-line; margin-block: .45rem; }
+.sheet-entry .sheet-note { color: #ffdaa0; font-size: .82rem; }
+.sheet-trainer-profile, .trainer-menu-card { display: grid; align-content: start; gap: .7rem; }
+.trainer-menu-card > div:first-child { display: flex; align-items: center; gap: .65rem; }
+.trainer-menu-card .game-avatar { width: 3rem; height: 3rem; }
+.trainer-search { display: grid; max-width: 25rem; gap: .35rem; }
+@media (max-width: 800px) {
+  .pokemon-collection { grid-template-columns: minmax(0, 1fr); }
+  .sheet-roster ul { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 16rem; }
+}
+@media (max-width: 460px) {
+  .sheet-roster-card { grid-template-columns: 2rem minmax(0, 1fr); gap: .35rem; padding: .32rem; }
+  .sheet-roster-card .game-sprite { width: 2rem; height: 2.45rem; }
+  .sheet-roster-card strong { font-size: .86rem; }
+  .sheet-showcase { grid-template-columns: minmax(5.5rem, .75fr) minmax(0, 1.25fr); gap: .6rem; }
+  .sheet-tabs button { font-size: .75rem; }
+  .sheet-tabs svg { display: none; }
+}
+
+.trainer-companions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .55rem; }
+.trainer-companions .game-button { width: 100%; height: 100%; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+.trainer-companions .game-sprite { width: 3.5rem; height: 3.5rem; }

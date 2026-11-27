@@ -1,0 +1,250 @@
+
+/* Layout B. Context controls float over the field without reserving a column. */
+.battle-hud.immersive-combat {
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column;
+  max-width: none !important; gap: .4rem; padding: .5rem .7rem max(.5rem, env(safe-area-inset-bottom)) !important;
+  overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #263e40, #0a1423 75%); color: #eaf0f7;
+}
+.immersive-combat > *, .immersive-combat .hud-field > * { margin-top: 0 !important; }
+.immersive-combat .hud-header { display: flex; align-items: center; min-height: 40px; flex-wrap: nowrap; flex: none; gap: .5rem; padding-right: 9rem; }
+.immersive-combat .hud-header h1 { margin: 0; min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.immersive-combat .hud-header button { margin-left: auto; }
+.immersive-combat .hud-intro, .immersive-combat .hud-env-summary { display: none; }
+.immersive-combat .combat-lifecycle { position: absolute; right: .8rem; top: .85rem; z-index: 10; }
+.immersive-combat .combat-lifecycle > section { position: absolute; right: 0; top: 100%; width: min(25rem, 88vw); box-shadow: 0 1rem 2rem #0009; }
+.immersive-combat .combat-overlays { flex: none; }
+.immersive-combat .combat-error { flex: none; font-size: .84rem; max-height: 3rem; overflow: auto; }
+.battle-hud.immersive-combat .hud-field {
+  position: relative; display: grid; flex: 1; min-width: 0; min-height: 0;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .4rem; padding: 0; border: 0;
+}
+.battle-hud.immersive-combat .battle-layout { display: contents; }
+.battle-hud.immersive-combat .hud-timeline { position: relative; display: flex; align-items: center; overflow-x: auto; grid-area: 1 / 1; padding: .3rem; gap: .35rem; }
+.battle-hud.immersive-combat .hud-timeline .hud-slot { flex: none; padding: 0; border-radius: .45rem; }
+.immersive-combat .hud-slot-member, .immersive-combat .combat-actor { display: flex; align-items: center; min-width: 0; text-align: left; gap: .35rem; color: inherit; background: transparent; border: 0; }
+.immersive-combat .hud-slot-member { width: 8.5rem; padding: .15rem .3rem; }
+.immersive-combat :is(.hud-slot-member,.combat-actor,.combat-reserves button)>span:last-child { display: grid; min-width: 0; flex: 1; }
+.immersive-combat :is(.hud-slot-member,.combat-actor,.combat-reserves button) strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.immersive-combat .hud-timeline small { font-size: .67rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.immersive-combat [data-defeated=true], .immersive-combat [data-fainted=true] { opacity: .65; filter: grayscale(.8); }
+.immersive-combat [aria-pressed=true].hud-slot-member { outline: 1px solid #c9e8ff; outline-offset: -2px; }
+.immersive-combat :is(.hud-slot-member,.combat-actor,.combat-reserves,.combat-drag-preview) :is(.game-sprite,.game-avatar) { width: 2rem; height: 2rem; flex: none; }
+.immersive-combat .hud-slot-member .game-sprite img, .immersive-combat .combat-token .game-sprite img { width: 100%; height: 100%; }
+.immersive-combat progress { width: 100%; height: .28rem; accent-color: #9bd791; }
+.battle-hud.immersive-combat .hud-rosters { grid-area: 2 / 1; position: absolute; z-index: 5; right: .5rem; top: .25rem; padding: .2rem; }
+.battle-hud.immersive-combat .hud-rosters[open] .battle-teams { position: absolute; width: min(38rem, 89vw); overflow: auto; top: 100%; bottom: auto; left: auto; right: 0; max-height: 55vh; }
+.battle-hud.immersive-combat .hud-center { grid-area: 2 / 1; overflow: hidden; min-height: 0; padding: .32rem; position: relative; background: #132b2db8; }
+.battle-hud.immersive-combat .hud-map { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 0; position: relative; }
+.battle-hud.immersive-combat .hud-grid { display: block; flex: 1; overflow: auto; min-height: 0; max-height: none; contain: size; scrollbar-gutter: auto; }
+.battle-hud.immersive-combat .hud-grid > .hud-tiles { display: grid; width: max-content; min-width: 0; margin: 0 auto; padding: 0; gap: 0; border: 0; border-radius: .35rem; outline: 1px solid #648575; outline-offset: -1px; }
+.battle-hud.immersive-combat .hud-tiles button { width: 100%; height: auto; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; overflow: hidden; }
+.battle-hud.immersive-combat .hud-tiles button[data-tile=normal] { background-color: #304d3a; }
+.immersive-combat .hud-tiles button[data-tile=normal]:nth-child(2n) { background-color: #354e3d; }
+.battle-hud.immersive-combat .hud-tiles button[data-reachable=true][data-token=false] { border-color: #7bbef1; box-shadow: inset 0 0 0 1px #7bbef1; }
+.battle-hud.immersive-combat .hud-tiles button[data-drop=valid] { outline: 3px solid #fff0a4; outline-offset: -3px; }
+.battle-hud.immersive-combat .hud-tiles button[data-drop=invalid] { outline: 3px dashed #ffb7a5; outline-offset: -3px; }
+.immersive-combat .hud-tiles button[data-drag-source=true] { cursor: grab; touch-action: none; }
+.immersive-combat .hud-tiles button[data-inspected=true] { outline: 2px solid #bde8ff; outline-offset: -2px; }
+.immersive-combat .hud-tiles button[data-owned=true]::after { content: '•'; position: absolute; color: #bdf0ff; right: 2px; top: 0; }
+.immersive-combat .combat-token { position: absolute; inset: 1px; display: grid; align-content: end; overflow: hidden; pointer-events: none; }
+.immersive-combat .combat-token :is(.game-sprite,.game-avatar) { width: 100%; height: 100%; max-height: calc(100% - 3px); position: absolute; inset: 0; font-size: .62rem; }
+.immersive-combat .combat-token progress, .immersive-combat .combat-token small { position: relative; z-index: 1; }
+.immersive-combat .combat-token small { font-size: .52rem; overflow: hidden; background: #0b1523c9; }
+.immersive-combat .combat-drag-preview { position: fixed; z-index: 12; transform: translate(10px, 10px); pointer-events: none; display: flex; align-items: center; color: #ffe3a2; background: #18283c; padding: .22rem; border-radius: .35rem; }
+.battle-hud.immersive-combat .hud-zoom { position: absolute; top: .25rem; bottom: auto; left: .25rem; right: auto; z-index: 2; display: flex; gap: .17rem; }
+.battle-hud.immersive-combat .hud-map-options { position: relative; align-self: center; z-index: 3; max-width: min(84%, 32rem); }
+.battle-hud.immersive-combat .hud-map-options[open] > div { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); background: #142337; width: min(75vw, 28rem); padding: .6rem; border: 1px solid #557086; border-radius: .5rem; }
+.battle-hud.immersive-combat .hud-interaction-info { order: 2; min-height: 1.35rem; padding: .1rem .5rem; text-align: center; }
+.battle-hud.immersive-combat .hud-movement,
+.battle-hud.immersive-combat .hud-movement-mode { position: absolute; z-index: 3; left: .35rem; margin: 0 !important; background: #182638ef; max-width: min(78%, 17rem); }
+.battle-hud.immersive-combat .hud-movement { top: 2.4rem; font-size: .78rem; padding: .3rem .5rem; }
+.battle-hud.immersive-combat .hud-movement-mode { top: 8.2rem; padding: .3rem; }
+.immersive-combat [hidden] { display: none !important; }
+.battle-hud.immersive-combat .hud-actions {
+  grid-area: 3 / 1; position: relative; display: flex; flex-flow: row wrap; align-items: center;
+  gap: .32rem .65rem; padding: .35rem .5rem; background: #15273a; border: 1px solid #50647b; border-radius: .65rem;
+}
+.battle-hud.immersive-combat .hud-actions > div:last-of-type { display: contents; padding: 0; border: 0; background: none; }
+.battle-hud.immersive-combat .hud-actions > .hud-resources { display: flex; flex: 1; min-width: 0; flex-flow: row wrap; gap: .23rem; padding: 0; align-items: center; border: 0; background: none; }
+.immersive-combat .combat-actor { width: min(10rem, 40vw); }
+.battle-hud.immersive-combat .hud-turn-label { text-transform: none; font-size: .78rem; }
+.immersive-combat .hud-resources > div span { font-size: .68rem; padding: .08rem .24rem; }
+.immersive-combat .combat-advanced-actions { position: relative; font-size: .76rem; }
+.immersive-combat .combat-advanced-actions > div { position: absolute; z-index: 6; width: min(20rem, 86vw); bottom: 100%; right: 0; background: #15273a; padding: .5rem; border: 1px solid #50647b; }
+.immersive-combat .combat-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .26rem; }
+.immersive-combat :is(.combat-buttons,.hud-zoom,.combat-targeting,.combat-panel,.combat-gm-operations) button { border: 1px solid #59718a; border-radius: .4rem; padding: .28rem .54rem; background: #233a51; }
+.immersive-combat .combat-buttons .hud-end-turn { min-height: 44px; color: #192233; font-weight: 800; background: linear-gradient(#ffe4a6,#d9a356); }
+.immersive-combat :is(button,summary,select,a):focus-visible { outline: 2px solid #ffe5a3; outline-offset: -1px; }
+.immersive-combat button:disabled { opacity: .56; cursor: not-allowed; }
+.immersive-combat .combat-panel, .immersive-combat .combat-targeting, .immersive-combat .combat-outcome {
+  position: absolute; bottom: calc(100% + .35rem); z-index: 6; max-height: min(52dvh, 30rem); overflow: auto;
+  background: #132438f7; border: 1px solid #a78d5e; border-radius: .62rem; padding: .5rem;
+}
+.immersive-combat .combat-panel { width: min(43rem, 99%); left: 50%; transform: translateX(-50%); }
+.immersive-combat .combat-panel > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .35rem; }
+.immersive-combat .combat-inspection { width: min(24rem, 99%); }
+.immersive-combat .combat-inspection-summary { display: flex; align-items: flex-start; gap: .45rem; }
+.immersive-combat .combat-inspection-summary :is(.game-sprite,.game-avatar) { width: 4.5rem; height: 4.5rem; flex: none; }
+.immersive-combat .combat-reserves { display: grid; gap: .35rem; grid-template-columns: repeat(auto-fit,minmax(min(100%, 10rem),1fr)); }
+.immersive-combat .combat-reserves button { display: flex; align-items: center; text-align: left; gap: .35rem; }
+.battle-hud.immersive-combat .hud-action-content { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 10rem),1fr)); height: auto; max-height: none; }
+.immersive-combat .combat-targeting { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: 99%; }
+.immersive-combat .combat-outcome { z-index: 3; left: .1rem; max-width: min(16rem, 46%); max-height: 6rem; font-size: .73rem; pointer-events: none; }
+.immersive-combat .combat-outcome span { display: block; }
+.battle-hud.immersive-combat .hud-history { position: absolute; bottom: 5.6rem; left: .25rem; z-index: 8; width: min(25rem, 94vw); max-height: 43dvh; grid-area: auto; }
+.battle-hud.immersive-combat .hud-dm { position: fixed; z-index: 38; inset: 3.3rem .6rem 5.3rem auto; width: min(32rem,calc(100vw - 1.2rem)); overflow: auto; background: #15273a; }
+.immersive-combat .combat-gm-operations { display: flex; gap: .3rem; flex-wrap: wrap; padding: .4rem 0; }
+.battle-hud.immersive-combat .hud-reset { position: absolute; right: .4rem; top: 4.2rem; z-index: 4; font-size: .68rem; }
+@media (max-width: 850px) {
+  .immersive-combat .hud-header { padding-right: 7.2rem; }
+  .immersive-combat .hud-header h1 { font-size: .86rem; }
+  .immersive-combat .combat-lifecycle { font-size: .74rem; }
+  .immersive-combat .hud-header button { display: none; }
+  .battle-hud.immersive-combat .hud-actions { gap: .25rem; }
+  .immersive-combat .combat-buttons { flex: 1 0 100%; }
+  .immersive-combat .combat-buttons button { min-height: 44px; }
+  .immersive-combat .combat-buttons .hud-end-turn { margin-left: auto; }
+  .battle-hud.immersive-combat .hud-map-options { margin-top: 2.15rem !important; }
+  .battle-hud.immersive-combat .hud-rosters { top: 1.95rem; font-size: .72rem; }
+  .battle-hud.immersive-combat .hud-reset { top: 4.45rem; }
+  .immersive-combat .hud-resources > div { gap: .17rem; }
+  .battle-hud.immersive-combat .hud-history { bottom: 8rem; }
+}
+
+.immersive-combat .combat-dice-overlay {
+  position: fixed; inset: 0; display: grid; place-items: center; padding: .65rem;
+  z-index: 50; background: #081120ab;
+}
+.immersive-combat .combat-dice-overlay > div {
+  width: min(27rem, 100%); max-height: min(82dvh, 36rem); overflow: auto;
+  background: #14263a; border: 1px solid #d1aa66; border-radius: .65rem; padding: .75rem;
+  box-shadow: 0 12px 35px #0008;
+}
+.immersive-combat .combat-dice-overlay svg { width: 4.2rem; height: 4.2rem; }
+
+.immersive-combat .combat-coordinate { position: absolute; top: 0; left: 1px; font-size: .5rem; color: #d4e0e8; }
+.immersive-combat .combat-stat-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: .25rem; margin: .4rem 0; }
+.immersive-combat .combat-stat-summary > div { border: 1px solid #50647b; border-radius: .3rem; padding: .2rem; }
+.immersive-combat .combat-stat-summary dd { margin: 0; color: #ffdda1; }
+
+/* UX.6.1: tile fill, range, artwork and labels each have their own layer. */
+.battle-hud.immersive-combat .hud-tiles button {
+  position: relative; isolation: isolate; border: 1px solid #bdcbbb30; box-shadow: none;
+}
+.battle-hud.immersive-combat .hud-tiles button[data-tile=normal][data-token] { background: #385c45; }
+.battle-hud.immersive-combat .hud-tiles button[data-tile=normal][data-token]:nth-child(even) { background: #3c614a; }
+.battle-hud.immersive-combat .hud-tiles button[data-tile=wall] { background: #657280; }
+.battle-hud.immersive-combat .hud-tiles button[data-tile=blocked] { background: #1b2534; }
+.battle-hud.immersive-combat .hud-tiles button[data-tile=difficult] { background: #8b632e; }
+.battle-hud.immersive-combat .hud-tiles button[data-tile=water] { background: #315c82; }
+.battle-hud.immersive-combat .hud-tiles button[data-tile=hazard] { background: #803936; }
+.battle-hud.immersive-combat .hud-tiles button[data-reachable=true]::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: #52a8ff26; box-shadow: inset 0 0 0 1px #81c4fa68;
+}
+.battle-hud.immersive-combat .hud-tiles button[data-preview=true]::before { box-shadow: inset 0 0 0 2px #92e8ff; }
+.battle-hud.immersive-combat .hud-tiles button[data-range=true] { border-color: #e3b961; }
+.battle-hud.immersive-combat .hud-tiles button[data-area=true] { border-color: #d197fa; }
+.battle-hud.immersive-combat .hud-tiles button[data-target=true] { outline: 2px solid #f6ad8e; outline-offset: -3px; }
+.battle-hud.immersive-combat .hud-tiles button[data-side=side-0] { border-color: #9ed5ff; }
+.battle-hud.immersive-combat .hud-tiles button[data-side=side-1] { border-color: #ffad92; }
+.battle-hud.immersive-combat .hud-tiles button[data-active=true] { border: 2px solid #f7d47e; }
+.battle-hud.immersive-combat .hud-tiles button[data-drop=valid] { outline: 2px solid #fff0a4; outline-offset: -2px; }
+.battle-hud.immersive-combat .hud-tiles button[data-drop=invalid] { outline: 2px dashed #ffb7a5; outline-offset: -2px; }
+.battle-hud.immersive-combat .hud-tiles button[data-invalid-target=true]:not([data-active=true]) { filter: none; }
+.immersive-combat .combat-token { inset: 0; z-index: 1; }
+.battle-hud.immersive-combat .combat-token :is(.game-sprite,.game-avatar) {
+  width: 82%; height: 82%; inset: 0 auto auto 9%; max-height: none;
+}
+.battle-hud.immersive-combat .combat-token img { padding: 0; object-fit: contain; }
+.immersive-combat .combat-token progress { height: 3px; width: 82%; justify-self: center; }
+.immersive-combat .combat-coordinate { z-index: 2; pointer-events: none; }
+.immersive-combat .combat-map-toolbar {
+  display: flex; flex: none; align-items: center; gap: .28rem; min-height: 36px; padding-right: 4.5rem;
+}
+.battle-hud.immersive-combat .hud-zoom {
+  position: static; display: flex; flex: none; gap: .16rem; background: transparent; padding: 0;
+}
+.battle-hud.immersive-combat .hud-zoom button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .16rem;
+  width: auto; height: 32px; min-width: 30px; padding: 0 .35rem; white-space: nowrap; line-height: 1;
+}
+.battle-hud.immersive-combat .hud-map-options { position: relative; margin: 0 !important; align-self: auto; white-space: nowrap; }
+.battle-hud.immersive-combat .hud-map-options[open] > div { left: 0; transform: none; white-space: normal; }
+.battle-hud.immersive-combat .hud-rosters { top: .29rem; right: .35rem; margin: 0 !important; }
+.immersive-combat .combat-back, .immersive-combat .combat-lifecycle > summary { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; cursor: pointer; }
+.immersive-combat .combat-lifecycle > summary::marker { content: ""; }
+.immersive-combat .combat-economy { display: inline-flex; flex: none; align-items: center; gap: .16rem; }
+.immersive-combat .combat-economy > [role=img] {
+  display: inline-flex; align-items: center; gap: .12rem; background: #27364c; border: 1px dashed #92a0b6;
+  color: #e1eafb; border-radius: .25rem; font: 700 .65rem/1.25 system-ui; padding: .1rem .2rem;
+}
+.immersive-combat .combat-economy > [data-ready=true] { border-style: solid; border-color: #8dd2aa; background: #204134; color: #c8f5d8; }
+.immersive-combat .combat-economy .combat-movement-budget { color: #d6ebff; white-space: nowrap; }
+.immersive-combat .combat-utility-links { display: flex; align-items: center; gap: .3rem; margin-bottom: .35rem; }
+.immersive-combat .combat-buttons button { display: inline-flex; align-items: center; justify-content: center; gap: .24rem; white-space: nowrap; }
+.immersive-combat .combat-buttons svg { width: .8rem; height: .8rem; }
+@media (max-width: 850px) {
+  .battle-hud.immersive-combat { padding: .3rem .38rem max(.3rem, env(safe-area-inset-bottom)) !important; gap: .28rem; }
+  .immersive-combat .hud-header { height: 38px; min-height: 38px; padding-right: 2.7rem; }
+  .immersive-combat .combat-back { min-width: 38px; height: 38px; justify-content: center; }
+  .immersive-combat .combat-back span, .immersive-combat .combat-lifecycle > summary span { display: none; }
+  .immersive-combat .combat-lifecycle { top: .3rem; right: .38rem; }
+  .immersive-combat .combat-lifecycle > summary { width: 38px; height: 38px; justify-content: center; }
+  .battle-hud.immersive-combat .hud-timeline { height: 49px; min-height: 49px; padding: .18rem; }
+  .immersive-combat .hud-timeline > strong { padding: 0 .25rem; font-size: .6rem; }
+  .immersive-combat .hud-timeline > strong b { font-size: .9rem; }
+  .battle-hud.immersive-combat .hud-slot-member { width: 5.6rem; height: 37px; padding: .13rem; }
+  .immersive-combat .hud-slot-member strong { font-size: .65rem; }
+  .immersive-combat .hud-slot-member small { font-size: .56rem; line-height: 1.05; }
+  .immersive-combat .hud-slot-member :is(.game-sprite,.game-avatar) { width: 1.65rem; height: 1.65rem; }
+  .battle-hud.immersive-combat .hud-actions {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; min-height: 83px;
+    gap: .14rem .28rem; padding: .16rem .25rem; align-content: center;
+  }
+  .immersive-combat .combat-actor { width: 100%; min-width: 0; height: 31px; color: inherit; font-size: .71rem; padding: 0; }
+  .immersive-combat .combat-actor :is(.game-sprite,.game-avatar) { width: 1.7rem; height: 1.7rem; }
+  .immersive-combat .combat-actor small { font-size: .59rem; white-space: nowrap; overflow: hidden; }
+  .immersive-combat .combat-actor span small:nth-of-type(n+2) { display: none; }
+  .battle-hud.immersive-combat .hud-actions > .hud-resources { display: grid; grid-template-columns: auto auto; column-gap: .28rem; row-gap: 0; }
+  .battle-hud.immersive-combat .hud-turn-label { grid-column: 1 / -1; font-size: .63rem; }
+  .immersive-combat .combat-advanced-actions summary { font-size: .62rem; }
+  .immersive-combat .combat-buttons { grid-column: 1 / -1; flex-wrap: nowrap; gap: .13rem; }
+  .immersive-combat .combat-buttons button { flex: 1; display: grid; gap: .06rem; justify-items: center; padding: .1rem .19rem; min-height: 44px; font-size: .7rem; line-height: 1; }
+  .immersive-combat .combat-buttons .hud-end-turn { flex: 1.3; margin: 0; }
+  .battle-hud.immersive-combat .hud-movement,
+  .battle-hud.immersive-combat .hud-movement-mode {
+    position: static; align-self: stretch; flex: none; max-width: none; padding: .16rem .3rem;
+  }
+  .immersive-combat .hud-movement p { margin: 0; }
+  .immersive-combat .hud-movement > progress,
+  .immersive-combat .hud-movement > p:last-child { display: none; }
+}
+
+@media (max-width: 850px) {
+  .immersive-combat .combat-targeting {
+    position: static; transform: none; grid-column: 1 / -1; grid-row: 1;
+    max-height: none; width: 100%; max-width: none;
+  }
+}
+
+.battle-hud.immersive-combat .hud-field { grid-template-rows:auto minmax(0,1fr) auto auto; }
+.battle-hud.immersive-combat .hud-actions { grid-area:4 / 1; }
+.combat-direct-actions { grid-area:3 / 1; display:flex; gap:.35rem; min-width:0; overflow-x:auto; padding:.2rem; }
+.combat-action-card { position:relative; flex:1 0 10rem; max-width:17rem; min-width:0; }
+.combat-action-primary { width:100%; min-height:62px; display:grid; text-align:left; gap:.12rem; border:1px solid #dcb674; border-radius:.45rem; padding:.3rem 1.5rem .3rem .45rem; color:#1e2633; background:linear-gradient(#ffe2a0,#d9a659); }
+.combat-action-primary :is(small,span) { display:block; font-size:.72rem; overflow-wrap:anywhere; }
+.combat-action-primary[aria-pressed=true] { background:#ffdc8e; outline:2px solid #fff4c8; outline-offset:-3px; }
+.combat-action-primary:disabled { color:#d6e0ec; background:#2c3c51; border-color:#677a8c; opacity:1 !important; }
+.combat-action-details { position:absolute; right:.2rem; top:.2rem; width:1.3rem; min-height:1.65rem; color:#fff1c7; background:#243851; border-radius:.25rem; }
+@media(max-width:850px) {
+ .combat-action-card { flex:0 0 8rem; }
+ .combat-action-primary { min-height:52px; padding:.24rem 1.5rem .24rem .32rem; font-size:.76rem; }
+ .combat-action-primary :is(small,span) { font-size:.65rem; }
+}
+
+.combat-remembered-target { display:inline-flex; align-items:center; gap:.3rem; margin-right:.45rem; color:#ffe1a2; }
+.combat-remembered-target button { border:1px solid #7690ac; border-radius:.3rem; padding:.1rem .25rem; }
+
+.combat-remembered-target select { max-width:min(10rem,42vw); padding:.12rem .22rem; }

@@ -57,3 +57,45 @@ The lockfile resolves Next.js 15.1.0, React 19.0.0, TypeScript 5.7.2, Tailwind C
 The local normalized rules data and `docs/engine-*.md` describe the tabletop interpretation. Confirm source provenance before extending damage, moves, abilities or conditions. Existing voluntary switching applies the first-round restriction and recall/release range. Record open cases for move-specific effects, ambiguous reactions and trainer intervention rather than borrowing video-game behavior.
 
 The encounter takes its rules snapshot at creation. Persistent AI reads campaign difficulty during commands when no explicit encounter override applies. The AI service maps custom difficulty to normal unless an encounter override is set. Multiplayer enforces individual initiative at creation and joins act through ownership, current-turn validation and applicable DM overrides. The sandbox also supports group initiative. Encounter completion records the result and leaves both campaign and personal rosters untouched.
+
+## UX.4 collection boundaries
+
+`CampaignCollection` reads the campaign entry and the session-scoped campaign trainer endpoint. Both campaign views reuse `CampaignLayout` and the existing trainer creation and import component. `PokemonSheet` consumes a roster and optional presentation actions. The personal route adapts hydrated Pokémon from Jotai and supplies edit/remove controls that call only existing personal APIs. Campaign rendering supplies no personal mutation handler. The shared roster presentation reads normalized reference data and reuses the rules engine's modifier and handler lookup functions.
+
+## UX.5 preparation interface
+
+`MultiplayerLobby` and `PreparationMap` render only server-backed setup state. The arena remains the owner of the existing command queue, version conflicts, authoritative state, polling, lifecycle and dice replay. The lobby derives team controls from the supplied roster and ownership maps. It sends existing register, deploy, remove, ready, map, place and start operations. Map edits use the existing terrain record and starting positions. Lobby role checks guide rendering; the persistent combat service remains authoritative.
+
+## UX.6 immersive active combat presentation
+
+The existing arena route still owns the registry, current snapshot, versioned requests, polling, dice transaction and replay, and sandbox execution. `CombatPresentation.tsx` supplies reusable portraits, health, status labels, focus-restoring floating panels and pointer handling. The pointer adapter resolves coordinates from real board tiles and calls the existing tactical movement callback. Movement routes, initiative, target cover, status availability and reserve options are produced by the engine. A newer snapshot cancels stale drags and target selection. Setup keeps the UX.5 preparation components. Completed encounters retain the existing results and history.
+
+| Existing operation | UX.6 location |
+| --- | --- |
+| Walk, swim, fly, elevation, route preview, opportunity decisions | Battlefield and Move controls |
+| Zoom, fit, center, pan, range and manual area previews | Battlefield toolbar and Map controls |
+| Pokémon moves, PP, targeting and end turn | Action bar, Moves and target confirmation |
+| Dash, Dodge, Disengage, trainer attack, Help and potion | More and Trainer actions |
+| Voluntary switch, eligible fainted replacement | Switch and combatant inspection |
+| Dice input, automatic rolls, remote replay, turn notices | Existing resolution overlay and Dice history |
+| Weather, terrain effects, difficulty, manual rulings, enemy AI and override | GM drawer and battle settings |
+| Saved encounter creation, recovery, explicit sandbox access, pause, resume, termination | Encounter controls and authorized GM controls |
+| Current combat events, dice history, results and campaign history | Combat Log and unchanged completion view |
+
+## UX.7 battle archive
+
+The arena links completed saved encounters to `/campaigns/[id]/encounters/[encounterId]/results`. The existing `/campaigns/[id]/history` route is the Adventure Journal. Both use the GET-only history endpoint. Its `entry` query checks active campaign membership, then looks up the encounter and legacy summary with both campaign and encounter IDs. Unfinished encounters are rejected. Events are queried only after resolving the campaign-scoped saved encounter. The endpoint projects message, dice and combatant attribution for presentation.
+
+The paged journal query uses a 20-record bound and searches stored encounter kind and ID, including the generic title fallback. Completed records sort by the completion update timestamp when available, with the archive record timestamp as the fallback. The journal carries search, ordering, outcome and page in its URL. Unfinished encounters retain independent resume or preparation links.
+
+`BattleResults` uses immutable stored combatant state for HP, PP, conditions and final deployment. A normalized registry supplies species display metadata and sprite numbers. The encounter snapshots, completed summary and event stream provide the historical values. Legacy records provide only the previously saved summary and log excerpt. Performance counts count one structured command per version, grouped by combatant ID or command kind. Multi-roll output and replay do not increment the command count. The event stream does not reliably provide applied damage/healing, per-event round/turn indices or progression. The archive does not parse messages for numerical totals.
+
+The read path never calls finalization. Existing terminal transitions record history inside the transaction with a version check and record-key conflict handling. Existing completion has no campaign HP/PP or XP writeback. Sandbox uses local state and an in-memory log, with no archive request or campaign progression.
+
+## UX.7.2 battle management
+
+`/campaigns/[id]/encounters` reuses the campaign shell. Its bounded overview reads `GET /api/campaigns/[id]/encounters?overview=1&page=0`. Counts are grouped server-side across saved campaign encounters. The paged cards use safe status, kind, timestamps, battlefield, readiness counts and lifecycle eligibility. The pre-existing collection GET response remains available to the arena and headquarters.
+
+`CreateEncounter` uses the existing collection POST with the wild preset. The server rechecks active membership, encounter-creation permission and campaign lifecycle, then snapshots existing rules. Success navigates to the exact setup ID in `/campaigns/[id]/battle?encounter=<id>`. The old `encounter=new` route redirects to Battle without creating. In-flight and uncertain requests are guarded in the tab and survive refresh where session storage is available. Ambiguous responses require an explicit review of the latest list. The server does not implement a cross-tab idempotency key.
+
+The management page sends the existing versioned PATCH to the exact encounter. Permission comes from the current owner, authorized GM or solo-creator lifecycle policy. Pause and resume follow existing state rules. Confirmed cancellation and end use terminate, preserve historical records and invoke existing completion. The journal remains the entry point for completed battles.

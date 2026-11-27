@@ -34,10 +34,13 @@ function makeTurn(state:EncounterState,index:number,round:number):TurnState {
   const slot=state.initiative[index]; const members=state.combatants.filter(c=>slot.combatantIds.includes(c.id)&&eligible(c,state));
   return {round,slotIndex:index,resources:{actionAvailable:true,bonusActionAvailable:true},movementRemaining:Object.fromEntries(members.map(c=>[c.id,c.speed.walking??0]))};
 }
+export function eligiblePokemonSides(state:EncounterState){
+ return new Set(state.combatants.filter(actor=>actor.kind==='pokemon'&&eligible(actor,state)).map(actor=>actor.sideId));
+}
 export function startEncounter(state:EncounterState,version:number,manualRolls?:Readonly<Record<string,number>>,manualStatus:Readonly<Record<string,StatusTurnRolls>>={}):{state:EncounterState; rolls:readonly {slotId:string;actorId:string;result:D20Result}[]} {
   requireState(state,'setup',version);
   const active=state.combatants.filter(c=>eligible(c,state));
-  if(new Set(active.filter(c=>c.kind==='pokemon').map(c=>c.sideId)).size<2) throw new Error('At least two opposing Pokémon sides required');
+  if(eligiblePokemonSides(state).size<2) throw new Error('At least two opposing Pokémon sides required');
   const groups=new Map<string,Combatant[]>();
   for(const c of active){const key=state.rules.initiative==='shared'&&c.kind==='pokemon'&&c.trainerId?c.trainerId:c.id; groups.set(key,[...(groups.get(key)??[]),c]);}
   const rng=restoreRandom(state.rngState); const rolls:{slotId:string;actorId:string;result:D20Result}[]=[];

@@ -10,7 +10,7 @@ export const selectedCharacterAtom = atom<Character>();
 export const selectedPokemonAtom = atom<Pokemon>();
 export const gameBusyAtom = atom(false);
 export const gameErrorAtom = atom<string | null>(null);
-export const gameActionAtom = atom(null, async (get, set, action?: {path: string; method: string; body?: unknown}) => {
+export const gameActionAtom = atom(null, async (get, set, action?: { path: string; method: string; body?: unknown }) => {
   if (get(gameBusyAtom)) return false;
   set(gameBusyAtom, true);
   set(gameErrorAtom, null);

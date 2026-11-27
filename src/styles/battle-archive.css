@@ -1,0 +1,93 @@
+
+.archive-page,.battle-archive {
+ --game-ink:#f9f4e8; --game-muted:#d4dce4;
+ color:#edf3fb; background:#0e1a2a; min-width:0; color-scheme:dark;
+ font-family:system-ui,sans-serif;
+}
+.archive-page { max-width:75rem; min-height:100dvh; padding:clamp(.65rem,3vw,2rem); margin:auto; }
+.battle-archive,.adventure-journal { display:grid; gap:1rem; }
+.archive-banner { padding:clamp(1rem,4vw,3rem); border:1px solid #8c744c; border-radius:1rem; overflow-wrap:anywhere;
+ background:linear-gradient(90deg,#101c2dec,#171e2b66); }
+.archive-banner[data-outcome=victory] { background-image:linear-gradient(90deg,#292315ed,#64492b80); }
+.archive-banner[data-outcome=defeat] { border-color:#995c63; background-image:linear-gradient(90deg,#351d29ed,#541f2e84); }
+.archive-banner p { color:#e2e9f5; margin:.25rem 0; }
+.archive-banner h1 { font-size:clamp(1.85rem,5vw,3.3rem); color:#ffe1a0; font-weight:800; line-height:1.1; margin:.2rem 0; }
+.archive-banner h2 { font-size:clamp(1.05rem,3vw,1.6rem); font-weight:700; margin:.25rem 0; }
+.archive-banner nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.65rem; }
+.archive-stats,.archive-cards { display:grid; gap:.5rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); }
+.archive-stats > div,.archive-panels,.archive-empty,.journal-active,.journal-preview,.journal-list article {
+ background:#16283d; border:1px solid #53697f; border-radius:.65rem; padding:.7rem;
+}
+.archive-stats strong,.archive-stats span { display:block; }
+.archive-stats strong { color:#ffe1a0; font-size:1.45rem; }
+.archive-party { margin-top:.65rem; }
+.archive-party h3,.archive-panels h2,.journal-preview h2 { margin:.45rem 0; font-weight:700; }
+.archive-cards button { display:grid; grid-template-columns:2.8rem minmax(0,1fr); align-items:center; gap:.45rem; text-align:left; padding:.5rem; }
+.archive-portrait { display:grid; place-items:center; border-radius:50%; width:2.65rem; height:2.65rem; background:#21384f; }
+.archive-cards small,.archive-cards strong { display:block; overflow-wrap:anywhere; }
+.archive-cards progress { width:100%; height:.38rem; accent-color:#91d79e; }
+.archive-page button,.battle-archive button,.journal-search input,.journal-search select {
+ color:#f4f4f8; background:#203650; border:1px solid #657a8e; border-radius:.45rem; min-height:42px; padding:.35rem .6rem;
+}
+.archive-page :is(button,input,select,a,summary):focus-visible,.battle-archive :is(button,a,summary):focus-visible { outline:2px solid #ffdb8a; outline-offset:2px; }
+.archive-page button[aria-pressed=true],.battle-archive button[aria-pressed=true],.battle-archive button[aria-selected=true] { border-color:#f4d082; background:#423922; }
+.archive-page button:disabled { opacity:.55; }
+.journal-buttons { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; margin:.4rem 0; }
+.archive-events,.archive-performance { display:grid; gap:.35rem; padding:0; margin:.55rem 0; list-style:none; }
+.archive-events > li,.archive-performance > li { background:#101f32; padding:.45rem; border-radius:.35rem; overflow-wrap:anywhere; }
+.archive-events small { color:#f1ca80; }
+.archive-performance > li { display:grid; grid-template-columns:minmax(0,1fr) minmax(3rem,1fr) auto; gap:.4rem; align-items:center; }
+.archive-performance meter { width:100%; }
+.journal-search,.journal-active > div { display:flex; flex-wrap:wrap; align-items:end; gap:.45rem; }
+.journal-search label { display:grid; gap:.2rem; }
+.journal-search label:first-child { flex:1 1 min(18rem,100%); }
+.journal-search input { width:100%; min-width:0; }
+.journal-active > div { align-items:center; margin:.4rem 0; }
+.journal-columns { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:1rem; align-items:start; }
+.journal-list { display:grid; gap:.45rem; min-width:0; }
+.journal-list article > button { width:100%; display:grid; gap:.15rem; text-align:left; overflow-wrap:anywhere; }
+.journal-list [data-outcome=victory] { border-color:#aa8956; }
+.journal-list [data-outcome=defeat] { border-color:#9e626c; }
+.journal-preview :is(ul,ol) { padding-left:1.15rem; overflow-wrap:anywhere; }
+.journal-preview .game-button { margin-top:.45rem; }
+.journal-mobile-result { display:none !important; }
+@media(max-width:740px) {
+ .journal-columns { grid-template-columns:minmax(0,1fr); }
+ .journal-mobile-result { display:inline-flex !important; margin-top:.3rem; }
+ .archive-stats { grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); }
+ .archive-stats span { font-size:.75rem; }
+ .archive-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .archive-cards button { grid-template-columns:2.3rem minmax(0,1fr); padding:.35rem; font-size:.82rem; }
+ .archive-portrait,.archive-portrait .game-sprite { width:2.1rem; height:2.1rem; }
+ .archive-page { padding-bottom:max(.65rem,env(safe-area-inset-bottom)); }
+}
+
+@media(max-width:740px){.journal-preview{display:none}.journal-mobile-result{display:block !important}.journal-mobile-result :is(ol,ul){overflow-wrap:anywhere}}
+
+.archive-page { box-sizing:border-box; width:100%; max-width:1200px; min-width:0; }
+.archive-inline { min-height:0; }
+.battle-archive,.archive-banner,.archive-panels,.archive-party-section { min-width:0; width:100%; }
+.archive-banner { box-sizing:border-box; }
+.archive-party-section > h2,.archive-panels h2 { font-size:clamp(1.1rem,2vw,1.45rem); color:#ffe1a0; }
+.archive-stats strong { font-size:clamp(1.5rem,3vw,2.15rem); line-height:1.1; }
+.archive-cards { grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr)); }
+.archive-cards button { grid-template-columns:5.2rem minmax(0,1fr); min-height:102px; }
+.archive-portrait { width:5rem; height:5rem; overflow:hidden; }
+.archive-portrait :is(.game-sprite,.game-avatar) { width:5rem; height:5rem; font-size:1.6rem; }
+.archive-portrait .game-sprite img { transform:scale(1.3); }
+.archive-cards [data-health=low] progress { accent-color:#ffb36c; }
+.archive-cards [data-health=fainted] { border-color:#a87380; }
+.archive-cards [data-health=fainted] .archive-portrait { filter:grayscale(.65); }
+.archive-performance small { display:block; color:#bad2e7; }
+.archive-performance meter::-webkit-meter-optimum-value { background:#edbd72; }
+.archive-performance [data-side=side-1] meter::-webkit-meter-optimum-value { background:#c98898; }
+.archive-events h3 { margin:0; color:#ffdb92; }
+.archive-events details { margin-top:.25rem; }
+@media(max-width:740px){
+ .archive-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .archive-cards button { grid-template-columns:3.2rem minmax(0,1fr); min-height:83px; }
+ .archive-portrait,.archive-portrait :is(.game-sprite,.game-avatar) { width:3rem; height:3rem; }
+}
+
+.archive-page { isolation:isolate; --scenery-tint:linear-gradient(90deg,#101c2ded,#101d2ebc); }
+.archive-page .battle-archive { background:transparent; }

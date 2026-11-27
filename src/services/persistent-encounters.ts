@@ -1,6 +1,6 @@
 import {recordCompletion} from './persistent-history';
 import { randomUUID, randomBytes } from 'node:crypto';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { campaigns, campaignEncounters as encounters, campaignEncounterEvents as events } from '@/db/schema/campaigns';
 import { createCampaignEncounter } from '@/engine/core/campaign-rules';
@@ -51,4 +51,34 @@ export async function changePersistentEncounter(user:string,campaignId:string,id
   await recordCompletion(tx,updated,row.state.turn?.round??1,user);
   return visible(updated);
  });
+}
+
+export async function encounterOverview(user:string,campaignId:string,page:number){
+ const access=await requireCampaignMember(user,campaignId);
+ const permissions=campaignPermissions(access);
+ if(!permissions.owner&&!permissions.dm&&!permissions.player)throw new ApiError(403,'Battle access unavailable');
+ const limit=18;
+ const [totals,rows]=await Promise.all([
+  db.select({status:encounters.status,total:count()}).from(encounters).where(eq(encounters.campaignId,campaignId)).groupBy(encounters.status),
+  db.select({id:encounters.id,status:encounters.status,version:encounters.version,createdAt:encounters.createdAt,updatedAt:encounters.updatedAt,
+    createdBy:encounters.createdBy,state:encounters.state,lobby:encounters.lobby})
+   .from(encounters).where(and(eq(encounters.campaignId,campaignId),inArray(encounters.status,['setup','active','paused'])))
+   .orderBy(desc(encounters.updatedAt),encounters.id).limit(limit+1).offset(page*limit),
+ ]);
+ const total=(status:Row['status'])=>totals.find(row=>row.status===status)?.total??0;
+ return {
+  campaignName:access.campaign.name,isPlayer:permissions.player,manager:permissions.owner||permissions.dm,
+  campaignActive:access.campaign.status==='active',canCreate:permissions.createEncounter,
+  counts:{preparing:total('setup'),ongoing:total('active')+total('paused'),completed:total('completed')},
+  hasMore:rows.length>limit,
+  encounters:rows.slice(0,limit).map(row=>{
+   const lobby=row.lobby;
+   const owners=lobby?new Set(Object.values(lobby.owners)):null;
+   return {id:row.id,status:row.status,version:row.version,createdAt:row.createdAt,updatedAt:row.updatedAt,
+    kind:row.state.kind,battlefield:row.state.rules.battlefield,round:row.state.turn?.round,
+    combatants:row.state.combatants.length,
+    readiness:owners?{total:owners.size,ready:[...owners].filter(id=>lobby?.ready[id]===true).length}:null,
+    canManage:canManageEncounter(permissions,row.createdBy,user,access.campaign.playMode==='solo')};
+  }),
+ };
 }

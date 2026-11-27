@@ -2,6 +2,10 @@
 
 The [original roadmap](PokemonDND-Roadmap.md) is preserved with its historical Phase 7A baseline and later plans. The accepted milestone here is the initial audit. Phase 7 packages described below are existing work evidenced in the local checkout. Ticket scopes and ordering in the proposal require approval.
 
+## Current pause and proposed UX work
+
+Phase 7E Package A.2 browser acceptance is temporarily paused at the accepted Git checkpoint `6fbc90f`. The immediate focus is Phase 7 UX.0, a source audit of campaign navigation, roster onboarding, team selection and readiness, and the battle experience. See [UX audit](UX_AUDIT.md), [player journeys](PLAYER_JOURNEYS.md), and [UX roadmap](UX_ROADMAP.md). The visual direction and implementation sequence require approval. The A.2 acceptance step below remains pending and should resume against the agreed UX baseline.
+
 ## Proposed sequence
 
 | Order | Proposed milestone | Acceptance evidence |
@@ -31,3 +35,27 @@ Capture `git status --short --untracked-files=all`, the HEAD ID, and a reviewed 
 ## Raw-data quality follow-up
 
 The Phase 7E checkpoint accepts the existing 36 strict raw-data audit findings for this checkpoint only. Track the unmatched move references, invalid hit dice, name, type and PP issues as technical debt. Schedule a separately approved data cleanup with source verification and run both raw and normalized validators before closing it.
+
+## UX.3 implementation handoff
+
+The UX.1 and UX.2 visuals and UX.3 headquarters design are approved. Headquarters implementation now links directly to saved encounters and keeps the existing sandbox separate. See [UX roadmap](UX_ROADMAP.md) and [UX.3 verification](TESTING.md#phase-ux3-headquarters-acceptance). The next milestone requires approval. Phase 7E A.2 browser acceptance remains paused.
+
+## UX.4 handoff
+
+Dedicated campaign and personal collection screens are implemented and awaiting authenticated acceptance. Review the [UX roadmap](UX_ROADMAP.md) and [UX.4 checklist](TESTING.md#phase-ux4-collection-acceptance) before approving UX.5 battle preparation. UX.6 covers combat presentation. Phase 7E A.2 remains paused.
+
+## UX.5 handoff
+
+The [approved preparation prototype](design/UX5-Battle-Preparation.html) informed UX.5A–E, now implemented locally and awaiting authenticated acceptance. Run the [two-profile checklist](TESTING.md#phase-ux5-multiplayer-preparation-acceptance) before deciding on UX.6. Phase 7E A.2 stays paused. Stale-participant recovery and reaction handoff remain separate design work.
+
+## UX.6 handoff
+
+The immersive active battlefield is in the local working tree. Use the two-browser checklist in [TESTING.md](TESTING.md) before resuming subsequent UX work. Phase 7E A.2 stays paused. Multiplayer reaction handoff and stale-participant recovery are unchanged open issues.
+
+## UX.7 handoff
+
+Results and the Adventure Journal are implemented locally. Validate live campaign access, historical stability and read-only refresh behavior using the two-browser checklist. Applied damage and healing attribution and authoritative progression are separate follow-up work. Phase 7E A.2 remains paused.
+
+## UX.7.2 handoff
+
+Battle navigation, creation, preparation cancellation and ongoing management are implemented locally. Complete the authenticated owner/GM and player checklist before accepting UX.7.2. Reaction handoff and stale-participant recovery remain separate. Phase 7E A.2 stays paused.

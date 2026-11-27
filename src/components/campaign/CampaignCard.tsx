@@ -1,12 +1,45 @@
-import Link from 'next/link';
-import { modeLabel, roles, type CampaignEntry } from '@/lib/campaign-client';
-export default function CampaignCard({ entry }: { entry: CampaignEntry }) {
-  const {campaign:c, membership:m} = entry;
-  return <article className="flex min-w-0 flex-col rounded-xl border border-slate-800 bg-slate-900 p-5">
-    <div className="flex items-start justify-between gap-3"><h2 className="break-words text-xl font-bold">{c.name}</h2><span className="rounded-full bg-slate-800 px-3 py-1 text-xs capitalize">{c.status}</span></div>
-    <p className="mt-2 break-words text-sm text-slate-400">{c.description || 'No description yet.'}</p>
-    <div className="my-5 flex flex-wrap gap-2">{[c.playMode,c.experienceType,c.dmMode].map(v=><span key={v} className="rounded-md bg-slate-800 px-2 py-1 text-xs text-slate-200">{modeLabel(v)}</span>)}</div>
-    <p className="mb-4 text-sm text-slate-400">{roles(m,c.ownerId)} · {c.settings.maxPlayers} trainer capacity</p>
-    <Link href={`/campaigns/${c.id}`} className="mt-auto rounded-lg bg-yellow-400 px-4 py-2 text-center font-semibold text-slate-950 hover:bg-yellow-300">Open campaign</Link>
-  </article>;
+﻿import { useEffect, useState } from 'react';
+import { FaCheck, FaUsers } from 'react-icons/fa';
+import { GameBadge, PokemonSprite } from '@/components/game/GameUI';
+import { TrainerAvatar } from '@/components/game/GameLayout';
+import { listMembers, roles, type CampaignEntry, type Member } from '@/lib/campaign-client';
+import { request } from '@/lib/game-client';
+
+type Preview = { pokemon: { id: string; name: string; number: number }[] };
+
+export default function CampaignCard({ entry, selected, onSelect }: { entry: CampaignEntry; selected: boolean; onSelect: () => void }) {
+  const { campaign, membership } = entry;
+  const [members, setMembers] = useState<Member[]>();
+  const [team, setTeam] = useState<Preview['pokemon']>([]);
+
+  useEffect(() => {
+    let active = true;
+    listMembers(campaign.id).then(rows => {
+      if (active) setMembers(rows.filter(member => member.status === 'active'));
+    }).catch(() => {});
+    if (membership.isPlayer) {
+      request<Preview | null>(`/api/campaigns/${encodeURIComponent(campaign.id)}/character`).then(roster => {
+        if (active) setTeam(roster?.pokemon.slice(0, 4) ?? []);
+      }).catch(() => {});
+    }
+    return () => { active = false; };
+  }, [campaign.id, membership.isPlayer]);
+
+  const status = { active: 'Ongoing', paused: 'Paused', completed: 'Completed', archived: 'Archived' }[campaign.status];
+  return <button className="adventure-card" type="button" onClick={onSelect} aria-pressed={selected} aria-label={`Select ${campaign.name}`} data-mode={campaign.playMode}>
+    <span className="adventure-card-art">
+      <GameBadge tone={campaign.status === 'active' ? 'green' : 'neutral'}>{status}</GameBadge>
+      {selected && <span className="adventure-check" aria-hidden="true"><FaCheck /></span>}
+    </span>
+    <span className="adventure-card-content">
+      <strong className="adventure-name">{campaign.name}</strong>
+      {campaign.description && <span className="adventure-description">{campaign.description}</span>}
+      <span className="adventure-role">{roles(membership, campaign.ownerId)} · {campaign.playMode === 'solo' ? 'Solo' : 'Multiplayer'}</span>
+      {team.length > 0 && <span className="adventure-team">{team.map(pokemon => <PokemonSprite key={pokemon.id} number={pokemon.number} name={pokemon.name} />)}</span>}
+      {members && <span className="adventure-party">
+        {members.slice(0, 4).map(member => <TrainerAvatar key={member.id} image={member.image} name={member.name} />)}
+        <span><FaUsers aria-hidden="true" /> {members.length} {members.length === 1 ? 'member' : 'members'}</span>
+      </span>}
+    </span>
+  </button>;
 }

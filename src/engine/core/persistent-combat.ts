@@ -59,7 +59,7 @@ export function applyCombat(s:EncounterState,r:GameDataRegistry,c:CombatAction,r
   }
   return {state:s,message:'Combatant registered'};
  }
- if(c.action==='start'){const occupied=new Set<string>();for(const x of s.combatants){if(!x.position||x.kind==='pokemon'&&x.deployment==='recalled'||x.kind==='trainer'&&!s.rules.trainerParticipation)continue;const k=`${x.position.x},${x.position.y}`;if(occupied.has(k)||['wall','blocked'].includes(s.battlefieldTerrain?.[k]??''))throw new Error('Invalid starting placement');occupied.add(k);}}
+ if(c.action==='start'&&!validStartingPlacement(s))throw new Error('Invalid starting placement');
  if(c.action==='start')return {state:startEncounter(s,s.version).state,message:'Battle started'};
  if(c.action==='switch')return {state:switchBattlePokemon(s,s.version,c.actorId,c.incomingId),message:'Pokémon switched'};
  if(s.status!=='active'||!s.turn||!s.initiative[s.turn.slotIndex].combatantIds.includes(c.actorId))throw new Error('Actor is not in current turn');
@@ -82,4 +82,15 @@ export function applyCombat(s:EncounterState,r:GameDataRegistry,c:CombatAction,r
  const result=run();
  return {...result,state:{...result.state,rules:c.action==='configure'?result.state.rules:originalRules}};
  });
+}
+
+export function validStartingPlacement(s:EncounterState){
+ const occupied=new Set<string>();
+ for(const actor of s.combatants){
+  if(!actor.position||actor.kind==='pokemon'&&actor.deployment==='recalled'||actor.kind==='trainer'&&!s.rules.trainerParticipation)continue;
+  const key=actor.position.x+','+actor.position.y;
+  if(occupied.has(key)||['wall','blocked'].includes(s.battlefieldTerrain?.[key]??''))return false;
+  occupied.add(key);
+ }
+ return true;
 }

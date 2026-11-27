@@ -67,3 +67,61 @@ The package notes describe historical typecheck blockers. In this checkout the o
 ## Known raw-data technical debt
 
 The Stage 3 strict raw-data audit (`node scripts/audit-game-data.mjs public/data --strict`) exited 1 with 36 existing issues. Counts were 20 unmatched moves, 6 unknown Pokémon types, 5 unknown move types, 2 invalid hit dice, 1 invalid or duplicate name, 1 missing elemental type, and 1 invalid PP value. The normalized-data validators passed. The failure was accepted for this checkpoint only. Dataset corrections remain future work.
+
+## Campaign entry UX checkpoint
+
+The local UX.1 and UX.2 campaign entry work adds a scoped game layout, navigation and shared controls for the campaign menu, creator and invite form. Adventure cards use saved campaign names, descriptions, roles and status. Party counts and available avatars use the existing membership endpoint. Pokémon previews use the signed-in player's campaign roster. Missing preview data leaves the campaign selectable. Personal records, API authorization, campaign schema and combat mechanics retain their current contracts.
+
+The menu's Continue Adventure action leads to the existing headquarters route. Lobby discovery, roster onboarding, and selection changes are deferred. Phase 7E A.2 multiplayer acceptance remains paused.
+
+## Campaign headquarters UX.3
+
+The approved UX.1/UX.2 visual language now extends to campaign headquarters. UX.3 adds an illustrated trainer showcase, sidebar, team preview dialog, party names and roles, role-gated tools, and next-action decisions driven by campaign, roster and encounter state. For players, trainer and saved team prerequisites precede battle suggestions. GM-only roles bypass those checks. One open encounter is offered directly, multiple open encounters require selection, and a completed encounter does not prevent authorized preparation.
+
+The battle route accepts `?encounter=<saved-id>` and requests that specific encounter through the existing member-scoped API. Refresh preserves the URL. Missing, invalid or unauthorized battles show an unavailable state and a headquarters link. The existing creation intent and explicit sandbox route remain separate. The combat engine, lobby and HUD mechanics retain their existing contracts.
+
+No trainer level or standalone inventory is presented without a backing campaign feature. Existing campaign import still reads a personal trainer and writes only campaign copies. Live authenticated two-browser behavior remains to be accepted, and Phase 7E A.2 remains paused.
+
+## UX.4 collection implementation
+
+The campaign trainer and Pokémon routes load the signed-in member's campaign copy. Personal Trainers and trainer details remain at `/app` and `/dm/[name]`. Both collections share accessible roster selection, HP presentation and Overview, Stats, Moves and Abilities tabs. Stats use saved scores and the existing tabletop modifier calculation. The normalized game reference supplies move and species descriptions. Optional fields appear when present, and combat-only PP, conditions and deployment are not inferred from a roster.
+
+No new acquisition, progression, roster editing for campaign copies, or trainer combat stats were introduced. Collection tests use fixture data and mocked database queries to verify read and write boundaries. Live authenticated operation and persisted mutations await manual acceptance. The strict raw-data audit findings remain known debt.
+
+## UX.5 preparation state
+
+The multiplayer setup route renders the new player/GM preparation lobby, native team and bestiary dialogs, saved-field preview and role-aware launch controls. Registered ownership drives readiness counts. Unregistered campaign members may be shown separately. UI launch hints reuse the existing authorization gate and the server revalidates every command. Lobby updates continue through polling; stale, mismatched or out-of-order snapshots are ignored. A version conflict reloads authoritative state and shows an inline error.
+
+Existing limitations remain. Campaign roster acquisition is unavailable, registered trainers who lose eligibility can block launch, and human multiplayer reaction handoff remains unresolved. No presence tracking, recovery policy, new map persistence, deployment changes or combat mechanics were introduced. UX.5 awaits authenticated two-browser acceptance.
+
+### UX.5.1 battlefield editing
+
+The authorized multiplayer setup editor provides click-to-place combatant cards and tokens, terrain brushes, fit and zoom controls, and advanced coordinates on the existing 15 × 15, 5 ft grid. The board renders confirmed encounter state and serializes writes through the existing persistence path. The engine still decides placement legality. Authenticated two-browser verification remains pending.
+
+### UX.5.2 compact map and drag placement
+
+The compact editor keeps its header and footer outside the scrollable map. The combatant rail groups allies, opponents and collapsible reserves. Pointer dragging previews legal destinations without moving the confirmed token. Valid drops use the existing placement command and never change deployment. Existing encounter polling and version checks still reconcile the board. Live two-browser verification remains pending.
+
+### UX.6 active arena
+
+The shared active HUD supports both sandbox and persistent encounters. Initiative, movement ranges, resources, move PP, HP and conditions come from encounter state or engine queries. Drag and click movement use the same tactical command. Selecting a move prepares an explicit target confirmation. The current attack adapter accepts one opposing Pokémon. Trainer support targets, the manual area preview and opportunity reactions retain separate existing workflows. Dice prompts and replay show available faces, while resolved engine log messages provide roll context where recorded. Live Discord and database-backed acceptance remain pending. Durable reaction handoff and stale-participant recovery remain open.
+
+### UX.6.1 combatant rendering
+
+The prior tile hover selector hid every direct span, including the combatant wrapper. The shared tile rule now scopes that fade to coordinates. A literal CSS question mark had appeared on each reachable empty tile. Reachability now uses a translucent layer over the configured terrain, and route costs appear in destination feedback. Existing visibility, movement and persistence rules still apply. The mobile HUD measured approximately 85.6 px in the Chrome fixture.
+
+### UX.7 archive
+
+Saved results use the completed encounter snapshot and ordered events. Legacy records fall back to the archived HP summary and capped log excerpt. Combat action counts are based on structured command actor IDs and unique encounter versions. Stored events do not provide applied damage or healing totals, a saved round/turn index per event, or confirmed reward and progression records. Results reads never apply progression, heal combatants, or synchronize campaign or personal records. Existing completion records the history in the encounter transaction. Authenticated multiplayer acceptance remains pending.
+
+### UX.7.1 presentation refinements
+
+The archive previously had a max width without a definite width inside a flex-column shell. It now fills its available width up to 1200 px across routes and tabs. Final lineup statistics exclude recalled reserves where historical initiative can establish participation. Portraits use larger presentation frames, and trainer avatar image decoration uses existing campaign membership data when available. Historical stats still come from the final snapshot. Trainer actions previously used separate markup and checked a single preselected target. Shared action cards now distinguish legitimate unavailability from the need to choose a legal target.
+
+### UX.7.2 campaign Battle navigation
+
+Both campaign nav bars previously pointed Battle at a headquarters fragment. Creation was buried behind a next-adventure decision that only offered it when no current encounters existed, and its old query link submitted on mount. Both nav bars now lead to the dedicated Battle destination. Explicit creation works with other preparations present when the actor has permission and the campaign is active. Pending and uncertain responses are guarded within the current tab. The existing API has no idempotency key, so an uncertain response requires a list review before another attempt. Cancellation closes a preparation through the existing terminate operation and records its historical result.
+
+### UX.7.3 combat quality of life
+
+The lobby previously displayed only readiness and opponent bullets. It now uses shared start predicates for team, readiness, eligible participants, opponents and placement. Move selection and snapshot updates previously cleared the transient target. Hostile preferences now use stable actor and target IDs, scoped to the account, encounter and saved or sandbox mode. Live target validation still governs confirmation. The shared campaign background previously used cover on the content box on mobile and the results artwork was sized to the banner. The viewport layer keeps the scenery scale stable as content expands.

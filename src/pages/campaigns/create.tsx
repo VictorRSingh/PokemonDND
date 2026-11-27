@@ -1,13 +1,15 @@
 import EnvironmentRules from '@/components/campaign/EnvironmentRules';
 import {setCampaignEnvironmentRule} from '@/engine/core/campaign-rules';
 import Head from 'next/head';
+import { FaArrowLeft, FaMap, FaPlus, FaUser, FaUsers } from 'react-icons/fa';
+import { GameButton, GameCard, GameLink } from '@/components/game/GameUI';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { requireSession } from '@/lib/require-session';
 import { createCampaign, type CreateCampaignInput } from '@/lib/campaign-client';
 export const getServerSideProps = requireSession;
-const field = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100';
+const field = 'game-field';
 function Field({label,children}:{label:string;children:ReactNode}) { return <label className="block space-y-2"><span className="block text-sm font-medium">{label}</span>{children}</label>; }
 function Choice<T extends string>({label,value,options,onChange}:{label:string;value:T;options:readonly (readonly [T,string])[];onChange:(v:T)=>void}) { return <Field label={label}><select className={field} value={value} onChange={e=>onChange(e.target.value as T)}>{options.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></Field>; }
 export default function CreateCampaignPage() {
@@ -19,15 +21,57 @@ export default function CreateCampaignPage() {
  const solo=form.playMode==='solo'; const automated=form.dmMode==='automated';
  function changeMode(playMode:CreateCampaignInput['playMode']) {setForm(f=>({...f,playMode,...(playMode==='solo'?{dmMode:'automated' as const,ownerIsPlayer:true}:{}),settings:{...f.settings,maxPlayers:playMode==='solo'?1:4,...(playMode==='solo'?{characterImportPolicy:f.settings.characterImportPolicy==='dm_approval'?'unrestricted' as const:f.settings.characterImportPolicy,allowPlayerInvites:false}: {})}}));}
  function changeDm(dmMode:CreateCampaignInput['dmMode']) {setForm(f=>({...f,dmMode,ownerIsPlayer:dmMode==='automated'?true:f.ownerIsPlayer,settings:{...f.settings,characterImportPolicy:dmMode==='automated'&&f.settings.characterImportPolicy==='dm_approval'?'unrestricted':f.settings.characterImportPolicy}}));}
- async function submit(e:FormEvent<HTMLFormElement>) {e.preventDefault();if(lock.current||createdId)return; if(!form.name.trim()){setError('Enter a campaign name.');return;} lock.current=true;setBusy(true);setError('');try {const result=await createCampaign({...form,name:form.name.trim(),description:form.description.trim()});setCreatedId(result.campaign.id);await router.push(`/campaigns/${result.campaign.id}`);}catch(e){setError(e instanceof Error?e.message:'Unable to create campaign');}finally{lock.current=false;setBusy(false);}}
- return <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-8"><Head><title>Create campaign | PokemonDND</title></Head><Link href="/campaigns" className="text-yellow-400">← All campaigns</Link><h1 className="mt-4 text-4xl font-bold">Create campaign</h1><p className="mt-2 text-slate-400">Choose how you want to play. Your personal characters remain independent.</p>
- <form onSubmit={submit} className="mt-8 space-y-6"><fieldset disabled={busy||!!createdId} className="space-y-6 disabled:opacity-70">
- <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Campaign details</h2><Field label="Campaign name"><input className={field} required maxLength={100} value={form.name} onChange={e=>update('name',e.target.value)}/></Field><Field label="Description (optional)"><textarea className={field} rows={3} maxLength={2000} value={form.description} onChange={e=>update('description',e.target.value)}/></Field>
- <Choice label="Play mode" value={form.playMode} options={[["solo","Single-player"],["multiplayer","Multiplayer"]]} onChange={changeMode}/><Choice label="Experience" value={form.experienceType} options={[["encounter","Encounter simulator"],["adventure","Full adventure"]]} onChange={v=>update('experienceType',v)}/>
- {solo?<p className="text-sm text-slate-400">Single-player campaigns use an automated DM.</p>:<Choice label="Dungeon Master" value={form.dmMode} options={[["automated","Automated"],["human","Human"],["assisted","Assisted"]]} onChange={changeDm}/>}
- {!automated&&<label className="flex gap-2"><input type="checkbox" checked={form.ownerIsPlayer} onChange={e=>update('ownerIsPlayer',e.target.checked)}/> I also participate as a trainer</label>}</section>
- <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Gameplay settings</h2><Choice label="Difficulty" value={form.settings.difficulty} options={[["easy","Easy"],["normal","Normal"],["hard","Hard"],["custom","Custom"]]} onChange={v=>setting('difficulty',v)}/><Field label="Active Pokémon per trainer"><select className={field} value={form.settings.defaultActivePokemonLimit} onChange={e=>setting('defaultActivePokemonLimit',Number(e.target.value))}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></Field><Field label="Character import policy"><select className={field} value={form.settings.characterImportPolicy} onChange={e=>setting('characterImportPolicy',e.target.value as CreateCampaignInput['settings']['characterImportPolicy'])}><option value="unrestricted">Unrestricted</option><option value="fresh_start">Fresh start</option><option value="restricted">Restricted</option>{!automated&&<option value="dm_approval">DM approval</option>}</select></Field></section>
- <EnvironmentRules settings={form.settings} onChange={(flag,enabled)=>setForm(f=>({...f,settings:{...f.settings,battleRules:setCampaignEnvironmentRule(f.settings,flag,enabled)}}))}/>
- {!solo&&<section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-semibold">Multiplayer settings</h2><Field label="Maximum trainers"><select className={field} value={form.settings.maxPlayers} onChange={e=>setting('maxPlayers',Number(e.target.value))}>{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n}>{n}</option>)}</select></Field>{([['allowLateJoin','Allow late joining'],['allowPlayerInvites','Allow player invitations'],['allowPlayerEncounterCreation','Allow players to create encounters']] as const).map(([k,label])=><label key={k} className="flex gap-2"><input type="checkbox" checked={form.settings[k]} onChange={e=>setting(k,e.target.checked)}/>{label}</label>)}<Choice label="Disconnected players" value={form.settings.disconnectedPlayerPolicy} options={[["pause","Pause"],["skip","Skip turn"],["automated","Automated takeover"]]} onChange={v=>setting('disconnectedPlayerPolicy',v)}/><Field label="Disconnect grace period (seconds)"><select className={field} value={form.settings.disconnectTimeoutSeconds} onChange={e=>setting('disconnectTimeoutSeconds',Number(e.target.value))}>{Array.from({length:12},(_,i)=>(i+1)*15).map(n=><option key={n}>{n}</option>)}</select></Field></section>}
- </fieldset>{error&&<p role="alert" className="rounded-lg border border-red-800 p-3 text-red-300">{error}</p>}{createdId?<Link className="text-yellow-400" href={`/campaigns/${createdId}`}>Campaign created — open campaign</Link>:<button disabled={busy} className="rounded-lg bg-yellow-400 px-5 py-3 font-semibold text-slate-950 disabled:opacity-50" type="submit">{busy?'Creating…':'Create campaign'}</button>} <Link href="/campaigns" className="ml-4 text-slate-400">Cancel</Link></form></div>;
+ async function submit(e:FormEvent<HTMLFormElement>) {e.preventDefault();if(lock.current||createdId)return; if(!form.name.trim()){setError('Enter an adventure name.');return;} lock.current=true;setBusy(true);setError('');try {const result=await createCampaign({...form,name:form.name.trim(),description:form.description.trim()});setCreatedId(result.campaign.id);await router.push(`/campaigns/${result.campaign.id}`);}catch(e){setError(e instanceof Error?e.message:'Unable to create campaign');}finally{lock.current=false;setBusy(false);}}
+ return <div className="game-container game-form-shell">
+   <Head><title>Create Adventure | Pokémon DND</title></Head>
+   <Link href="/campaigns" className="game-back"><FaArrowLeft aria-hidden="true" /> Your Adventures</Link>
+   <header className="adventure-title"><h1><FaMap aria-hidden="true" /> Create Adventure</h1></header>
+   <form onSubmit={submit} className="game-form">
+     <fieldset disabled={busy || !!createdId} className="game-form-section">
+       <GameCard className="game-form-section">
+         <h2>Adventure details</h2>
+         <Field label="Adventure name"><input className={field} required maxLength={100} value={form.name} onChange={event => update('name', event.target.value)} /></Field>
+         <Field label="Description (optional)"><textarea className={field} rows={3} maxLength={2000} value={form.description} onChange={event => update('description', event.target.value)} /></Field>
+         <fieldset>
+           <legend className="mb-2 font-semibold">Who is playing?</legend>
+           <div className="game-modes">
+             <label><input type="radio" name="play-mode" checked={solo} onChange={() => changeMode('solo')} /><FaUser aria-hidden="true" /> Solo</label>
+             <label><input type="radio" name="play-mode" checked={!solo} onChange={() => changeMode('multiplayer')} /><FaUsers aria-hidden="true" /> Multiplayer</label>
+           </div>
+         </fieldset>
+         {solo ? <p>Your Dungeon Master is automated.</p>
+           : <Choice label="Dungeon Master" value={form.dmMode} options={[["automated", "Automated"], ["human", "Human"], ["assisted", "Assisted"]]} onChange={changeDm} />}
+         {!automated && <label className="flex gap-2"><input type="checkbox" checked={form.ownerIsPlayer} onChange={event => update('ownerIsPlayer', event.target.checked)} /> I also play as a trainer</label>}
+         <Choice label="Experience" value={form.experienceType} options={[["encounter", "Encounters"], ["adventure", "Full adventure"]]} onChange={value => update('experienceType', value)} />
+       </GameCard>
+       <GameCard>
+         <details className="game-advanced">
+           <summary>Advanced settings</summary>
+           <div>
+             <section className="game-card game-form-section">
+               <h2>Gameplay rules</h2>
+               <Choice label="Difficulty" value={form.settings.difficulty} options={[["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"], ["custom", "Custom"]]} onChange={value => setting('difficulty', value)} />
+               <Field label="Active Pokémon per trainer"><select className={field} value={form.settings.defaultActivePokemonLimit} onChange={event => setting('defaultActivePokemonLimit', Number(event.target.value))}>{[1, 2, 3, 4, 5, 6].map(value => <option key={value}>{value}</option>)}</select></Field>
+               <Field label="Trainer imports"><select className={field} value={form.settings.characterImportPolicy} onChange={event => setting('characterImportPolicy', event.target.value as CreateCampaignInput['settings']['characterImportPolicy'])}><option value="unrestricted">Allow imports</option><option value="fresh_start">Fresh start</option><option value="restricted">Restricted</option>{!automated && <option value="dm_approval">DM approval</option>}</select></Field>
+             </section>
+             <EnvironmentRules settings={form.settings} onChange={(flag, enabled) => setForm(previous => ({ ...previous, settings: { ...previous.settings, battleRules: setCampaignEnvironmentRule(previous.settings, flag, enabled) } }))} />
+             {!solo && <section className="game-card game-form-section">
+               <h2>Party rules</h2>
+               <Field label="Maximum trainers"><select className={field} value={form.settings.maxPlayers} onChange={event => setting('maxPlayers', Number(event.target.value))}>{Array.from({ length: 9 }, (_, index) => index + 2).map(value => <option key={value}>{value}</option>)}</select></Field>
+               {([['allowLateJoin', 'Allow late joining'], ['allowPlayerInvites', 'Allow player invitations'], ['allowPlayerEncounterCreation', 'Allow players to create encounters']] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={form.settings[key]} onChange={event => setting(key, event.target.checked)} />{label}</label>)}
+               <Choice label="Disconnected players" value={form.settings.disconnectedPlayerPolicy} options={[["pause", "Pause"], ["skip", "Skip turn"], ["automated", "Automated takeover"]]} onChange={value => setting('disconnectedPlayerPolicy', value)} />
+               <Field label="Disconnect grace period (seconds)"><select className={field} value={form.settings.disconnectTimeoutSeconds} onChange={event => setting('disconnectTimeoutSeconds', Number(event.target.value))}>{Array.from({ length: 12 }, (_, index) => (index + 1) * 15).map(value => <option key={value}>{value}</option>)}</select></Field>
+             </section>}
+           </div>
+         </details>
+       </GameCard>
+     </fieldset>
+     {error && <p role="alert" className="game-error">{error}</p>}
+     <div className="game-form-actions">
+       {createdId ? <GameLink href={`/campaigns/${createdId}`}>Open Adventure</GameLink>
+         : <GameButton disabled={busy} type="submit"><FaPlus aria-hidden="true" />{busy ? 'Creating…' : 'Create Adventure'}</GameButton>}
+       <GameLink href="/campaigns" variant="secondary">Cancel</GameLink>
+     </div>
+   </form>
+ </div>;
 }

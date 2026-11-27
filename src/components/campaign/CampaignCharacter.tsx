@@ -1,14 +1,113 @@
-import { useEffect,useState,useRef } from 'react';
-import { request } from '@/lib/game-client';
+﻿import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { FaDownload, FaUserPlus } from 'react-icons/fa';
 import type { CampaignSettings } from '@/db/schema/campaigns';
-import type { PokemonData } from '@/db/schema/game';
-type Personal = {id:string;name:string};
-type Roster = {character:Personal;pokemon:{id:string;name:string;number:number;data:PokemonData}[]};
-export default function CampaignCharacter({id,policy,active}:{id:string;policy:CampaignSettings['characterImportPolicy'];active:boolean}) {
- const path=`/api/campaigns/${id}/character`;
- const [roster,setRoster]=useState<Roster|null>(null),[personal,setPersonal]=useState<Personal[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[name,setName]=useState(''),[source,setSource]=useState(''),[busy,setBusy]=useState(false),[retry,setRetry]=useState(0);
- const pending=useRef(false);
- useEffect(()=>{let live=true;setLoading(true);setError('');request<Roster|null>(path).then(async r=>{if(!live)return;setRoster(r);if(!r&&policy==='unrestricted'&&active){const rows=await request<Personal[]>('/api/characters');if(live)setPersonal(rows);}}).catch(e=>{if(live)setError(e.message)}).finally(()=>{if(live)setLoading(false)});return()=>{live=false};},[path,policy,active,retry]);
- async function submit(body:{mode:'new';name:string}|{mode:'import';sourceCharacterId:string}){if(pending.current)return;pending.current=true;setBusy(true);setError('');try{setRoster(await request<Roster>(path,'POST',body));}catch(e){setError(e instanceof Error?e.message:'Unable to create trainer');}finally{pending.current=false;setBusy(false);}}
- return <section className="mt-6 rounded-xl border border-slate-800 bg-slate-900 p-5"><h2 className="text-xl font-bold">Your campaign trainer</h2>{error&&<p role="alert" className="mt-3 text-red-400">{error} <button className="underline" onClick={()=>setRetry(v=>v+1)}>Reload</button></p>}{loading?<p role="status">Loading trainer…</p>:roster?<><h3 className="mt-4 text-lg font-semibold text-yellow-400">{roster.character.name}</h3><p className="text-sm text-slate-400">Independent campaign roster</p><ul className="mt-3 divide-y divide-slate-800">{roster.pokemon.map(p=><li key={p.id} className="flex justify-between py-3"><span>{p.data.given_name||p.name} (#{p.number})</span><span>{p.data.current_hit_points??p.data.hit_points}/{p.data.hit_points} HP</span></li>)}</ul>{!roster.pokemon.length&&<p className="mt-3 text-slate-400">No Pokémon yet. Starter selection will be added with gameplay.</p>}</>:!active?<p className="mt-3">Campaign is not active.</p>:<><p className="mt-2 text-slate-400">Create a new trainer or import an independent copy of your personal collection.</p><form className="mt-4 flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();void submit({mode:'new',name:name.trim()})}}><input aria-label="Trainer name" required maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder="Trainer name" className="rounded border border-slate-700 bg-slate-950 p-2"/><button disabled={busy||!name.trim()} className="rounded bg-yellow-400 px-4 py-2 font-semibold text-slate-950 disabled:opacity-50">Create trainer</button></form>{policy==='unrestricted'?<form className="mt-4 flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();void submit({mode:'import',sourceCharacterId:source})}}><select aria-label="Personal trainer" required value={source} onChange={e=>setSource(e.target.value)} className="rounded border border-slate-700 bg-slate-950 p-2"><option value="">Select personal trainer</option>{personal.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><button disabled={busy||!source} className="rounded border border-yellow-400 px-4 py-2 text-yellow-400 disabled:opacity-50">Import trainer and Pokémon</button></form>:<p className="mt-4 text-sm text-slate-400">Imports unavailable under the {policy.replace(/_/g,' ')} policy.</p>}</>}</section>;
+import { GameButton, GameLink } from '@/components/game/GameUI';
+import { request } from '@/lib/game-client';
+import type { CampaignRoster } from './CampaignTeamPreview';
+
+type Personal = { id: string; name: string };
+type Mode = 'new' | 'import';
+const importLimits = {
+  fresh_start: 'This campaign requires a fresh trainer.',
+  restricted: 'This campaign does not allow personal trainer imports.',
+  dm_approval: 'This campaign requires DM approval. Import approval is not available yet.',
+};
+
+export default function CampaignCharacter({ id, policy, active, roster, rosterError, onRosterChange, onViewTeam }: {
+  id: string;
+  policy: CampaignSettings['characterImportPolicy'];
+  active: boolean;
+  roster?: CampaignRoster | null;
+  rosterError: boolean;
+  onRosterChange: (value: CampaignRoster) => void;
+  onViewTeam: () => void;
+}) {
+  const [mode, setMode] = useState<Mode>();
+  const [personal, setPersonal] = useState<Personal[]>();
+  const [personalError, setPersonalError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [error, setError] = useState('');
+  const [name, setName] = useState('');
+  const [source, setSource] = useState('');
+  const [preview, setPreview] = useState<{ id: string; count: number | null }>();
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const canImport = policy === 'unrestricted';
+
+  useEffect(() => {
+    if (mode !== 'import' || !canImport || !active || roster !== null) return;
+    let live = true;
+    setPersonalError(false);
+    request<Personal[]>('/api/characters').then(rows => {
+      if (live) setPersonal(rows);
+    }).catch(() => { if (live) setPersonalError(true); });
+    return () => { live = false; };
+  }, [mode, canImport, active, roster, retry]);
+
+  useEffect(() => {
+    if (mode !== 'import' || !canImport || !source || roster !== null) return;
+    let live = true;
+    request<unknown[]>(`/api/characters/${encodeURIComponent(source)}/pokemon`).then(rows => {
+      if (live) setPreview({ id: source, count: rows.length });
+    }).catch(() => { if (live) setPreview({ id: source, count: null }); });
+    return () => { live = false; };
+  }, [mode, canImport, source, roster]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current || !active || roster !== null || !mode) return;
+    if (mode === 'new' ? !name.trim() : !canImport || !source) return;
+    pending.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const body = mode === 'new' ? { mode, name: name.trim() } : { mode, sourceCharacterId: source };
+      onRosterChange(await request<CampaignRoster>(`/api/campaigns/${encodeURIComponent(id)}/character`, 'POST', body));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Unable to save your trainer.');
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
+  if (rosterError) return <p role="alert">Your trainer could not be loaded. Close this dialog and try refreshing headquarters.</p>;
+  if (roster === undefined) return <p role="status">Loading your trainer…</p>;
+  if (roster) return <>
+    <h3>{roster.character.name}</h3>
+    <p>Your campaign trainer and Pokémon are separate from your personal collection.</p>
+    {roster.pokemon.length ? <GameButton variant="secondary" onClick={onViewTeam}>Return to your team</GameButton>
+      : <p>Your campaign team is empty. Adding Pokémon or importing again after creating a campaign trainer is currently unavailable.</p>}
+  </>;
+  if (!active) return <p>Trainer setup is available while the campaign is ongoing.</p>;
+
+  return <>
+    <p>Choose how to join the campaign. Imported trainers and Pokémon are independent copies of your personal records.</p>
+    <div className="campaign-trainer-options">
+      <GameButton variant={mode === 'new' ? 'primary' : 'secondary'} disabled={busy} aria-pressed={mode === 'new'}
+        onClick={() => { setMode('new'); setError(''); }}><FaUserPlus aria-hidden="true" />Create a Trainer</GameButton>
+      <GameButton variant={mode === 'import' ? 'primary' : 'secondary'} disabled={busy} aria-pressed={mode === 'import'}
+        onClick={() => { setMode('import'); setError(''); }}><FaDownload aria-hidden="true" />Import a Trainer</GameButton>
+    </div>
+    {mode !== 'new' && policy !== 'unrestricted' && <p>{importLimits[policy]}</p>}
+    {mode === 'new' && <form className="game-form" onSubmit={submit}>
+      <p id="fresh-trainer-warning" className="campaign-trainer-warning">A fresh trainer starts without Pokémon. There is currently no starter selection or supported way to add Pokémon to an existing campaign trainer.</p>
+      <label>Trainer name<input className="game-field" aria-describedby="fresh-trainer-warning" required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label>
+      <GameButton type="submit" disabled={busy || !name.trim()}>{busy ? 'Creating…' : 'Create Trainer'}</GameButton>
+    </form>}
+    {mode === 'import' && canImport && (personalError ? <><p role="alert">Your personal trainers could not be loaded.</p><GameButton variant="secondary" onClick={() => setRetry(value => value + 1)}>Try again</GameButton></>
+      : !personal ? <p role="status">Loading personal trainers…</p>
+      : !personal.length ? <><p>Create a personal trainer and add Pokémon before importing.</p><GameLink href="/app" variant="secondary">Open personal trainers</GameLink></>
+      : <form className="game-form" onSubmit={submit}>
+        <label>Personal trainer<select className="game-field" required value={source} onChange={event => setSource(event.target.value)}>
+          <option value="">Choose a personal trainer</option>
+          {personal.map(trainer => <option key={trainer.id} value={trainer.id}>{trainer.name}</option>)}
+        </select></label>
+        {source && <p role="status">{preview?.id === source
+          ? preview.count === null ? 'Team preview unavailable.' : `${preview.count} Pokémon will be copied.`
+          : 'Checking the selected trainer…'}</p>}
+        <GameButton type="submit" disabled={busy || !source}>{busy ? 'Importing…' : 'Import Trainer and Pokémon'}</GameButton>
+      </form>)}
+    {error && <p role="alert" className="game-error">{error}</p>}
+  </>;
 }

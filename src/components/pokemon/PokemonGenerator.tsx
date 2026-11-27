@@ -1,11 +1,12 @@
 import {
-  gameActionAtom, gameBusyAtom,
+  gameActionAtom, gameBusyAtom, gameErrorAtom,
   pokemonListAtom,
   selectedCharacterAtom,
 } from "@/atoms/atoms";
 import { useAtom, useSetAtom, useAtomValue } from "jotai";
-import React, { useEffect, useState } from "react";
-import Modal from "../Modal";
+import React, { useEffect, useRef, useState } from "react";
+import CampaignDialog from "@/components/campaign/CampaignDialog";
+import { GameButton } from "@/components/game/GameUI";
 import {
   convertToPokemonObjects,
   generatePokemon,
@@ -17,6 +18,11 @@ import { FaChevronCircleDown, FaChevronCircleUp } from "react-icons/fa";
 const PokemonGenerator = () => {
   const run = useSetAtom(gameActionAtom);
   const busy = useAtomValue(gameBusyAtom);
+  const gameError = useAtomValue(gameErrorAtom);
+  const [saveError, setSaveError] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const trigger = useRef<HTMLButtonElement>(null);
   const selectedCharacter = useAtomValue(selectedCharacterAtom);
   const [pokemonList, setPokemonList] = useAtom(pokemonListAtom);
   const [showAddPokemonModal, setShowAddPokemonModal] =
@@ -38,27 +44,33 @@ const PokemonGenerator = () => {
   };
 
   useEffect(() => {
-    const Initialize = async () => {
-      if (pokemonList.length <= 0) {
-        setPokemonList(await convertToPokemonObjects());
-      }
-    };
-    Initialize();
-  }, [pokemonList]);
+    if (!showAddPokemonModal || pokemonList.length) return;
+    let active = true;
+    convertToPokemonObjects().then(rows => {
+      if (!active) return;
+      if (rows.length) setPokemonList(rows);
+      else setLoadError(true);
+    }).catch(() => { if (active) setLoadError(true); });
+    return () => { active = false; };
+  }, [pokemonList.length, setPokemonList, showAddPokemonModal, retry]);
 
   useEffect(() => {
     if (selectedPokemon !== undefined) {
-      console.log(selectedPokemon);
       updatePokemonInput("desiredLevel", selectedPokemon.level);
     }
   }, [selectedPokemon]);
 
+  function closeGenerator() {
+    setShowAddPokemonModal(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
+
   const handleCreate = async () => {
     if (!selectedPokemon || !selectedCharacter || busy) return;
     const created = generatePokemon(selectedPokemon, pokemonInput);
-    if (!created) return;
-    if (!await run({path: `/api/characters/${selectedCharacter.id}/pokemon`, method: "POST", body: created})) return;
-    setShowAddPokemonModal(false);
+    if (!created) { setSaveError(true); return; }
+    if (!await run({path: `/api/characters/${selectedCharacter.id}/pokemon`, method: "POST", body: created})) { setSaveError(true); return; }
+    closeGenerator();
     setSelectedPokemon(undefined);
     setPokemonInput({
       givenName: "",
@@ -71,35 +83,25 @@ const PokemonGenerator = () => {
   return (
     <div className="flex flex-col items-center gap-y-2">
       <button
-        className="rounded-lg bg-yellow-400 px-4 py-2 font-bold text-slate-950 hover:bg-yellow-300"
-        onClick={() => setShowAddPokemonModal(!showAddPokemonModal)}
+        className="game-button game-button--primary" type="button" ref={trigger} aria-haspopup="dialog"
+        onClick={() => { setSaveError(false); setLoadError(false); setShowAddPokemonModal(true); }}
       >
         Create Pokémon
       </button>
       {showAddPokemonModal && (
         <div className="">
-          <Modal
-            showModal={showAddPokemonModal}
-            setShowModal={setShowAddPokemonModal}
-            modalTitle="Create Pokémon"
-            modal_id="create_pokemon"
-            actionButton={
-              <button
-                className="bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold py-2 px-4 rounded-lg select-none"
-                disabled={busy} onClick={handleCreate}
-              >
-                Create
-              </button>
-            }
-          >
+          <CampaignDialog title="Create Pokémon" onClose={closeGenerator}>
             <>
               {!selectedPokemon ? (
                 <div className="flex flex-col gap-y-2">
+                  {!pokemonList.length && (loadError
+                    ? <p role="alert">The Pokémon list could not be loaded. <button type="button" className="underline" onClick={() => { setLoadError(false); setRetry(value => value + 1); }}>Retry</button></p>
+                    : <p role="status">Loading Pokémon…</p>)}
                   <div className="grid grid-cols-3 sm:grid-cols-4 max-h-[360px] overflow-y-auto p-1 gap-2">
                     {pokemonList.map((pokemon: Pokemon) => (
                       <button
                         type="button"
-                        className="flex flex-col items-center rounded-lg border border-slate-300 bg-slate-50 p-2 hover:border-amber-500 hover:bg-amber-50"
+                        className="flex flex-col items-center rounded-lg border border-slate-300 bg-slate-50 p-2 text-slate-950 hover:border-amber-500 hover:bg-amber-50"
                         onClick={() => setSelectedPokemon(pokemon)}
                         key={pokemon.name}
                       >
@@ -209,7 +211,7 @@ const PokemonGenerator = () => {
                         </h2>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                           {pokemonInput.selectedMoves.map((move) => (
-                            <p
+                            <button type="button"
                               className="col-span-1 px-1 cursor-pointer select-none bg-red-100 text-red-800 hover:bg-red-200 rounded flex items-center justify-center text-center min-h-14 min-w-20 text-xs"
                               onClick={() => {
                                 updatePokemonInput(
@@ -220,8 +222,7 @@ const PokemonGenerator = () => {
                                 );
                               }}
                             >
-                              {move}
-                            </p>
+                              {move}</button>
                           ))}
                         </div>
                       </label>
@@ -257,7 +258,7 @@ const PokemonGenerator = () => {
                                     !pokemonInput.selectedMoves.includes(move)
                                 )
                                 .map((move) => (
-                                  <p
+                                  <button type="button"
                                     className="col-span-1 px-1 cursor-pointer select-none bg-emerald-100 text-emerald-900 hover:bg-emerald-200 rounded flex items-center justify-center text-center min-h-14 min-w-20 text-xs"
                                     onClick={() => {
                                       setPokemonInput((prev) => {
@@ -274,8 +275,7 @@ const PokemonGenerator = () => {
                                       });
                                     }}
                                   >
-                                    {move}
-                                  </p>
+                                    {move}</button>
                                 ))
                             )}
                         </div>
@@ -317,10 +317,10 @@ const PokemonGenerator = () => {
                               ability.split(": ") as [string, string];
 
                             return (
-                              <div
-                                className={`border border-slate-300 rounded-lg p-3 cursor-pointer hover:bg-emerald-100 ${
+                              <button type="button" aria-pressed={pokemonInput.selectedAbility === ability}
+                                className={`border border-slate-300 rounded-lg p-3 cursor-pointer hover:bg-emerald-100 hover:text-slate-950 ${
                                   pokemonInput.selectedAbility === ability &&
-                                  `bg-emerald-100 border-emerald-500`
+                                  `bg-emerald-100 border-emerald-500 text-slate-950`
                                 }`}
                                 onClick={() =>
                                   updatePokemonInput("selectedAbility", ability)
@@ -328,7 +328,7 @@ const PokemonGenerator = () => {
                               >
                                 <p className="font-semibold">{name}</p>
                                 <p>{description}</p>
-                              </div>
+                              </button>
                             );
                           })}
                         </div>
@@ -338,7 +338,9 @@ const PokemonGenerator = () => {
                 </>
               )}
             </>
-          </Modal>
+            {saveError && <p role="alert">{gameError || 'Check the Pokémon details and try again.'}</p>}
+            {selectedPokemon && <GameButton disabled={busy} onClick={() => void handleCreate()}>{busy ? 'Saving…' : 'Create Pokémon'}</GameButton>}
+          </CampaignDialog>
         </div>
       )}
     </div>

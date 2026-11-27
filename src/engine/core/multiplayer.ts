@@ -2,6 +2,14 @@ import type {EncounterState} from './types';
 import type {CombatAction} from './persistent-combat';
 export type Lobby = {owners:Record<string,string>; ready:Record<string,boolean>};
 export type Principal = {memberId:string; manager:boolean; player:boolean; automated:boolean; override?:boolean};
+export function multiplayerStartChecks(s:EncounterState,lobby:Lobby){
+ const owners=new Set(Object.values(lobby.owners));
+ return {total:owners.size,ready:[...owners].filter(id=>lobby.ready[id]===true).length,
+  ownedActive:s.combatants.some(c=>c.kind==='pokemon'&&c.sideId==='side-0'&&c.deployment==='active'&&lobby.owners[c.id])};
+}
+export function registeredTrainersEligible(lobby:Lobby,members:ReadonlySet<string>){
+ return Object.values(lobby.owners).every(id=>members.has(id));
+}
 export function authorizeMultiplayer(s:EncounterState,lobby:Lobby,p:Principal,c:CombatAction,rosterMember?:string):string|undefined {
  const owns=(id:string)=>p.player&&lobby.owners[id]===p.memberId;
  if(c.action==='remove-setup'||c.action==='deploy-setup'){
@@ -16,7 +24,10 @@ export function authorizeMultiplayer(s:EncounterState,lobby:Lobby,p:Principal,c:
   if(!p.player||rosterMember!==p.memberId)return 'Roster ownership required';
   return undefined;
  }
- if(c.action==='start')return !p.manager?'DM permission required':!Object.values(lobby.owners).every(id=>lobby.ready[id]===true)?'All registered trainers must be ready':!s.combatants.some(x=>x.kind==='pokemon'&&x.sideId==='side-0'&&x.deployment==='active'&&lobby.owners[x.id])?'Owned active ally required':undefined;
+ if(c.action==='start'){
+  const checks=multiplayerStartChecks(s,lobby);
+  return !p.manager?'DM permission required':checks.ready<checks.total?'All registered trainers must be ready':!checks.ownedActive?'Owned active ally required':undefined;
+ }
  if(c.action==='ai')return p.manager&&p.automated?undefined:'Automated DM permission required';
  if(c.action==='ruling'&&p.automated)return 'Manual ruling disabled in automated multiplayer';
  if(['configure','map','place','environment','ruling'].includes(c.action))return p.manager?undefined:'DM permission required';
