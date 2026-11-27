@@ -50,3 +50,11 @@ Added a dedicated Battle destination, shared explicit creation, paged saved enco
 ### UX.7.3 combat quality of life
 
 Added actionable readiness rows, encounter-scoped hostile target memory and viewport-anchored scenery on campaign and archive screens.
+
+### UX.8 GM interface
+
+Added the campaign GM control center, server-scoped encounter overview and activity preview, encounter-specific bestiary, read-only party oversight, supported DM settings and exact live HUD drawer entry. Added a transactional settings guard for active and paused encounters. Displayed creator ownership and safe removal denial. Durable encounter removal remains blocked pending approved archive persistence. UX.8 awaits authenticated acceptance.
+
+### UX.8.1 encounter archiving
+
+Added a history-preserving migration and authorized archive and restore for eligible encounter creators. Added the GM Archived view and Battle management navigation, server-side gameplay guards and archived preparation polling. Verified the migration against the complete phase chain in disposable PostgreSQL 17. Authenticated acceptance remains pending.

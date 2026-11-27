@@ -17,3 +17,33 @@ These decisions apply to the local application. Implementation evidence is linke
 | Multiplayer readiness and ownership | Readiness is stored by member, allied selection is scoped to the player, edits reset readiness and a manager starts after registered trainers are ready. | Define membership reconciliation and handoff when the roster changes or a client disconnects. |
 
 The roster policy currently exposes DM approval in human/assisted settings while the import service permits only unrestricted imports. Approval criteria, requester/reviewer actions and audit history remain open.
+
+### UX.8 encounter ownership and removal
+
+Server ownership uses the authenticated user and `campaign_encounters.created_by` within the active campaign management policy. Owning the campaign does not confer ownership of every encounter. Cancellation is the existing versioned termination path.
+
+| Encounter context | Removal behavior |
+| --- | --- |
+| Owned preparation | Unavailable pending durable removal |
+| Owned cancelled or completed encounter | Unavailable pending history-preserving archival |
+| Active or paused encounter | Blocked |
+| Finalization or state/version uncertainty | Blocked |
+| Other creator, wrong campaign or ordinary player | Unavailable, with no executable removal operation |
+
+The current schema lacks an archive flag or equivalent retained-record mechanism. Deleting an encounter cascades into its event rows, and detailed results depend on its saved snapshot. No removal handler is exposed. A separately approved design can add an archive timestamp and actor, enforce creator and active management authorization under campaign-first locking, reject stale versions, and filter management lists while preserving journal and direct results. Verify idempotency, concurrent start and finalization, and preservation of progression, resources, roster and event records.
+
+Campaign mode or difficulty changes while any encounter is active or paused are rejected in the campaign settings transaction. Setup overrides retain their own versioned scope and inherit campaign difficulty by default.
+
+### UX.8.1 archive and restore decision
+
+This approved migration resolves the UX.8 removal blocker described above. The database lifecycle still uses setup, active, paused and completed. Cancelled preparations are represented by the existing terminated result and empty initiative.
+
+| Encounter context | Archive or restore |
+| --- | --- |
+| Owned preparation | Archive and restore permitted with management permission |
+| Owned completion or cancelled preparation | Archive and restore permitted. Existing journal and result links remain available |
+| Active or paused | Blocked |
+| Finalizing, inconsistent or unsupported lifecycle | Blocked. Finalization is serialized by the campaign and encounter locks |
+| Another creator, unprovable creator, wrong campaign or missing membership | Denied |
+
+A normal restore clears the archive metadata and preserves all saved setup, including readiness. The next start uses the normal authorization and readiness checks. The archive timestamp remains when an actor reference is cleared by account deletion. Creator ownership retains its existing policy.

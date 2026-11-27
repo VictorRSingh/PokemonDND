@@ -114,6 +114,8 @@ export const campaignEncounters = pgTable('campaign_encounters', {
   id: uuid('id').primaryKey(),
   campaignId: uuid('campaign_id').notNull().references(() => campaigns.id, {onDelete:'cascade'}),
   createdBy: text('created_by').notNull().references(() => users.id, {onDelete:'restrict'}),
+  archivedAt: timestamp('archived_at',{withTimezone:true}),
+  archivedBy: text('archived_by').references(() => users.id,{onDelete:'set null'}),
   status: text('status').$type<import('@/engine/core/types').EncounterState['status']>().notNull(),
   version: integer('version').notNull(),
   lobby: jsonb('lobby').$type<import('@/engine/core/multiplayer').Lobby>(),
@@ -121,6 +123,8 @@ export const campaignEncounters = pgTable('campaign_encounters', {
   createdAt: createdAt(), updatedAt: updatedAt(),
 }, t => [index('campaign_encounters_campaign_idx').on(t.campaignId,t.createdAt),
   check('campaign_encounters_status_check',sql`${t.status} in ('setup','active','paused','completed')`),
+  index('campaign_encounters_unarchived_updated_idx').on(t.campaignId,t.updatedAt.desc(),t.id).where(sql`${t.archivedAt} is null`),
+  check('campaign_encounters_archive_lifecycle_check',sql`(${t.archivedAt} is null or ${t.status} in ('setup','completed')) and (${t.archivedBy} is null or ${t.archivedAt} is not null)`),
   check('campaign_encounters_version_check',sql`${t.version} >= 0`)]);
 export const campaignEncounterEvents = pgTable('campaign_encounter_events', {
   id: uuid('id').defaultRandom().primaryKey(),

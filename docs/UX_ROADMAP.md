@@ -87,3 +87,13 @@ Implemented locally and awaiting authenticated manual acceptance. The campaign B
 ### UX.7.3 battle readiness, target memory and scenery
 
 The preparation checklist shows the existing start requirements and links to available controls. Hostile target preferences stay with the controlled combatant in the active encounter. The shared adventure scenery is viewport-anchored while results and journal content scroll over it. Authenticated acceptance remains pending. Phase 7E A.2 stays paused.
+
+### UX.8 GM interface
+
+UX.8A–G branch from the UX.7 baseline `ac2c348`. The [approved prototype](design/UX8-GM-Interface.html) now has a real counterpart at `/campaigns/[id]/gm`, with six URL-addressable sections. Overview and Encounter Management use existing saved encounters. The Bestiary edits only an explicitly selected preparation. Party uses campaign roster visibility, DM Settings uses existing campaign and encounter options, and Live Encounter opens the existing HUD for the exact encounter.
+
+UX.8B is partial. Lifecycle management and ownership indicators are implemented. Owned removal is blocked pending a durable archive design and separate approval. UX.8A and C–G are implemented and await authenticated acceptance. Phase 7E A.2 remains paused. UX.9 follows UX.8 acceptance and explicit approval.
+
+### UX.8.1 durable encounter archive
+
+Packages A–F add the schema, authorized state transitions, archive-aware queries, GM archive management, polling and regression coverage. The Next.js Pages Router links and UX.8 design carry forward. The GM Encounters view provides archive and restore, while Battle management links directly to it. Completed history remains readable. Browser and isolated migration fixtures were exercised. Authenticated UX.8 acceptance remains pending.

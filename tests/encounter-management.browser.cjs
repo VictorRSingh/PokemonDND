@@ -146,7 +146,8 @@ async function run(){
     const link=await js("Array.from(document.querySelectorAll('.encounter-card a')).find(a=>a.href.endsWith("+JSON.stringify(id)+"))?.textContent.trim()");
     assert.equal(link,index<2?'Join Battle':'Resume Battle');
    }
-   assert.equal(await js("document.querySelector('.encounter-toolbar a').getAttribute('href')"),base+'/history');
+   assert.equal(await js("Array.from(document.querySelectorAll('.encounter-toolbar a')).find(link=>link.textContent.includes('Adventure Journal')).getAttribute('href')"),base+'/history');
+   assert.equal(await js("Array.from(document.querySelectorAll('.encounter-toolbar a')).find(link=>link.textContent.includes('Archived encounters')).getAttribute('href')"),base+'/gm?section=encounters&archived=1');
    assert.equal(await js("document.querySelector('[aria-label=\\\"Campaign encounter totals\\\"]').textContent.includes('2 preparing')"),true);
    if(width===390||width===1440&&height===900)await capture('battle-'+width);
   }

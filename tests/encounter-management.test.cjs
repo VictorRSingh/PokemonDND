@@ -4,6 +4,7 @@ const path=require('node:path');
 const Module=require('node:module');
 const ts=require('typescript');
 require.extensions['.ts']=(module,file)=>module._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {removalBlock}=require('../src/lib/gm-center.ts');
 const {creationBlock,createdEncounterHref,isAmbiguousCreationStatus}=require('../src/lib/encounter-management.ts');
 const id='12000000-0000-4000-8000-000000000001', campaign='campaign-1';
 assert.equal(createdEncounterHref(campaign,{id,campaignId:campaign,status:'setup'}),'/campaigns/'+campaign+'/battle?encounter='+id);
@@ -24,42 +25,75 @@ let patches=[];
 let inserts=[];
 let completions=[];
 let status='active';
-let row={id,campaignId:campaign,status:'setup',version:2,createdBy:'owner',state:{id,campaignId:campaign,status:'setup',version:2,rules:{battlefield:'grid'},kind:'wild',combatants:[]},lobby:{owners:{a:'m',b:'m',c:'n'},ready:{m:true}}};
+let row={id,campaignId:campaign,status:'setup',version:2,createdBy:'owner',archivedAt:null,archivedBy:null,updatedAt:new Date(),state:{id,campaignId:campaign,status:'setup',version:2,rules:{battlefield:'grid'},kind:'wild',combatants:[]},lobby:{owners:{a:'m',b:'m',c:'n'},ready:{m:true}}};
+let transactionTail=Promise.resolve();
 const db={
  select(){return {
   from(table){this.table=getTableName(table);return this;},
-  where(clause){this.params=dialect.sqlToQuery(clause).params;lookups.push(this.params);return this;},
-  groupBy(){this.aggregate=true;return this;},
+  where(clause){const query=dialect.sqlToQuery(clause);this.sql=query.sql;this.params=query.params;lookups.push(this.params);return this;},
+  innerJoin(){return this;},groupBy(){this.aggregate=true;return this;},
   orderBy(){return this;},limit(){return this;},offset(){return this;},for(){return this;},
   then(resolve){
-   const value=this.table==='campaigns'?[]:this.aggregate?[{status:'setup',total:50},{status:'active',total:2},{status:'paused',total:1},{status:'completed',total:81}]:
-    this.params.every(param=>param!==campaign&&param!=='setup')||this.params.includes('cross-campaign')?[]:[row];
+   const value=this.table==='campaigns'?[]:this.table==='campaign_characters'?[{total:2}]:this.aggregate?[{status:'setup',total:50},{status:'active',total:2},{status:'paused',total:1},{status:'completed',total:81}]:
+    (this.sql.includes('is not null')&&!row.archivedAt)||(this.sql.includes('is null')&&row.archivedAt)||this.params.every(param=>param!==campaign&&param!=='setup')||this.params.includes('cross-campaign')?[]:[row];
    return Promise.resolve(value).then(resolve);
   },
  };},
  update(){return {set(values){patches.push(values);return {where(){return {returning:async()=>{row={...row,...values};return [row];}};}};}};},
  insert(table){return {values(values){inserts.push({table:getTableName(table),values});return {returning:async()=>[values]};}};},
- transaction:handler=>handler(db),
+ transaction(handler){const result=transactionTail.then(()=>handler(db));transactionTail=result.catch(()=>{});return result;},
 };
-class ApiError extends Error{constructor(status,message){super(message);this.status=status;}}
 const resolve=Module._resolveFilename;
 const load=Module._load;
+let signedIn='owner';
 Module._resolveFilename=function(request,...args){return resolve.call(this,request.startsWith('@/')?path.join(__dirname,'../src',request.slice(2)):request,...args);};
 Module._load=function(request,...args){
  if(request==='@/db')return {db};
- if(request==='@/lib/game-api')return {ApiError};
+ if(request==='next-auth/next')return {getServerSession:async()=>signedIn?{user:{id:signedIn}}:null};
+ if(request==='./auth')return {authOptions:{}};
  if(request==='./persistent-history')return {recordCompletion:async(_tx,record)=>{if(record.status==='completed')completions.push(record.id);}};
  if(request==='./campaign-permissions')return {requireCampaignMember:async(user,campaignId)=>{
   if(user==='outsider')throw new ApiError(404,'Campaign not found');
-  return {campaign:{id:campaignId,status,name:'Campaign',playMode:'multiplayer'},user};
+  return {campaign:{id:campaignId,status,name:'Campaign',playMode:'multiplayer',dmMode:'human',settings:{difficulty:'normal'}},membership:{isPlayer:true},user};
  },campaignPermissions:({user})=>({owner:user==='owner',dm:user==='gm',player:user==='player',createEncounter:user==='owner'||user==='gm'})};
  if(request==='@/engine/core/campaign-rules')return {createCampaignEncounter:(campaign,id,kind)=>({id,campaignId:campaign.id,kind,status:'setup',version:0,rules:{initiative:'shared'}})};
  return load.call(this,request,...args);
 };
+const {ApiError}=require('../src/lib/game-api.ts');
 const service=require('../src/services/persistent-encounters.ts');
+const combat=require('../src/services/persistent-combat.ts');
+const endpoint=require('../src/pages/api/campaigns/[id]/encounters/[encounterId].ts').default;
 Module._load=load;
 Module._resolveFilename=resolve;
 async function verify(){
+ const apiCampaign='12000000-0000-4000-8000-000000000099';
+ async function call(method,body,headers={}){
+  const response={setHeader(){},status(code){this.code=code;return this;},json(value){this.value=value;}};
+  await endpoint({method,body,query:{id:apiCampaign,encounterId:id},headers:{'content-type':'application/json',...headers}},response);
+  return response;
+ }
+ const valid={action:'archive',expectedVersion:2,expectedUpdatedAt:row.updatedAt.toISOString()};
+ signedIn=null;
+ assert.equal((await call('PATCH',valid)).code,401);
+ signedIn='owner';
+ assert.equal((await call('PATCH',valid,{'sec-fetch-site':'cross-site'})).code,403);
+ assert.equal((await call('DELETE',valid)).code,405);
+ for(const forged of [{actor:'gm'},{owned:true},{status:'completed'},{campaignId:apiCampaign}]){
+  assert.equal((await call('PATCH',{...valid,...forged})).code,400);
+ }
+ const ownerView=await service.encounterOverview('owner',campaign,0,true);
+ const gmView=await service.encounterOverview('gm',campaign,0,true);
+ assert.equal(ownerView.trainerCount,2);
+ assert.equal(ownerView.encounters[0].owned,true);
+ assert.equal(gmView.encounters[0].owned,false);
+ assert.equal(removalBlock(ownerView.encounters[0]),null);
+ assert.equal(removalBlock({...ownerView.encounters[0],status:'completed'}),null);
+ assert.match(removalBlock({...ownerView.encounters[0],status:'active'}),/in-progress/);
+ assert.match(removalBlock({...ownerView.encounters[0],status:'unknown',archiveEligible:false}),/could not be verified/);
+ assert.match(removalBlock(gmView.encounters[0]),/requires encounter ownership/);
+ await assert.rejects(service.encounterOverview('player',campaign,0,true),e=>e.status===403);
+ await assert.rejects(service.getPersistentEncounter('player',campaign,id,true),e=>e.status===403);
+ assert.equal(patches.length,0);
  assert.deepEqual((await service.encounterOverview('player',campaign,0)).counts,{preparing:50,ongoing:3,completed:81});
  const visible=(await service.encounterOverview('gm',campaign,0)).encounters[0];
  assert.equal(visible.canManage,true);
@@ -87,6 +121,50 @@ async function verify(){
  await assert.rejects(service.changePersistentEncounter('owner',campaign,id,'terminate',2),e=>e.status===409);
  assert.deepEqual(completions,[id]);
  assert.ok(lookups.some(params=>params.includes(campaign)&&params.includes(id)));
+ const archive=(desired,user='owner',scope=campaign,version=row.version,stamp=row.updatedAt.toISOString())=>service.setPersistentEncounterArchived(user,scope,id,desired,version,stamp);
+ for(const lifecycle of ['setup','completed','cancelled']){
+  const status=lifecycle==='setup'?'setup':'completed';
+  row={...row,status,archivedAt:null,archivedBy:null,state:{...row.state,status,result:lifecycle==='cancelled'?{kind:'terminated',winner:null}:undefined,initiative:[]}};
+  const before=structuredClone(row.state), lobby=structuredClone(row.lobby), stamp=row.updatedAt.toISOString();
+  const writeCount=patches.length;
+  await assert.rejects(archive(true,'gm'),e=>e.status===403);
+  await assert.rejects(archive(true,'outsider'),e=>e.status===404);
+  await assert.rejects(archive(true,'owner','cross-campaign'),e=>e.status===404);
+  await assert.rejects(archive(true,'owner',campaign,row.version-1),e=>e.status===409);
+  assert.ok((await archive(true)).archivedAt);
+  assert.equal((await archive(true,'owner',campaign,row.version-1)).id,id);
+  assert.equal(patches.length,writeCount+1);
+  assert.deepEqual(Object.keys(patches.at(-1)).sort(),['archivedAt','archivedBy','updatedAt']);
+  assert.equal(row.archivedBy,'owner');
+  assert.equal((await service.listPersistentEncounters('owner',campaign)).length,0);
+  assert.equal((await service.encounterOverview('owner',campaign,0,true,true)).encounters[0].id,id);
+  assert.equal((await service.getPersistentEncounter('owner',campaign,id)).archivedAt,row.archivedAt);
+  await assert.rejects(service.changePersistentEncounter('owner',campaign,id,'terminate',row.version),e=>e.status===409);
+  for(const action of ['start','ready','register','configure','map','place','ai','attack']){
+   await assert.rejects(combat.executePersistentCombat('owner',campaign,id,row.version,{action}),e=>e.status===409);
+  }
+  await assert.rejects(archive(false,'owner',campaign,row.version,stamp),e=>e.status===409);
+  assert.equal((await archive(false)).archivedAt,null);
+  assert.equal((await archive(false)).id,id);
+  assert.equal(row.archivedBy,null);
+  assert.deepEqual(row.state,before);
+  assert.deepEqual(row.lobby,lobby);
+  assert.equal(patches.length,writeCount+2);
+  await assert.rejects(archive(true,'owner',campaign,row.version,stamp),e=>e.status===409);
+ }
+ for(const status of ['active','paused','finalizing','unknown']){
+  row={...row,status,state:{...row.state,status}};
+  await assert.rejects(archive(true),e=>e.status===409);
+ }
+ row={...row,status:'setup',createdBy:null,state:{...row.state,status:'setup'}};
+ await assert.rejects(archive(true),e=>e.status===403);
+ row={...row,createdBy:'owner'};
+ const racing=await Promise.allSettled([archive(true),combat.executePersistentCombat('owner',campaign,id,row.version,{action:'start'})]);
+ assert.equal(racing[0].status,'fulfilled');
+ assert.equal(racing[1].reason.status,409);
+ assert.equal(row.status,'setup');
+ assert.deepEqual(completions,[id]);
+ assert.equal(inserts.filter(row=>row.table==='campaign_encounter_events').length,3);
  console.log('Encounter identity, counts, role gates, creation lifecycle, cross-campaign and stale rejection, and one completion passed');
 }
 verify().catch(error=>{console.error(error);process.exitCode=1});

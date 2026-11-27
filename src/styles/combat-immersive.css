@@ -93,7 +93,7 @@
 .immersive-combat .combat-outcome { z-index: 3; left: .1rem; max-width: min(16rem, 46%); max-height: 6rem; font-size: .73rem; pointer-events: none; }
 .immersive-combat .combat-outcome span { display: block; }
 .battle-hud.immersive-combat .hud-history { position: absolute; bottom: 5.6rem; left: .25rem; z-index: 8; width: min(25rem, 94vw); max-height: 43dvh; grid-area: auto; }
-.battle-hud.immersive-combat .hud-dm { position: fixed; z-index: 38; inset: 3.3rem .6rem 5.3rem auto; width: min(32rem,calc(100vw - 1.2rem)); overflow: auto; background: #15273a; }
+.battle-hud.immersive-combat .hud-dm { position: absolute; z-index: 38; inset: 0 0 0 auto; width: min(32rem,100%); overflow: auto; background: #15273a; }
 .immersive-combat .combat-gm-operations { display: flex; gap: .3rem; flex-wrap: wrap; padding: .4rem 0; }
 .battle-hud.immersive-combat .hud-reset { position: absolute; right: .4rem; top: 4.2rem; z-index: 4; font-size: .68rem; }
 @media (max-width: 850px) {

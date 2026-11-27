@@ -35,11 +35,11 @@ function EncounterPage({campaignId}:{campaignId:string}){
  const generation=useRef(0);
  const opener=useRef<HTMLButtonElement|null>(null);
  const listHeading=useRef<HTMLHeadingElement>(null);
- const refreshCurrent=useRef<()=>Promise<void>>(()=>Promise.resolve());
- async function refresh(){
+ const refreshCurrent=useRef<(background?:boolean)=>Promise<void>>(()=>Promise.resolve());
+ async function refresh(background=false){
   if(!campaignId)return;
   const ticket=++generation.current;
-  setLoading(true);setError('');
+  if(!background)setLoading(true);setError('');
   try{
    const overview=await request<EncounterOverview>(endpoint+'?overview=1&page='+page);
    if(ticket===generation.current)setData(overview);
@@ -49,14 +49,18 @@ function EncounterPage({campaignId}:{campaignId:string}){
   }finally{if(ticket===generation.current)setLoading(false);}
  }
  refreshCurrent.current=refresh;
- useEffect(()=>{void refresh().catch(()=>{});return()=>{generation.current++;};},[endpoint,page,campaignId]);
+ useEffect(()=>{
+  void refresh().catch(()=>{});
+  const timer=setInterval(()=>{if(!lock.current&&!document.hidden)void refreshCurrent.current(true).catch(()=>{});},4000);
+  return()=>{generation.current++;clearInterval(timer);};
+ },[endpoint,page,campaignId]);
  function dismiss(removed=false){
   setConfirmation(undefined);
   requestAnimationFrame(()=>{if(!removed&&opener.current?.isConnected)opener.current.focus();else listHeading.current?.focus();});
  }
  async function updateEncounter(target:ManagedEncounter,action:'pause'|'resume'|'terminate'){
   if(lock.current)return;
-  lock.current=true;setPending(true);setNotice('');setMutationError('');
+  lock.current=true;generation.current++;setPending(true);setNotice('');setMutationError('');
   try{
    await request(endpoint+'/'+encodeURIComponent(target.id),'PATCH',{action,expectedVersion:target.version});
    setNotice(action==='pause'?'Battle paused.':action==='resume'?'Battle resumed.':target.status==='setup'?'Preparation ended. Its record stays in the journal.':'Battle ended. Its record stays in the journal.');
@@ -83,6 +87,7 @@ function EncounterPage({campaignId}:{campaignId:string}){
   <CreateEncounter key={campaignId} campaignId={campaignId} campaignActive={data.campaignActive} canCreate={data.canCreate} onCheck={page===0?refresh:undefined}/></header>
   <div className="encounter-toolbar" aria-label="Campaign encounter totals">
    <GameBadge>{data.counts.preparing} preparing</GameBadge><GameBadge>{data.counts.ongoing} ongoing</GameBadge>
+   {data.manager&&<GameLink href={base+'/gm?section=encounters&archived=1'} variant="secondary">Archived encounters</GameLink>}
    <GameLink href={base+'/history'} variant="secondary">Adventure Journal · {data.counts.completed} completed</GameLink>
   </div>
   {loading&&<p role="status">Refreshing battles…</p>}

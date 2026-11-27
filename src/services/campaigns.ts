@@ -1,7 +1,7 @@
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, inArray } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/db";
-import { campaigns, campaignMembers, campaignInvitations } from "@/db/schema/campaigns";
+import { campaigns, campaignEncounters, campaignMembers, campaignInvitations } from "@/db/schema/campaigns";
 import { ApiError } from "@/lib/game-api";
 import type { createCampaignInput, updateCampaignInput } from "@/lib/campaign-validation";
 
@@ -52,6 +52,11 @@ export async function updateCampaign(userId: string, id: string, input: UpdateIn
     const {ownerIsPlayer, settings: changes, ...fields} = input;
     const settings = {...campaign.settings, ...changes};
     const dmMode = fields.dmMode ?? campaign.dmMode;
+    if(dmMode!==campaign.dmMode||settings.difficulty!==campaign.settings.difficulty){
+      const [ongoing]=await tx.select({id:campaignEncounters.id}).from(campaignEncounters)
+        .where(and(eq(campaignEncounters.campaignId,id),isNull(campaignEncounters.archivedAt),inArray(campaignEncounters.status,['active','paused']))).limit(1);
+      if(ongoing)throw new ApiError(409,'End ongoing battles before changing DM mode or campaign difficulty');
+    }
     const isPlayer = ownerIsPlayer ?? membership.isPlayer;
     const isDm = dmMode !== "automated";
     const members = await tx.select().from(campaignMembers).where(and(eq(campaignMembers.campaignId,id),eq(campaignMembers.status,"active")));

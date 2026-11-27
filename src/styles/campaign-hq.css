@@ -287,3 +287,33 @@
  .encounter-grid { grid-template-columns:minmax(0,1fr); }
  .campaign-encounter-actions .game-button { min-height:44px; }
 }
+
+/* GM control center shares the campaign scenery and navigation. */
+.gm-nav,.gm-row { display:flex; align-items:center; gap:.45rem; min-width:0; }
+.gm-row { flex-wrap:wrap; }
+.gm-between { justify-content:space-between; }
+.gm-nav { overflow-x:auto; padding:.22rem; }
+.gm-nav a { display:inline-flex; align-items:center; gap:.35rem; flex:none; min-height:44px; border:1px solid #577087; border-radius:.45rem; padding:.35rem .6rem; background:#1c3146; color:#f6efdf; }
+.gm-nav a[aria-current=page] { color:#2e2417; background:linear-gradient(#ffe2a2,#dbab58); font-weight:800; }
+.gm-hero { display:grid; min-height:170px; align-content:center; padding:clamp(.75rem,3vw,1.75rem); border:1px solid #a48758; border-radius:.8rem; background:linear-gradient(90deg,#142337ef,#14233761); }
+.gm-hero h1 { font-size:clamp(1.65rem,4vw,2.8rem); font-weight:900; overflow-wrap:anywhere; }
+.gm-grid { display:grid; min-width:0; gap:.6rem; }
+.gm-two { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+.gm-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.gm-panel { min-width:0; padding:.8rem; border:1px solid #4d6680; border-radius:.7rem; background:#17283a; overflow-wrap:anywhere; }
+.gm-panel h2 { font-size:1.2rem; font-weight:850; color:#ffe3aa; }
+.gm-panel h3 { font-weight:800; }
+.gm-panel label { display:grid; gap:.25rem; margin:.5rem 0; }
+.gm-panel :is(select,input) { max-width:100%; min-width:0; border:1px solid #677f92; border-radius:.35rem; padding:.35rem; color:#fef7e6; background:#101e30; }
+.gm-panel p,.gm-note { color:#d2dfed; font-size:.86rem; margin:.32rem 0; }
+.gm-entry { margin:.45rem 0; padding:.55rem; border:1px solid #456078; border-radius:.55rem; background:#102030; }
+.gm-grow { flex:1 1 7rem; min-width:0; }
+.gm-grow progress { display:block; max-width:100%; accent-color:#a3d9a3; }
+.gm-metrics strong { color:#ffd480; font-size:clamp(1.15rem,3vw,2rem); }
+.gm-danger { color:#ffd8dc!important; border-color:#a97680!important; background:#532e3a!important; }
+.gm-log { display:grid; gap:.4rem; max-height:14rem; overflow:auto; }
+@media(max-width:800px){.gm-two{grid-template-columns:minmax(0,1fr)}.gm-hero{min-height:130px}.gm-metrics .gm-panel{padding:.45rem}}
+
+.gm-archive-nav { margin-block: .65rem; }
+.gm-archive-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .75rem; border: 1px solid var(--game-border, #41566d); border-radius: .55rem; }
+.gm-archive-nav a[aria-current="page"] { border-color: #e4bc69; color: #ffdb8c; background: #352a1d; }

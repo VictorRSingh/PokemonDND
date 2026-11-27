@@ -38,14 +38,15 @@ export async function createCampaignCharacter(userId: string, id: string, input:
 }
 
 /** Read only active player rosters, restricted to campaign owner/DM. */
-export async function listBattleRoster(userId:string,id:string) {
+export async function listBattleRoster(userId:string,id:string,page?:{limit:number;offset:number}) {
   const access=await requireCampaignMember(userId,id);
   const {campaignPermissions}=await import('./campaign-permissions');
   const permissions=campaignPermissions(access);
   if(!permissions.owner&&!permissions.dm&&!permissions.player)throw new ApiError(403,'Player permission required');
   const {campaignMembers}=await import('@/db/schema/campaigns');
-  return db.select({id:campaignPokemon.id,trainerId:campaignCharacters.id,trainerName:campaignCharacters.name,name:campaignPokemon.name,number:campaignPokemon.number,data:campaignPokemon.data})
+  const query=db.select({id:campaignPokemon.id,trainerId:campaignCharacters.id,trainerName:campaignCharacters.name,name:campaignPokemon.name,number:campaignPokemon.number,data:campaignPokemon.data})
     .from(campaignPokemon).innerJoin(campaignCharacters,eq(campaignPokemon.characterId,campaignCharacters.id))
     .innerJoin(campaignMembers,eq(campaignCharacters.memberId,campaignMembers.id))
     .where(and(eq(campaignMembers.campaignId,id),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true),access.campaign.playMode!=='multiplayer'&&(permissions.owner||permissions.dm)?undefined:eq(campaignMembers.id,access.membership.id)));
+  return page?query.orderBy(campaignCharacters.id,campaignPokemon.id).limit(page.limit).offset(page.offset):query;
 }

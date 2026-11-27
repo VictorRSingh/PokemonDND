@@ -242,3 +242,40 @@ Run `node tests/combat-target-memory.test.cjs`, `node tests/battle-preparation.t
 Authenticated two-player verification is pending. UX.7 stays under acceptance review. Phase 7E A.2 remains paused. Durable reaction handoff and stale-participant recovery remain separate.
 
 Local UX.7.3 verification passed TypeScript, Git whitespace, targeted preparation, target-memory, archive and encounter-management tests, all eight Phase 7 runners, and all 14 engine and normalized-data suites. The editor, HUD and results fixtures passed the six requested widths at heights of 768, 900 and 1080 px. Browser checks covered a missing opponent as the sole blocker, selection across a round, out-of-range and fainted updates, and stable scenery pixels through tabs, timeline filtering, details and scrolling. The separate strict raw-data audit was not rerun.
+
+### UX.8 GM control center
+
+Run `node tests/gm-center.browser.cjs`, `node tests/encounter-management.test.cjs`, and `node tests/combat-hud.browser.cjs` from the repository root. Set `UX8_SCREENSHOTS` to an existing output directory to capture the GM overview at 1440 and 390 px and bestiary at 360 px. Browser fixtures use application components and mocked responses. The GM fixture passed all six sections at 1920, 1440, 1024, 768, 390 and 360 px, including desktop heights of 768, 900 and 1080 px. It exercised ownership denial, duplicate opponent IDs, versioned edits, read-only inspection, settings lock and override, exact live links, cancellation and role denial. The encounter service fixture passed ownership, role and campaign scoping, stale versions, lifecycle and finalization checks.
+
+Run `npx tsc --noEmit`, `git diff --check`, the eight Phase 7 runners above and `node scripts/test-engine.mjs`. HQ, collection, preparation/editor, HUD, results/history, encounter management, target memory, AI and normalized engine regressions were exercised. The separate strict raw-data audit was not rerun.
+
+#### Authenticated acceptance pending
+
+1. As an authorized owner or GM, open GM Tools from headquarters, visit the six sections and reload a deep link. As an ordinary player, check that navigation remains available and direct GM pages and APIs deny access.
+2. Create two disposable preparations. Record their IDs and confirm each Join, Resume and Results link opens the corresponding encounter. Add and remove duplicate opponents in one preparation, then check readiness and the other encounter in a second profile.
+3. Compare ownership for GM-created, self-created and other-created encounters. Confirm owned removal is unavailable and active and paused encounters cannot be removed. Dismiss cancellation, verify state is unchanged, then cancel a separate disposable preparation and check both profiles. Archive and history-preservation tests await approved persistence.
+4. Inspect party members, including a GM without a trainer, duplicate names and a missing roster. Verify visibility and absence of editing. Verify mode and campaign difficulty as owner, setup inheritance and override, and rejection while active or paused.
+5. Open an exact active encounter and verify the live drawer, close and Escape focus, stable map and action strip, supported intervention, reactions, retained target, remote dice and single opponent AI execution in both profiles.
+6. Check the six viewport widths across the control center and HUD. Confirm read-only results, retained progression, solo automated and human DM flows, GM participation and sandbox isolation. Record pass, fail or unverified for each check.
+
+### UX.8.1 migration and acceptance
+
+Confirm the target with a connection already configured for the intended database. Use an approved backup or snapshot, confirm the Drizzle 0000–0002 and existing phase SQL prerequisites are present, then apply the new file once. The migration is transactional and requires PostgreSQL DDL access. Run these commands from the repository root in PowerShell with `psql` on PATH and `DATABASE_URL` set locally to the verified target.
+
+```powershell
+psql --dbname="$env:DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "SELECT current_database(), to_regclass('campaign_encounters'), to_regclass('campaign_encounter_events'), to_regclass('campaign_encounter_history');"
+psql --dbname="$env:DATABASE_URL" -X -v ON_ERROR_STOP=1 -f migrations/ux-8.1-encounter-archive.sql
+psql --dbname="$env:DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='campaign_encounters' AND column_name IN ('archived_at','archived_by'); SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='campaign_encounters'::regclass AND conname IN ('campaign_encounters_archive_lifecycle_check','campaign_encounters_archived_by_fkey'); SELECT indexdef FROM pg_indexes WHERE schemaname='public' AND indexname='campaign_encounters_unarchived_updated_idx';"
+```
+
+If the application must roll back, deploy the pre-archive code and retain the additive schema and database backup. Old code may expose archived encounters in operational lists. Before serving old code, arrange maintenance and decide whether records should be restored to operational lists. Dropping the columns removes archive timestamps and actors permanently and makes archived rows operationally visible. Export the metadata first if an independently approved schema rollback is necessary.
+
+Run `node tests/encounter-archive-migration.cjs` with Docker and a local PostgreSQL 17 Alpine image for isolated migration validation. It creates and removes its own container with networking disabled. It verifies the baseline migration chain, historical row equality, nullable defaults, actor deletion, lifecycle constraint and operational index. Run `node tests/encounter-management.test.cjs`, `node tests/gm-center.browser.cjs`, and `node tests/combat-hud.browser.cjs` for API, service and Chrome fixture checks. `UX8_SCREENSHOTS` points to an existing desktop/mobile screenshot output folder. Regression coverage also includes headquarters, collection, preparation/editor, results/history, target retention, AI, eight Phase 7 runners and fourteen engine/data suites. The strict raw-data audit is tracked separately and was not rerun.
+
+#### Two-profile verification pending
+
+1. Open GM Tools and Battle management with the creator and a second authorized GM. Verify only the creator can archive and restore. Use a third ordinary player session where available to verify archive page and API denial.
+2. With a disposable preparation open in both profiles, dismiss the archive confirmation and verify no change. Confirm Remove encounter and check that HQ, Battle and bestiary drop the ID and the second profile shows the archived notice. If the second profile sends a stale readiness, edit or start command, verify rejection.
+3. Restore the same preparation. Verify its ID, teams, terrain, positions and readiness, then exercise the normal start gates. Verify active and paused encounters show a specific blocked reason.
+4. Archive and restore a cancelled preparation. Complete another disposable encounter, record its exact result URL, snapshot, event list, journal entry and rewards. Archive and restore it, and compare all saved data and roster HP, PP and XP with the originals.
+5. Verify keyboard focus, Escape, error and pending states, counts, empty archive and mobile layout. Record results for two real Discord profiles.

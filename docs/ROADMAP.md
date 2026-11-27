@@ -59,3 +59,11 @@ Results and the Adventure Journal are implemented locally. Validate live campaig
 ## UX.7.2 handoff
 
 Battle navigation, creation, preparation cancellation and ongoing management are implemented locally. Complete the authenticated owner/GM and player checklist before accepting UX.7.2. Reaction handoff and stale-participant recovery remain separate. Phase 7E A.2 stays paused.
+
+### UX.8 GM interface handoff
+
+The GM control center, encounter management, bestiary, party oversight, DM configuration, live HUD entry and responsive controls are implemented and await acceptance. Durable owned encounter removal is blocked. Decide and approve a history-preserving archive design before schema or service work. Keep Phase 7E A.2 paused. Run the two-profile UX.8 acceptance session before approving UX.9.
+
+### UX.8.1 archive handoff
+
+Archive and restore source and the approved migration are implemented. Apply the migration to the verified intended environment before authenticated acceptance. Verify creator denial, two-profile preparation visibility, unchanged historical results and restored readiness. UX.9 remains pending UX.8 acceptance and approval. Phase 7E A.2 remains paused.

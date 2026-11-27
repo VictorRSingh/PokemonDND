@@ -109,24 +109,43 @@ function CampaignDetails({ id }: { id: string }) {
         }).catch(() => { if (live) setRosterError(true); });
       }
       if (!entry.membership.isPlayer) setRoster(undefined);
-      request<unknown>(`${path}/encounters`).then(value => {
-        if (!live) return;
-        if (!Array.isArray(value)) { setEncounters('error'); return; }
-        setEncounters(value);
-        const current = value.filter(isSavedEncounter).filter(encounter => encounter.status !== 'completed');
-        if (entry.membership.isPlayer && current.length === 1) {
-          request<{ state: Pick<EncounterState, 'combatants' | 'status'> }>(`${path}/encounters/${current[0].id}`).then(({ state }) => {
-            if (!live || state.status === 'completed') return;
-            setDeployments(Object.fromEntries(state.combatants.flatMap(combatant =>
-              combatant.kind === 'pokemon' && combatant.sideId === 'side-0'
-                ? [[combatant.id, combatant.deployment === 'active' ? 'Active' : 'Reserve']]
-                : [])));
-          }).catch(() => {});
-        }
-      }).catch(() => { if (live) setEncounters('error'); });
     }).catch(() => { if (live) setError('This campaign could not be opened. Check your membership and try again.'); });
     return () => { live = false; };
   }, [id, path, retry]);
+
+  const plays = data?.entry.membership.isPlayer;
+  useEffect(() => {
+    if (!id || plays === undefined) return;
+    let live = true;
+    let pending = false;
+    async function loadEncounters() {
+      if (pending) return;
+      pending = true;
+      try {
+        const value = await request<unknown>(`${path}/encounters`);
+        if (!live) return;
+        if (!Array.isArray(value)) throw new Error('Battle list unavailable');
+        setEncounters(value);
+        const current = value.filter(isSavedEncounter).filter(encounter => encounter.status !== 'completed');
+        if (!plays || current.length !== 1) { setDeployments({}); return; }
+        const details = await request<{ archivedAt?: string | null; state: Pick<EncounterState, 'combatants' | 'status'> }>(`${path}/encounters/${current[0].id}`).catch(() => null);
+        if (!live) return;
+        if (details?.archivedAt) {
+          setEncounters(value.filter(row => !isSavedEncounter(row) || row.id !== current[0].id));
+        }
+        const combatants = details && !details.archivedAt && details.state.status !== 'completed' ? details.state.combatants : [];
+        setDeployments(Object.fromEntries(combatants.flatMap(combatant =>
+          combatant.kind === 'pokemon' && combatant.sideId === 'side-0'
+            ? [[combatant.id, combatant.deployment === 'active' ? 'Active' : 'Reserve']]
+            : [])));
+      } catch {
+        if (live) { setEncounters('error'); setDeployments({}); }
+      } finally { pending = false; }
+    }
+    void loadEncounters();
+    const timer = setInterval(() => { if (!document.hidden) void loadEncounters(); }, 4000);
+    return () => { live = false; clearInterval(timer); };
+  }, [id, path, plays, retry]);
 
   useEffect(() => {
     if (!data) return;
@@ -205,7 +224,7 @@ function CampaignDetails({ id }: { id: string }) {
         <GameButton variant="secondary" onClick={() => setPanel('inventory')}>Inventory</GameButton>
         <GameLink variant="secondary" href={`${base}/history`}>Adventure Journal</GameLink>
         <GameButton variant="secondary" onClick={() => setPanel('info')}>Campaign information</GameButton>
-        {manager && <GameButton variant="secondary" onClick={() => setPanel('tools')}>GM Tools</GameButton>}
+        {manager && <GameLink variant="secondary" href={base+'/gm'}>GM Tools</GameLink>}
         {canInvite && !manager && <GameButton variant="secondary" onClick={() => setPanel('invites')}>Invite players</GameButton>}
         <GameLink variant="secondary" href="/campaigns">Your Adventures</GameLink>
       </nav>}
@@ -229,7 +248,7 @@ function CampaignDetails({ id }: { id: string }) {
         </details>}
       </>}
       {panel === 'tools' && manager && <>
-        <p>Review, resume or end saved encounters from Battle encounters.</p>
+        <GameLink href={base+'/gm'}>GM Control Center</GameLink><p>Review, resume or end saved encounters from Battle encounters.</p>
         <GameLink href={`${base}/encounters`} variant="secondary">Manage Existing Encounters</GameLink>
         {canInvite && <Invitations id={id} />}
         {owner && <>

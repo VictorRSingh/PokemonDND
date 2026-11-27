@@ -18,7 +18,7 @@ import {createGameDataRegistry} from '@/engine/data/registry';
 import {applyCombat} from '@/engine/core/persistent-combat';
 const realFetch=fetch;
 const role=new URL(location.href).searchParams.get('role');
-const manager=role!=='player';
+const manager=role!=='player'&&role!=='archive-player';
 const id='12000000-0000-4000-8000-000000000000';
 Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/data/'+name+'.json').then(r=>r.json()))).then(raw=>{
  const registry=createGameDataRegistry(...raw);
@@ -42,8 +42,12 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  const active=state.initiative[state.turn.slotIndex].combatantIds[0];
  const lobby={owners:{[active]:'gm','visual-trainer':'trainer-member'},ready:{}};
  if(role==='completed')state=completeEncounter(state,state.version);
+ if(role==='archive-player')state={...setup,campaignId:'fixture'};
  const events=[];
- const payload=()=>({id,state,version:state.version,lobby:role==='sandbox'?null:lobby,events});
+ let updatedAt=new Date(1000).toISOString(),archivedAt=null,olderPayload;
+ const payload=()=>({id,state,version:state.version,lobby:role==='sandbox'?null:lobby,events,updatedAt,archivedAt});
+ window.toggleRemoteArchive=archive=>{olderPayload=payload();updatedAt=new Date(Date.parse(updatedAt)+1000).toISOString();archivedAt=archive?updatedAt:null;};
+ window.staleArchiveReply=false;
  window.commands=[];
  window.moveRemoteTrainer=()=>{state={...state,version:state.version+1,combatants:state.combatants.map(actor=>actor.id==='visual-trainer'?{...actor,position:{x:10,y:15,elevation:0}}:actor)};};
  window.advanceRemote=()=>{state={...state,version:state.version+1};return state.version;};
@@ -72,9 +76,9 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
        return Response.json({...payload(),message:result.message,rolls});
      }catch(e){return Response.json({error:e.message},{status:400});}
    }
-   return Response.json(payload());
+   return Response.json(window.staleArchiveReply?olderPayload:payload());
  };
- createRoot(document.querySelector('#root')).render(React.createElement(Battle,{encounterTarget:role==='sandbox'?null:id,memberId:manager?'gm':'player',manager,player:true,multiplayer:role!=='sandbox',canCreate:manager,dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster:[]}));
+ createRoot(document.querySelector('#root')).render(React.createElement(Battle,{encounterTarget:role==='sandbox'?null:id,memberId:manager?'gm':'player',manager,player:true,multiplayer:role!=='sandbox',canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster:[]}));
 });
 `);
 const config={mode:'production',optimization:{minimize:false},entry,output:{path:temp,filename:'bundle.js'},resolve:{extensions:['.tsx','.ts','.js'],modules:[path.join(root,'node_modules'),'node_modules'],alias:{'@/services/campaign-characters$':noop,'@/services/campaign-permissions$':noop,'crypto$':noop,'@/lib/require-session$':noop,'next/router$':router,'next/link$':link,'next/head$':noop,'next-auth/react$':noop,'@':path.join(root,'src')}},module:{rules:[{test:/\.tsx?$/,include:path.join(root,'src'),use:loader}]}};
@@ -113,7 +117,7 @@ async function run(){
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     const url=origin+'/?role='+role+'&visit='+ ++visit+(role==='sandbox'?'&encounter=sandbox':'');
     await cdp('Page.navigate',{url});
-    await waitFor("location.href==="+JSON.stringify(url)+" && !!document.querySelector("+JSON.stringify(role==='unavailable'?'[role=alert]':'.hud-tiles')+")");
+    await waitFor("location.href==="+JSON.stringify(url)+" && !!document.querySelector("+JSON.stringify(role==='unavailable'?'[role=alert]':role==='archive-player'?'main.hud-preparation,main .battle-prep-page,.prep-page,main .hud-header':'.hud-tiles')+")");
     if(role!=='unavailable')await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))');
   }
   const button=label=>"Array.from(document.querySelectorAll('button')).find(b=>!b.closest('[hidden]')&&b.textContent.trim()==="+JSON.stringify(label)+")";
@@ -188,6 +192,29 @@ async function run(){
   await waitFor("!!document.querySelector('.combat-gm-operations')");
   await key('Escape','Escape',27);
   await waitFor("!document.querySelector('.combat-gm-operations')");
+  await load('gm-drawer',1440,900);
+  await waitFor("!!document.querySelector('.hud-dm')");
+  const boardBeforeClosing=await js("JSON.stringify(document.querySelector('.hud-tiles').getBoundingClientRect())");
+  assert.equal(await js("document.querySelector('.hud-dm').getBoundingClientRect().bottom <= document.querySelector('.combat-direct-actions').getBoundingClientRect().top"),true);
+  await key('Escape','Escape',27);
+  await waitFor("!document.querySelector('.hud-dm')");
+  assert.equal(await js("JSON.stringify(document.querySelector('.hud-tiles').getBoundingClientRect())"),boardBeforeClosing);
+  await waitFor("document.activeElement.matches('[data-gm-focus-return]')");
+  console.log('GM deep link, drawer containment, stable board and Escape focus passed');
+  await load('archive-player',390,768);
+  const archiveUrl=await js('location.href');
+  await js('window.toggleRemoteArchive(true)');
+  await waitFor("document.body.textContent.includes('Encounter archived')");
+  await js('window.staleArchiveReply=true');
+  await new Promise(resolve=>setTimeout(resolve,1200));
+  assert.equal(await js("document.body.textContent.includes('Encounter archived')"),true);
+  assert.equal(await js('window.commands.length'),0);
+  await js('window.staleArchiveReply=false;window.toggleRemoteArchive(false)');
+  await waitFor("!document.body.textContent.includes('Encounter archived')");
+  assert.equal(await js('location.href'),archiveUrl);
+  assert.equal(await js('window.commands.length'),0);
+  console.log('Remote preparation archive, older poll rejection and same-ID restore passed');
+
   await load('gm',1440,900);
   const opponent="document.querySelector('[data-token=true]:not([data-active=true])')";
   await move(active,opponent,false);

@@ -6,7 +6,7 @@ export type CampaignPanel = 'more' | 'trainer' | 'inventory' | 'info' | 'tools' 
 
 export default function CampaignLayout({ base, view = 'headquarters', isPlayer, hasTools, onOpen, children }: {
   base: string;
-  view?: 'headquarters' | 'trainer' | 'pokemon' | 'encounters';
+  view?: 'headquarters' | 'trainer' | 'pokemon' | 'encounters' | 'gm';
   isPlayer: boolean;
   hasTools: boolean;
   onOpen: (panel: CampaignPanel) => void;
@@ -27,7 +27,7 @@ export default function CampaignLayout({ base, view = 'headquarters', isPlayer, 
         <button type="button" aria-haspopup="dialog" onClick={() => onOpen('inventory')}><FaArchive aria-hidden="true" />Inventory</button>
         <Link href={`${base}/history`}><FaBookOpen aria-hidden="true" />Adventure Journal</Link>
         <button type="button" aria-haspopup="dialog" onClick={() => onOpen('info')}><FaInfoCircle aria-hidden="true" />Campaign information</button>
-        {hasTools && <button type="button" aria-haspopup="dialog" onClick={() => onOpen('tools')}><FaTools aria-hidden="true" />GM Tools</button>}
+        {hasTools && <Link href={base+'/gm'} aria-current={view==='gm'?'page':undefined}><FaTools aria-hidden="true" />GM Tools</Link>}
       </nav>
     </aside>
     <div className="campaign-body">{children}</div>

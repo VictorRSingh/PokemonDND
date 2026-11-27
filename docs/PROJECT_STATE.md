@@ -125,3 +125,13 @@ Both campaign nav bars previously pointed Battle at a headquarters fragment. Cre
 ### UX.7.3 combat quality of life
 
 The lobby previously displayed only readiness and opponent bullets. It now uses shared start predicates for team, readiness, eligible participants, opponents and placement. Move selection and snapshot updates previously cleared the transient target. Hostile preferences now use stable actor and target IDs, scoped to the account, encounter and saved or sandbox mode. Live target validation still governs confirmation. The shared campaign background previously used cover on the content box on mobile and the results artwork was sized to the banner. The viewport layer keeps the scenery scale stable as content expands.
+
+### UX.8 GM interface
+
+Baseline `ac2c348`. Active campaign owners and authorized GMs can open the control center from headquarters, including GMs without a trainer. Saved encounter counts, preparation and cancellation, normalized enemy selection, read-only campaign party inspection, existing mode and difficulty settings, and exact live HUD entry are available. The live drawer uses the accepted combat HUD and its existing command engine.
+
+The working schema has creator ownership but no durable encounter archive or removal operation. Owned removal fails closed. See [decisions](DECISIONS.md) for the lifecycle matrix and [testing](TESTING.md) for fixture results and pending authenticated checks. Strict raw-data debt, live migration compatibility, reaction handoff and stale multiplayer participation remain separate work.
+
+### UX.8.1 archive availability
+
+Ownership-based removal now archives; restoration returns the encounter to the management list without restarting it. Completed historical results stay visible in the Adventure Journal and at their existing URLs. The migration was applied only in a disposable PostgreSQL 17 container. The intended application database still needs the approved migration before running this working tree. See [migration and acceptance instructions](TESTING.md). The 36 strict raw-data audit findings remain known debt.
