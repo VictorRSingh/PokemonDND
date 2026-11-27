@@ -248,3 +248,31 @@
 .combat-remembered-target button { border:1px solid #7690ac; border-radius:.3rem; padding:.1rem .25rem; }
 
 .combat-remembered-target select { max-width:min(10rem,42vw); padding:.12rem .22rem; }
+
+@media (max-height: 560px) {
+  .battle-hud.immersive-combat .hud-movement-mode {
+    position: absolute; top: 2.3rem; left: .2rem; width: auto;
+    max-width: min(40%, 12rem);
+  }
+  .immersive-combat .hud-movement-mode select { max-width: 100%; }
+  .battle-hud.immersive-combat .hud-interaction-info { min-height: 1rem; font-size: .67rem; }
+}
+
+@media (max-height: 560px) and (min-width: 580px) {
+  .battle-hud.immersive-combat .hud-field {
+    grid-template-columns: minmax(0, 1fr) clamp(9rem, 24vw, 14rem);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .battle-hud.immersive-combat .hud-timeline { grid-area: 1 / 1 / 2 / -1; }
+  .battle-hud.immersive-combat .hud-actions { grid-area: 3 / 1 / 4 / -1; }
+  .battle-hud.immersive-combat .hud-rosters { grid-area: 2 / 1 / 3 / 2; }
+  .battle-hud.immersive-combat .hud-rosters[open] .battle-teams { width: min(30rem, 58vw); }
+  .immersive-combat .combat-direct-actions {
+    grid-area: 2 / 2;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .immersive-combat .combat-action-card { flex: 0 0 auto; max-width: none; }
+}

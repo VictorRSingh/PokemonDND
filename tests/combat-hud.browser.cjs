@@ -1,3 +1,4 @@
+const viewports=require('./ux-viewports.cjs');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const wp=require('next/dist/compiled/webpack/webpack');wp.init();
 const root=path.resolve(__dirname,'..'), temp=fs.mkdtempSync(path.join(os.tmpdir(),'pokemon-dnd-ux6-'));
@@ -48,6 +49,9 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  const payload=()=>({id,state,version:state.version,lobby:role==='sandbox'?null:lobby,events,updatedAt,archivedAt});
  window.toggleRemoteArchive=archive=>{olderPayload=payload();updatedAt=new Date(Date.parse(updatedAt)+1000).toISOString();archivedAt=archive?updatedAt:null;};
  window.staleArchiveReply=false;
+ window.pollMetrics={started:0,active:0,peak:0};
+ window.pollDelay=0;
+ window.pollFailure=false;
  window.commands=[];
  window.moveRemoteTrainer=()=>{state={...state,version:state.version+1,combatants:state.combatants.map(actor=>actor.id==='visual-trainer'?{...actor,position:{x:10,y:15,elevation:0}}:actor)};};
  window.advanceRemote=()=>{state={...state,version:state.version+1};return state.version;};
@@ -76,14 +80,25 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
        return Response.json({...payload(),message:result.message,rolls});
      }catch(e){return Response.json({error:e.message},{status:400});}
    }
+   if(window.pollFailure)throw new TypeError("Fixture disconnected");
+   if(window.pollDelay){
+    const metrics=window.pollMetrics;
+    metrics.started++;metrics.active++;metrics.peak=Math.max(metrics.active,metrics.peak);
+    try{await new Promise((resolve,reject)=>{
+      const timer=setTimeout(resolve,window.pollDelay);
+      config?.signal?.addEventListener('abort',()=>{clearTimeout(timer);reject(new DOMException('Aborted','AbortError'));},{once:true});
+    });}finally{metrics.active--;}
+   }
    return Response.json(window.staleArchiveReply?olderPayload:payload());
  };
- createRoot(document.querySelector('#root')).render(React.createElement(Battle,{encounterTarget:role==='sandbox'?null:id,memberId:manager?'gm':'player',manager,player:true,multiplayer:role!=='sandbox',canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster:[]}));
+ const root=createRoot(document.querySelector('#root'));
+ window.unmountBattle=()=>root.unmount();
+ root.render(React.createElement(Battle,{encounterTarget:role==='sandbox'?null:id,memberId:manager?'gm':'player',manager,player:true,multiplayer:role!=='sandbox',canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster:[]}));
 });
 `);
 const config={mode:'production',optimization:{minimize:false},entry,output:{path:temp,filename:'bundle.js'},resolve:{extensions:['.tsx','.ts','.js'],modules:[path.join(root,'node_modules'),'node_modules'],alias:{'@/services/campaign-characters$':noop,'@/services/campaign-permissions$':noop,'crypto$':noop,'@/lib/require-session$':noop,'next/router$':router,'next/link$':link,'next/head$':noop,'next-auth/react$':noop,'@':path.join(root,'src')}},module:{rules:[{test:/\.tsx?$/,include:path.join(root,'src'),use:loader}]}};
 const styles=['game.css','campaign-hq.css','collection.css','battle-preparation.css','combat-immersive.css'].map(n=>fs.readFileSync(path.join(root,'src/styles',n),'utf8')).join('\n');
-const html='<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}button{font:inherit}a{color:inherit;text-decoration:none}'+styles+'</style><div id="root"></div><script src="/bundle.js"></script>';
+const html='<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}button{font:inherit}a{color:inherit;text-decoration:none}'+styles+'</style><div id="root" class="game-layout"></div><script src="/bundle.js"></script>';
 const svg=color=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="'+color+'"/></svg>';
 const server=http.createServer((req,res)=>{if(req.url==='/fixture-avatar.svg'){res.setHeader('content-type','image/svg+xml');res.end(svg('#12e8c8'));return;}if(req.url==='/bundle.js'){res.setHeader('content-type','text/javascript; charset=utf-8');fs.createReadStream(path.join(temp,'bundle.js')).pipe(res);}else if(/^\/data\/[a-z_]+\.json$/.test(req.url)){res.setHeader('content-type','application/json');fs.createReadStream(path.join(root,'public',req.url.slice(1))).pipe(res);}else if(req.url.startsWith('/game/')){res.statusCode=404;res.end();}else{res.setHeader('content-type','text/html; charset=utf-8');res.end(html);}});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -121,12 +136,59 @@ async function run(){
     if(role!=='unavailable')await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))');
   }
   const button=label=>"Array.from(document.querySelectorAll('button')).find(b=>!b.closest('[hidden]')&&b.textContent.trim()==="+JSON.stringify(label)+")";
-  for(const width of [1920,1440,1024,768,390,360]){
-    for(const height of [768,900,1080]){
+  if(process.env.UX9_POLL_PROFILE){
+    await load('gm',1440,900);
+    await js('window.pollDelay=1600');
+    await new Promise(resolve=>setTimeout(resolve,5600));
+    const metrics=await js('JSON.stringify(window.pollMetrics)');
+    console.log('1440x900 active battle; 1600 ms response delay; 5600 ms sample: '+metrics);
+    if(process.env.UX9_POLL_PROFILE==='assert'){
+      assert.equal(JSON.parse(metrics).peak,1);
+      await js('window.unmountBattle()');
+      await waitFor('window.pollMetrics.active===0');
+      await new Promise(resolve=>setTimeout(resolve,1200));
+      assert.equal(await js('window.pollMetrics.started'),JSON.parse(metrics).started);
+      console.log('Unmount aborted in-flight work and left no timer requests.');
+    }
+    return;
+  }
+  async function verifyCompactSettings(){
+  await load('gm',844,390);
+  await click("document.querySelector('.combat-lifecycle summary')");
+  const settings=button('Display settings');
+  await js('('+settings+').focus()');await click(settings);
+  await waitFor("!!document.querySelector('dialog[open].combat-settings')");
+  const modal=await cdp('Accessibility.getFullAXTree');
+  assert.ok(modal.nodes.some(node=>node.role.value==='dialog'&&node.name?.value==='Battle settings'));
+  await key('Tab','Tab',9);
+  assert.equal(await js("!!document.activeElement.closest('dialog[open]')"),true);
+  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  assert.equal(await js("getComputedStyle(document.activeElement).transitionDuration"),'0s');
+  await cdp('Emulation.setEmulatedMedia',{features:[]});
+  await key('Escape','Escape',27);
+  await waitFor("!document.querySelector('dialog[open]')");
+  await waitFor("document.activeElement.textContent.trim()==='Display settings'");
+  await js('window.pollFailure=true');
+  await waitFor("document.body.textContent.includes('Reconnecting.')");
+  await js('window.pollFailure=false');
+  await waitFor("!document.body.textContent.includes('Reconnecting.')");
+  console.log('Battle Settings accessible name, Tab, Escape, focus return, reduced motion and reconnect passed');
+  }
+  if(process.env.UX9_FOCUS_ONLY){await verifyCompactSettings();return;}
+  for(const width of viewports.widths){
+    for(const height of viewports.heights(width)){
       await load('gm',width,height);
       const geometry=await js("Object.fromEntries(['.hud-grid','.hud-tiles','.hud-actions','[data-combat-position]','.hud-field','.hud-center'].map(q=>[q,document.querySelector(q).getBoundingClientRect().toJSON()]))");
       assert.equal(await js("(()=>{const view=document.querySelector('.hud-grid').getBoundingClientRect(),map=document.querySelector('.hud-tiles').getBoundingClientRect(),bar=document.querySelector('.hud-actions').getBoundingClientRect(),tile=document.querySelector('[data-combat-position]').getBoundingClientRect();return map.top>=view.top-1 && map.bottom<=view.bottom+2 && map.width<=view.width+1 && bar.top>=view.bottom && bar.bottom<=innerHeight && Math.abs(tile.width-tile.height)<1 && document.documentElement.scrollWidth<=document.documentElement.clientWidth})()"),true,width+'x'+height+' '+JSON.stringify(geometry));
       assert.equal(await js("document.querySelectorAll('[data-combat-position]').length"),225);
+      if(height<=540){
+        assert.ok(geometry['.hud-tiles'].width>=90,'readable fitted map '+width+'x'+height+' '+geometry['.hud-tiles'].width);
+        assert.equal(await js("(()=>{const strip=document.querySelector('.combat-direct-actions').getBoundingClientRect();return strip.right<=innerWidth&&strip.bottom<=innerHeight&&strip.height>80&&document.querySelector('.hud-rosters').getBoundingClientRect().right<=strip.left})()"),true);
+      }
+      if(height<=540&&process.env.UX9_SCREENSHOTS){
+        const {data}=await cdp('Page.captureScreenshot',{format:'png'});
+        fs.writeFileSync(path.join(process.env.UX9_SCREENSHOTS,'ux9-hud-'+width+'x'+height+'.png'),Buffer.from(data,'base64'));
+      }
       assert.equal(await js("document.querySelectorAll('[aria-current=step]').length"),1);
       assert.equal(await js("!document.querySelector('.combat-panel')"),true);
       assert.equal(await js("(()=>{const [zoom,map,roster]=['.hud-zoom','.hud-map-options','.hud-rosters'].map(q=>document.querySelector(q).getBoundingClientRect());const fit=document.querySelector('[aria-label=\\\"Fit to View\\\"]');return zoom.right<=map.left && map.right<=roster.left && fit.scrollWidth<=fit.clientWidth && getComputedStyle(fit).whiteSpace==='nowrap'})()"),true,'toolbar '+width+'x'+height);
@@ -137,7 +199,7 @@ async function run(){
         console.log(width+'x'+height+' mobile HUD '+hud+'px');
       }
     }
-    console.log(width+'px at 768, 900 and 1080px height passed');
+    console.log(width+'px at requested heights passed');
   }
   await load('gm',390,768);
   const mapWidth=()=>js("document.querySelector('.hud-tiles').clientWidth");
@@ -214,6 +276,8 @@ async function run(){
   assert.equal(await js('location.href'),archiveUrl);
   assert.equal(await js('window.commands.length'),0);
   console.log('Remote preparation archive, older poll rejection and same-ID restore passed');
+  await verifyCompactSettings();
+
 
   await load('gm',1440,900);
   const opponent="document.querySelector('[data-token=true]:not([data-active=true])')";
@@ -356,8 +420,8 @@ async function run(){
   await key('Escape','Escape',27);
   await click("document.querySelector('.combat-lifecycle summary')");
   await click(button('Display settings'));
-  await waitFor("document.querySelector('[aria-label=\"Battle settings\"]')?.textContent.includes('Animate dice')");
-  assert.equal(await js("!document.querySelector('[aria-label=\"Battle settings\"]').textContent.includes('Enemy difficulty')"),true);
+  await waitFor("document.querySelector('dialog[open].combat-settings')?.textContent.includes('Animate dice')");
+  assert.equal(await js("!document.querySelector('dialog[open].combat-settings').textContent.includes('Enemy difficulty')"),true);
   await load('sandbox',1440,900);
   assert.equal(await js("document.querySelector('.combat-lifecycle').textContent.includes('Local sandbox')"),true);
   const finishedUrl=origin+'/?role=completed&visit='+ ++visit;

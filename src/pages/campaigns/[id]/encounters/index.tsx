@@ -39,10 +39,10 @@ function EncounterPage({campaignId}:{campaignId:string}){
  async function refresh(background=false){
   if(!campaignId)return;
   const ticket=++generation.current;
-  if(!background)setLoading(true);setError('');
+  if(!background){setLoading(true);setError('');}
   try{
    const overview=await request<EncounterOverview>(endpoint+'?overview=1&page='+page);
-   if(ticket===generation.current)setData(overview);
+   if(ticket===generation.current){setData(overview);setError('');}
   }catch(error){
    if(ticket===generation.current)setError(error instanceof Error?error.message:'Battle encounters could not be loaded.');
    throw error;
@@ -93,7 +93,7 @@ function EncounterPage({campaignId}:{campaignId:string}){
   {loading&&<p role="status">Refreshing battles…</p>}
   {notice&&<p role="status">{notice}</p>}
   {mutationError&&<p role="alert">{mutationError}</p>}
-  {error&&<div className="campaign-panel"><p role="alert">{error}</p><GameButton variant="secondary" onClick={()=>void refresh().catch(()=>{})}>Try again</GameButton></div>}
+  {error&&<div className="campaign-panel"><p role="alert">Could not refresh encounters. Showing the last confirmed list. {error}</p><GameButton variant="secondary" onClick={()=>void refresh().catch(()=>{})}>Try again</GameButton></div>}
   {!data.encounters.length&&<GameEmptyState title={page?'No encounters on this page':'No current battles'}><p>{page?'Return to a previous page to see more encounters.':data.counts.completed?'Past battles are in the Adventure Journal.':'Preparations appear here when an eligible campaign member creates one.'}</p></GameEmptyState>}
   {groups.map(group=>group.rows.length>0&&<section key={group.name} className="encounter-group">
    <h2>{group.name}</h2><div className="encounter-grid">{group.rows.map(row=><article key={row.id} className="campaign-panel encounter-card">

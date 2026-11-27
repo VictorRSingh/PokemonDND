@@ -1,3 +1,4 @@
+const viewports=require('./ux-viewports.cjs');
 ﻿const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const wp=require('next/dist/compiled/webpack/webpack');wp.init();
 const root=path.resolve(__dirname,'..'), temp=fs.mkdtempSync(path.join(os.tmpdir(),'pokemon-dnd-ux51-'));
@@ -81,13 +82,13 @@ async function run(){
     await waitFor('location.search==='+JSON.stringify(search)+' && !!document.querySelector(".prep-launch")');
   };
   const button=label=>"Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==="+JSON.stringify(label)+")";
-  for (const width of [1920,1440,1024,768,390,360]) {
+  for (const width of viewports.widths) {
     await load('player',width);
     assert.equal(await js("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
     assert.equal(await js("getComputedStyle(document.querySelector('.prep-launch')).position"),'fixed');
     assert.equal(await js("getComputedStyle(document.querySelector('.prep-columns')).gridTemplateColumns.split(' ').length"),width<=850?1:2);
     assert.equal(await js("!document.body.textContent.includes('Start Encounter') && !document.body.textContent.includes('Add enemy')"),true);
-    for (const height of [768,900,1080]) {
+    for (const height of viewports.heights(width)) {
       await load('gm',width,height);
       await click(button('Configure Battlefield'));
       await waitFor("document.querySelector('.prep-map-dialog .prep-map')?.getBoundingClientRect().width>100");
@@ -96,7 +97,7 @@ async function run(){
       assert.equal(await js("(()=>{const v=document.querySelector('.prep-map-viewport');return v.scrollWidth>v.clientWidth||v.scrollHeight>v.clientHeight})()"),true);
       await click("document.querySelector('[aria-label=\"Zoom out\"]')");
     }
-    console.log(width+'px at heights 768, 900 and 1080: fit, square tiles and header/footer separation passed');
+    console.log(width+'px at requested heights: fit, square tiles and header/footer separation passed');
   }
   await load('gm',390);
   const team="document.getElementById('prep-team-action')";

@@ -97,3 +97,7 @@ UX.8B is partial. Lifecycle management and ownership indicators are implemented.
 ### UX.8.1 durable encounter archive
 
 Packages A–F add the schema, authorized state transitions, archive-aware queries, GM archive management, polling and regression coverage. The Next.js Pages Router links and UX.8 design carry forward. The GM Encounters view provides archive and restore, while Battle management links directly to it. Completed history remains readable. Browser and isolated migration fixtures were exercised. Authenticated UX.8 acceptance remains pending.
+
+### UX.9 final polish
+
+A–D cover visual parity, navigation, compact layouts and stale-state feedback. E–F cover native-dialog keyboard access, accessibility-tree and reduced-motion checks, and measured single-flight polling. G exercises the available local fixture journeys and signed-out paths. Full authenticated acceptance is pending. The UX.8/8.1 archive rules, role boundaries and historical results remain in place.

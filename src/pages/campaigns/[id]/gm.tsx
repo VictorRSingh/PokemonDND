@@ -59,6 +59,7 @@ export default function GMCenter({campaignId}:{campaignId:string}){
  const [operation,setOperation]=useState<'terminate'|'archive'|'restore'>('terminate');
  const [mutationError,setMutationError]=useState('');
  const [busy,setBusy]=useState(false);
+ const [loadedView,setLoadedView]=useState('');
  const lock=useRef(false);
  const ticket=useRef(0);
  const trigger=useRef<HTMLButtonElement|null>(null);
@@ -71,12 +72,13 @@ export default function GMCenter({campaignId}:{campaignId:string}){
   if(pageIndex)query.set('page',String(pageIndex));
   return home+(query.size?'?'+query:'');
  }
+ const viewKey=JSON.stringify([base,page,archived]);
  async function load(background=false){
   const generation=++ticket.current;
-  if(!background)setLoading(true);setError('');
+  if(!background){setLoading(true);setError('');}
   try{
    const result=await request<GMOverview>('/api'+base+'/encounters?overview=gm&page='+page+(archived?'&archived=1':''));
-   if(generation===ticket.current)setData(result);
+   if(generation===ticket.current){setData(result);setLoadedView(viewKey);setError('');}
   }catch(error){
    if(generation===ticket.current)setError(error instanceof Error?error.message:'Cannot load GM controls.');
    throw error;
@@ -110,8 +112,9 @@ export default function GMCenter({campaignId}:{campaignId:string}){
   <GameLink href={base} variant="secondary">Return to Headquarters</GameLink>
   {error?<p role="alert">{error} <GameButton onClick={()=>void load().catch(()=>{})}>Try again</GameButton></p>:<GameLoadingState>Opening GM Control Center…</GameLoadingState>}
  </div>;
- const preparations=data.encounters.filter(row=>row.status==='setup'&&!row.archivedAt);
- const live=data.encounters.filter(row=>row.status==='active'||row.status==='paused');
+ const matchingRows=loadedView===viewKey?data.encounters:[];
+ const preparations=matchingRows.filter(row=>row.status==='setup'&&!row.archivedAt);
+ const live=matchingRows.filter(row=>row.status==='active'||row.status==='paused');
  const newEncounter=<CreateEncounter campaignId={campaignId} campaignActive={data.campaignActive} canCreate={data.canCreate} onCheck={page===0?load:undefined}/>;
  function cards(rows:GMEncounter[]){
   return rows.length?rows.map(row=><article className="gm-entry" key={row.id}>
@@ -138,17 +141,17 @@ export default function GMCenter({campaignId}:{campaignId:string}){
   })}</nav>
   <header className="gm-hero"><p className="campaign-kicker">{data.campaignName} · Game Master</p><h1 ref={heading} tabIndex={-1}>{title.title}</h1><p>{title.description}</p></header>
   {loading&&<p role="status">Refreshing encounters…</p>}
-  {error&&<p role="alert">{error} <GameButton variant="secondary" onClick={()=>void load().catch(()=>{})}>Try again</GameButton></p>}
+  {error&&<p role="alert">Could not refresh encounters. {loadedView===viewKey&&'Showing the last confirmed list. '}{error} <GameButton variant="secondary" onClick={()=>void load().catch(()=>{})}>Try again</GameButton></p>}
   {notice&&<p role="status">{notice}</p>}
   {section==='overview'&&<>
    <div className="gm-grid gm-metrics">{[['Active encounters',data.activeCount],['Preparing',data.counts.preparing],['Registered trainers',data.trainerCount]].map(([label,value])=><div className="gm-panel" key={label}><strong>{value??'Unavailable'}</strong><p>{label}</p></div>)}</div>
-   <div className="gm-grid gm-two"><section className="gm-panel"><h2>Encounter activity</h2>{cards(data.encounters.slice(0,4))}<div className="gm-row">{newEncounter}<GameLink href={href('encounters')} variant="secondary">All encounters</GameLink></div></section>
+   <div className="gm-grid gm-two"><section className="gm-panel"><h2>Encounter activity</h2>{cards(matchingRows.slice(0,4))}<div className="gm-row">{newEncounter}<GameLink href={href('encounters')} variant="secondary">All encounters</GameLink></div></section>
     <GMParty campaignId={campaignId} canPlay={data.isPlayer} compact/>
    </div>
    <div className="gm-grid gm-two"><section className="gm-panel"><h2>Dungeon Master</h2><p>{modeLabel(data.dmMode)} · {data.difficulty} difficulty</p><GameLink href={href('settings')} variant="secondary">Configure DM</GameLink></section>
     <section className="gm-panel"><h2>Quick controls</h2><div className="gm-row"><GameLink href={href('bestiary')} variant="secondary">Enemy bestiary</GameLink><GameLink href={href('live')} variant="secondary">Live controls</GameLink></div></section></div>
   </>}
-  {section==='encounters'&&<section className="gm-panel"><div className="gm-row gm-between"><h2>{archived?'Archived encounters':'Campaign encounters'}</h2>{!archived&&newEncounter}</div><nav className="gm-row gm-archive-nav" aria-label="Encounter views"><Link href={href('encounters')} aria-current={!archived?'page':undefined}>Encounters ({data.counts.preparing+data.counts.ongoing+data.counts.completed})</Link><Link href={href('encounters','',0,true)} aria-current={archived?'page':undefined}>Archived ({data.archivedCount??0})</Link></nav>{cards(data.encounters.filter(row=>Boolean(row.archivedAt)===archived))}<GameLink href={base+'/encounters'} variant="secondary">Battle management</GameLink></section>}
+  {section==='encounters'&&<section className="gm-panel"><div className="gm-row gm-between"><h2>{archived?'Archived encounters':'Campaign encounters'}</h2>{!archived&&newEncounter}</div><nav className="gm-row gm-archive-nav" aria-label="Encounter views"><Link href={href('encounters')} aria-current={!archived?'page':undefined}>Encounters ({data.counts.preparing+data.counts.ongoing+data.counts.completed})</Link><Link href={href('encounters','',0,true)} aria-current={archived?'page':undefined}>Archived ({data.archivedCount??0})</Link></nav>{loadedView===viewKey?cards(matchingRows):!error&&<GameLoadingState>Opening encounter view</GameLoadingState>}<GameLink href={base+'/encounters'} variant="secondary">Battle management</GameLink></section>}
   {section==='bestiary'&&<GMOpponents campaignId={campaignId} preparations={preparations} selected={selected} canEdit={data.campaignActive}
    onSelect={id=>void router.push(href('bestiary',id,page),undefined,{shallow:true})} onChange={()=>void load().catch(()=>{})}/>}
   {section==='party'&&<GMParty campaignId={campaignId} canPlay={data.isPlayer}/>}

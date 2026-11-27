@@ -47,3 +47,7 @@ This approved migration resolves the UX.8 removal blocker described above. The d
 | Another creator, unprovable creator, wrong campaign or missing membership | Denied |
 
 A normal restore clears the archive metadata and preserves all saved setup, including readiness. The next start uses the normal authorization and readiness checks. The archive timestamp remains when an actor reference is cleared by account deletion. Creator ownership retains its existing policy.
+
+### UX.9 presentation and polling
+
+A direct saved Battle returns to Battle encounters. Explicit sandbox entry remains separate. Map fit uses the measured width and height rather than a minimum tile dimension that overflows compact layouts. The player can zoom within the scrollable map. Remote Battle polling allows a single in-flight read while preserving the one-second healthy polling interval and existing server authority. Battle Settings uses the shared labelled native dialog. Incoming replay dice can take focus when a recorded roll arrives.

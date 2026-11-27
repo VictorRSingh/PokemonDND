@@ -1,3 +1,4 @@
+const viewports=require('./ux-viewports.cjs');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const wp=require('next/dist/compiled/webpack/webpack');wp.init();
 const root=path.resolve(__dirname,'..'), temp=fs.mkdtempSync(path.join(os.tmpdir(),'pokemon-dnd-ux7-'));
@@ -90,16 +91,16 @@ async function run(){
  }
  const button=label=>"Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==="+JSON.stringify(label)+")";
  const noOverflow="document.documentElement.scrollWidth<=document.documentElement.clientWidth";
- for(const width of [1920,1440,1024,768,390,360]){
-  for(const height of [768,900,1080]){
+ for(const width of viewports.widths){
+  for(const height of viewports.heights(width)){
    await visit(results(ids[0]),width,height);
    assert.equal(await js("document.querySelector('h1').textContent"),'Victory');
    assert.equal(await js(noOverflow),true,width+'x'+height+' results');
+   await visit('/campaigns/fixture/history',width,height);
+   await waitFor("document.querySelectorAll('.journal-list article').length===3");
+   assert.equal(await js(noOverflow),true,width+'x'+height+' journal');
   }
-  await visit('/campaigns/fixture/history',width,900);
-  await waitFor("document.querySelectorAll('.journal-list article').length===3");
-  assert.equal(await js(noOverflow),true,width+' journal');
-  console.log(width+'px results at three heights and journal passed');
+  console.log(width+'px results and journal at requested heights passed');
  }
  await visit(results(ids[0]),1440,900);
  const scenery=()=>js("(()=>{const style=getComputedStyle(document.querySelector('.archive-page'),'::before');return [style.position,style.width,style.height,style.backgroundPosition,style.backgroundSize,style.pointerEvents]})()");

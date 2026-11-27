@@ -58,3 +58,7 @@ Added the campaign GM control center, server-scoped encounter overview and activ
 ### UX.8.1 encounter archiving
 
 Added a history-preserving migration and authorized archive and restore for eligible encounter creators. Added the GM Archived view and Battle management navigation, server-side gameplay guards and archived preparation polling. Verified the migration against the complete phase chain in disposable PostgreSQL 17. Authenticated acceptance remains pending.
+
+### UX.9 final usability and polish
+
+Improved short-screen battlefield editing and live map fit, saved-encounter return navigation, refresh and reconnect feedback, keyboard access to Battle Settings and slow-response polling. Extended the browser fixture matrix, archive and role regressions, and handoff for authenticated acceptance.

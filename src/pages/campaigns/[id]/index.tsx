@@ -68,6 +68,7 @@ function CampaignDetails({ id }: { id: string }) {
   const [error, setError] = useState('');
   const [roster, setRoster] = useState<CampaignRoster | null>();
   const [rosterError, setRosterError] = useState(false);
+  const [encounterRefreshFailed, setEncounterRefreshFailed] = useState(false);
   const [encounters, setEncounters] = useState<unknown[] | 'loading' | 'error'>('loading');
   const [deployments, setDeployments] = useState<Record<string, string>>({});
   const [retry, setRetry] = useState(0);
@@ -99,6 +100,7 @@ function CampaignDetails({ id }: { id: string }) {
     setError('');
     setRosterError(false);
     setEncounters('loading');
+    setEncounterRefreshFailed(false);
     setDeployments({});
     Promise.all([getCampaign(id), listMembers(id)]).then(([entry, members]) => {
       if (!live) return;
@@ -126,6 +128,7 @@ function CampaignDetails({ id }: { id: string }) {
         if (!live) return;
         if (!Array.isArray(value)) throw new Error('Battle list unavailable');
         setEncounters(value);
+        setEncounterRefreshFailed(false);
         const current = value.filter(isSavedEncounter).filter(encounter => encounter.status !== 'completed');
         if (!plays || current.length !== 1) { setDeployments({}); return; }
         const details = await request<{ archivedAt?: string | null; state: Pick<EncounterState, 'combatants' | 'status'> }>(`${path}/encounters/${current[0].id}`).catch(() => null);
@@ -139,7 +142,7 @@ function CampaignDetails({ id }: { id: string }) {
             ? [[combatant.id, combatant.deployment === 'active' ? 'Active' : 'Reserve']]
             : [])));
       } catch {
-        if (live) { setEncounters('error'); setDeployments({}); }
+        if (live) { setEncounters(current => Array.isArray(current) ? current : 'error'); setEncounterRefreshFailed(true); }
       } finally { pending = false; }
     }
     void loadEncounters();
@@ -210,6 +213,7 @@ function CampaignDetails({ id }: { id: string }) {
     <div className="campaign-showcase-grid">
       <TrainerShowcase isPlayer={membership.isPlayer} member={members.find(member => member.id === membership.id)} role={role} roster={roster} rosterError={rosterError} trainerHref={base + '/trainer'} />
       <div className="campaign-next-stack">
+        {encounterRefreshFailed && Array.isArray(encounters) && <p role="alert">Could not refresh battles. Showing the last confirmed list.</p>}
         <NextAdventureCard base={base} campaignId={id} canManage={manager} onRefresh={refresh} onTrainer={() => openPanel('trainer')} input={{ canEnter, campaignActive: active, isPlayer: membership.isPlayer, canCreate, roster: rosterStatus, encounters }} />
         <CampaignParty members={members} entry={entry} onInvite={canInvite && !manager ? () => openPanel('invites') : undefined} />
       </div>

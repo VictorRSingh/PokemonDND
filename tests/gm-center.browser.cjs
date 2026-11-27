@@ -1,3 +1,4 @@
+const viewports=require('./ux-viewports.cjs');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const wp=require('next/dist/compiled/webpack/webpack');wp.init();
 const root=path.resolve(__dirname,'..'), temp=fs.mkdtempSync(path.join(os.tmpdir(),'pokemon-dnd-ux8-'));
@@ -116,8 +117,8 @@ async function run(){
   const {data}=await cdp('Page.captureScreenshot',{format:'png'});
   fs.writeFileSync(path.join(process.env.UX8_SCREENSHOTS,'ux8-'+name+'.png'),Buffer.from(data,'base64'));
  }
- for(const width of [1920,1440,1024,768,390,360]){
-  for(const height of width>=1024?[768,900,1080]:[768]){
+ for(const width of viewports.widths){
+  for(const height of viewports.heights(width)){
    await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
    await navigate(rootRoute,'.gm-hero');
    assert.equal(await js("document.documentElement.scrollWidth<=document.documentElement.clientWidth"),true);
@@ -125,7 +126,6 @@ async function run(){
    assert.equal(await js("Array.from(document.querySelectorAll('.gm-entry')).some(entry=>entry.textContent.includes('In progress')&&entry.querySelector('.gm-danger').disabled)"),true);
    assert.equal(await js("!Array.from(document.querySelectorAll('.gm-entry')).find(entry=>entry.textContent.includes('Owned by another account')).querySelector('.gm-danger')"),true);
    if((width===1440&&height===900)||width===390)await capture('overview-'+width);
-  }
   for(const name of ['Encounters','Bestiary','Party','DM settings','Live encounter']){
    await click(sectionLink(name));
    await waitFor(sectionLink(name)+"?.getAttribute('aria-current')==='page'");
@@ -135,6 +135,7 @@ async function run(){
     await waitFor("document.body.textContent.includes('No archived encounters on this page.')");
     assert.equal(await js("document.documentElement.scrollWidth<=document.documentElement.clientWidth"),true,'Archived at '+width);
    }
+  }
   }
   console.log(width+'px GM overview and all six route sections passed');
  }

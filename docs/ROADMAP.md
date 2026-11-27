@@ -67,3 +67,7 @@ The GM control center, encounter management, bestiary, party oversight, DM confi
 ### UX.8.1 archive handoff
 
 Archive and restore source and the approved migration are implemented. Apply the migration to the verified intended environment before authenticated acceptance. Verify creator denial, two-profile preparation visibility, unchanged historical results and restored readiness. UX.9 remains pending UX.8 acceptance and approval. Phase 7E A.2 remains paused.
+
+### UX.9 handoff
+
+The UX.9 implementation is ready for the authenticated checklist in [testing](TESTING.md). Confirm solo, human and assisted DM paths and two-profile archive, readiness and recovery before recording acceptance. After approval and a checkpoint, resume Phase 7E A.2 multiplayer acceptance. Discord Activity integration remains future scope.

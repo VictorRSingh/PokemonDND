@@ -135,3 +135,9 @@ The working schema has creator ownership but no durable encounter archive or rem
 ### UX.8.1 archive availability
 
 Ownership-based removal now archives; restoration returns the encounter to the management list without restarting it. Completed historical results stay visible in the Adventure Journal and at their existing URLs. The migration was applied only in a disposable PostgreSQL 17 container. The intended application database still needs the approved migration before running this working tree. See [migration and acceptance instructions](TESTING.md). The 36 strict raw-data audit findings remain known debt.
+
+### UX.9 final usability and polish
+
+Baseline `4cd83b3` on `feat/core-rules-engine`. The only incoming working-tree file was the UX.9 brief. The accepted game layouts and rules continue to use existing components. Compact editor and HUD fit, exact saved-battle return navigation, stale list feedback, native settings focus and remote Battle polling were improved. Verification and fixture limits are documented. [Testing](TESTING.md) The configured development database was reachable and already had both UX.8.1 archive columns. UX.9 awaits authenticated acceptance. Phase 7E A.2 remains paused. Stale participants and reaction handoff are still open.
+
+UX.9 source changes are in CampaignDialog, the campaign headquarters, Battle, Battle encounters and GM pages, and battle-preparation.css and combat-immersive.css. Coverage changes are in the HUD, battlefield editor, encounter management, results and GM browser fixtures and their shared ux-viewports.cjs matrix.

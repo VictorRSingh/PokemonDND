@@ -279,3 +279,36 @@ Run `node tests/encounter-archive-migration.cjs` with Docker and a local Postgre
 3. Restore the same preparation. Verify its ID, teams, terrain, positions and readiness, then exercise the normal start gates. Verify active and paused encounters show a specific blocked reason.
 4. Archive and restore a cancelled preparation. Complete another disposable encounter, record its exact result URL, snapshot, event list, journal entry and rewards. Archive and restore it, and compare all saved data and roster HP, PP and XP with the originals.
 5. Verify keyboard focus, Escape, error and pending states, counts, empty archive and mobile layout. Record results for two real Discord profiles.
+
+### UX.9 verification and handoff
+
+The baseline was 4cd83b3. The signed-out server was http://localhost:3000. The root and invite entry returned 200. GM, direct saved Battle and Trainers returned 307. Encounter collection, archived collection, encounter detail, GM party and history APIs returned 401. The configured development database had both archive columns. These checks used no signed-in accounts or live campaign mutations.
+
+From the repository root in PowerShell, use these commands. The standalone AI and history commands above compile their own engine modules into a temporary directory.
+
+```powershell
+npx tsc --noEmit
+git diff --check
+foreach ($suite in @('campaign-adventure','collection-sheet','battle-preparation','battle-results','encounter-management','combat-target-memory')) { node "tests/$suite.test.cjs" }
+node tests/encounter-archive-migration.cjs
+foreach ($runner in Get-ChildItem scripts/test-phase-7*.cjs) { node $runner.FullName }
+node scripts/test-engine.mjs
+foreach ($suite in @('combat-hud','battlefield-editor','battle-results','encounter-management','gm-center')) { node "tests/$suite.browser.cjs" }
+node scripts/audit-game-data.mjs public/data --strict
+```
+
+Gate 1 checked TypeScript, whitespace, UX and isolated archive suites and the expanded browser matrix. The baseline compact editor and HUD failed at 844x390. The verified fixes preserve square tiles and independent zoom scrolling. At short landscape sizes the permanent move list sits beside the map. A browser assertion checks that the roster control stays clear of that list. Gate 2 added Chrome accessibility-tree, keyboard, Escape, focus recovery, reduced motion and reconnect assertions. The eight Phase 7 runners and 14 engine and normalized-data suites exited 0. Gate 3 reran the local gates and added real signed-out HTTP checks. The strict audit returned exit 1 with the same baseline count of 36 findings. Canonical data was left unchanged.
+
+The shared browser matrix includes 1920, 1440 and 1024 px widths at 768, 900 and 1080 px heights, 768x768, 768x1024, 390x768, 390x844, 360x768, 360x800, 844x390, 960x540 and 640x480. Fixtures use real UI components with seeded responses. Set UX9_SCREENSHOTS to an existing directory for three compact HUD screenshots. UX72_SCREENSHOTS and UX8_SCREENSHOTS capture headquarters/Battle and GM screens. Compact Embedded viewport checks are exploratory.
+
+#### Performance sample
+
+In Chrome at 1440x900, an active saved-battle fixture delayed each polling response by 1600 ms. Over a 5600 ms window, requests started fell from six to three, and peak concurrency fell from two to one. The optimized fixture verified an unmount abort and no subsequent timer requests. Reproduce with `$env:UX9_POLL_PROFILE='assert'; node tests/combat-hud.browser.cjs`, then remove the variable before normal fixture runs. This was a synthetic latency measurement. Live latency, React render counts and sprite download timings are not measured comparisons.
+
+#### Authenticated acceptance checklist
+
+1. In a disposable solo automated campaign, create or import a trainer where supported, inspect the party, prepare a battle and start. Complete the battle, open the result and journal, then create a second encounter and verify its unique identity.
+2. In a disposable human GM campaign, use two independent Discord profiles. Join the exact saved preparation, select independent active and reserve teams, verify shared readiness, configure opponents and terrain, and start. Exercise permitted moves, switching, reactions and remote dice. Verify both profiles see the same result and can return to HQ.
+3. Test assisted DM mode where supported. Verify campaign difficulty and an explicit setup override, existing AI scheduling and role-appropriate intervention.
+4. As creator, archive a preparation while the other profile has it open, restore it and verify the same ID, readiness, map and teams. Archive and restore a completed encounter, checking journal, direct result, snapshot, events and roster HP, PP, XP and rewards. Verify denial for other creators, ordinary players, wrong campaign and active or paused encounters.
+5. Repeat representative paths with keyboard only, at portrait and landscape sizes. Check empty states, failed network requests, reloaded selections, stale participant behavior and reaction handoff. Keep the Phase 7E A.2 stale participant and reaction handoff findings separate. No live Discord sessions or disposable authenticated campaign accounts were available for this run.

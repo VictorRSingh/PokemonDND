@@ -1,3 +1,4 @@
+const viewports=require('./ux-viewports.cjs');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const wp=require('next/dist/compiled/webpack/webpack');wp.init();
 const root=path.resolve(__dirname,'..'), temp=fs.mkdtempSync(path.join(os.tmpdir(),'pokemon-dnd-ux72-'));
@@ -129,8 +130,8 @@ async function run(){
   fs.writeFileSync(path.join(process.env.UX72_SCREENSHOTS,'ux72-'+name+'.png'),Buffer.from(data,'base64'));
  }
  const nav=selector=>"Array.from(document.querySelectorAll("+JSON.stringify(selector+" a")+")).find(a=>a.textContent.trim()==='Battle')";
- for(const width of [1920,1440,1024,768,390,360]){
-  for(const height of width>=1024?[768,900,1080]:[768]){
+ for(const width of viewports.widths){
+  for(const height of viewports.heights(width)){
    await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
    await navigate(base+'?role=owner&seed=mixed','.next-adventure');
    await waitFor("document.querySelector('.next-adventure').textContent.includes('Choose a battle')");
