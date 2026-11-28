@@ -63,3 +63,7 @@ Treat missing lobby on a multiplayer record as incompatible with play. Preserve 
 Development sign-in is opt-in, loopback-only and bound to the existing dev-test-trainer-001 user. It creates a database session without creating a user, a Discord account link or campaign membership. Use separate browser profiles for the owner and Test Trainer. Normal campaign and encounter authorization applies to both.
 
 Leave the campaign start timestamp and late-join activation point to the campaign lifecycle refactor. An ongoing campaign without startedAt still has the existing enforcement gap.
+
+## RF.2 Checkpoint A approval
+
+The owner approved the immutable encounter model discriminator in JSONB, distinct from the optimistic revision. Preserve v1 snapshots without backfill or schema changes. First entries roll once and reentry retains initiative. Mid-battle entry waits until the next round for turns and reactions. Round-one voluntary switching costs the outgoing action, and fainted replacement is free. Prefer a legal vacated tile. Otherwise use an eligible position selected by the owner or authorized DM, with deterministic automated placement and a safe pending state when blocked. Additional deployment defaults off and costs an active Pokémon's action. Bag access defaults off pending authoritative inventory. Preserve six selected travelling Pokémon per trainer and existing collections. Keep ordinary v2 creation gated until integration acceptance. [Accepted contract](implementation/RF2A-Versioned-Combat-Checkpoint.md)
