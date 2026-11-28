@@ -1,4 +1,4 @@
-﻿# Development history
+# Development history
 
 Reconstructed from local Git history, migrations, phase reports, tests and source. Commit IDs identify historical changes. Phase reports describe development evidence, and working-tree implementation status is given separately. See [Project state](PROJECT_STATE.md) for current verification.
 
@@ -62,3 +62,14 @@ Added a history-preserving migration and authorized archive and restore for elig
 ### UX.9 final usability and polish
 
 Improved short-screen battlefield editing and live map fit, saved-encounter return navigation, refresh and reconnect feedback, keyboard access to Battle Settings and slow-response polling. Extended the browser fixture matrix, archive and role regressions, and handoff for authenticated acceptance.
+
+## RF.1 baseline stabilization
+
+- Separated saved battle, sandbox and recovery entry. Fixed solo saved setup falling into the prototype builder and restored authorized saved reads for inactive campaigns.
+- Added versioned solo roster, opponent, battlefield and start controls. Preserved multiplayer readiness and authorization, and rejected commands on multiplayer encounters with missing lobbies while keeping their reads available.
+- Added SSR and browser regression coverage. Corrected G42 to require configurable shared storage access permissions.
+
+## RF.1.1 invitation discoverability
+
+- Added Invite Players to the campaign Party panel for eligible owners, GMs and players. The invitation dialog shares the existing form and explains closed policies.
+- Added an opt-in, loopback-only Test Trainer sign-in using the current NextAuth database adapter. Added a rollback-only browser and database integration test.

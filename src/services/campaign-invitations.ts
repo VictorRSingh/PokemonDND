@@ -3,6 +3,7 @@ import { and, eq, desc, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { campaigns, campaignMembers, campaignInvitations as invites } from '@/db/schema/campaigns';
 import { ApiError } from '@/lib/game-api';
+import { campaignInvitationBlock } from '@/lib/campaign-invite-policy';
 import { requireCampaignMember, campaignPermissions } from './campaign-permissions';
 const hash = (code: string) => createHash('sha256').update(code).digest('hex');
 const fields = { id: invites.id, createdBy: invites.createdBy, expiresAt: invites.expiresAt, maxUses: invites.maxUses, useCount: invites.useCount, revokedAt: invites.revokedAt, createdAt: invites.createdAt };
@@ -16,7 +17,7 @@ export async function createInvitation(userId:string,id:string,input:{hours:numb
   await tx.select({id:campaigns.id}).from(campaigns).where(eq(campaigns.id,id)).for('update');
   const access=await requireCampaignMember(userId,id,tx);
   if(!campaignPermissions(access).invite) throw new ApiError(403,'Invitation permission required');
-  if(access.campaign.status!=='active'||(access.campaign.startedAt&&!access.campaign.settings.allowLateJoin)) throw new ApiError(409,'Campaign is not accepting invitations');
+  if(campaignInvitationBlock(access.campaign)) throw new ApiError(409,'Campaign is not accepting invitations');
   const code=randomBytes(32).toString('hex');
   const [invitation]=await tx.insert(invites).values({campaignId:id,createdBy:userId,codeHash:hash(code),expiresAt:new Date(Date.now()+input.hours*3600000),maxUses:input.maxUses}).returning(fields);
   return {invitation,code};
@@ -45,7 +46,7 @@ export async function joinCampaign(userId:string,code:string) {
   if(existing?.status==='active') return {campaignId:campaign.id};
   if(existing?.status==='removed') throw new ApiError(403,'Removed membership requires owner restoration');
   if(invite.useCount>=invite.maxUses) throw new ApiError(410,'Invitation usage limit reached');
-  if(campaign.playMode!=='multiplayer'||campaign.status!=='active'||(campaign.startedAt&&!campaign.settings.allowLateJoin)) throw new ApiError(409,'Campaign is not accepting players');
+  if(campaign.playMode!=='multiplayer'||campaignInvitationBlock(campaign)) throw new ApiError(409,'Campaign is not accepting players');
   const members=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaign.id),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true)));
   if(members.length>=campaign.settings.maxPlayers) throw new ApiError(409,'Campaign is full');
   if(existing) await tx.update(campaignMembers).set({status:'active',isPlayer:true,isDm:false,leftAt:null,updatedAt:new Date()}).where(eq(campaignMembers.id,existing.id));

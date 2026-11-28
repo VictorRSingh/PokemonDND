@@ -1,4 +1,4 @@
-﻿import Head from 'next/head';
+import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import CampaignLayout, { type CampaignPanel } from '@/components/campaign/Campai
 import CampaignDialog from '@/components/campaign/CampaignDialog';
 import CampaignTeamPreview, { savedHP, type CampaignRoster } from '@/components/campaign/CampaignTeamPreview';
 import Invitations from '@/components/campaign/Invitations';
+import { campaignInvitationBlock } from '@/lib/campaign-invite-policy';
 import NextAdventureCard from '@/components/campaign/NextAdventureCard';
 import { TrainerAvatar } from '@/components/game/GameLayout';
 import { GameBadge, GameButton, GameLink, GameLoadingState } from '@/components/game/GameUI';
@@ -38,21 +39,24 @@ function TrainerShowcase({ isPlayer, member, role, roster, rosterError, trainerH
   </section>;
 }
 
-function CampaignParty({ members, entry, onInvite }: { members: Member[]; entry: CampaignEntry; onInvite?: () => void }) {
+function CampaignParty({ members, entry, onInvite, inviteNotice }: { members: Member[]; entry: CampaignEntry; onInvite?: () => void; inviteNotice?: string }) {
   const active = members.filter(member => member.status === 'active');
   return <section className="campaign-panel campaign-party" id="party" tabIndex={-1}>
     <h2><FaUsers aria-hidden="true" /> Your party</h2>
     {active.length ? <>
       <div className="campaign-party-portraits">{active.slice(0, 5).map(member => <span key={member.id} title={member.name || 'Party member'}><TrainerAvatar image={member.image} name={member.name} /></span>)}</div>
       <p>{active.length} {active.length === 1 ? 'party member' : 'party members'}</p>
-      <details><summary>View Party</summary><ul>{active.map(member => <li key={member.id}>
+    </> : <p>Your party is empty.</p>}
+    <div className="mt-2 flex flex-wrap items-start gap-3">
+    {!!active.length && <details><summary>View Party</summary><ul>{active.map(member => <li key={member.id}>
         <TrainerAvatar image={member.image} name={member.name} />
         <span><strong>{member.name || 'Party member'}{member.id === entry.membership.id ? ' (You)' : ''}</strong>
         {member.trainerName && <span>{member.trainerName}</span>}
         <small>{roles(member, entry.campaign.ownerId)}</small></span>
-      </li>)}</ul></details>
-    </> : <p>Your party is empty.</p>}
-    {onInvite && <GameButton variant="secondary" aria-haspopup="dialog" onClick={onInvite}>Invite players</GameButton>}
+      </li>)}</ul></details>}
+      {onInvite && <GameButton variant="secondary" aria-haspopup="dialog" onClick={onInvite}>Invite Players</GameButton>}
+    </div>
+    {inviteNotice && <p>{inviteNotice}</p>}
   </section>;
 }
 
@@ -195,6 +199,7 @@ function CampaignDetails({ id }: { id: string }) {
   const active = campaign.status === 'active';
   const canCreate = manager || (membership.isPlayer && campaign.settings.allowPlayerEncounterCreation);
   const canInvite = campaign.playMode === 'multiplayer' && (manager || (membership.isPlayer && campaign.settings.allowPlayerInvites));
+  const inviteBlock = campaignInvitationBlock(campaign);
   const role = roles(membership, campaign.ownerId);
   const status = { active: 'Ongoing', paused: 'Paused', completed: 'Completed', archived: 'Archived' }[campaign.status];
   const rules = resolveCampaignRules(campaign.settings);
@@ -215,14 +220,15 @@ function CampaignDetails({ id }: { id: string }) {
       <div className="campaign-next-stack">
         {encounterRefreshFailed && Array.isArray(encounters) && <p role="alert">Could not refresh battles. Showing the last confirmed list.</p>}
         <NextAdventureCard base={base} campaignId={id} canManage={manager} onRefresh={refresh} onTrainer={() => openPanel('trainer')} input={{ canEnter, campaignActive: active, isPlayer: membership.isPlayer, canCreate, roster: rosterStatus, encounters }} />
-        <CampaignParty members={members} entry={entry} onInvite={canInvite && !manager ? () => openPanel('invites') : undefined} />
+        <CampaignParty members={members} entry={entry} onInvite={canInvite ? () => openPanel('invites') : undefined}
+          inviteNotice={campaign.playMode === 'multiplayer' ? inviteBlock ?? (!canInvite ? 'Ask the owner or a GM for an invitation link.' : undefined) : undefined} />
       </div>
     </div>
     <CampaignTeamPreview roster={roster} error={rosterError} isPlayer={membership.isPlayer} deployments={deployments} teamHref={base + '/pokemon'} />
     {panel && <CampaignDialog title={{
       more: 'More', trainer: roster ? 'Your trainer' : 'Choose Your Trainer', inventory: 'Inventory',
       info: 'Campaign information', tools: 'GM Tools', invites: 'Invite players',
-    }[panel]} onClose={() => closePanel()}>
+    }[panel]} className={panel === 'invites' ? 'campaign-invite-dialog' : undefined} onClose={() => closePanel()}>
       {panel === 'more' && <nav className="campaign-more-menu" aria-label="More campaign destinations">
         <GameButton variant="secondary" onClick={() => closePanel('party')}>Party</GameButton>
         <GameButton variant="secondary" onClick={() => setPanel('inventory')}>Inventory</GameButton>
@@ -254,7 +260,7 @@ function CampaignDetails({ id }: { id: string }) {
       {panel === 'tools' && manager && <>
         <GameLink href={base+'/gm'}>GM Control Center</GameLink><p>Review, resume or end saved encounters from Battle encounters.</p>
         <GameLink href={`${base}/encounters`} variant="secondary">Manage Existing Encounters</GameLink>
-        {canInvite && <Invitations id={id} />}
+        {canInvite && <Invitations id={id} blocked={inviteBlock} />}
         {owner && <>
           <CampaignAdmin key={retry} entry={entry} members={members} onRefresh={refresh} />
           <details className="campaign-panel campaign-tools campaign-danger">
@@ -264,7 +270,7 @@ function CampaignDetails({ id }: { id: string }) {
           </details>
         </>}
       </>}
-      {panel === 'invites' && canInvite && <Invitations id={id} />}
+      {panel === 'invites' && canInvite && <Invitations id={id} blocked={inviteBlock} compact />}
     </CampaignDialog>}
   </CampaignLayout>;
 }

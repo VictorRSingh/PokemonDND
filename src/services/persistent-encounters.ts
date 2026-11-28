@@ -35,7 +35,7 @@ export async function getPersistentEncounter(user:string,campaignId:string,id:st
  if(!row) throw new ApiError(404,'Encounter not found');
  const query=db.select().from(events).where(eq(events.encounterId,id));
  const log=gmPreview?(await query.orderBy(desc(events.version)).limit(8)).reverse():await query.orderBy(events.version);
- return {...visible(row),events:log};
+ return {...visible(row),events:log,canManage:canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo')};
 }
 export async function changePersistentEncounter(user:string,campaignId:string,id:string,action:LifecycleAction,version:number) {
  return db.transaction(async tx=>{
@@ -45,6 +45,7 @@ export async function changePersistentEncounter(user:string,campaignId:string,id
   if(!row) throw new ApiError(404,'Encounter not found');
   if(!canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo')) throw new ApiError(403,'Encounter management permission required');
   if(row.archivedAt) throw new ApiError(409,'This encounter is archived. Restore it before making changes.');
+  if(access.campaign.playMode==='multiplayer'&&!row.lobby) throw new ApiError(409,'This encounter has no multiplayer preparation record.');
   if(action==='resume' && access.campaign.status!=='active') throw new ApiError(409,'Campaign must be active');
   if(row.version!==version) throw new ApiError(409,'Stale encounter version');
   let state; try {state=transitionEncounter(row.state,action,version);} catch {throw new ApiError(409,'Invalid lifecycle transition');}

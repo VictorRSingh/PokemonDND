@@ -1,4 +1,4 @@
-﻿# Development roadmap and handoff
+# Development roadmap and handoff
 
 The [original roadmap](PokemonDND-Roadmap.md) is preserved with its historical Phase 7A baseline and later plans. The accepted milestone here is the initial audit. Phase 7 packages described below are existing work evidenced in the local checkout. Ticket scopes and ordering in the proposal require approval.
 
@@ -71,3 +71,11 @@ Archive and restore source and the approved migration are implemented. Apply the
 ### UX.9 handoff
 
 The UX.9 implementation is ready for the authenticated checklist in [testing](TESTING.md). Confirm solo, human and assisted DM paths and two-profile archive, readiness and recovery before recording acceptance. After approval and a checkpoint, resume Phase 7E A.2 multiplayer acceptance. Discord Activity integration remains future scope.
+
+## RF.1 review gate
+
+The project owner reported RF.1 routing and preparation manual acceptance passed at RF.2 preflight. See the [RF.1 assignment](PokemonDND-RF1-Baseline-Stabilization.md) and [acceptance checklist](TESTING.md#rf1-baseline-stabilization). B03, B04 and B05 remain open.
+
+## RF.1.1 review gate
+
+The project owner reported RF.1.1 manual acceptance passed at RF.2 preflight. The campaign lifecycle refactor still needs to define the event that writes startedAt and activates late-join restrictions (B05). RF.2 combat implementation after A depends on approval of Checkpoint A.

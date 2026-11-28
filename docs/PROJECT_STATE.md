@@ -1,4 +1,4 @@
-﻿# Project state
+# Project state
 
 Audit date 2026-11-26. Local branch `feat/core-rules-engine`, base commit `677e50f`. The starting `git status` showed nine modified source files and untracked phase docs, SQL, scripts, tests, lobby, engine modules, services and routes. This audit includes that working-tree implementation.
 
@@ -141,3 +141,17 @@ Ownership-based removal now archives; restoration returns the encounter to the m
 Baseline `4cd83b3` on `feat/core-rules-engine`. The only incoming working-tree file was the UX.9 brief. The accepted game layouts and rules continue to use existing components. Compact editor and HUD fit, exact saved-battle return navigation, stale list feedback, native settings focus and remote Battle polling were improved. Verification and fixture limits are documented. [Testing](TESTING.md) The configured development database was reachable and already had both UX.8.1 archive columns. UX.9 awaits authenticated acceptance. Phase 7E A.2 remains paused. Stale participants and reaction handoff are still open.
 
 UX.9 source changes are in CampaignDialog, the campaign headquarters, Battle, Battle encounters and GM pages, and battle-preparation.css and combat-immersive.css. Coverage changes are in the HUD, battlefield editor, encounter management, results and GM browser fixtures and their shared ux-viewports.cjs matrix.
+
+## RF.1 baseline stabilization
+
+RF.1 started on feat/core-rules-engine at d85ca9311fdbc05f3d0a45ead57f941273945ec8 with the audit artifacts and RF.1 assignment already untracked. The checkout matched the audited source. Equivalence to the named baseline ZIP remains unverified.
+
+Saved battle links now open the exact persisted encounter with explicit loading and unavailable states. Solo uses saved roster, opponent and battlefield preparation. Multiplayer retains lobby ownership, readiness and manager authorization. Inactive campaigns allow read-only saved battle viewing, and ambiguous multiplayer records with no lobby remain readable without accepting combat or lifecycle commands. Explicit sandbox is local, and the bare battle URL offers explicit recovery links. G42 now requires configurable shared storage access permissions. Inventory implementation remains future work.
+
+Application and fixture verification is tracked in [testing](TESTING.md#rf1-baseline-stabilization). The project owner reported RF.1 and RF.1.1 manual acceptance passed at RF.2 preflight. This checkpoint did not independently rerun those manual checks. Disposable database migration lineage and full Discord OAuth remain separate verification items. No schema changes were needed.
+
+## RF.1.1 invitations and development sign-in
+
+Campaign headquarters now shows Invite Players beside View Party for eligible multiplayer owners, GMs and players. The compact dialog reuses the invitation panel available through DM settings. When a campaign is inactive or late joining is closed, the dialog explains the policy and still supports listing and revoking existing links.
+
+A local, opt-in Test Trainer sign-in uses the existing NextAuth database session adapter and fixed dev-test-trainer-001 user. Development and production behavior, invitation verification and two-profile registration are tracked in [testing](TESTING.md#rf11-invitations-and-development-sign-in). The B05 startedAt lifecycle gap remains open.

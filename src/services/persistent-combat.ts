@@ -21,6 +21,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   if(!row)throw new ApiError(404,'Encounter not found');
   if(row.archivedAt)throw new ApiError(409,'This encounter is archived. Restore it before making changes.');
   const permissions=campaignPermissions(access);const principal={memberId:access.membership.id,manager:permissions.owner||permissions.dm,player:permissions.player,automated:access.campaign.dmMode==='automated',override};
+  if(access.campaign.playMode==='multiplayer'&&!row.lobby)throw new ApiError(409,'This encounter has no multiplayer preparation record.');
   if(!row.lobby&&!canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo'))throw new ApiError(403,'Encounter management permission required');
   if(['ruling','configure','map','place','environment'].includes(command.action)&&!campaignPermissions(access).owner&&!campaignPermissions(access).dm)throw new ApiError(403,'DM permission required');
   if(access.campaign.status!=='active')throw new ApiError(409,'Campaign must be active');

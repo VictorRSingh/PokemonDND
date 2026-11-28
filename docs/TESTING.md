@@ -1,4 +1,4 @@
-﻿# Testing and acceptance
+# Testing and acceptance
 
 Run commands from the repository root using the installed lockfile dependencies. The automated engine and phase checks use local fixtures and need no database or Discord setup. See [project state](PROJECT_STATE.md) for recorded results.
 
@@ -312,3 +312,55 @@ In Chrome at 1440x900, an active saved-battle fixture delayed each polling respo
 3. Test assisted DM mode where supported. Verify campaign difficulty and an explicit setup override, existing AI scheduling and role-appropriate intervention.
 4. As creator, archive a preparation while the other profile has it open, restore it and verify the same ID, readiness, map and teams. Archive and restore a completed encounter, checking journal, direct result, snapshot, events and roster HP, PP, XP and rewards. Verify denial for other creators, ordinary players, wrong campaign and active or paused encounters.
 5. Repeat representative paths with keyboard only, at portrait and landscape sizes. Check empty states, failed network requests, reloaded selections, stale participant behavior and reaction handoff. Keep the Phase 7E A.2 stale participant and reaction handoff findings separate. No live Discord sessions or disposable authenticated campaign accounts were available for this run.
+
+## RF.1 baseline stabilization
+
+Baseline d85ca9311fdbc05f3d0a45ead57f941273945ec8. The two new regression cases failed on the baseline with exit 1. `$env:RF1_PREPARATION_ONLY='1'` followed by `node tests/combat-hud.browser.cjs` found the sandbox builder in saved solo setup. `node tests/saved-battle-entry.test.cjs` found that paused-campaign SSR dropped the requested encounter. They exercise the real component and SSR handler with stubbed external dependencies.
+
+| Command | RF.1 result |
+| --- | --- |
+| `npx --no-install tsc --noEmit --incremental false` | Exit 0. |
+| `node scripts/test-engine.mjs` | Exit 0, 14/14 suites, including 34 environment scenarios. Five known unresolved TM references and two unavailable moves. |
+| `node scripts/test-phase-7a.cjs`, `node scripts/test-phase-7b.cjs`, `node scripts/test-phase-7b-completion.cjs`, `node scripts/test-phase-7c2.cjs`, `node scripts/test-phase-7d.cjs`, `node scripts/test-phase-7e-a.cjs`, `node scripts/test-phase-7e-a1.cjs`, `node scripts/test-phase-7e-a2.cjs` | Each exit 0, with 21, 18, 14, 13, 6, 16, 10 and 8 assertions respectively (106 total). |
+| `node tests/campaign-adventure.test.cjs`, `node tests/battle-preparation.test.cjs`, `node tests/encounter-management.test.cjs`, `node tests/battle-results.test.cjs`, `node tests/collection-sheet.test.cjs`, `node tests/combat-target-memory.test.cjs` | Six exits 0. Encounter management verifies null-lobby multiplayer reads and rejects both combat and lifecycle writes without mutating the row. |
+| `node tests/saved-battle-entry.test.cjs` | Exit 0. Real SSR handler with session/repository stubs. Covers authorized active, paused and completed saved entry, invalid and absent IDs, sandbox intent, legacy creation redirect, and access denial. |
+| `node tests/encounter-management.browser.cjs`, `node tests/battlefield-editor.browser.cjs`, `node tests/combat-hud.browser.cjs` | Three exits 0. Existing viewport, interaction and history fixtures plus the added RF.1 flow. |
+| `node scripts/audit-game-data.mjs public/data --strict` | Exit 1 with the same 36 baseline issues. No raw data changes. |
+| `git diff --check` | Exit 0. |
+
+The RF.1 browser flow loads the real CreateEncounter and battle components, with router navigation and API fixtures. It follows mocked POST 201 to the returned UUID URL, GET, persisted preparation and server command simulation through the real engine. It covers solo roster and empty team, stale revision and duplicate start clicks, lost start response, multiplayer readiness and start, refresh, Back/Forward, bare recovery, null multiplayer lobby, inactive campaign view, malformed snapshot, failures with 401/403/404/500, archived snapshots, and zero encounter API calls from explicit sandbox. Browser fixtures do not run a real Discord session or database.
+
+### Authenticated acceptance checklist
+
+The project owner reported RF.1 and RF.1.1 manual acceptance passed at RF.2 preflight. The checklist below records the scenarios for repeat testing. The stabilization fixtures and rollback-only RF.1.1 integration did not verify a full Discord OAuth journey or migration lineage. Use isolated test credentials and disposable campaigns.
+
+- Create a solo encounter from both headquarters and the Battle list. Check POST 201, the exact UUID in the URL and the matching detail GET. Select roster Pokémon, add opponents, edit valid placement, and start. Refresh and use Back/Forward. Attempt a stale start from another tab and confirm no duplicate event.
+- Pause the campaign and reopen the saved battle by its exact link. Verify read-only display and preserved battle status. Check a completed campaign's saved link and results, an archived encounter, a legacy history entry, and unauthorized/direct URL access.
+- In two authenticated multiplayer profiles, join a disposable campaign, open the same encounter, select only owned Pokémon, ready each eligible trainer and confirm only an authorized manager can launch. On a disposable legacy null-lobby fixture, verify reads remain available and combat/lifecycle writes fail closed.
+- With a recent saved encounter, visit the bare battle URL and then explicit sandbox. Verify deliberate recovery from the former and independent local play from the latter. Compare saved version, events and results afterwards.
+- Once separately approved, verify the applied Drizzle and phase migration lineage on a disposable database. Record any real incident play mode, exact URL shape and response status. A newly created multiplayer incident remains unverified.
+
+## RF.1.1 invitations and development sign-in
+
+### Setup and manual acceptance
+
+1. Use the local development database with the existing `dev-test-trainer-001` user and the expected campaign and encounter migrations. If the user is absent, the login reports it and leaves the database alone.
+2. Add `ENABLE_DEV_LOGIN=true` to the server's local environment and start the app with `npm run dev`. Keep `NEXTAUTH_URL` on a loopback origin, such as `http://localhost:3000`. Use the exact configured hostname and port in the browser.
+3. As the owner in one profile, open a disposable multiplayer campaign. On headquarters, select **Invite Players** beside **View Party**. Set the expiry and use limit, generate a link, and copy it. Check that **GM Tools → DM settings → Campaign administration and invitations** still opens the same invitation controls.
+4. In another profile, visit `/dev-login` on the same configured origin and click **Sign in as Test Trainer**. Open the copied invitation and click **Join Adventure**. Confirm headquarters shows the new player and the original owner profile remains signed in separately.
+5. Prepare an encounter and register each player's campaign Pokémon. Verify each account can register its own roster and an attempt to register the other player's Pokémon is denied. With expired or revoked links, verify redemption is denied. With the flag unset, verify both development login routes return 404.
+
+The page and API require `NODE_ENV=development`, an exact `ENABLE_DEV_LOGIN=true` flag and a matching loopback origin. Keep the flag server-side. The POST requires a same-origin request and creates a database session expiring in one hour. The cookie uses HttpOnly and SameSite=Lax, plus Secure over HTTPS. Use the local Discord flow for normal accounts.
+
+### Recorded verification
+
+| Check | Result |
+| --- | --- |
+| `npx --no-install tsc --noEmit --incremental false` and `git diff --check` | Both exit 0. |
+| `node tests/encounter-management.browser.cjs` | Exit 0. Browser fixture covered owner, GM, authorized player and unauthorized player, inactive and late-join-closed policy messages, copy confirmation and revocation. The clipboard and API responses are fixture doubles. |
+| `node tests/gm-center.browser.cjs` | Exit 0. Six GM route sections across nine viewport widths and lifecycle, role and focus regressions passed. |
+| `node tests/encounter-management.test.cjs`, `node tests/saved-battle-entry.test.cjs`, and `node tests/battle-preparation.test.cjs` | Each exit 0. |
+| `node scripts/test-phase-7e-a.cjs` and `node scripts/test-phase-7e-a2.cjs` | Each exit 0, 16 and 8 assertions respectively. |
+| `$env:RF11_VERIFY_LOCAL_DB='true'` then `node --env-file=.env.local tests/invitation-dev-login.integration.cjs` | Exit 0. Two isolated Chrome profiles used real database-backed NextAuth sessions against a loopback HTTP test harness running the app handlers. The Test Trainer used the actual development sign-in form. The owner used a fixture-created session. Verified production 404, flag-off 404, origin rejection, invitation issue/list/redeem/use count, expiry and revocation rejection, and both profiles registering different owned roster Pokémon in the same persistent encounter. A cross-owner attempt returned 403. |
+
+The authenticated integration checks use the local PostgreSQL database inside a single rollback-only transaction. They check the Test Trainer row and the encounter columns they need before writing fixtures. They do not require Discord credentials or apply migrations. The full Next.js and Discord OAuth journey remains a separate manual check. The startedAt writer and complete late-join enforcement remain in the lifecycle backlog (B05).

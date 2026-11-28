@@ -1,4 +1,4 @@
-﻿/* Campaign headquarters extends the adventure menu's game theme. */
+/* Campaign headquarters extends the adventure menu's game theme. */
 .campaign-layout {
   display: grid;
   grid-template-columns: minmax(10.75rem, 14rem) minmax(0, 1fr);
@@ -190,6 +190,7 @@
   overscroll-behavior: contain;
 }
 .campaign-context-dialog[open] { gap: 1rem; }
+.campaign-context-dialog.campaign-invite-dialog { width: min(100% - 1.5rem, 32rem); }
 .campaign-context-dialog h3 { font-size: 1.2rem; }
 .campaign-context-dialog > .game-button, .campaign-context-dialog form > .game-button { justify-self: start; }
 .campaign-more-menu, .campaign-trainer-options { display: grid; gap: .6rem; }

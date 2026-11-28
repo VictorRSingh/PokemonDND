@@ -105,6 +105,18 @@ async function verify(){
  status='paused';
  await assert.rejects(service.createPersistentEncounter('owner',campaign,'wild'),e=>e.status===409);
  status='active';
+ const originalLobby=row.lobby;
+ row={...row,lobby:null};
+ for(const state of ['paused','completed','active']){
+  status=state;
+  const readable=await service.getPersistentEncounter('owner',campaign,id);
+  assert.equal(readable.id,id);
+  assert.equal(readable.lobby,null);
+ }
+ await assert.rejects(combat.executePersistentCombat('owner',campaign,id,row.version,{action:'start'}),e=>e.status===409&&/multiplayer preparation/.test(e.message));
+ await assert.rejects(service.changePersistentEncounter('owner',campaign,id,'terminate',row.version),e=>e.status===409&&/multiplayer preparation/.test(e.message));
+ assert.equal(patches.length,0);
+ row={...row,lobby:originalLobby};
  const first=await service.createPersistentEncounter('owner',campaign,'wild');
  const second=await service.createPersistentEncounter('gm',campaign,'wild');
  assert.notEqual(first.id,second.id);

@@ -1,0 +1,30 @@
+# RF.1 — Baseline Stabilization
+
+## Codex assignment
+Implement only audit roadmap Stage 1 (RF.1). Read AGENTS.md, existing project docs, and all eight docs/v2-audit documents. Baseline audited commit d85ca9311fdbc05f3d0a45ead57f941273945ec8. Check git status and HEAD; preserve unrelated changes. Record any drift and stop if it invalidates findings. Do not assume ZIP equivalence. Use a dedicated branch/checkpoint with user approval; do not push or deploy.
+
+## Scope and constraints
+Fix B01 and B02 in BUG_REGISTER.md. Preserve v1 combat rules, trainer actors, initiative, existing IDs, snapshots, history, archive semantics, permissions and database schema. No v2 engine, world, transport, broad UI redesign, migration, production access or raw-data cleanup. Correct G42 in GAMEPLAY_SPEC_V2.md and REQUIREMENTS_TRACEABILITY.md to include configurable shared storage access permissions; retain 46 IDs and missing classification. Update relevant acceptance text.
+
+## Checkpoint A — Reproduce and isolate
+- Trace CreateEncounter.tsx, encounter-management.ts, campaign-adventure.ts, pages/campaigns/[id]/battle.tsx, persistent-encounters.ts, persistent-combat.ts and campaign-rules.ts. Audit line references may drift.
+- Convert the B01 temporary browser fixture into a durable regression test: explicit saved UUID, setup, null lobby, no local Begin path; multiplayer empty lobby control. Capture failing behavior before repair where feasible.
+- Reproduce B02 SSR bootstrap for paused and completed campaigns; distinguish read permission from mutation permission. Record actual incident play mode, URL shape and response statuses using disposable data if available. Do not claim original multiplayer incident resolved without evidence.
+
+## Checkpoint B — Entry and preparation repair
+- Establish explicit entry intent (saved, sandbox, bare/recovery, invalid/unavailable) independent of lobby truthiness. Explicit saved IDs must never initialize a fresh local encounter or fall back to sandbox on error/loading. Keep exact ID and campaign scoping, session/role validation and stale response guards. Preserve existing deep links and browser navigation.
+- Decouple saved SSR/read bootstrap from active-only fresh encounter factory. Paused/completed campaign reads must work when authorized; expose read-only or specific unavailable state as appropriate. Preserve server mutation restrictions, including archived encounters.
+- Render a persisted solo preparation surface with roster-backed selections, permitted enemy/map preparation and existing server commands; prefill only valid selections. Begin sends the real persisted start command for the exact encounter with current revision. No local-only builder controls or manual snapshot/version management in persistent prep. Show pending, rejected, stale and successful states. Keep existing multiplayer lobby, readiness and role gates; share components where safe without redesign.
+- Distinguish legitimate solo null lobby from incompatible multiplayer null lobby using authoritative campaign mode/provenance. For ambiguous legacy multiplayer snapshots show explicit recovery/unavailable guidance; never infer ownership, silently initialize a lobby, or route to permissive solo commands. Verify server authorization cannot be bypassed through direct API requests; apply narrow guard if needed, preserving legitimate legacy reads.
+- Preserve explicit sandbox practice and prevent its local actions writing to campaign encounters. Bare URL recovery must not silently turn failed saved entry into local setup; use explicit intent and clear recovery choices. No requirement to create a new /sandbox route in RF.1.
+- Handle missing roster, invalid selections, duplicate clicks, stale revision (409), 401/403/404/500, malformed/mismatched responses and navigation races. Reconcile uncertain writes via authoritative read; do not blindly retry non-idempotent start/create.
+
+## Checkpoint C — Verification
+Add tests that fail on old behavior and pass after repair. Exercise real route/SSR integration where possible, not merely a destination stub. Cover POST 201 -> exact UUID URL -> detail -> persisted prep -> server start; solo and multiplayer; direct link, refresh, Back/Forward, paused/completed campaign reads, archived records, absent/invalid IDs, unauthorized account, null multiplayer lobby, no team, stale revision, malformed data, request failures, sandbox isolation. Assert persistent setup has no sandbox Begin and emits the expected server command. Verify unchanged historical results and v1 combat semantics.
+
+Run npx --no-install tsc --noEmit --incremental false; node scripts/test-engine.mjs; all eight existing phase runners; six focused suites named in ARCHITECTURE_AUDIT.md; three browser suites plus new regressions; git diff --check. Run strict raw data audit and compare known 36 issues; do not fix unrelated data. Report commands, exit codes and counts, not just pass labels.
+
+Authenticated acceptance (disposable campaigns, no production): create from HQ and Battle list, reload and launch solo; pause campaign and reopen saved battle; use two independent authenticated profiles to verify team ownership, readiness and authorized launch; verify old results/archive and explicit sandbox. Verify applied migration lineage on disposable DB only with separate approval. If credentials/environment unavailable, report blocked and provide manual checklist; fixture passes are not authenticated acceptance. Do not mark RF.1 fully accepted until required manual gates pass.
+
+## Deliverables and stop gate
+Update relevant project state, architecture, decisions, testing, changelog and roadmap docs with actual changes and remaining blockers. Report changed files, root causes, tests, screenshots if useful, compatibility/security implications and any deviations. Keep B03/B04/B05 and later audit findings open. No schema changes expected; stop for approval if one proves necessary. Do not start RF.2, commit unrelated files, push or deploy. Provide a proposed checkpoint commit after user review and stop.

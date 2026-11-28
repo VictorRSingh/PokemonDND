@@ -1,4 +1,4 @@
-﻿# Architecture
+# Architecture
 
 This describes the local checkout audited on 2026-11-26. See [project state](PROJECT_STATE.md) for findings and verification.
 
@@ -117,3 +117,15 @@ Operational lists filter archived encounters at the database. The manager-only a
 ### UX.9 Battle synchronization and presentation
 
 A mounted persistent Battle polls its exact encounter with one read request in flight. Cleanup aborts in-flight reads when leaving the encounter or entering an existing busy state. Responses are checked against the current campaign and encounter, then processed using existing combat version and independent archive revision checks. Transient errors retain the last confirmed state and announce reconnecting. GM and Battle lists retain prior confirmed data after refresh errors. GM archive view rows are scoped by campaign, page and archive selection. Preparation and HUD fit use the available viewport dimensions. These are client changes and continue to use the existing services, APIs and engine.
+
+## RF.1 saved battle entry
+
+The battle page selects saved, sandbox, recovery or unavailable entry in server props. Only explicit sandbox initializes local seeded state. Saved entry fetches the campaign-scoped encounter before mounting the arena, validates returned identity and revision, and aborts stale reads on route change. Inactive-campaign SSR bypasses sandbox initialization and displays saved state read-only. Archived battles retain archive and results navigation.
+
+Solo setup uses SoloPreparation with roster registration, deployment, generated opponents and the shared PreparationMap. Start uses the existing versioned command endpoint. Multiplayer still uses MultiplayerLobby. Campaign mode and saved lobby presence now serve different purposes. A multiplayer record without a lobby exposes recovery guidance and fails closed for combat and lifecycle writes under the existing campaign-first transaction lock. GET and archive rules remain compatible with existing records. An uncertain write or revision conflict triggers a scoped authoritative read and never automatically resends the command.
+
+## RF.1.1 invitation and local sign-in boundaries
+
+Headquarters and campaign administration use the same Invitations component and campaign invitation APIs. The shared campaign invitation policy supplies creation availability to the UI and the existing issue and redemption services. Permission and capacity checks remain server-side. Campaign lifecycle still owns the eventual start timestamp.
+
+The /dev-login page and /api/auth/dev-login endpoint require development mode, ENABLE_DEV_LOGIN=true and a matching loopback NEXTAUTH_URL, Host and connection peer. A same-origin POST creates a one-hour session for the fixed existing Test Trainer row through the existing Drizzle adapter. The response sets a host-only HttpOnly SameSite=Lax cookie, with Secure and the NextAuth secure prefix under HTTPS. Discord configuration and campaign membership checks are unchanged.

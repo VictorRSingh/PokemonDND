@@ -1,4 +1,4 @@
-﻿# Architectural decisions
+# Architectural decisions
 
 These decisions apply to the local application. Implementation evidence is linked through [Architecture](ARCHITECTURE.md) and [Project state](PROJECT_STATE.md).
 
@@ -51,3 +51,15 @@ A normal restore clears the archive metadata and preserves all saved setup, incl
 ### UX.9 presentation and polling
 
 A direct saved Battle returns to Battle encounters. Explicit sandbox entry remains separate. Map fit uses the measured width and height rather than a minimum tile dimension that overflows compact layouts. The player can zoom within the scrollable map. Remote Battle polling allows a single in-flight read while preserving the one-second healthy polling interval and existing server authority. Battle Settings uses the shared labelled native dialog. Incoming replay dice can take focus when a recorded roll arrives.
+
+## RF.1 saved encounter compatibility
+
+Saved encounter identity comes from the existing encounter query parameter. Bare battle URLs expose recovery choices and the explicit sandbox route stays local. Creation recovery keeps the existing no-blind-retry flow. Failed or uncertain saved writes reconcile through GET before another command is accepted.
+
+Treat missing lobby on a multiplayer record as incompatible with play. Preserve authorized reads and existing archive semantics without deriving ownership or readiness from the snapshot. Treat inactive campaigns as read-only in the saved battle UI. Existing lifecycle policies remain server-enforced. Keep optimistic revisions internal to preparation, preserve historical rows, and schedule no migration for RF.1.
+
+## RF.1.1 development identity
+
+Development sign-in is opt-in, loopback-only and bound to the existing dev-test-trainer-001 user. It creates a database session without creating a user, a Discord account link or campaign membership. Use separate browser profiles for the owner and Test Trainer. Normal campaign and encounter authorization applies to both.
+
+Leave the campaign start timestamp and late-join activation point to the campaign lifecycle refactor. An ongoing campaign without startedAt still has the existing enforcement gap.

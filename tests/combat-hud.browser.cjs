@@ -5,24 +5,44 @@ const root=path.resolve(__dirname,'..'), temp=fs.mkdtempSync(path.join(os.tmpdir
 const chromePath=process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const put=(name,data)=>{const file=path.join(temp,name);fs.writeFileSync(file,data);return file;};
 const loader=put('ts.cjs',`const ts=require(${JSON.stringify(require.resolve('typescript'))});module.exports=function(source){return ts.transpileModule(source,{fileName:this.resourcePath,compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.ReactJSX}}).outputText;};`);
-const router=put('router.js',"export const useRouter=()=>({pathname:'/campaigns/[id]/pokemon',query:{id:'campaign-fixture'},push:async()=>true});");
+const router=put('router.js',"export const useRouter=()=>({pathname:'/campaigns/[id]/pokemon',query:{id:'campaign-fixture'},push:async href=>{location.assign(href);return true;}});");
 const link=put('link.js',"import React from 'react';export default function Link(props){return React.createElement('a',props);}");
 const noop=put('noop.js',"export const requireSession=()=>null;export const useSession=()=>({data:null});export const signOut=()=>{};export default function Noop(){return null;}");
 const entry=put('entry.js',`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import Battle from '@/pages/campaigns/[id]/battle';
+import CreateEncounter from '@/components/campaign/CreateEncounter';
+import { authorizeMultiplayer, setReady } from '@/engine/core/multiplayer';
 import {createEncounter,completeEncounter} from '@/engine/core/encounter';
 import {createRulesetSnapshot} from '@/engine/core/rules';
 import {startPrototype} from '@/engine/core/prototype';
 import {createGameDataRegistry} from '@/engine/data/registry';
 import {applyCombat} from '@/engine/core/persistent-combat';
 const realFetch=fetch;
-const role=new URL(location.href).searchParams.get('role');
+const query=new URL(location.href).searchParams;
+const destination=query.has('encounter')&&location.pathname.endsWith('/battle');
+const role=destination?sessionStorage.getItem('rf1-mode'):query.get('role');
+const createMode=role==='create-solo'?'flow-solo':role==='create-multi'?'flow-multi':null;
+const flow=role==='flow-solo'||role==='flow-multi';
+const multiFlow=role==='flow-multi';
 const manager=role!=='player'&&role!=='archive-player';
 const id='12000000-0000-4000-8000-000000000000';
 Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/data/'+name+'.json').then(r=>r.json()))).then(raw=>{
  const registry=createGameDataRegistry(...raw);
+ const ally=registry.getSpecies('charmander');
+ const roster=flow?[{id:'13000000-0000-4000-8000-000000000000',trainerId:'test-trainer',trainerName:'Test trainer',name:'Charmander',number:ally.number,
+  data:{level:ally.baseLevel,current_level:null,armor_class:ally.armorClass,hit_points:ally.baseHP,current_hit_points:null,stats:Object.fromEntries(Object.entries(ally.abilityScores).map(([k,v])=>[k,{value:v}]))}}]:[];
+ if(createMode){
+  window.fetch=async (url,options)=>{
+   if(url!=='/api/campaigns/fixture/encounters'||options.method!=='POST'||JSON.parse(options.body).kind!=='wild')throw Error('Unexpected creation request');
+   sessionStorage.setItem('rf1-mode',createMode);
+   sessionStorage.removeItem('rf1-encounter');
+   return Response.json({id,campaignId:'fixture',status:'setup'},{status:201});
+  };
+  createRoot(document.querySelector('#root')).render(React.createElement(CreateEncounter,{campaignId:'fixture',campaignActive:true,canCreate:true}));
+  return;
+ }
  const setup=createEncounter(id,'wild',createRulesetSnapshot('classic',{initiative:'individual',opportunityAttacks:role==='reaction',reactions:true,trainerParticipation:role==='visual'||role==='trainer'}),123);
  let state={...startPrototype(setup,registry,['charmander','bulbasaur']).state,campaignId:'fixture'};
  state={...state,battlefieldTerrain:{'15,15':'wall','20,15':'water','25,15':'difficult'}};
@@ -41,18 +61,23 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
    state={...state,combatants:[...state.combatants,...duplicate],initiative:[...state.initiative,...duplicate.map(c=>({id:c.id,combatantIds:[c.id],initiative:1}))]};
  }
  const active=state.initiative[state.turn.slotIndex].combatantIds[0];
- const lobby={owners:{[active]:'gm','visual-trainer':'trainer-member'},ready:{}};
+ let lobby={owners:{[active]:'gm','visual-trainer':'trainer-member'},ready:{}};
  if(role==='completed')state=completeEncounter(state,state.version);
- if(role==='archive-player')state={...setup,campaignId:'fixture'};
+ if(flow||['archive-player','solo-setup','multi-setup','legacy-multi'].includes(role))state={...setup,campaignId:'fixture'};
+ if(multiFlow)lobby={owners:{},ready:{}};
+ const stored=flow?JSON.parse(sessionStorage.getItem('rf1-encounter')??'null'):null;
+ if(stored){state=stored.state;lobby=stored.lobby;}
+ const saveFixture=()=>{if(flow)sessionStorage.setItem('rf1-encounter',JSON.stringify({state,lobby}));};
  const events=[];
  let updatedAt=new Date(1000).toISOString(),archivedAt=null,olderPayload;
- const payload=()=>({id,state,version:state.version,lobby:role==='sandbox'?null:lobby,events,updatedAt,archivedAt});
+ const payload=()=>({id,state,version:state.version,lobby:['sandbox','solo-setup','legacy-multi','flow-solo'].includes(role)?null:role==='multi-setup'?{owners:{},ready:{}}:lobby,events,updatedAt,archivedAt});
  window.toggleRemoteArchive=archive=>{olderPayload=payload();updatedAt=new Date(Date.parse(updatedAt)+1000).toISOString();archivedAt=archive?updatedAt:null;};
  window.staleArchiveReply=false;
  window.pollMetrics={started:0,active:0,peak:0};
  window.pollDelay=0;
  window.pollFailure=false;
  window.commands=[];
+ window.requests=[];
  window.moveRemoteTrainer=()=>{state={...state,version:state.version+1,combatants:state.combatants.map(actor=>actor.id==='visual-trainer'?{...actor,position:{x:10,y:15,elevation:0}}:actor)};};
  window.advanceRemote=()=>{state={...state,version:state.version+1};return state.version;};
  window.changeTarget=(fainted)=>{
@@ -67,16 +92,35 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
    return rolls.length;
  };
  window.fetch=async (url,config)=>{
-   if(String(url).endsWith('/members'))return Response.json([{id:'trainer-member',image:'/fixture-avatar.svg'}]);
+   if(String(url).startsWith('/api/'))window.requests.push({url,method:config?.method??'GET'});
+   if(String(url).endsWith('/members'))return Response.json(multiFlow?[{id:'gm',name:'Test trainer',status:'active',isPlayer:true,isDm:true}]:[{id:'trainer-member',image:'/fixture-avatar.svg'}]);
    if(!String(url).endsWith('/'+id))return realFetch(url,config);
-   if(role==='unavailable')return Response.json({error:'Unavailable'},{status:404});
+   if(role==='unavailable'||role?.startsWith('http-'))return Response.json({error:'Unavailable'},{status:role==='unavailable'?404:Number(role.slice(5))});
+   if(role==='malformed')return Response.json({...payload(),state:{...state,campaignId:'unrelated'}});
+   if(flow&&location.pathname.endsWith('/battle')&&query.get('encounter')!==id)return Response.json({error:'Wrong route'},{status:404});
    if(config?.method==='POST'){
      const body=JSON.parse(config.body);
-     window.commands.push(body.command);
+     window.commands.push(flow?{...body.command,expectedVersion:body.expectedVersion}:body.command);
      if(window.rejectMove||body.expectedVersion!==state.version)return Response.json({error:'Conflict'},{status:409});
      try{
-       const {result,rolls}=applyCombat(state,registry,body.command,[],'normal',false);
+       if(multiFlow){
+        const principal={memberId:'gm',player:true,manager:true,automated:false};
+        if(body.command.action==='ready'){
+         lobby=setReady(state,lobby,principal,body.command.ready);
+         state={...state,version:state.version+1};
+         saveFixture();
+         return Response.json({...payload(),message:'Readiness saved'});
+        }
+        const reason=authorizeMultiplayer(state,lobby,principal,body.command,body.command.selection?.kind==='roster'?'gm':undefined);
+        if(reason)throw Error(reason);
+       }
+       const {result,rolls}=applyCombat(state,registry,body.command,roster,'normal',false);
+       if(multiFlow&&body.command.selection?.kind==='roster'){
+        lobby={owners:{[roster[0].id]:'gm','trainer-test-trainer':'gm'},ready:{gm:false}};
+       }
        state=result.state;
+       saveFixture();
+       if(window.loseStart&&body.command.action==='start')return Response.json({error:'Reply lost'},{status:500});
        return Response.json({...payload(),message:result.message,rolls});
      }catch(e){return Response.json({error:e.message},{status:400});}
    }
@@ -93,7 +137,7 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  };
  const root=createRoot(document.querySelector('#root'));
  window.unmountBattle=()=>root.unmount();
- root.render(React.createElement(Battle,{encounterTarget:role==='sandbox'?null:id,memberId:manager?'gm':'player',manager,player:true,multiplayer:role!=='sandbox',canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster:[]}));
+ root.render(React.createElement(Battle,{entry:role==='sandbox'?'sandbox':role==='recovery'?'recovery':'saved',campaignId:'fixture',campaignActive:role!=='inactive-campaign',encounterTarget:role==='sandbox'?null:destination?query.get('encounter'):id,memberId:manager?'gm':'player',manager,player:true,multiplayer:!['sandbox','solo-setup','flow-solo'].includes(role),canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster}));
 });
 `);
 const config={mode:'production',optimization:{minimize:false},entry,output:{path:temp,filename:'bundle.js'},resolve:{extensions:['.tsx','.ts','.js'],modules:[path.join(root,'node_modules'),'node_modules'],alias:{'@/services/campaign-characters$':noop,'@/services/campaign-permissions$':noop,'crypto$':noop,'@/lib/require-session$':noop,'next/router$':router,'next/link$':link,'next/head$':noop,'next-auth/react$':noop,'@':path.join(root,'src')}},module:{rules:[{test:/\.tsx?$/,include:path.join(root,'src'),use:loader}]}};
@@ -121,7 +165,7 @@ async function run(){
   }if(msg.method==='Runtime.exceptionThrown')console.error(msg.params.exceptionDetails.exception?.description??msg.params.exceptionDetails.text);if(waiting.has(msg.id)){const {resolve,reject}=waiting.get(msg.id);waiting.delete(msg.id);if(msg.error)reject(Error(msg.error.message));else resolve(msg.result);}});
   const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;waiting.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
   const js=async expression=>{const out=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(out.exceptionDetails)throw Error(out.exceptionDetails.text);return out.result.value;};
-  async function waitFor(expr){for(let i=0;i<100;i++){if(await js(expr))return;await sleep(75);}throw Error('Timed out: '+expr+' '+await js("JSON.stringify({feedback:document.querySelector('.prep-map-feedback')?.textContent,drop:document.querySelector('[data-drop]')?.dataset,commands:window.commands,lastCommand:window.lastCommand,active:document.activeElement?.outerHTML.slice(0,250),tokens:Array.from(document.querySelectorAll('.prep-map-dialog [data-tile] .prep-map-token')).map(t=>t.parentElement.dataset.tile)})"));}
+  async function waitFor(expr){for(let i=0;i<100;i++){if(await js(expr))return;await sleep(75);}throw Error('Timed out: '+expr+' '+await js("JSON.stringify({error:document.querySelector('[role=alert]')?.textContent,feedback:document.querySelector('.prep-map-feedback')?.textContent,drop:document.querySelector('[data-drop]')?.dataset,commands:window.commands,lastCommand:window.lastCommand,active:document.activeElement?.outerHTML.slice(0,250),tokens:Array.from(document.querySelectorAll('.prep-map-dialog [data-tile] .prep-map-token')).map(t=>t.parentElement.dataset.tile)})"));}
   const click=expr=>js('('+expr+').click()');
   await cdp('Runtime.enable');
   await cdp('Fetch.enable',{patterns:[{urlPattern:'https://raw.githubusercontent.com/PokeAPI/sprites/*'}]});
@@ -136,6 +180,77 @@ async function run(){
     if(role!=='unavailable')await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))');
   }
   const button=label=>"Array.from(document.querySelectorAll('button')).find(b=>!b.closest('[hidden]')&&b.textContent.trim()==="+JSON.stringify(label)+")";
+  for (const role of ['multi-setup','solo-setup']) {
+    await cdp('Page.navigate',{url:origin+'/?role='+role});
+    await waitFor("document.body.textContent.includes('No trainers have registered') || document.body.textContent.includes('Prepare for battle')");
+    assert.equal(await js("document.body.textContent.includes('ENCOUNTER BUILDER')"),false,role+' must not render sandbox preparation');
+    assert.equal(await js("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim().startsWith('Begin encounter'))"),false);
+    if(role==='solo-setup'){
+      assert.equal(await js("document.body.textContent.includes('No eligible campaign')"),true);
+      assert.equal(await js(button('Start battle')+'.disabled'),true);
+    }
+  }
+  console.log('Explicit saved solo and multiplayer preparation entry passed');
+  for(const mode of ['solo','multi']){
+    await cdp('Page.navigate',{url:origin+'/?role=create-'+mode});
+    await waitFor("!!("+button('Create New Encounter')+")");
+    await click(button('Create New Encounter'));
+    await click(button('Create encounter'));
+    const savedUrl=origin+'/campaigns/fixture/battle?encounter=12000000-0000-4000-8000-000000000000';
+    await waitFor("location.href==="+JSON.stringify(savedUrl)+" && document.body.textContent.includes('Prepare for battle')");
+    assert.equal(await js("window.requests.some(r=>r.method==='GET'&&r.url==='/api/campaigns/fixture/encounters/12000000-0000-4000-8000-000000000000')"),true);
+    if(mode==='solo'){
+      await click(button('Add active Pokémon'));
+      await waitFor("window.commands.length===1 && document.body.textContent.includes('Preparation saved.')");
+      await click(button('Add opponent'));
+      await waitFor("!!("+button('Start battle')+") && !("+button('Start battle')+").disabled");
+      await js('window.rejectMove=true');
+      await js('(()=>{const start='+button('Start battle')+';start.click();start.click();})()');
+      await waitFor("document.body.textContent.includes('409: Conflict')");
+      assert.equal(await js("window.commands.filter(c=>c.action==='start').length"),1);
+      await js('window.rejectMove=false;window.loseStart=true');
+      await click(button('Start battle'));
+      await waitFor("!!document.querySelector('.hud-tiles')");
+      assert.equal(await js("window.commands.at(-1).expectedVersion > 0"),true);
+      assert.equal(await js("window.commands.filter(c=>c.action==='start').length"),2,'No automatic resend after a lost response');
+    }else{
+      assert.equal(await js(button('Start Encounter')+'.disabled'),true);
+      await click("document.getElementById('prep-team-action')");
+      await waitFor("!!document.querySelector('.prep-picker article')");
+      await click("Array.from(document.querySelectorAll('.prep-picker article button')).find(b=>b.textContent.trim()==='Active')");
+      await waitFor("document.querySelector('dialog[open]').textContent.includes('Active 1/1')");
+      await key('Escape','Escape',27);
+      await waitFor("!document.querySelector('dialog[open]')");
+      await click(button('Ready Up'));
+      await waitFor("document.querySelector('.prep-launch').textContent.includes('1 of 1 trainers ready')");
+      await click(button('Add enemy'));
+      await waitFor("!!document.querySelector('dialog[open] .prep-species')");
+      await click("document.querySelector('dialog[open] .prep-species')");
+      await click(button('Add selected opponent'));
+      await waitFor("!!("+button('Start Encounter')+") && !("+button('Start Encounter')+").disabled");
+      await click(button('Start Encounter'));
+      await waitFor("!!document.querySelector('.hud-tiles')");
+      assert.equal(await js("window.commands.at(-1).action"),'start');
+    }
+    await cdp('Page.reload');
+    await waitFor("location.href==="+JSON.stringify(savedUrl)+" && !!document.querySelector('.hud-tiles')");
+    await js('history.back()');
+    await waitFor("!!("+button('Create New Encounter')+")");
+    await js('history.forward()');
+    await waitFor("location.href==="+JSON.stringify(savedUrl)+" && !!document.querySelector('.hud-tiles')");
+  }
+  for(const [role, message] of [['legacy-multi','Multiplayer battle unavailable'],['inactive-campaign','read-only'],['http-401','Battle unavailable'],['http-403','Battle unavailable'],['http-404','Battle unavailable'],['http-500','Battle unavailable'],['malformed','Battle unavailable']]){
+    await cdp('Page.navigate',{url:origin+'/?role='+role});
+    await waitFor("document.body.textContent.includes("+JSON.stringify(message)+")");
+    assert.equal(await js("document.body.textContent.includes('ENCOUNTER BUILDER')"),false);
+    assert.equal(await js("window.commands.length"),0);
+  }
+  await cdp('Page.navigate',{url:origin+'/?role=recovery'});
+  await waitFor("document.body.textContent.includes('Reopen last saved battle')");
+  assert.equal(await js("window.requests.length"),0);
+  assert.equal(await js("document.body.textContent.includes('ENCOUNTER BUILDER')"),false);
+  console.log('Created exact-ID entry, solo and multiplayer persisted start, readiness, stale recovery, refresh, history, inactive campaign and failed lookup fixtures passed');
+  if(process.env.RF1_PREPARATION_ONLY)return;
   if(process.env.UX9_POLL_PROFILE){
     await load('gm',1440,900);
     await js('window.pollDelay=1600');
@@ -424,6 +539,7 @@ async function run(){
   assert.equal(await js("!document.querySelector('dialog[open].combat-settings').textContent.includes('Enemy difficulty')"),true);
   await load('sandbox',1440,900);
   assert.equal(await js("document.querySelector('.combat-lifecycle').textContent.includes('Local sandbox')"),true);
+  assert.equal(await js('window.requests.length'),0,'Explicit sandbox never fetches or writes encounter API state');
   const finishedUrl=origin+'/?role=completed&visit='+ ++visit;
   await cdp('Page.navigate',{url:finishedUrl});
   await waitFor("Array.from(document.querySelectorAll('a')).some(link=>link.textContent==='View Results'&&link.getAttribute('href')==='/campaigns/fixture/encounters/12000000-0000-4000-8000-000000000000/results')");

@@ -39,13 +39,14 @@ const params=new URL(location.href).searchParams;
 if(params.has('role'))sessionStorage.setItem('fixture-role',params.get('role'));
 if(params.has('seed'))sessionStorage.setItem('fixture-rows',JSON.stringify(params.get('seed')==='empty'?[]:seed.map(createRow)));
 const role=sessionStorage.getItem('fixture-role')??'owner';
-const manage=['owner','gm','inactive'].includes(role);
+const manage=['owner','gm','inactive','late-closed'].includes(role);
 const isPlayer=role!=='gm';
 const member={id:'member',userId:'member',status:'active',isPlayer,isDm:role==='gm',name:'Fixture player'};
-const campaign={ownerId:role==='owner'||role==='inactive'?'member':'owner',name:'Verdant Expedition',description:'Explore the crossing together.',status:role==='inactive'?'paused':'active',dmMode:'human',playMode:'multiplayer',experienceType:'milestone',settings:{defaultActivePokemonLimit:1,difficulty:'normal',characterImportPolicy:'allowed',allowPlayerEncounterCreation:false}};
+const campaign={ownerId:['owner','inactive','late-closed'].includes(role)?'member':'owner',name:'Verdant Expedition',description:'Explore the crossing together.',status:role==='inactive'?'paused':'active',dmMode:'human',playMode:'multiplayer',experienceType:'milestone',startedAt:role==='late-closed'?now:null,settings:{allowLateJoin:false,allowPlayerInvites:role==='issuer',defaultActivePokemonLimit:1,difficulty:'normal',characterImportPolicy:'allowed',allowPlayerEncounterCreation:false}};
 function rows(){return JSON.parse(sessionStorage.getItem('fixture-rows')??JSON.stringify(seed.map(createRow)));}
 function save(data){sessionStorage.setItem('fixture-rows',JSON.stringify(data));}
 window.commands=JSON.parse(sessionStorage.getItem('fixture-cmds')??'[]');
+window.inviteCommands=[];
 function record(value){window.commands.push(value);sessionStorage.setItem('fixture-cmds',JSON.stringify(window.commands));}
 window.fetch=async(input,options)=>{
  const url=new URL(input,location.href);
@@ -56,6 +57,15 @@ window.fetch=async(input,options)=>{
  if(path.endsWith('/members'))return Response.json([member]);
  if(path.endsWith('/character'))return Response.json({character:{name:'My Trainer'},pokemon:[{id:'poke',name:'Bulbasaur',number:1,data:{current_hit_points:8,hit_points:10}}]});
  if(path.endsWith('/'+fixture))return Response.json({campaign,membership:member});
+ if(path.includes('/invitations')){
+  const active=[{id:'old',expiresAt:'2020-01-01T00:00:00Z',maxUses:1,useCount:0,revokedAt:null}];
+  if(method==='GET')return Response.json(active);
+  if(method==='POST'){
+   window.inviteCommands.push({method,path,body:JSON.parse(options.body)});
+   return Response.json({code:'a'.repeat(64),invitation:{id:'new',expiresAt:'2120-01-01T00:00:00Z',maxUses:1,useCount:0,revokedAt:null}},{status:201});
+  }
+  if(method==='DELETE'){window.inviteCommands.push({method,path});return new Response(null,{status:204});}
+ }
  const list=rows();
  if(path.endsWith('/encounters')&&method==='POST'){
   record({method,body:JSON.parse(options.body)});
@@ -90,6 +100,7 @@ function Fixture(){
  if(location.pathname.endsWith('/battle'))return React.createElement('h1',{id:'arena'},router.query.encounter);
  return React.createElement(Headquarters);
 }
+Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.fixtureClipboard=value;}}});
 createRoot(document.querySelector('#root')).render(React.createElement(Fixture));
 `);
 const config={mode:'production',optimization:{minimize:false},entry,output:{path:temp,filename:'bundle.js'},resolve:{extensions:['.tsx','.ts','.js'],modules:[path.join(root,'node_modules'),'node_modules'],alias:{'@/lib/require-session$':noop,'next/router$':router,'next/link$':link,'next/head$':noop,'next-auth/react$':noop,'@':path.join(root,'src')}},module:{rules:[{test:/\.tsx?$/,include:path.join(root,'src'),use:loader}]}};
@@ -129,6 +140,38 @@ async function run(){
   const {data}=await cdp('Page.captureScreenshot',{format:'png'});
   fs.writeFileSync(path.join(process.env.UX72_SCREENSHOTS,'ux72-'+name+'.png'),Buffer.from(data,'base64'));
  }
+ for(const role of ['owner','gm','issuer','player','inactive','late-closed']){
+   await navigate(base+'?role='+role,'.campaign-party');
+   const invite=button('Invite Players');
+   assert.equal(await js("!!("+invite+")"),role!=='player');
+   if(role==='player'){
+    assert.equal(await js("document.querySelector('.campaign-party').textContent.includes('Ask the owner or a GM')"),true);
+    continue;
+   }
+   await click(invite);
+   await waitFor("!!document.querySelector('dialog[open].campaign-invite-dialog')");
+   await waitFor("document.querySelector('dialog[open]').textContent.includes('Expired')");
+   if(role==='inactive'||role==='late-closed'){
+    assert.equal(await js(button('Generate invitation')+".matches(':disabled')"),true);
+    const reason=role==='inactive'?'inactive':'late joining is disabled';
+    assert.equal(await js("document.querySelector('dialog[open]').textContent.includes("+JSON.stringify(reason)+")"),true);
+   }else{
+    assert.equal(await js(button('Generate invitation')+".matches(':disabled')"),false);
+   }
+   if(role==='owner'){
+    await click(button('Generate invitation'));
+    await waitFor("!!document.querySelector('[aria-label=\"Invitation link\"]')");
+    await click(button('Copy link'));
+    await waitFor("document.querySelector('dialog[open]').textContent.includes('Invitation link copied.')");
+    assert.equal(await js("window.fixtureClipboard"),origin+'/campaigns/join#'+'a'.repeat(64));
+    await click(button('Revoke'));
+    await waitFor("document.querySelector('dialog[open]').textContent.includes('Invitation revoked.')");
+    assert.equal(await js("window.inviteCommands.some(command=>command.method==='DELETE'&&command.path.endsWith('/invitations/new'))"),true);
+   }
+   await key('Escape','Escape',27);
+   await waitFor("!document.querySelector('dialog[open]')");
+ }
+ console.log('Owner, GM, authorized and unauthorized player Party controls, policy notices, invite copy and revoke fixtures passed');
  const nav=selector=>"Array.from(document.querySelectorAll("+JSON.stringify(selector+" a")+")).find(a=>a.textContent.trim()==='Battle')";
  for(const width of viewports.widths){
   for(const height of viewports.heights(width)){
