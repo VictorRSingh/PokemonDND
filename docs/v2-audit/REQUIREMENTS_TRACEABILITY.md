@@ -67,3 +67,7 @@ The original audit statuses remain a baseline. The gated v2 engine adds coverage
 The owner’s local solo walkthrough also verified G01 and G05 on a completed saved v2 encounter. Read-only inspection confirmed model 2, two Pokémon, zero trainer actors and one Pokémon per initiative slot. The earlier trainer token and shared initiative came from ordinary v1 creation. The owner subsequently reported full RF.2 manual acceptance passed in solo and multiplayer. Ordinary persistent creation now uses v2 across all creation entry points, with the original model retained for existing records.
 
 The original 46 requirement IDs and G42's configurable shared storage access requirement remain the audit baseline. [Checkpoint C evidence](../implementation/RF2C-Integrated-Combat-Checkpoint.md)
+
+## RF.3 Checkpoint A design evidence
+
+The proposed architecture covers G14 and G23 through campaign-trainer actions, G24–G30 through world state and encounter links, G31–G33 through onboarding boundaries and narrative action input, and G34–G36 plus G38–G39 through autosave, policy and explicit lifecycle. It preserves the RF.2 combat and ownership decisions and all 46 IDs, including G42 shared-storage access permissions. This stage records design only. B05 stays open until the admission behavior is implemented and verified. [RF.3 requirement mapping](../implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#requirement-traceability-and-approval-decisions)

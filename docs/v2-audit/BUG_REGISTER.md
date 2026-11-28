@@ -57,3 +57,7 @@ B04 remains the legacy contract and is verified by the accepted v1 fixture. The 
 ## RF.2 Checkpoint C disposition
 
 B04 is resolved for v2, now the approved default for new persistent encounters. First entry rolls individual initiative, replacements wait until the next round, and legacy v1 keeps its historical slot behavior. B03 remains open for durable multi-client human reaction decisions and recovery after controller loss. The verified human encounter used explicit GM adjudication. B05 remains open for campaign lifecycle. [Checkpoint C evidence](../implementation/RF2C-Integrated-Combat-Checkpoint.md)
+
+## RF.3 Checkpoint A proposal
+
+B05 is confirmed in the inspected checkout. The proposed Begin Adventure transaction records the first current start and uses the campaign lock shared by invite issue, redemption and member restoration. Legacy prior play can establish effective start for admission without altering historical dates. The gap remains open pending implementation and authenticated concurrency verification. B03 remains separate. [B05 proposal](../implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#b05-start-and-legacy-reconciliation)

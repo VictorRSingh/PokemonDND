@@ -159,3 +159,7 @@ A local, opt-in Test Trainer sign-in uses the existing NextAuth database session
 ## RF.2 accepted
 
 The owner reports that RF.2 manual acceptance passed, including genuine v2 solo and multiplayer combat. New saved encounters use Pokémon-only model 2 from Headquarters, Battle encounters and GM Center. Model-aware preparation, combat and results retain support for existing v1 and v2 snapshots. The existing JSONB storage required no migration. B03 and B05 remain open. [Final RF.2 report](implementation/RF2C-Integrated-Combat-Checkpoint.md)
+
+## RF.3 Checkpoint A review
+
+RF.2 is finalized at `a6b2fe9`, and the dedicated RF.3 branch starts there. Ordinary persistent creation uses model 2. RF.3A and RF.3B design remain in review, including the B05 start-time and admission proposal. [Checkpoint A report](implementation/RF3A-Campaign-Lifecycle-Checkpoint.md)

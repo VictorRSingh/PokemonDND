@@ -73,3 +73,7 @@ The owner approved the immutable encounter model discriminator in JSONB, distinc
 After owner-reported solo and multiplayer manual acceptance, the owner approved model 2 for every newly created persistent encounter. This supersedes the temporary development opt-in and the proposed per-campaign rollout preference. The server chooses model 2 under the normal campaign creation policy. Existing model tags, revisions and historical results retain their original contract. Test Trainer sign-in continues to require its own development and loopback gates.
 
 Human reaction decisions use explicit, logged GM override. Automated opponents use their server-side reaction planner during player movement. Durable human handoff and participant continuity belong to B03. Physical-only dice require a human to resolve turns. Use digital or hybrid dice with automated opponents. [Checkpoint C](implementation/RF2C-Integrated-Combat-Checkpoint.md)
+
+## RF.3 decisions awaiting Checkpoint A approval
+
+Approve Begin Adventure as the first gameplay transaction, campaign-first serialization of admission and start, and retention of verified legacy start evidence without inferring historical dates. Review the separate lifecycle and shared-adventure cursor, migration and rollback strategy, and authoring and decision policy choices before implementation. [Approval decisions](implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#requirement-traceability-and-approval-decisions)
