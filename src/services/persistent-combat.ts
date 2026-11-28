@@ -1,5 +1,6 @@
 import {registeredTrainersEligible,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
 import {recordCompletion} from './persistent-history';
+import { recordDirectBattleStart } from './campaign-start';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { and,eq } from 'drizzle-orm';
@@ -56,6 +57,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
    const reason=authorizeMultiplayer(previous,lobby,principal,command as CombatAction,roster[0]?.memberId);
    if(reason)throw new ApiError(403,reason);
   }
+  if(command.action==='start'&&!principal.manager)throw new ApiError(403,'Only an owner or GM can launch a battle.');
   if(command.action==='start'&&lobby){
    const active=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true)));
    const members=new Set(active.map(member=>member.id));
@@ -106,6 +108,9 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
    throw new ApiError(409,e instanceof Error?e.message:'Invalid combat action');
   }
   if(state.version<=version)throw new ApiError(409,'No state transition');
+  if(command.action==='start'&&previous.status==='setup'&&state.status==='active') {
+   await recordDirectBattleStart(tx,access.campaign,user,id);
+  }
   const [updated]=await tx.update(encounters).set({state,lobby,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId),eq(encounters.version,version))).returning();
   if(!updated)throw new ApiError(409,'Stale encounter version');
   const details=command.action==='ready'?{ready:command.ready}:{message,rolls,command,override,...entryEvents};

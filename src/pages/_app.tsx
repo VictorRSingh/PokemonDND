@@ -30,7 +30,7 @@ function CharacterStorage({ userId }: { userId?: string }) {
 function AppContent({ Component, pageProps, router }: AppProps) {
   const { data: session, status } = useSession();
   const userId = status === "authenticated" ? session?.user?.id : undefined;
-  const gameMenu = ["/campaigns", "/campaigns/create", "/campaigns/join", "/campaigns/[id]", "/campaigns/[id]/pokemon", "/campaigns/[id]/trainer", "/campaigns/[id]/history", "/campaigns/[id]/encounters", "/campaigns/[id]/gm", "/campaigns/[id]/encounters/[encounterId]/results", "/app", "/dm/[name]"].includes(router.pathname);
+  const gameMenu = ["/campaigns", "/campaigns/create", "/campaigns/join", "/campaigns/[id]", "/campaigns/[id]/adventure", "/campaigns/[id]/studio", "/campaigns/[id]/bag", "/campaigns/[id]/pokemon", "/campaigns/[id]/trainer", "/campaigns/[id]/history", "/campaigns/[id]/encounters", "/campaigns/[id]/gm", "/campaigns/[id]/encounters/[encounterId]/results", "/app", "/dm/[name]"].includes(router.pathname);
   const inApp = router.pathname === "/app" || router.pathname.startsWith("/dm/") || router.pathname === "/campaigns" || router.pathname.startsWith("/campaigns/");
   return (
     <Provider key={userId || "signed-out"}>

@@ -84,6 +84,10 @@ The project owner reported RF.1.1 manual acceptance passed at RF.2 preflight. Th
 
 The owner reports solo and multiplayer manual acceptance passed and approved v2 for ordinary persistent creation. The creation approval applies to the local source checkpoint. B03 durable reaction handoff and participant continuity stay with multiplayer recovery. B05 campaign-start enforcement stays with campaign lifecycle. [RF.2 handoff](implementation/RF2C-Integrated-Combat-Checkpoint.md)
 
-## RF.3 Checkpoint A review
+## RF.3 Checkpoint B review
 
-Review the proposed campaign lifecycle, B05 admission contract, Continue Adventure resolver and additive storage. The finalized RF.2 branch point and v2 default are verified. RF.3B implementation and RF.3C–H await Checkpoint A approval. [RF.3 review checklist](implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#later-verification-and-owner-review-checklist)
+Review lifecycle and admission enforcement, local schema preservation, the world cursor, Continue Adventure, navigation and noncombat exploration. The owner accepted Checkpoint A, and the RF.3B–E implementation awaits owner acceptance. Encounter generation and scene-to-battle settlement, campaign presets and any remaining RF.3 work start at RF.3F under a separate approval. B03 stays with multiplayer continuity. [RF.3B acceptance checklist](implementation/RF3B-Campaign-Adventure-Checkpoint.md#acceptance-checklist)
+
+### Checkpoint B owner acceptance
+
+RF.3 Checkpoint B is owner-accepted. RF.3F–H are approved for combined Checkpoint C implementation with generation and authenticated integration verification gates. RF.5 retains automated adventure manual dice.

@@ -68,6 +68,17 @@ async function browser(origin) {
     assert.equal(await evaluate('location.origin'), origin);
     return {
       close,
+      evaluate,
+      viewport(width,height) { return call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false}); },
+      motion(reduce) { return call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduce?'reduce':'no-preference'}]}); },
+      async navigate(route) { await call('Page.navigate',{url:origin+route}); },
+      async waitFor(expression) {
+        for(let i=0;i<100;i++) {
+          if(await evaluate(expression).catch(()=>false))return;
+          await sleep(100);
+        }
+        throw Error('Browser condition timed out: '+expression+' / '+await evaluate('document.body.innerText.slice(0,650)').catch(()=>''));
+      },
       async signInAsTestTrainer() {
         await call('Page.navigate', {url:origin+'/dev-login'});
         const button = 'document.querySelector("form[action=\\\"/api/auth/dev-login\\\"] button")';
@@ -90,14 +101,15 @@ async function browser(origin) {
   } catch (error) { await close(); throw error; }
 }
 
-async function main(checkpointC) {
-  if (checkpointC ? process.env.RF2C_VERIFY_DISPOSABLE_DB !== 'true' : process.env.RF11_VERIFY_LOCAL_DB !== 'true') {
+async function main(checkpointC, suite = 'rf2c') {
+  const optIn = checkpointC ? `${suite.toUpperCase()}_VERIFY_DISPOSABLE_DB` : 'RF11_VERIFY_LOCAL_DB';
+  if (process.env[optIn] !== 'true') {
     throw Error('Explicit disposable database integration opt-in is required.');
   }
   const dbUrl = new URL(process.env.DATABASE_URL);
   if (!['localhost','127.0.0.1','[::1]'].includes(dbUrl.hostname)) throw Error('The integration test requires a loopback PostgreSQL target.');
-  if (checkpointC && (dbUrl.protocol !== 'postgresql:' || dbUrl.hostname !== '127.0.0.1' || dbUrl.pathname !== '/rf2c')) {
-    throw Error('Checkpoint C requires a disposable loopback database named rf2c.');
+  if (checkpointC && (dbUrl.protocol !== 'postgresql:' || dbUrl.hostname !== '127.0.0.1' || dbUrl.pathname !== `/${suite}`)) {
+    throw Error(`This suite requires a disposable loopback database named ${suite}.`);
   }
   const pool = new Pool({ connectionString: dbUrl.href, connectionTimeoutMillis: 3000 });
   const resolve = Module._resolveFilename;
@@ -113,7 +125,7 @@ async function main(checkpointC) {
     const database = drizzle(pool);
     if (checkpointC) {
       const preflight = await database.execute("select current_database() as name, (select count(*) from campaigns) as campaigns, (select count(*) from sessions) as sessions");
-      assert.deepEqual(preflight.rows[0], {name:'rf2c',campaigns:'0',sessions:'0'}, 'Use an empty disposable database seeded only with Test Trainer');
+      assert.deepEqual(preflight.rows[0], {name:suite,campaigns:'0',sessions:'0'}, 'Use an empty disposable database seeded only with Test Trainer');
     }
     async function exercise(tx) {
       Module._load = function(request, parent, ...args) {
@@ -137,6 +149,16 @@ async function main(checkpointC) {
         encounter:require('../src/pages/api/campaigns/[id]/encounters/[encounterId].ts').default,
         dev:require('../src/pages/api/auth/dev-login.ts').default,
         ...(checkpointC && {history:require('../src/pages/api/campaigns/[id]/history.ts').default}),
+        ...(suite === 'rf3b' && {
+          campaignDetail:require('../src/pages/api/campaigns/[id]/index.ts').default,
+          lifecycle:require('../src/pages/api/campaigns/[id]/lifecycle.ts').default,
+          members:require('../src/pages/api/campaigns/[id]/members/index.ts').default,
+          member:require('../src/pages/api/campaigns/[id]/members/[memberId].ts').default,
+          adventure:require('../src/pages/api/campaigns/[id]/adventure/index.ts').default,
+          continue:require('../src/pages/api/campaigns/[id]/adventure/continue.ts').default,
+          commands:require('../src/pages/api/campaigns/[id]/adventure/commands.ts').default,
+          definitions:require('../src/pages/api/campaigns/[id]/adventure/definitions.ts').default,
+        }),
       };
       const { authOptions } = require('../src/lib/auth.ts');
       const { getServerSideProps, default: DevLogin } = require('../src/pages/dev-login.tsx');
@@ -144,16 +166,23 @@ async function main(checkpointC) {
       const { createElement } = require('react');
       const ownerToken = randomUUID();
       await authOptions.adapter.createSession({sessionToken:ownerToken,userId:owner,expires:new Date(Date.now()+600000)});
+      const adventureUi = suite === 'rf3b' ? await require('./adventure-browser-bundle.cjs')(root) : undefined;
       const server = http.createServer(async (req,res) => {
         try {
           const url = new URL(req.url, 'http://127.0.0.1');
           const { pathname } = url;
           const parts = pathname.split('/');
+          if(adventureUi&&pathname==='/fixture-adventure.js'){
+            res.setHeader('Content-Type','text/javascript');res.end(adventureUi.script);return;
+          }
+          if(adventureUi&&parts[1]==='campaigns'&&['adventure','studio'].includes(parts[3])){
+            res.setHeader('Content-Type','text/html; charset=utf-8');res.end(adventureUi.html);return;
+          }
           req.cookies = Object.fromEntries((req.headers.cookie ?? '').split('; ').filter(Boolean).map(item=>{
             const separator=item.indexOf('=');
             return [item.slice(0,separator),decodeURIComponent(item.slice(separator+1))];
           }));
-          req.query = {...Object.fromEntries(url.searchParams),id:parts[3],inviteId:parts[5],encounterId:parts[5]};
+          req.query = {...Object.fromEntries(url.searchParams),id:parts[3],inviteId:parts[5],encounterId:parts[5],memberId:parts[5]};
           res.status = status => { res.statusCode=status; return res; };
           res.send = body => res.end(body);
           res.json = body => { res.setHeader('Content-Type','application/json');res.end(JSON.stringify(body)); };
@@ -176,8 +205,12 @@ async function main(checkpointC) {
             : pathname === '/api/campaigns/join' ? routes.join
             : parts[4] === 'invitations' ? (parts[5] ? routes.revoke : routes.invite)
             : parts[4] === 'history' ? routes.history
+            : parts[4] === 'lifecycle' ? routes.lifecycle
+            : parts[4] === 'members' ? (parts[5] ? routes.member : routes.members)
+            : parts[4] === 'adventure' ? routes[parts[5] ?? 'adventure']
             : parts[4] === 'character' ? routes.character
-            : parts[4] === 'encounters' ? (parts[5] ? routes.encounter : routes.encounters) : undefined;
+            : parts[4] === 'encounters' ? (parts[5] ? routes.encounter : routes.encounters)
+            : parts[3] && !parts[4] ? routes.campaignDetail : undefined;
           if (!selected) {res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>RF.1.1 fixture</title>');return;}
           const chunks=[];
           for await (const chunk of req) chunks.push(chunk);

@@ -51,7 +51,7 @@ export async function changePersistentEncounter(user:string,campaignId:string,id
   if(!canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo')) throw new ApiError(403,'Encounter management permission required');
   if(row.archivedAt) throw new ApiError(409,'This encounter is archived. Restore it before making changes.');
   if(access.campaign.playMode==='multiplayer'&&!row.lobby) throw new ApiError(409,'This encounter has no multiplayer preparation record.');
-  if(action==='resume' && access.campaign.status!=='active') throw new ApiError(409,'Campaign must be active');
+  if(access.campaign.status!=='active') throw new ApiError(409,'Campaign must be active');
   if(row.version!==version) throw new ApiError(409,'Stale encounter version');
   let state; try {state=isV2Combat(previous)?transitionV2Encounter(previous,action,version):transitionEncounter(previous,action,version);} catch {throw new ApiError(409,'Invalid lifecycle transition');}
   const [updated]=await tx.update(encounters).set({state,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId),eq(encounters.version,version))).returning();

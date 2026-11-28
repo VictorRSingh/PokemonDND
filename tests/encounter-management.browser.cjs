@@ -29,6 +29,7 @@ import {createRoot} from 'react-dom/client';
 import {useRouter} from 'next/router';
 import Headquarters from '@/pages/campaigns/[id]/index';
 import Encounters from '@/pages/campaigns/[id]/encounters/index';
+import AdventureScreen from '@/components/campaign/AdventureScreen';
 const fixture='fixture';
 const guid=number=>'12000000-0000-4000-8000-'+String(number).padStart(12,'0');
 const now='2026-11-26T15:00:00Z';
@@ -47,6 +48,11 @@ function rows(){return JSON.parse(sessionStorage.getItem('fixture-rows')??JSON.s
 function save(data){sessionStorage.setItem('fixture-rows',JSON.stringify(data));}
 window.commands=JSON.parse(sessionStorage.getItem('fixture-cmds')??'[]');
 window.inviteCommands=[];
+let worldStep=Number(sessionStorage.getItem('fixture-exploration')??0);
+const capabilities={manager:manage,owner:campaign.ownerId==='member',player:isPlayer};
+const adventure='/campaigns/'+fixture+'/adventure';
+const visitIds=[guid(301),guid(302)];
+function adventureResult(){return {campaignId:fixture,revision:worldStep,state:'scene',target:{kind:'adventure',href:adventure},capabilities};}
 function record(value){window.commands.push(value);sessionStorage.setItem('fixture-cmds',JSON.stringify(window.commands));}
 window.fetch=async(input,options)=>{
  const url=new URL(input,location.href);
@@ -54,6 +60,21 @@ window.fetch=async(input,options)=>{
  if(!path.startsWith('/api/campaigns/'))return real(input,options);
  const method=options?.method??'GET';
  if(path.includes('/blocked/'))return Response.json({error:'Campaign not found'},{status:404});
+ if(path.endsWith('/adventure/continue'))return Response.json(adventureResult());
+ if(path.endsWith('/adventure/commands')&&method==='POST'){
+  const body=JSON.parse(options.body);
+  if(body.expectedRevision!==worldStep||body.command.visitId!==visitIds[worldStep]||body.command.connectionId!=='east')return Response.json({error:'Stale scene'},{status:409});
+  worldStep=1;sessionStorage.setItem('fixture-exploration','1');return Response.json({revision:1});
+ }
+ if(path.endsWith('/adventure'))return Response.json({next:adventureResult(),campaign,trainer:true,definitions:[],journal:[],world:{
+  runId:guid(300),visitId:visitIds[worldStep],status:'running',mode:'structured',title:'The Lamps of Bellwater',region:'Bellwater Marsh',
+  location:worldStep?'causeway':'landing',scene:worldStep?'Marks in the silt':'The missing signal',narrative:'A ferrymaster greets your party.',
+  locations:[{key:'landing',name:'Reed Landing',description:'The dock',visited:true},{key:'causeway',name:'Glass Causeway',description:'The crossing',visited:!!worldStep}],
+  map:{entry:'landing',nodes:[{id:'landing',name:'Reed Landing',state:worldStep?'unreachable':'current',description:'The dock'},
+    {id:'causeway',name:'Glass Causeway',state:worldStep?'current':'reachable',description:'The crossing',connectionId:worldStep?undefined:'east'}],
+    routes:[{from:'landing',to:'causeway',frontier:false}]},
+  connections:[{key:'east',origin:'landing',destination:'causeway'}],actions:[],objectives:[{key:'signal',title:'Restore the signal lamp',required:true,status:'open'}],requests:[],
+ }});
  if(path.endsWith('/members'))return Response.json([member]);
  if(path.endsWith('/character'))return Response.json({character:{name:'My Trainer'},pokemon:[{id:'poke',name:'Bulbasaur',number:1,data:{current_hit_points:8,hit_points:10}}]});
  if(path.endsWith('/'+fixture))return Response.json({campaign,membership:member});
@@ -98,6 +119,8 @@ window.fetch=async(input,options)=>{
 function Fixture(){
  const router=useRouter();
  if(location.pathname.endsWith('/encounters'))return React.createElement(Encounters);
+ if(location.pathname.endsWith('/adventure'))return React.createElement(AdventureScreen);
+ if(location.pathname.endsWith('/studio'))return React.createElement(AdventureScreen,{screen:'studio'});
  if(location.pathname.endsWith('/battle'))return React.createElement('h1',{id:'arena'},router.query.encounter);
  return React.createElement(Headquarters);
 }
@@ -173,19 +196,23 @@ async function run(){
    await waitFor("!document.querySelector('dialog[open]')");
  }
  console.log('Owner, GM, authorized and unauthorized player Party controls, policy notices, invite copy and revoke fixtures passed');
- const nav=selector=>"Array.from(document.querySelectorAll("+JSON.stringify(selector+" a")+")).find(a=>a.textContent.trim()==='Battle')";
+ const nav=(selector,label)=>"Array.from(document.querySelectorAll("+JSON.stringify(selector+" a")+")).find(a=>a.textContent.trim()==="+JSON.stringify(label)+")";
  for(const width of viewports.widths){
   for(const height of viewports.heights(width)){
    await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
    await navigate(base+'?role=owner&seed=mixed','.next-adventure');
    await waitFor("document.querySelector('.next-adventure').textContent.includes('Choose a battle')");
-   for(const selector of ['.campaign-sidebar','.campaign-bottom-nav'])assert.equal(await js(nav(selector)+".getAttribute('href')"),base+'/encounters');
+   for(const selector of ['.campaign-sidebar','.campaign-bottom-nav']){
+    for(const [label,path] of [['Adventure','/adventure'],['Party','#party'],['Pokémon','/pokemon'],['Bag','/bag'],['Journal','/history']]){
+     assert.equal(await js(nav(selector,label)+".getAttribute('href')"),base+path);
+    }
+   }
+   await waitFor("!!document.querySelector('.adventure-lead a[href$=\"/adventure\"]')");
    assert.equal(await js("document.documentElement.scrollWidth<=document.documentElement.clientWidth"),true);
    if(width===390||width===1440&&height===900)await capture('headquarters-'+width);
-   const selector=width<=768?'.campaign-bottom-nav':'.campaign-sidebar';
-   await click(nav(selector));
+   await click(nav('.next-adventure','View Battles'));
    await waitFor("document.querySelectorAll('.encounter-card').length===3");
-   assert.equal(await js(nav(selector)+".getAttribute('aria-current')"),'page');
+   assert.equal(await js(nav('.campaign-sidebar','Battle encounters')+".getAttribute('aria-current')"),'page');
    assert.equal(await js("document.documentElement.scrollWidth<=document.documentElement.clientWidth"),true);
    for(const [index,id] of ids.slice(0,3).entries()){
     const link=await js("Array.from(document.querySelectorAll('.encounter-card a')).find(a=>a.href.endsWith("+JSON.stringify(id)+"))?.textContent.trim()");
@@ -198,6 +225,23 @@ async function run(){
   }
   console.log(width+'px real headquarters and Battle route passed');
  }
+ await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await navigate(base+'?role=owner&seed=mixed','.next-adventure');
+ await click(nav('.campaign-bottom-nav','Party'));
+ await waitFor("location.hash==='#party' && document.activeElement?.id==='party' && document.getElementById('party')?.getBoundingClientRect().top < 180");
+ await click(nav('.adventure-lead','Continue Adventure'));
+ await waitFor("document.querySelector('.region-map-node[aria-current=location]')?.textContent.includes('Reed Landing')");
+ await js("document.querySelector('.region-map-node[data-state=reachable]').click()");
+ await click(button('Travel to Glass Causeway'));
+ await waitFor("document.querySelector('.region-map-node[aria-current=location]')?.textContent.includes('Glass Causeway')");
+ await cdp('Page.reload');
+ await waitFor("document.querySelector('.region-map-node[aria-current=location]')?.textContent.includes('Glass Causeway')");
+ await js("document.querySelector('[aria-label=\\\"Region map\\\"]').scrollIntoView({block:'start'});true");
+ await capture('adventure-390');
+ assert.equal(await js("document.documentElement.scrollWidth<=document.documentElement.clientWidth"),true);
+ await navigate(base+'/studio?role=player','[role=alert]');
+ assert.match(await js("document.querySelector('[role=alert]').textContent"),/requires campaign manager/);
+ console.log('Continue Adventure, map travel and reload recovery, role-gated Studio, and mobile navigation passed');
  await navigate(base+'?role=owner&seed=mixed','.next-adventure');
  await click(button('Create New Encounter'));
  await waitFor("!!document.querySelector('dialog[open]')");

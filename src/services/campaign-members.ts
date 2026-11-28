@@ -2,6 +2,7 @@ import { and, eq, asc, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { campaigns, campaignMembers, campaignInvitations, campaignCharacters } from "@/db/schema/campaigns";
 import { users } from "@/db/schema/auth";
+import { requireCampaignAdmission } from './campaign-start';
 import { ApiError } from "@/lib/game-api";
 import { requireCampaignMember, requireCampaignOwner } from "./campaign-permissions";
 
@@ -31,6 +32,7 @@ export async function changeCampaignMember(userId: string, campaignId: string, m
     const members = await tx.select().from(campaignMembers).where(and(eq(campaignMembers.campaignId, campaignId), eq(campaignMembers.status, "active")));
     const next = patch === null ? null : { ...target, ...patch };
     if (next && !next.isDm && !next.isPlayer) throw new ApiError(400, "Member must be a DM or player");
+    if (next?.isPlayer && !target.isPlayer) await requireCampaignAdmission(tx,campaign);
     if (next?.isDm && campaign.dmMode === "automated") throw new ApiError(400, "Automated campaigns cannot assign human DMs");
     const remaining = members.filter(m => m.id !== memberId);
     if (next) remaining.push(next);
@@ -68,7 +70,8 @@ export async function restoreCampaignMember(userId:string,campaignId:string,memb
     const [target]=await tx.select().from(campaignMembers).where(and(eq(campaignMembers.id,memberId),eq(campaignMembers.campaignId,campaignId)));
     if(!target) throw new ApiError(404,"Member not found");
     if(target.status==="active") throw new ApiError(409,"Member already active");
-    if(campaign.playMode!=="multiplayer"||campaign.status!=="active"||(campaign.startedAt&&!campaign.settings.allowLateJoin)) throw new ApiError(409,"Campaign is not accepting players");
+    if(campaign.playMode!=="multiplayer")throw new ApiError(409,"Campaign is not accepting players");
+    await requireCampaignAdmission(tx,campaign);
     const active=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,"active"),eq(campaignMembers.isPlayer,true)));
     if(active.length>=campaign.settings.maxPlayers) throw new ApiError(409,"Campaign is full");
     const [updated]=await tx.update(campaignMembers).set({status:"active",isPlayer:true,isDm:false,leftAt:null,updatedAt:new Date()}).where(eq(campaignMembers.id,memberId)).returning();

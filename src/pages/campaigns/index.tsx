@@ -1,4 +1,4 @@
-﻿import Head from 'next/head';
+import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { FaChevronRight, FaCompass, FaDoorOpen, FaPlay, FaPlus } from 'react-icons/fa';
 import { requireSession } from '@/lib/require-session';
@@ -58,7 +58,7 @@ export default function CampaignsPage() {
         </div>
       </>}
     <footer className="adventure-actions">
-      {selected && <GameLink href={`/campaigns/${selected.campaign.id}`} className="adventure-continue"><FaPlay aria-hidden="true" /> Continue Adventure <FaChevronRight aria-hidden="true" /></GameLink>}
+      {selected && <GameLink href={`/campaigns/${selected.campaign.id}/adventure`} className="adventure-continue"><FaPlay aria-hidden="true" /> Continue Adventure <FaChevronRight aria-hidden="true" /></GameLink>}
       {(!entries || error) && <GameLink href="/campaigns/create" variant="secondary"><FaCompass aria-hidden="true" /> Create Adventure</GameLink>}
       <GameLink href="/campaigns/join" variant="secondary"><FaDoorOpen aria-hidden="true" /> Join Adventure</GameLink>
     </footer>

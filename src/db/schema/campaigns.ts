@@ -1,6 +1,7 @@
+import type { TrainerSkillProfile } from "@/engine/core/trainer-skill";
 import type { RulesetSnapshot } from "@/engine/core/types";
 import { sql } from "drizzle-orm";
-import { pgTable, pgEnum, uuid, text, integer, boolean, jsonb, timestamp, index, uniqueIndex, check } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, uuid, text, integer, boolean, jsonb, timestamp, index, unique, uniqueIndex, check } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { characters, type PokemonData } from "./game";
 
@@ -66,7 +67,7 @@ export const campaignMembers = pgTable("campaign_members", {
   joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
   leftAt: timestamp("left_at", { withTimezone: true }),
   updatedAt: updatedAt(),
-}, (t) => [uniqueIndex("campaign_members_campaign_user_idx").on(t.campaignId, t.userId), index("campaign_members_user_idx").on(t.userId)]);
+}, (t) => [uniqueIndex("campaign_members_campaign_user_idx").on(t.campaignId, t.userId), index("campaign_members_user_idx").on(t.userId), unique('adventure_members_scope_unique').on(t.campaignId,t.id)]);
 
 export const campaignInvitations = pgTable("campaign_invitations", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -84,10 +85,11 @@ export const campaignCharacters = pgTable("campaign_characters", {
   id: uuid("id").defaultRandom().primaryKey(),
   memberId: uuid("member_id").notNull().references(() => campaignMembers.id, { onDelete: "cascade" }),
   sourceCharacterId: uuid("source_character_id").references(() => characters.id, { onDelete: "set null" }),
+  skillProfile: jsonb("skill_profile").$type<TrainerSkillProfile>(),
   name: text("name").notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-}, (t) => [uniqueIndex("campaign_characters_member_idx").on(t.memberId), check("campaign_characters_name_check", sql`length(trim(${t.name})) > 0`)]);
+}, (t) => [uniqueIndex("campaign_characters_member_idx").on(t.memberId), unique('adventure_trainers_scope_unique').on(t.memberId,t.id), check("campaign_characters_skill_profile_check", sql`${t.skillProfile} is null or jsonb_typeof(${t.skillProfile}) = 'object'`), check("campaign_characters_name_check", sql`length(trim(${t.name})) > 0`)]);
 
 export const campaignPokemon = pgTable("campaign_pokemon", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -121,7 +123,7 @@ export const campaignEncounters = pgTable('campaign_encounters', {
   lobby: jsonb('lobby').$type<import('@/engine/core/multiplayer').Lobby>(),
   state: jsonb('state').$type<import('@/engine/core/types').EncounterState | import('@/engine/core/v2/types').V2Encounter>().notNull(),
   createdAt: createdAt(), updatedAt: updatedAt(),
-}, t => [index('campaign_encounters_campaign_idx').on(t.campaignId,t.createdAt),
+}, t => [index('campaign_encounters_campaign_idx').on(t.campaignId,t.createdAt), unique('campaign_encounters_scope_unique').on(t.campaignId,t.id),
   check('campaign_encounters_status_check',sql`${t.status} in ('setup','active','paused','completed')`),
   index('campaign_encounters_unarchived_updated_idx').on(t.campaignId,t.updatedAt.desc(),t.id).where(sql`${t.archivedAt} is null`),
   check('campaign_encounters_archive_lifecycle_check',sql`(${t.archivedAt} is null or ${t.status} in ('setup','completed')) and (${t.archivedBy} is null or ${t.archivedAt} is not null)`),

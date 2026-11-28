@@ -84,3 +84,18 @@ Added the gated v2 Pokémon-only engine with versioned JSONB snapshots, stable i
 - Added Pokémon-only preparation, team ownership, next-round entry, replacement and deployment controls.
 - Following owner manual acceptance, made all ordinary persistent encounters Pokémon-only, including creation from Headquarters, Battle encounters and GM Center.
 - Verified authenticated solo and multiplayer routes against disposable PostgreSQL and rehearsed a mixed-model restore. [Results](implementation/RF2C-Integrated-Combat-Checkpoint.md)
+
+## Local RF.3 Checkpoint B working tree
+
+- Added a transactional first-start contract, legacy start reconciliation and serialized campaign admission under B05.
+- Added persistent regions, chapters, scenes, adventure visits, objectives, trainer requests and journal events. Added command revisions and saved receipts.
+- Made Continue Adventure the primary headquarters action. Added role-aware GM Studio and The Lamps of Bellwater for structured and open-ended exploration.
+- Verified the RF.3 SQL on disposable PostgreSQL before applying it to the local development database. Its existing accounts, roster, campaign and encounter records matched before and after. [Verification and checklist](implementation/RF3B-Campaign-Adventure-Checkpoint.md)
+
+### RF.3B.1 adventure experience corrections
+
+Replaced the location-card grid with a selectable route map. Added automated and GM-resolved trainer skill checks, recorded campaign skill profiles, redacted authored DCs, skill journal entries and a completion summary. Added an optional route-marker objective to newly published Bellwater. Moved early ending and open-ended completion to GM Studio. [Checkpoint report](implementation/RF3B-Campaign-Adventure-Checkpoint.md#rf3b1-adventure-experience-corrections)
+
+### Checkpoint B owner acceptance
+
+The owner accepted RF.3 Checkpoint B, including the visual region map, automated trainer checks, saved clue behavior and responsive skill panel.

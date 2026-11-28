@@ -61,3 +61,7 @@ B04 is resolved for v2, now the approved default for new persistent encounters. 
 ## RF.3 Checkpoint A proposal
 
 B05 is confirmed in the inspected checkout. The proposed Begin Adventure transaction records the first current start and uses the campaign lock shared by invite issue, redemption and member restoration. Legacy prior play can establish effective start for admission without altering historical dates. The gap remains open pending implementation and authenticated concurrency verification. B03 remains separate. [B05 proposal](../implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#b05-start-and-legacy-reconciliation)
+
+## RF.3 Checkpoint B evidence
+
+B05 is repaired in the RF.3B working tree and awaits owner acceptance. A successful Begin Adventure or first authorized direct battle launch writes the only current start timestamp. PostgreSQL tests cover both start/redemption orders, concurrent issue/redemption, active-member reconnect, role promotion, restore, and legacy starts without fabricated dates. B03 remains open for durable human reaction handoff and participant continuity. [Lifecycle verification](../implementation/RF3B-Campaign-Adventure-Checkpoint.md#verification)

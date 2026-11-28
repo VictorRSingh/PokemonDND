@@ -1,43 +1,38 @@
-﻿import Link from 'next/link';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { FaArchive, FaBookOpen, FaCompass, FaCrosshairs, FaEllipsisH, FaHome, FaInfoCircle, FaTools, FaUser, FaUsers } from 'react-icons/fa';
+import { FaArchive, FaBookOpen, FaCompass, FaCrosshairs, FaEllipsisH, FaInfoCircle, FaTools, FaUser, FaUsers } from 'react-icons/fa';
 
 export type CampaignPanel = 'more' | 'trainer' | 'inventory' | 'info' | 'tools' | 'invites';
+type View = 'headquarters'|'adventure'|'trainer'|'pokemon'|'encounters'|'gm'|'studio'|'bag'|'history';
 
 export default function CampaignLayout({ base, view = 'headquarters', isPlayer, hasTools, onOpen, children }: {
-  base: string;
-  view?: 'headquarters' | 'trainer' | 'pokemon' | 'encounters' | 'gm';
-  isPlayer: boolean;
-  hasTools: boolean;
-  onOpen: (panel: CampaignPanel) => void;
-  children: ReactNode;
+  base: string; view?: View; isPlayer:boolean; hasTools:boolean;
+  onOpen:(panel:CampaignPanel)=>void; children:ReactNode;
 }) {
-  const home = view === 'headquarters';
-  const team = base + '/pokemon';
-  const trainer = base + '/trainer';
+  const links = [
+    {name:'Adventure',url:base+'/adventure',active:view==='headquarters'||view==='adventure',icon:FaCompass},
+    {name:'Party',url:base+'#party',active:view==='trainer',icon:FaUsers},
+    {name:'Pokémon',url:base+'/pokemon',active:view==='pokemon',icon:FaUser,disabled:!isPlayer},
+    {name:'Bag',url:base+'/bag',active:view==='bag',icon:FaArchive},
+    {name:'Journal',url:base+'/history',active:view==='history',icon:FaBookOpen},
+  ];
+  const primary=()=>links.map(({name,url,active,icon:Icon,disabled})=>disabled
+    ? <span key={name} aria-disabled="true"><Icon aria-hidden="true"/>{name}</span>
+    : <Link key={name} href={url} aria-current={active?'page':undefined}><Icon aria-hidden="true"/>{name}</Link>);
   return <div className="campaign-layout" id="headquarters">
     <aside className="campaign-sidebar">
       <Link className="campaign-back" href="/campaigns">← Your Adventures</Link>
       <nav aria-label="Campaign navigation">
-        <Link href={base} aria-current={home ? 'page' : undefined}><FaHome aria-hidden="true" />Headquarters</Link>
-        <Link href={base + '/encounters'} aria-current={view==='encounters'?'page':undefined}><FaCrosshairs aria-hidden="true" />Battle</Link>
-        {isPlayer && <Link href={team} aria-current={view === 'pokemon' ? 'page' : undefined}><FaCompass aria-hidden="true" />My Pokémon</Link>}
-        {isPlayer && <Link href={trainer} aria-current={view === 'trainer' ? 'page' : undefined}><FaUser aria-hidden="true" />My Trainer</Link>}
-        <Link href={home ? '#party' : base + '#party'}><FaUsers aria-hidden="true" />Party</Link>
-        <button type="button" aria-haspopup="dialog" onClick={() => onOpen('inventory')}><FaArchive aria-hidden="true" />Inventory</button>
-        <Link href={`${base}/history`}><FaBookOpen aria-hidden="true" />Adventure Journal</Link>
-        <button type="button" aria-haspopup="dialog" onClick={() => onOpen('info')}><FaInfoCircle aria-hidden="true" />Campaign information</button>
-        {hasTools && <Link href={base+'/gm'} aria-current={view==='gm'?'page':undefined}><FaTools aria-hidden="true" />GM Tools</Link>}
+        {primary()}
+        <Link href={base+'/encounters'} aria-current={view==='encounters'?'page':undefined}><FaCrosshairs aria-hidden="true"/>Battle encounters</Link>
+        {hasTools&&<Link href={base+'/studio'} aria-current={view==='studio'||view==='gm'?'page':undefined}><FaTools aria-hidden="true"/>GM Studio</Link>}
+        <button type="button" aria-haspopup="dialog" onClick={()=>onOpen('info')}><FaInfoCircle aria-hidden="true"/>Campaign information</button>
       </nav>
     </aside>
     <div className="campaign-body">{children}</div>
     <nav className="campaign-bottom-nav" aria-label="Mobile campaign navigation">
-      <Link href={base} aria-current={home ? 'page' : undefined}><FaHome aria-hidden="true" />Home</Link>
-      <Link href={base + '/encounters'} aria-current={view==='encounters'?'page':undefined}><FaCrosshairs aria-hidden="true" />Battle</Link>
-      {isPlayer ? <Link href={team} aria-current={view === 'pokemon' ? 'page' : undefined}><FaCompass aria-hidden="true" />Team</Link> : <span aria-disabled="true"><FaCompass aria-hidden="true" />Team</span>}
-      {isPlayer ? <Link href={trainer} aria-current={view === 'trainer' ? 'page' : undefined}><FaUser aria-hidden="true" />Trainer</Link>
-        : <span aria-disabled="true" aria-label="Trainer unavailable for your role"><FaUser aria-hidden="true" />Trainer</span>}
-      <button type="button" aria-haspopup="dialog" onClick={() => onOpen('more')}><FaEllipsisH aria-hidden="true" />More</button>
+      {primary()}
+      <button type="button" aria-haspopup="dialog" onClick={()=>onOpen('more')}><FaEllipsisH aria-hidden="true"/>More</button>
     </nav>
   </div>;
 }

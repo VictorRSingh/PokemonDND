@@ -1,10 +1,13 @@
-import { and, desc, eq, isNull, inArray } from "drizzle-orm";
+import { and, desc, eq, isNull, inArray, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { db } from "@/db";
 import { campaigns, campaignEncounters, campaignMembers, campaignInvitations } from "@/db/schema/campaigns";
 import { ApiError } from "@/lib/game-api";
 import type { createCampaignInput, updateCampaignInput } from "@/lib/campaign-validation";
 
+import { campaignProgress } from '@/db/schema/adventures';
+import { initializeProgress } from './adventure-store';
+import { campaignStartState, requireCampaignAdmission } from './campaign-start';
 import { requireCampaignMember, requireCampaignOwner } from "./campaign-permissions";
 
 type CreateInput = z.output<typeof createCampaignInput>;
@@ -25,7 +28,11 @@ export async function getCampaign(userId: string, id: string) {
     .where(and(eq(campaigns.id, id), eq(campaignMembers.userId, userId), eq(campaignMembers.status, "active")))
     .limit(1);
   if (!result) throw new ApiError(404, "Campaign not found");
-  return result;
+  const [startState, retained] = await Promise.all([
+    campaignStartState(db,result.campaign),
+    db.select({id:campaignProgress.campaignId}).from(campaignProgress).where(eq(campaignProgress.campaignId,id)),
+  ]);
+  return { ...result, campaign:{...result.campaign,startState,managed:retained.length>0} };
 }
 
 export async function createCampaign(userId: string, input: CreateInput) {
@@ -39,6 +46,7 @@ export async function createCampaign(userId: string, input: CreateInput) {
       campaignId: campaign.id, userId,
       isDm: input.dmMode !== "automated", isPlayer: input.ownerIsPlayer,
     }).returning();
+    await initializeProgress(tx,campaign.id);
     return { campaign, membership };
   });
 }
@@ -52,12 +60,18 @@ export async function updateCampaign(userId: string, id: string, input: UpdateIn
     const {ownerIsPlayer, settings: changes, ...fields} = input;
     const settings = {...campaign.settings, ...changes};
     const dmMode = fields.dmMode ?? campaign.dmMode;
+    if(dmMode!==campaign.dmMode){
+      const pending=await tx.execute(sql`select 1 from adventure_requests req join adventure_runs run on run.id=req.run_id
+        where run.campaign_id=${id} and req.status='pending' limit 1`);
+      if(pending.rows.length)throw new ApiError(409,'Resolve pending adventure decisions before switching DM mode.');
+    }
     if(dmMode!==campaign.dmMode||settings.difficulty!==campaign.settings.difficulty){
       const [ongoing]=await tx.select({id:campaignEncounters.id}).from(campaignEncounters)
         .where(and(eq(campaignEncounters.campaignId,id),isNull(campaignEncounters.archivedAt),inArray(campaignEncounters.status,['active','paused']))).limit(1);
       if(ongoing)throw new ApiError(409,'End ongoing battles before changing DM mode or campaign difficulty');
     }
     const isPlayer = ownerIsPlayer ?? membership.isPlayer;
+    if(isPlayer&&!membership.isPlayer) await requireCampaignAdmission(tx,{...campaign,settings});
     const isDm = dmMode !== "automated";
     const members = await tx.select().from(campaignMembers).where(and(eq(campaignMembers.campaignId,id),eq(campaignMembers.status,"active")));
     if (campaign.playMode === "solo" && (dmMode !== "automated" || settings.maxPlayers !== 1)) throw new ApiError(400,"Solo campaigns require automated DM and one player");
@@ -77,8 +91,11 @@ export async function updateCampaign(userId: string, id: string, input: UpdateIn
 }
 
 export async function deleteCampaign(userId: string, id: string) {
-  const [deleted] = await db.delete(campaigns)
-    .where(and(eq(campaigns.id, id), eq(campaigns.ownerId, userId)))
-    .returning({ id: campaigns.id });
-  if (!deleted) throw new ApiError(404, "Campaign not found or not owned by you");
+  await db.transaction(async tx=>{
+    await tx.select({id:campaigns.id}).from(campaigns).where(eq(campaigns.id,id)).for('update');
+    requireCampaignOwner(await requireCampaignMember(userId,id,tx));
+    const retained=await tx.execute(sql`select 1 from campaign_progress where campaign_id=${id}`);
+    if(retained.rows.length)throw new ApiError(409,'Complete and archive this campaign to retain its adventure history.');
+    await tx.delete(campaigns).where(and(eq(campaigns.id,id),eq(campaigns.ownerId,userId)));
+  });
 }

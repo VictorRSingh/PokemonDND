@@ -11,6 +11,7 @@ import CampaignTeamPreview, { savedHP, type CampaignRoster } from '@/components/
 import Invitations from '@/components/campaign/Invitations';
 import { campaignInvitationBlock } from '@/lib/campaign-invite-policy';
 import NextAdventureCard from '@/components/campaign/NextAdventureCard';
+import ContinueAdventureCard from '@/components/campaign/ContinueAdventureCard';
 import { TrainerAvatar } from '@/components/game/GameLayout';
 import { GameBadge, GameButton, GameLink, GameLoadingState } from '@/components/game/GameUI';
 import { resolveCampaignRules } from '@/engine/core/campaign-rules';
@@ -119,6 +120,24 @@ function CampaignDetails({ id }: { id: string }) {
     return () => { live = false; };
   }, [id, path, retry]);
 
+  const ready = Boolean(data);
+  useEffect(() => {
+    if (!ready) return;
+    function focusParty() {
+      if (location.hash !== '#party') return;
+      const party = document.getElementById('party');
+      party?.focus({ preventScroll: true });
+      party?.scrollIntoView({ block: 'start' });
+    }
+    focusParty();
+    window.addEventListener('hashchange', focusParty);
+    router.events?.on('hashChangeComplete', focusParty);
+    return () => {
+      window.removeEventListener('hashchange', focusParty);
+      router.events?.off('hashChangeComplete', focusParty);
+    };
+  }, [ready, router.events]);
+
   const plays = data?.entry.membership.isPlayer;
   useEffect(() => {
     if (!id || plays === undefined) return;
@@ -201,7 +220,7 @@ function CampaignDetails({ id }: { id: string }) {
   const canInvite = campaign.playMode === 'multiplayer' && (manager || (membership.isPlayer && campaign.settings.allowPlayerInvites));
   const inviteBlock = campaignInvitationBlock(campaign);
   const role = roles(membership, campaign.ownerId);
-  const status = { active: 'Ongoing', paused: 'Paused', completed: 'Completed', archived: 'Archived' }[campaign.status];
+  const status = { active: campaign.startState==='pre-game'?'Preparing':'Ongoing', paused: 'Paused', completed: 'Completed', archived: 'Archived' }[campaign.status];
   const rules = resolveCampaignRules(campaign.settings);
   const rosterStatus = rosterError ? 'error' : roster === undefined ? 'loading' : roster === null ? 'missing' :
     roster.pokemon.some(pokemon => savedHP(pokemon) > 0) ? 'ready' : 'empty';
@@ -213,8 +232,11 @@ function CampaignDetails({ id }: { id: string }) {
         <p>{modeLabel(campaign.playMode)} · {modeLabel(campaign.dmMode)} · {role}</p>
         {campaign.description && <p className="campaign-description">{campaign.description}</p>}
       </div>
-      <GameBadge tone={active ? 'green' : 'neutral'}>{status}</GameBadge>
+      <div className="adventure-actions"><GameBadge tone={active ? 'green' : 'neutral'}>{status}</GameBadge>
+        {manager&&<GameButton variant="secondary" onClick={()=>openPanel('tools')}>Campaign settings</GameButton>}
+      </div>
     </header>
+    <ContinueAdventureCard id={id} base={base}/>
     <div className="campaign-showcase-grid">
       <TrainerShowcase isPlayer={membership.isPlayer} member={members.find(member => member.id === membership.id)} role={role} roster={roster} rosterError={rosterError} trainerHref={base + '/trainer'} />
       <div className="campaign-next-stack">
@@ -230,9 +252,8 @@ function CampaignDetails({ id }: { id: string }) {
       info: 'Campaign information', tools: 'GM Tools', invites: 'Invite players',
     }[panel]} className={panel === 'invites' ? 'campaign-invite-dialog' : undefined} onClose={() => closePanel()}>
       {panel === 'more' && <nav className="campaign-more-menu" aria-label="More campaign destinations">
-        <GameButton variant="secondary" onClick={() => closePanel('party')}>Party</GameButton>
-        <GameButton variant="secondary" onClick={() => setPanel('inventory')}>Inventory</GameButton>
-        <GameLink variant="secondary" href={`${base}/history`}>Adventure Journal</GameLink>
+        <GameLink variant="secondary" href={base+'/encounters'}>Battle encounters</GameLink>
+        {manager && <GameLink variant="secondary" href={base+'/studio'}>GM Studio</GameLink>}
         <GameButton variant="secondary" onClick={() => setPanel('info')}>Campaign information</GameButton>
         {manager && <GameLink variant="secondary" href={base+'/gm'}>GM Tools</GameLink>}
         {canInvite && !manager && <GameButton variant="secondary" onClick={() => setPanel('invites')}>Invite players</GameButton>}
@@ -265,7 +286,8 @@ function CampaignDetails({ id }: { id: string }) {
           <CampaignAdmin key={retry} entry={entry} members={members} onRefresh={refresh} />
           <details className="campaign-panel campaign-tools campaign-danger">
             <summary>Campaign lifecycle</summary>
-            <GameButton variant="secondary" disabled={membershipAction} onClick={() => void exitCampaign(true)}>Delete campaign</GameButton>
+            {campaign.managed ? <GameLink href={base+'/studio'} variant="secondary">Open lifecycle controls in GM Studio</GameLink>
+              : <GameButton variant="secondary" disabled={membershipAction} onClick={() => void exitCampaign(true)}>Delete campaign</GameButton>}
             {actionError && <p role="alert">{actionError}</p>}
           </details>
         </>}

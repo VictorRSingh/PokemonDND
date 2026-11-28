@@ -3,7 +3,8 @@ import { Pool } from "pg";
 import * as authSchema from "./schema/auth";
 import * as gameSchema from "./schema/game";
 import * as campaignSchema from "./schema/campaigns";
-const schema = { ...authSchema, ...gameSchema, ...campaignSchema };
+import * as adventureSchema from "./schema/adventures";
+const schema = { ...authSchema, ...gameSchema, ...campaignSchema, ...adventureSchema };
 
 const globalForDb = globalThis as unknown as {
   pool: Pool | undefined;

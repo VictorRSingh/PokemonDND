@@ -74,6 +74,10 @@ After owner-reported solo and multiplayer manual acceptance, the owner approved 
 
 Human reaction decisions use explicit, logged GM override. Automated opponents use their server-side reaction planner during player movement. Durable human handoff and participant continuity belong to B03. Physical-only dice require a human to resolve turns. Use digital or hybrid dice with automated opponents. [Checkpoint C](implementation/RF2C-Integrated-Combat-Checkpoint.md)
 
-## RF.3 decisions awaiting Checkpoint A approval
+## RF.3 Checkpoint A approval and B implementation
 
-Approve Begin Adventure as the first gameplay transaction, campaign-first serialization of admission and start, and retention of verified legacy start evidence without inferring historical dates. Review the separate lifecycle and shared-adventure cursor, migration and rollback strategy, and authoring and decision policy choices before implementation. [Approval decisions](implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#requirement-traceability-and-approval-decisions)
+The owner approved the campaign-first locking, lifecycle, additive storage and compatibility contracts. The first successful Begin Adventure or authorized direct battle launch records the campaign start. Legacy prior play closes configured admission without assigning a date when none is known. Existing active membership is independent of late joining. The world's revision and receipts are separate from encounter snapshots. Published regions and definitions are immutable and the running visit pins the authored version. A manager controls shared travel in this checkpoint. A human or assisted GM resolves free text and adjudicates skill modifiers where the trainer sheet supplies no authoritative stat. [Accepted design](implementation/RF3A-Campaign-Lifecycle-Checkpoint.md) · [Implementation](implementation/RF3B-Campaign-Adventure-Checkpoint.md)
+
+### Checkpoint B owner acceptance
+
+The owner approved deferring manual dice in automated adventures to RF.5. G07 stays approved and partial across gameplay. Encounter hybrid and human/assisted adventure rulings retain their accepted scope.

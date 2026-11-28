@@ -378,3 +378,19 @@ For the application walkthrough, use **Create New Encounter → Create encounter
 ## RF.3 Checkpoint A verification
 
 The baseline tests cover the inspected RF.2C working tree. The first concurrent Combat HUD fixture run failed and the isolated rerun passed. The raw-data audit reproduced the 36 baseline findings. The finalized RF.2 baseline subsequently passed ordinary solo and multiplayer v2 creation and mixed-model restore on disposable PostgreSQL. RF.3 authenticated lifecycle and migration verification await the approved implementation. [Commands and checklist](implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#baseline-verification)
+
+## RF.3 Checkpoint B verification
+
+Run the nonmutating engine, phase, focused and browser commands in the [Checkpoint B results](implementation/RF3B-Campaign-Adventure-Checkpoint.md#verification). The adventure browser fixture extends headquarters coverage with the five destinations, the server-resolved primary action, map travel, refresh recovery and Studio denial. Export fixture screenshots by setting `UX72_SCREENSHOTS` to an existing folder when running `node tests/encounter-management.browser.cjs`.
+
+Use `node tests/rf3b-adventure-migration.cjs` with local Docker and the cached `postgres:17-alpine` image. The runner uses a network-isolated container and tests clean install, RF.2 upgrade, rollback before commit, foreign-key scope, retention and custom-format restore. For the authenticated suite, use an empty disposable PostgreSQL database named `rf3b` bound to `127.0.0.1`. Apply the three existing journal SQL files and six phase SQL files in the recorded order, followed by `migrations/rf3-adventure-foundation.sql`. Seed only the Test Trainer identity and run `node tests/rf3b-adventure.integration.cjs` with process-local `DATABASE_URL`, `NEXTAUTH_SECRET` and `RF3B_VERIFY_DISPOSABLE_DB=true`. The test commits disposable rows to exercise transaction races. The real NextAuth sessions and route handlers run through a local HTTP harness. The guest signs in through the real development form, and the test adapter creates the owner's fixture session.
+
+The normal development migration was applied separately to the verified local Docker PostgreSQL after disposable checks passed. Its backup is in the container's persistent PostgreSQL volume. Follow the [manual checklist](implementation/RF3B-Campaign-Adventure-Checkpoint.md#acceptance-checklist) for application review and full Discord OAuth.
+
+### RF.3B.1 verification
+
+After the RF.3 foundation SQL, apply `migrations/rf3b1-trainer-skill-profile.sql` to the disposable `rf3b` database before starting the authenticated runner. The migration test exercises the nullable profile column on clean and upgrade databases and checks rollback and restore. The authenticated runner mounts the actual Adventure components in its fixture shell and uses genuine database-backed sessions and the application API handlers. See the [RF.3B.1 walkthrough](implementation/RF3B-Campaign-Adventure-Checkpoint.md#updated-bellwater-acceptance-checklist).
+
+### Checkpoint B owner acceptance
+
+The owner completed Checkpoint B manual acceptance, including RF.3B.1 and the final skill-panel follow-up. The acceptance applies to the reviewed adventure and lifecycle workflows. Full Discord OAuth remains a separate verification item.

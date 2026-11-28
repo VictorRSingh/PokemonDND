@@ -1,6 +1,8 @@
 import {useEffect,useState} from 'react';
 import {useRouter} from 'next/router';
 import {GameLink} from '@/components/game/GameUI';
+import CampaignLayout from '@/components/campaign/CampaignLayout';
+import type { AdventureView } from '@/lib/adventure-view';
 import {archiveDate,archivedParty,archivedLog,encounterTitle,outcome,outcomeLabels,resultsHref,type JournalRow} from '@/lib/battle-results';
 
 type Journal={campaignName:string;rows:JournalRow[];hasMore:boolean;active:{id:string;kind:string;status:string}[]};
@@ -27,6 +29,19 @@ export default function AdventureJournal(){
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
  const [retry,setRetry]=useState(0);
+ const [story,setStory]=useState<AdventureView>();
+ useEffect(()=>{
+  if(!id)return;
+  const abort=new AbortController();
+  setStory(undefined);
+  void fetch('/api/campaigns/'+encodeURIComponent(id)+'/adventure',{signal:abort.signal,cache:'no-store'})
+   .then(async response=>{
+    if(!response.ok)return;
+    const result:AdventureView=await response.json();
+    if(!abort.signal.aborted&&result.next?.campaignId===id&&Array.isArray(result.journal))setStory(result);
+   }).catch(()=>{});
+  return()=>abort.abort();
+ },[id]);
  useEffect(()=>setSearch(query),[query]);
  const params=new URLSearchParams({page:String(page),filter,q:query.slice(0,120)});
  if(oldest)params.set('oldest','1');
@@ -50,8 +65,11 @@ export default function AdventureJournal(){
  const selected=data?.rows.find(row=>row.id===selection)??data?.rows[0];
  const base='/campaigns/'+encodeURIComponent(id);
  const makeResults=(entry:JournalRow)=>resultsHref(id,entry.id)+'?'+request;
- return <main className="archive-page adventure-journal">
-  <header className="archive-banner"><p>{data?.campaignName}</p><h1>Adventure Journal</h1><p>Revisit completed encounters and recorded battle events.</p><GameLink href={base} variant="secondary">Return to Headquarters</GameLink></header>
+ const journal=<main className="archive-page adventure-journal">
+  <header className="archive-banner"><p>{data?.campaignName}</p><h1>Adventure Journal</h1><p>Revisit story outcomes and completed battles.</p><GameLink href={base} variant="secondary">Return to Headquarters</GameLink></header>
+  {story&&story.journal.length>0&&<section className="campaign-panel adventure-journal-preview"><h2>Adventure events</h2><ol>
+   {story.journal.map(event=><li key={event.revision}><p>{event.message}</p><small>{archiveDate(event.createdAt)??'Date unavailable'}</small></li>)}
+  </ol></section>}
   <form className="journal-search" onSubmit={event=>{event.preventDefault();update({q:search.trim(),page:undefined,entry:undefined});}}>
    <label>Find an encounter<input type="search" value={search} maxLength={120} onChange={event=>setSearch(event.target.value)} placeholder="Encounter name or identifier"/></label>
    <button type="submit">Search</button>
@@ -73,4 +91,6 @@ export default function AdventureJournal(){
   {(page>0||data?.hasMore)&&<nav className="journal-buttons" aria-label="Journal pages"><button disabled={page===0} onClick={()=>update({page:String(page-1),entry:undefined})}>Previous</button><span>Page {page+1}</span><button disabled={!data?.hasMore} onClick={()=>update({page:String(page+1),entry:undefined})}>Next</button></nav>}
   </>}
  </main>;
+ return story?<CampaignLayout base={base} view="history" isPlayer={story.next.capabilities.player} hasTools={story.next.capabilities.manager}
+  onOpen={panel=>void router.push(base+'?panel='+panel)}>{journal}</CampaignLayout>:journal;
 }

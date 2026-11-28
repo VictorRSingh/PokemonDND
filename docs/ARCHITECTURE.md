@@ -139,3 +139,13 @@ All ordinary persistent creation surfaces use the same campaign POST and authori
 ## RF.3 design proposal
 
 Campaign availability and the first gameplay start are separate. The proposed shared campaign progress cursor resolves Continue Adventure from the current visit and exact encounter link. Existing saved encounters retain their model, identity and history. [Domain and lifecycle design](implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#proposed-domain-and-persistence-boundaries)
+
+## RF.3 campaign adventure at Checkpoint B
+
+Campaign availability lives in the existing campaign row. The first successful Begin Adventure and the first authorized direct battle launch share the campaign lock used by invitations and seat changes. Start classification reads validated legacy snapshots and launch events when the timestamp is unknown. The additive progress row anchors one current run and visit, with immutable authored versions, scope constraints and a separate revision. World state, journal events and idempotent receipts commit under the campaign lock. [Lifecycle and scope](implementation/RF3B-Campaign-Adventure-Checkpoint.md#lifecycle-and-b05)
+
+The protected Pages Router adventure handlers read or validate commands, then delegate to `adventure-read`, `adventure-store`, `adventure-lifecycle`, `adventure-authoring` and `adventure-play`. Continue Adventure is a read-only, repeatable-read projection. It can describe existing encounter identities while encounter creation and settlement remain on their existing RF.2 paths. The navy-and-gold campaign shell serves headquarters, Adventure, Bag, Journal and GM Studio. [Persistence and routes](implementation/RF3B-Campaign-Adventure-Checkpoint.md#persistent-world)
+
+### Checkpoint B owner acceptance
+
+Checkpoint B is owner-accepted. The linked encounter relations and resolver provide the boundary for Checkpoint C. Accepted automated adventure skill checks use the server d20. Manual choice for automated adventures belongs to RF.5.

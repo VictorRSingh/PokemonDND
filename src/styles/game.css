@@ -302,3 +302,12 @@
   background:var(--scenery-tint),url('/game/adventure-valley.png') center top / cover no-repeat;
 }
 html:has(.campaign-layout,.archive-page) { scrollbar-gutter:stable; }
+
+@keyframes tumble {
+  0% { transform: rotate(0) scale(.6); }
+  70% { transform: rotate(540deg) scale(1.1); }
+  100% { transform: rotate(720deg) scale(1); }
+}
+.dice-tumble { animation: tumble .7s ease-out; }
+.dice-tumble.dice-fast { animation-duration: .3s; }
+@media (prefers-reduced-motion: reduce) { .dice-tumble { animation: none; } }

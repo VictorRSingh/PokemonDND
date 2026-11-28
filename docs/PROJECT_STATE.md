@@ -160,6 +160,14 @@ A local, opt-in Test Trainer sign-in uses the existing NextAuth database session
 
 The owner reports that RF.2 manual acceptance passed, including genuine v2 solo and multiplayer combat. New saved encounters use Pokémon-only model 2 from Headquarters, Battle encounters and GM Center. Model-aware preparation, combat and results retain support for existing v1 and v2 snapshots. The existing JSONB storage required no migration. B03 and B05 remain open. [Final RF.2 report](implementation/RF2C-Integrated-Combat-Checkpoint.md)
 
-## RF.3 Checkpoint A review
+## RF.3 Checkpoint B review
 
-RF.2 is finalized at `a6b2fe9`, and the dedicated RF.3 branch starts there. Ordinary persistent creation uses model 2. RF.3A and RF.3B design remain in review, including the B05 start-time and admission proposal. [Checkpoint A report](implementation/RF3A-Campaign-Lifecycle-Checkpoint.md)
+The RF.3 branch starts at accepted RF.2 commit `a6b2fe9`. The owner-approved design is committed as `9528603`. The working tree contains RF.3B–E. A first successful adventure or direct battle launch records start under the same campaign lock as admissions. Legacy prior play is recognized without filling unknown historical timestamps. The local development database has the verified additive RF.3 schema. Headquarters, read-only Continue Adventure, world autosave, GM Studio and the Bellwater exploration sample are available for owner review. B03, full Discord OAuth, and the 36 existing raw-data findings remain open. [Checkpoint B report](implementation/RF3B-Campaign-Adventure-Checkpoint.md)
+
+### RF.3B.1 owner re-review
+
+Manual review reported that the map needed visual routes and that automated campaigns could not use Bellwater's skill check. The corrections provide a reusable node map, authored automated rolls and human/assisted GM ruling controls, a campaign trainer skill profile, a clearer journal and a completion summary. The nullable profile migration is applied to local development after disposable verification. Checkpoint B remains open for owner re-acceptance. [Causes, results and updated walkthrough](implementation/RF3B-Campaign-Adventure-Checkpoint.md#rf3b1-adventure-experience-corrections)
+
+### Checkpoint B owner acceptance
+
+The owner accepted RF.3 Checkpoint B, including RF.3B.1 and the final skill-panel follow-up. Automated adventure manual dice remains deferred to RF.5 under G07. Checkpoint C starts from this accepted local baseline.

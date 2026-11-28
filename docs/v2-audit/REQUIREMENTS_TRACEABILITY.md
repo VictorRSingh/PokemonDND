@@ -71,3 +71,30 @@ The original 46 requirement IDs and G42's configurable shared storage access req
 ## RF.3 Checkpoint A design evidence
 
 The proposed architecture covers G14 and G23 through campaign-trainer actions, G24–G30 through world state and encounter links, G31–G33 through onboarding boundaries and narrative action input, and G34–G36 plus G38–G39 through autosave, policy and explicit lifecycle. It preserves the RF.2 combat and ownership decisions and all 46 IDs, including G42 shared-storage access permissions. This stage records design only. B05 stays open until the admission behavior is implemented and verified. [RF.3 requirement mapping](../implementation/RF3A-Campaign-Lifecycle-Checkpoint.md#requirement-traceability-and-approval-decisions)
+
+## RF.3 Checkpoint B implementation evidence
+
+The original 46 identifiers and baseline audit rows remain the historical reference. The current deltas below describe implementation and verification scope. [Checkpoint B report](../implementation/RF3B-Campaign-Adventure-Checkpoint.md)
+
+| Requirement | Checkpoint B evidence and outstanding work |
+| --- | --- |
+| G14, G23 | Campaign-scoped trainers can take local actions and request noncombat skill checks. Deterministic d20 resolution uses an explicit recorded GM modifier because authoritative trainer abilities and proficiencies are still pending. |
+| G24 | Story, exploration and saved battles coexist. Scene-triggered encounters and outcome settlement remain with RF.3F. |
+| G25, G26, G27 | Verified persistent structured and open-ended adventures, optional chapters, interactive location graph and narrative scenes, the Bellwater template, and campaign-scoped validated custom publication. |
+| G28, G29 | Saved manual battle creation and RF.2 environment rules remain. World encounter generation, time and weather policy require later work. |
+| G30, G33 | Authenticated sessions verified shared travel, attributed local choices and text requests, manager resolution and persistent objectives. Automated mode resolves authored choices and directs free-text or unsupported checks to the GM boundary. |
+| G31, G32 | The exploration entry uses existing configurable trainer creation/import. Broader onboarding and campaign presets remain in their later packages. |
+| G34 | Accepted adventure commands autosave cursor, state, journal and receipts. Manual DM checkpoints and restore controls remain outstanding. |
+| G35, G36 | Automated solo resolves typed story decisions. Multiplayer uses manager adjudication for player requests. Configurable multiplayer decision rules remain outstanding. |
+| G38, G39 | Settings changes block unsafe DM switches during pending scene work or ongoing combat. B05 start/admission is enforced under the same lock for invite issue, redemption, restoration and newly added player seats. |
+| G42 | Bag is an availability page. Configurable shared-storage access permissions and authoritative inventories remain RF.4 requirements. |
+
+### RF.3B.1 adventure experience evidence
+
+G14 and G23 now have player-initiated noncombat skill checks backed by campaign trainer profiles and shared ability, proficiency and dice rules. Trainer progression remains separate. G26 and G27 use a reusable route graph and public map projection, with Bellwater and custom definitions using the same component. G30, G33 and G35 cover shared travel and typed automated skill resolution, alongside human and assisted GM rulings. The source-of-truth matrix retains G01–G46 and G42's configurable shared-storage access requirement. [RF.3B.1 evidence](../implementation/RF3B-Campaign-Adventure-Checkpoint.md#rf3b1-adventure-experience-corrections)
+
+The G07 hybrid implementation applies to encounter dice. Automated DM checks in Adventure currently take a server-seeded d20 only. A human or assisted GM can choose digital resolution or record a physical face for a pending check. This distinction is tracked in the [Checkpoint B skill-panel follow-up](../implementation/RF3B-Campaign-Adventure-Checkpoint.md#final-skill-panel-acceptance-follow-up).
+
+### Checkpoint B owner acceptance
+
+The owner accepted the partial G07 coverage at Checkpoint B and assigned automated adventure manual dice to RF.5. G01–G46 remain the canonical requirement identifiers.

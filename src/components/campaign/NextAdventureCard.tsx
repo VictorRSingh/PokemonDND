@@ -61,8 +61,8 @@ export default function NextAdventureCard({ base, campaignId, canManage, onRefre
     default:
       content = <><h2>Battle access unavailable</h2><p>Your campaign role does not include battle access.</p></>;
   }
-  return <section id="battle" className="campaign-panel next-adventure" aria-label="Your next adventure" tabIndex={-1}>
-    <p className="campaign-kicker"><FaCompass aria-hidden="true" /> Your next adventure</p>{content}
+  return <section id="battle" className="campaign-panel next-adventure" aria-label="Saved battles" tabIndex={-1}>
+    <p className="campaign-kicker"><FaCompass aria-hidden="true" /> Saved battles</p>{content}
     {input.canEnter&&<div className="encounter-toolbar campaign-encounter-actions"><CreateEncounter campaignId={campaignId} campaignActive={input.campaignActive} canCreate={input.canCreate}/><GameLink href={base+'/encounters'} variant="secondary">View Battles</GameLink></div>}
   </section>;
 }
