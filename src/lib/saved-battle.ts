@@ -1,4 +1,5 @@
 import { encounterStatuses } from './campaign-adventure';
+import { combatModelVersion } from '@/engine/core/combat-model';
 import type { Lobby } from '@/engine/core/multiplayer';
 import type { DicePrompt } from '@/engine/core/random';
 import type { EncounterState } from '@/engine/core/types';
@@ -43,6 +44,7 @@ function dictionary(value: unknown, type: 'string' | 'boolean') {
 export function checkedSnapshot(value: unknown, campaignId: string, encounterId: string): SavedSnapshot {
   const row = value as (SavedSnapshot & { campaignId?: string; status?: string }) | null;
   const state = row?.state;
+  if (combatModelVersion(state) !== 1) throw Error('Unsupported saved combat model.');
   if (!row || row.id !== encounterId || (row.campaignId !== undefined && row.campaignId !== campaignId)
     || !state || state.id !== encounterId || state.campaignId !== campaignId
     || !Number.isSafeInteger(row.version) || row.version < 0 || row.version !== state.version

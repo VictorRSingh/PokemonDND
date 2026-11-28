@@ -1,0 +1,62 @@
+import type { CombatAction, Selection } from '../persistent-combat';
+import type { EncounterState, PokemonCombatant, Position, RulesetSnapshot } from '../types';
+
+export type V2Side = 'side-0' | 'side-1';
+export type V2Rules = Omit<RulesetSnapshot, 'activePokemonLimit' | 'initiative' | 'battlefield' | 'trainerParticipation'> & {
+  readonly initiative: 'individual';
+  readonly battlefield: 'grid';
+  readonly trainerParticipation: false;
+};
+
+export interface V2Policies {
+  readonly allowAdditionalDeployment: boolean;
+  readonly bagAccess: boolean;
+  readonly activeLimitPerTeam?: number;
+  readonly activeLimitPerSide?: number;
+  readonly spawnCells: Readonly<Partial<Record<V2Side, readonly Position[]>>>;
+}
+
+export interface V2Team {
+  readonly id: string;
+  readonly memberId: string;
+  readonly trainerName: string;
+  readonly sideId: 'side-0';
+}
+
+export interface V2Entry {
+  readonly initiative: number;
+  readonly eligibleRound: number;
+  readonly lastTurnRound?: number;
+}
+
+export interface V2Pokemon extends Omit<PokemonCombatant, 'trainerId' | 'sideId'> {
+  readonly trainerId?: never;
+  readonly sideId: V2Side;
+  readonly teamId?: string;
+  readonly entry?: V2Entry;
+}
+
+export interface V2Encounter extends Omit<EncounterState, 'rules' | 'combatants'> {
+  readonly modelVersion: 2;
+  readonly campaignId: string;
+  readonly rules: V2Rules;
+  readonly policies: V2Policies;
+  readonly teams: readonly V2Team[];
+  readonly combatants: readonly V2Pokemon[];
+  readonly round: number;
+  readonly nextIndex: number;
+  readonly nextOpponentId: number;
+  readonly pendingReplacements: readonly string[];
+}
+
+export type V2Command =
+  | Exclude<CombatAction, { action: 'trainer' | 'register' }>
+  | { action: 'register'; side: 0 | 1; selection: Selection; reserve?: boolean }
+  | { action: 'encounter-policy'; policies: Partial<V2Policies> }
+  | { action: 'replace-fainted'; outgoingId: string; incomingId: string; position?: Position }
+  | { action: 'decline-replacement'; outgoingId: string }
+  | { action: 'deploy'; actorId: string; incomingId: string; position: Position };
+
+export interface V2Events {
+  readonly entries: readonly {actorId: string; initiative: number; eligibleRound: number; rolled: boolean; position: Position}[];
+}

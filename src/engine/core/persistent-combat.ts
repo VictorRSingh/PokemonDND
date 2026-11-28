@@ -1,4 +1,4 @@
-import type { EncounterState, Position } from './types';
+import type { EncounterState, PokemonCombatant, Position } from './types';
 import type { GameDataRegistry } from '../data/registry';
 import { registerCombatant,startEncounter } from './encounter';
 import { rosterCombatant,type RosterEntry } from './roster-prototype';
@@ -11,9 +11,11 @@ import { tacticalAction,tacticalRoute,type TerrainMap,type TacticalMode } from '
 import { decideEnemy,executeEnemy,type Difficulty } from './combat-ai';
 import { setEnvironment } from './environment';
 import { withDice } from './random';
+import { combatModelVersion } from './combat-model';
 export type Selection={kind:'species';speciesId:string}|{kind:'roster';pokemonId:string};
 export type CombatAction={action:'remove-setup';actorId:string}|{action:'deploy-setup';actorId:string;reserve:boolean}|{action:'configure';difficulty?:'campaign'|Difficulty;dice?:'digital'|'physical'|'hybrid'}|{action:'map';terrain:TerrainMap}|{action:'place';actorId:string;position:Position}|{action:'environment';weather?:string;terrain?:string;rounds:number}|{action:'register';side:0|1;selection:Selection;reserve?:boolean}|{action:'start'}|{action:'attack';actorId:string;targetId:string;moveId:string}|{action:'end-turn';actorId:string}|{action:'dash'|'dodge'|'disengage';actorId:string}|{action:'ai';actorId:string}|{action:'move';actorId:string;path:Position[];mode?:TacticalMode;reactions?:{actorId:string;moveId:string}[];decline?:boolean}|{action:'switch';actorId:string;incomingId:string}|{action:'trainer';actorId:string;targetId:string;kind:'attack'|'potion'|'help'}|{action:'ruling';actorId:string;targetId:string;moveId:string;amount:number;reason:string};
 export function applyCombat(s:EncounterState,r:GameDataRegistry,c:CombatAction,roster:readonly RosterEntry[],difficulty:Difficulty,automated:boolean,faces:readonly (number|null)[]=[]){
+ if(combatModelVersion(s)!==1)throw new Error('Unsupported legacy combat model');
  const manual=s.rules.rollMode==='manual';
  if(!manual&&faces.length)throw new Error('Manual rolls disabled');
  if(faces.includes(null)&&!s.hybridDice)throw new Error('Digital substitution disabled');
@@ -50,12 +52,8 @@ export function applyCombat(s:EncounterState,r:GameDataRegistry,c:CombatAction,r
    if(!trainer)s=registerCombatant(s,{id:trainerId,kind:'trainer',sideId,name:row.trainerName,level:1,abilityScores:{str:10,dex:10,con:10,int:10,wis:10,cha:10},armorClass:10,maximumHP:10,currentHP:10,temporaryHP:0,speed:{walking:30},potions:0,campaignCharacterId:row.trainerId,position:{x:c.side===0?-5:10,y:slot*5,elevation:0}},s.version);
    s=registerCombatant(s,{...rosterCombatant(row,r,sideId,position.x),trainerId,position,deployment:c.reserve?'recalled':'active'},s.version);
   }else{
-   const species=r.getSpecies(c.selection.speciesId);if(!species)throw new Error('Unknown species');
-   const learnedMoves=r.getLearnableMoves(species.id,species.baseLevel).flatMap(m=>m.kind==='defined'&&supportedBattleMoves().includes(m.move.id)?[{moveId:m.move.id,pp:m.move.pp.kind==='limited'?{kind:'limited' as const,remaining:m.move.pp.maximum}:{kind:'unlimited' as const}}]:[]);
-   if(!learnedMoves.length)throw new Error('No supported moves');
    const generatedId=Array.from({length:6},(_,i)=>`generated-${c.side}-${i}`).find(id=>!s.combatants.some(x=>x.id===id));if(!generatedId)throw new Error("No free generated ID");
-   const p={id:generatedId,speciesId:species.id,level:species.baseLevel,xp:0,abilityScores:species.abilityScores,armorClass:species.armorClass,maximumHP:species.baseHP,currentHP:species.baseHP,learnedMoves};
-   s=registerCombatant(s,{...p,kind:'pokemon',sideId,name:species.name,speed:species.speed,temporaryHP:0,deployment:'active',volatile:[],pokemon:p,position},s.version);
+   s=registerCombatant(s,generatedPokemon(r,c.selection.speciesId,generatedId,sideId,position),s.version);
   }
   return {state:s,message:'Combatant registered'};
  }
@@ -82,6 +80,15 @@ export function applyCombat(s:EncounterState,r:GameDataRegistry,c:CombatAction,r
  const result=run();
  return {...result,state:{...result.state,rules:c.action==='configure'?result.state.rules:originalRules}};
  });
+}
+
+export function generatedPokemon(registry:GameDataRegistry,speciesId:string,id:string,sideId:string,position:Position):PokemonCombatant {
+ const species=registry.getSpecies(speciesId);if(!species)throw new Error('Unknown species');
+ const learnedMoves=registry.getLearnableMoves(species.id,species.baseLevel).flatMap(m=>m.kind==='defined'&&supportedBattleMoves().includes(m.move.id)
+  ?[{moveId:m.move.id,pp:m.move.pp.kind==='limited'?{kind:'limited' as const,remaining:m.move.pp.maximum}:{kind:'unlimited' as const}}]:[]);
+ if(!learnedMoves.length)throw new Error('No supported moves');
+ const pokemon={id,speciesId:species.id,level:species.baseLevel,xp:0,abilityScores:species.abilityScores,armorClass:species.armorClass,maximumHP:species.baseHP,currentHP:species.baseHP,learnedMoves};
+ return {...pokemon,kind:'pokemon',sideId,name:species.name,speed:species.speed,temporaryHP:0,deployment:'active',volatile:[],pokemon,position};
 }
 
 export function validStartingPlacement(s:EncounterState){

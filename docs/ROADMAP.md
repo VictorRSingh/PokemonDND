@@ -79,3 +79,7 @@ The project owner reported RF.1 routing and preparation manual acceptance passed
 ## RF.1.1 review gate
 
 The project owner reported RF.1.1 manual acceptance passed at RF.2 preflight. The campaign lifecycle refactor still needs to define the event that writes startedAt and activates late-join restrictions (B05). RF.2 combat implementation after A depends on approval of Checkpoint A.
+
+## RF.2 Checkpoint B review
+
+RF.2B–D are complete in the isolated engine. Review the approved policies, compatibility and disposable DB evidence before authorizing RF.2E–G. Ordinary v2 creation stays gated through integration acceptance. B03 and B05 remain in their existing areas of the backlog. [Review checklist](implementation/RF2B-Versioned-Combat-Checkpoint.md#review-checklist)

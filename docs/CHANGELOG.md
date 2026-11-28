@@ -73,3 +73,7 @@ Improved short-screen battlefield editing and live map fit, saved-encounter retu
 
 - Added Invite Players to the campaign Party panel for eligible owners, GMs and players. The invitation dialog shares the existing form and explains closed policies.
 - Added an opt-in, loopback-only Test Trainer sign-in using the current NextAuth database adapter. Added a rollback-only browser and database integration test.
+
+## RF.2 Checkpoint B
+
+Added the gated v2 Pokémon-only engine with versioned JSONB snapshots, stable initiative and independent turns, paid switching and deployment, and non-destructive fainted replacement. Retained v1 application behavior and added mixed-model storage and deterministic comparison fixtures. [Results](implementation/RF2B-Versioned-Combat-Checkpoint.md)

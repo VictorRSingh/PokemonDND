@@ -1,4 +1,4 @@
-﻿# Game rules
+# Game rules
 
 This records application behavior for Pokémon D&D 5e. Use the local [canonical data notes](canonical-game-data.md) and the referenced tabletop handbook and rules sources when resolving interpretations. Items marked for external verification need a rules citation or a documented project ruling before implementation. Video-game mechanics are a separate ruleset.
 
@@ -12,3 +12,7 @@ This records application behavior for Pokémon D&D 5e. Use the local [canonical 
 | XP and progression | Progression helpers validate level and derive proficiency and STAB bonuses. Encounter state includes Pokémon level/XP, and completion records informational history without campaign roster rewards or writeback. | XP eligibility and distribution, leveling, learnsets, recovery, consumable expenditure, and rewards for a draw or termination. Campaign writeback must stay isolated from personal records. |
 
 Digital dice use deterministic state. Physical dice are entered by the operator, and hybrid mode permits digital substitution. Individual initiative is enforced for new persistent multiplayer encounters. These include project implementation choices alongside tabletop-derived mechanics.
+
+## RF.2 v2 engine rules
+
+V2 first-entry initiative is rolled once per Pokémon. Recalled Pokémon retain the roll on reentry. Every mid-battle entry waits until the next round, and reactions become available at the actor's first eligible turn. Voluntary switching includes round one and spends the outgoing action. Fainted replacement is free and prefers the vacated legal tile. A blocked replacement stays pending while other legal turns can proceed. Additional deployment uses an explicit encounter policy and spends an eligible active Pokémon's action. Bag access defaults off pending inventory authority. Six selected travelling Pokémon per trainer constrains battle selection. Existing collections and v1 combat remain intact. These are engine-only rules at Checkpoint B. [Approved decisions](DECISIONS.md#rf2-checkpoint-a-approval)

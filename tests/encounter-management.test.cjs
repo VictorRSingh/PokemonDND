@@ -117,7 +117,19 @@ async function verify(){
  await assert.rejects(service.changePersistentEncounter('owner',campaign,id,'terminate',row.version),e=>e.status===409&&/multiplayer preparation/.test(e.message));
  assert.equal(patches.length,0);
  row={...row,lobby:originalLobby};
+ const legacyState=row.state;
+ for(const state of [{...legacyState,modelVersion:2},{...legacyState,modelVersion:'2'},{...legacyState,modelVersion:3},{...legacyState,pendingReplacements:[]}]){
+  row={...row,state};
+  const unavailable=e=>e.status===409&&/combat model/.test(e.message);
+  await assert.rejects(service.getPersistentEncounter('owner',campaign,id),unavailable);
+  await assert.rejects(combat.executePersistentCombat('owner',campaign,id,row.version,{action:'start'}),unavailable);
+  await assert.rejects(service.changePersistentEncounter('owner',campaign,id,'terminate',row.version),unavailable);
+  await assert.rejects(service.setPersistentEncounterArchived('owner',campaign,id,true,row.version,row.updatedAt.toISOString()),unavailable);
+ }
+ row={...row,state:legacyState};
+ assert.equal(patches.length,0);
  const first=await service.createPersistentEncounter('owner',campaign,'wild');
+ assert.equal(Object.hasOwn(first.state,'modelVersion'),false);
  const second=await service.createPersistentEncounter('gm',campaign,'wild');
  assert.notEqual(first.id,second.id);
  assert.ok(createdEncounterHref(campaign,second));

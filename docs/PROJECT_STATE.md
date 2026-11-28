@@ -155,3 +155,7 @@ Application and fixture verification is tracked in [testing](TESTING.md#rf1-base
 Campaign headquarters now shows Invite Players beside View Party for eligible multiplayer owners, GMs and players. The compact dialog reuses the invitation panel available through DM settings. When a campaign is inactive or late joining is closed, the dialog explains the policy and still supports listing and revoking existing links.
 
 A local, opt-in Test Trainer sign-in uses the existing NextAuth database session adapter and fixed dev-test-trainer-001 user. Development and production behavior, invitation verification and two-profile registration are tracked in [testing](TESTING.md#rf11-invitations-and-development-sign-in). The B05 startedAt lifecycle gap remains open.
+
+## RF.2 Checkpoint B
+
+The Pokémon-only v2 engine, scheduler and deployment lifecycle are ready for review. Existing saved encounters and Sandbox continue through v1. Ordinary v2 creation stays gated. The disposable PostgreSQL check verified mixed-model JSONB storage and rollback using the existing schema. Authenticated v2 command dispatch and UI are pending Checkpoint B approval. [Checkpoint B evidence](implementation/RF2B-Versioned-Combat-Checkpoint.md)

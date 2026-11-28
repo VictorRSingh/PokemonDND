@@ -8,8 +8,9 @@ import { publicEncounter, transitionEncounter, canManageEncounter, type Lifecycl
 import type { EncounterKind } from '@/engine/core/types';
 import { ApiError } from '@/lib/game-api';
 import { requireCampaignMember, campaignPermissions } from './campaign-permissions';
+import { legacyEncounterAvailable, requireLegacyEncounter } from './encounter-model';
 type Row = typeof encounters.$inferSelect;
-function visible(row:Row) { const {archivedBy:_,...publicRow}=row;return {...publicRow,state:publicEncounter(row.state)}; }
+function visible(row:Row) { requireLegacyEncounter(row.state); const {archivedBy:_,...publicRow}=row;return {...publicRow,state:publicEncounter(row.state)}; }
 export async function createPersistentEncounter(user:string,campaignId:string,kind:EncounterKind) {
  return db.transaction(async tx=>{
   await tx.select({id:campaigns.id}).from(campaigns).where(eq(campaigns.id,campaignId)).for('update');
@@ -43,6 +44,7 @@ export async function changePersistentEncounter(user:string,campaignId:string,id
   const access=await requireCampaignMember(user,campaignId,tx);
   const [row]=await tx.select().from(encounters).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId))).for('update');
   if(!row) throw new ApiError(404,'Encounter not found');
+  requireLegacyEncounter(row.state);
   if(!canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo')) throw new ApiError(403,'Encounter management permission required');
   if(row.archivedAt) throw new ApiError(409,'This encounter is archived. Restore it before making changes.');
   if(access.campaign.playMode==='multiplayer'&&!row.lobby) throw new ApiError(409,'This encounter has no multiplayer preparation record.');
@@ -67,6 +69,7 @@ export async function setPersistentEncounterArchived(user:string,campaignId:stri
   const access=await requireCampaignMember(user,campaignId,tx);
   const [row]=await tx.select().from(encounters).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId))).for('update');
   if(!row) throw new ApiError(404,'Encounter not found');
+  requireLegacyEncounter(row.state);
   const permissions=campaignPermissions(access);
   if(!row.createdBy||row.createdBy!==user||!canManageEncounter(permissions,row.createdBy,user,access.campaign.playMode==='solo'))
    throw new ApiError(403,'Encounter ownership and management permission required');
@@ -105,7 +108,7 @@ export async function encounterOverview(user:string,campaignId:string,page:numbe
   counts:{preparing:total('setup'),ongoing:total('active')+total('paused'),completed:total('completed')},
   hasMore:rows.length>limit,
   ...(gm&&{archivedCount:archiveTotals?.[0]?.total??0,activeCount:total('active'),trainerCount:trainers?.[0]?.total,dmMode:access.campaign.dmMode,difficulty:access.campaign.settings.difficulty,owner:permissions.owner,ownerPlays:access.membership.isPlayer,playMode:access.campaign.playMode,importPolicy:access.campaign.settings.characterImportPolicy}),
-  encounters:rows.slice(0,limit).map(row=>{
+  encounters:rows.slice(0,limit).filter(row=>legacyEncounterAvailable(row.state)).map(row=>{
    const lobby=row.lobby;
    const owners=lobby?new Set(Object.values(lobby.owners)):null;
    return {id:row.id,status:row.status,version:row.version,createdAt:row.createdAt,updatedAt:row.updatedAt,

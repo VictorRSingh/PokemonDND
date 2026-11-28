@@ -11,6 +11,7 @@ import { publicEncounter,canManageEncounter } from '@/engine/core/persistent-lif
 import { PendingDice } from '@/engine/core/random';
 import { ApiError } from '@/lib/game-api';
 import { requireCampaignMember,campaignPermissions } from './campaign-permissions';
+import { requireLegacyEncounter } from './encounter-model';
 let registry:GameDataRegistry|undefined;
 function data(){const load=(name:string)=>JSON.parse(readFileSync(join(process.cwd(),'public','data',name+'.json'),'utf8'));return registry??=createGameDataRegistry(load('pokemon_master_list'),load('move_list'),load('nature_list'));}
 export async function executePersistentCombat(user:string,campaignId:string,id:string,version:number,command:CombatAction|{action:'ready';ready:boolean},faces:readonly (number|null)[]=[],override=false){
@@ -19,6 +20,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   const access=await requireCampaignMember(user,campaignId,tx);
   const [row]=await tx.select().from(encounters).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId))).for('update');
   if(!row)throw new ApiError(404,'Encounter not found');
+  requireLegacyEncounter(row.state);
   if(row.archivedAt)throw new ApiError(409,'This encounter is archived. Restore it before making changes.');
   const permissions=campaignPermissions(access);const principal={memberId:access.membership.id,manager:permissions.owner||permissions.dm,player:permissions.player,automated:access.campaign.dmMode==='automated',override};
   if(access.campaign.playMode==='multiplayer'&&!row.lobby)throw new ApiError(409,'This encounter has no multiplayer preparation record.');

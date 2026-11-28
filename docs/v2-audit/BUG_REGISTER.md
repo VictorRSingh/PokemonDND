@@ -49,3 +49,7 @@ Missing migrations, permission/session failures and invalid response identities 
 ## RF.1 disposition
 
 B01 and B02 are repaired locally. The saved route loads and validates an authoritative snapshot before rendering. Solo setup has server-backed preparation and inactive campaigns can open authorized saved reads. SSR and local browser fixtures verify these paths. The original authenticated incident and a live new multiplayer reproduction remain unverified. B03, B04 and B05 remain open. See [RF.1 verification](../TESTING.md#rf1-baseline-stabilization).
+
+## RF.2 Checkpoint B disposition
+
+B04 remains the legacy contract and is verified by the accepted v1 fixture. The gated v2 engine rolls each Pokémon's first initiative and defers mid-battle entries to the next round. B03 reaction/participant continuity and B05 campaign-start enforcement remain open. [Checkpoint B evidence](../implementation/RF2B-Versioned-Combat-Checkpoint.md)
