@@ -1,5 +1,5 @@
 import type { GameDataRegistry } from '../../data/registry';
-import { decideEnemy, type Difficulty } from '../combat-ai';
+import { decideEnemy, planReactions, type Difficulty } from '../combat-ai';
 import { spendTurnResource } from '../encounter';
 import { setEnvironment } from '../environment';
 import { manualPrototype } from '../manual-prototype';
@@ -9,7 +9,7 @@ import { prototypeAction } from '../prototype';
 import { withDice } from '../random';
 import { rosterCombatant, type RosterEntry } from '../roster-prototype';
 import { statusRestrictions } from '../status-rules';
-import { tacticalAction, tacticalRoute, type TerrainMap } from '../tactical-prototype';
+import { routeCandidates, tacticalAction, tacticalRoute, type TerrainMap } from '../tactical-prototype';
 import type { EncounterState, Position } from '../types';
 import { activeCapacity, boardPosition, deployed, legalPlacement, replacementPositions, samePosition, setupPosition, v2Bounds, validatePolicies } from './placement';
 import { assertPokemon, readV2Snapshot, validateTerrain } from './snapshot';
@@ -177,10 +177,15 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
       effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false);
       break;
     case 'ruling': effect = manualPrototype(view,c.actorId,c.targetId,c.moveId,c.amount,c.reason,false); break;
-    case 'move':
+    case 'move': {
       if (c.path.some(position => !boardPosition(position,60))) throw Error('Outside battlefield');
-      effect = tacticalRoute(view,registry,actor.id,c.path,terrain,c.mode??'walking',c.reactions??[],c.decline??false,false);
+      const planned = context.automated && actor.sideId === 'side-0'
+        ? planReactions(view,registry,actor.id,routeCandidates(view,registry,actor.id,c.path),'automated',true,context.difficulty??'normal')
+        : undefined;
+      effect = tacticalRoute(view,registry,actor.id,c.path,terrain,c.mode??'walking',planned?.automatic??c.reactions??[],
+        planned ? planned.manual.length===0 : c.decline??false,false);
       break;
+    }
     case 'ai': {
       if (!context.automated || actor.sideId !== 'side-1') throw Error('AI actor unavailable');
       const difficulty = state.difficultyOverride && state.difficultyOverride !== 'campaign' ? state.difficultyOverride : context.difficulty ?? 'normal';
@@ -234,7 +239,7 @@ function requireRevision(state: V2Encounter, expectedVersion: number) {
   if (state.version >= 2147483647) throw Error('Encounter revision limit reached');
 }
 
-/** Internal engine boundary. Persistent routes remain gated pending integration and authorization approval. */
+/** The pure rules boundary. Persistent services authorize commands before calling it. */
 export function applyV2Combat(input: V2Encounter, expectedVersion: number, command: V2Command, context: Context,
   faces: readonly (number|null)[] = []) {
   const state = readV2Snapshot(input);

@@ -90,10 +90,15 @@ async function browser(origin) {
   } catch (error) { await close(); throw error; }
 }
 
-async function main() {
-  if (process.env.RF11_VERIFY_LOCAL_DB !== 'true') throw Error('Opt in with RF11_VERIFY_LOCAL_DB=true for a rollback-only local database test.');
+async function main(checkpointC) {
+  if (checkpointC ? process.env.RF2C_VERIFY_DISPOSABLE_DB !== 'true' : process.env.RF11_VERIFY_LOCAL_DB !== 'true') {
+    throw Error('Explicit disposable database integration opt-in is required.');
+  }
   const dbUrl = new URL(process.env.DATABASE_URL);
   if (!['localhost','127.0.0.1','[::1]'].includes(dbUrl.hostname)) throw Error('The integration test requires a loopback PostgreSQL target.');
+  if (checkpointC && (dbUrl.protocol !== 'postgresql:' || dbUrl.hostname !== '127.0.0.1' || dbUrl.pathname !== '/rf2c')) {
+    throw Error('Checkpoint C requires a disposable loopback database named rf2c.');
+  }
   const pool = new Pool({ connectionString: dbUrl.href, connectionTimeoutMillis: 3000 });
   const resolve = Module._resolveFilename;
   const load = Module._load;
@@ -105,7 +110,12 @@ async function main() {
     return resolve.call(this, request.startsWith('@/') ? path.join(root,'src',request.slice(2)) : request, ...args);
   };
   try {
-    await drizzle(pool).transaction(async tx => {
+    const database = drizzle(pool);
+    if (checkpointC) {
+      const preflight = await database.execute("select current_database() as name, (select count(*) from campaigns) as campaigns, (select count(*) from sessions) as sessions");
+      assert.deepEqual(preflight.rows[0], {name:'rf2c',campaigns:'0',sessions:'0'}, 'Use an empty disposable database seeded only with Test Trainer');
+    }
+    async function exercise(tx) {
       Module._load = function(request, parent, ...args) {
         if (request === '@/db' || (request === '../db' && parent?.filename === path.join(root,'src/lib/auth.ts'))) return {db:tx};
         return load.call(this, request, parent, ...args);
@@ -126,6 +136,7 @@ async function main() {
         encounters:require('../src/pages/api/campaigns/[id]/encounters/index.ts').default,
         encounter:require('../src/pages/api/campaigns/[id]/encounters/[encounterId].ts').default,
         dev:require('../src/pages/api/auth/dev-login.ts').default,
+        ...(checkpointC && {history:require('../src/pages/api/campaigns/[id]/history.ts').default}),
       };
       const { authOptions } = require('../src/lib/auth.ts');
       const { getServerSideProps, default: DevLogin } = require('../src/pages/dev-login.tsx');
@@ -135,13 +146,14 @@ async function main() {
       await authOptions.adapter.createSession({sessionToken:ownerToken,userId:owner,expires:new Date(Date.now()+600000)});
       const server = http.createServer(async (req,res) => {
         try {
-          const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
+          const url = new URL(req.url, 'http://127.0.0.1');
+          const { pathname } = url;
           const parts = pathname.split('/');
           req.cookies = Object.fromEntries((req.headers.cookie ?? '').split('; ').filter(Boolean).map(item=>{
             const separator=item.indexOf('=');
             return [item.slice(0,separator),decodeURIComponent(item.slice(separator+1))];
           }));
-          req.query = {id:parts[3],inviteId:parts[5],encounterId:parts[5]};
+          req.query = {...Object.fromEntries(url.searchParams),id:parts[3],inviteId:parts[5],encounterId:parts[5]};
           res.status = status => { res.statusCode=status; return res; };
           res.send = body => res.end(body);
           res.json = body => { res.setHeader('Content-Type','application/json');res.end(JSON.stringify(body)); };
@@ -163,6 +175,7 @@ async function main() {
             : pathname === '/api/campaigns' ? routes.campaign
             : pathname === '/api/campaigns/join' ? routes.join
             : parts[4] === 'invitations' ? (parts[5] ? routes.revoke : routes.invite)
+            : parts[4] === 'history' ? routes.history
             : parts[4] === 'character' ? routes.character
             : parts[4] === 'encounters' ? (parts[5] ? routes.encounter : routes.encounters) : undefined;
           if (!selected) {res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>RF.1.1 fixture</title>');return;}
@@ -203,6 +216,11 @@ async function main() {
         assert.equal((await host.request('/fixture-session')).data.user.id,owner);
         console.log('Two independent Chrome profiles read their own database-backed NextAuth sessions. Production, feature flag and foreign origin gates passed.');
 
+        if (checkpointC) {
+          await checkpointC({host,guest,database:tx,origin,browser});
+          return;
+        }
+
         const created=await host.request('/api/campaigns','POST',{name:'RF.1.1 rollback fixture',playMode:'multiplayer',dmMode:'human',ownerIsPlayer:true,settings:{maxPlayers:4}});
         assert.equal(created.status,201);
         const campaignId=created.data.campaign.id;
@@ -236,6 +254,7 @@ async function main() {
         const guestRoster=await createRoster(guest,'Test Trainer');
         const encounter=await host.request(base+'/encounters','POST',{kind:'wild'});
         assert.equal(encounter.status,201);
+        assert.equal(encounter.data.state.modelVersion,2);
         const endpoint=base+'/encounters/'+encounter.data.id;
         let snapshot=(await guest.request(endpoint)).data;
         const register=(client,pokemonId)=>client.request(endpoint,'POST',{expectedVersion:snapshot.version,command:{action:'register',side:0,selection:{kind:'roster',pokemonId}}});
@@ -253,7 +272,9 @@ async function main() {
         await new Promise(resolve=>server.close(resolve));
       }
       throw rollback;
-    });
+    }
+    if (checkpointC) await exercise(database);
+    else await database.transaction(exercise);
   } catch (error) {
     if (error !== rollback) throw error;
     console.log('Fixture transaction rolled back.');
@@ -263,4 +284,5 @@ async function main() {
     await pool.end();
   }
 }
-main().catch(error => { console.error(error); process.exitCode=1; });
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode=1; });
+module.exports = { main };

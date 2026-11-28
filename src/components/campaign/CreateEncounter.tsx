@@ -66,7 +66,7 @@ export default function CreateEncounter({campaignId,campaignActive,canCreate,onC
     {onCheck?<GameButton variant="secondary" onClick={()=>void checkList()}>Refresh encounter list</GameButton>:<GameLink href={base+'/encounters'} variant="secondary">Check Battle encounters</GameLink>}
     {reviewed&&<GameButton variant="secondary" onClick={()=>{setGuard(false);setUncertain(false);setReviewed(false);}}>I checked the list</GameButton>}
    </>:created?<GameLink href={created}>Open created encounter</GameLink>:<>
-    <p>Create a wild encounter using the campaign’s current rules. It will open in preparation.</p>
+    <p>Create a wild Pokémon-only encounter. It will open in preparation.</p>
     <GameButton disabled={pending} onClick={()=>void create()}>{pending?'Creating…':'Create encounter'}</GameButton>
    </>}
    {error&&<p role="alert">{error}</p>}

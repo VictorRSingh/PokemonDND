@@ -7,63 +7,122 @@ import { db } from '@/db';
 import { campaigns,campaignMembers,campaignCharacters,campaignPokemon,campaignEncounters as encounters,campaignEncounterEvents as events } from '@/db/schema/campaigns';
 import { createGameDataRegistry,type GameDataRegistry } from '@/engine/data/registry';
 import { applyCombat,type CombatAction } from '@/engine/core/persistent-combat';
-import { publicEncounter,canManageEncounter } from '@/engine/core/persistent-lifecycle';
+import { canManageEncounter } from '@/engine/core/persistent-lifecycle';
+import {effectiveDifficulty} from '@/engine/core/battle-preferences';
 import { PendingDice } from '@/engine/core/random';
 import { ApiError } from '@/lib/game-api';
 import { requireCampaignMember,campaignPermissions } from './campaign-permissions';
-import { requireLegacyEncounter } from './encounter-model';
+import { isV2Combat, readEncounter, visibleEncounter, type StoredCombat } from './encounter-model';
+import { authorizeV2, v2OnlyCommand, type SavedCombatCommand } from '@/engine/core/v2/access';
+import { applyV2Combat } from '@/engine/core/v2/combat';
+import type { V2Command, V2Encounter, V2Events } from '@/engine/core/v2/types';
+import type { DicePrompt } from '@/engine/core/random';
 let registry:GameDataRegistry|undefined;
+export const v2GridCells = 15 * 15;
+export const v2MaxPath = v2GridCells * 13;
+export const v2MaxFaces = v2GridCells * 64;
+
 function data(){const load=(name:string)=>JSON.parse(readFileSync(join(process.cwd(),'public','data',name+'.json'),'utf8'));return registry??=createGameDataRegistry(load('pokemon_master_list'),load('move_list'),load('nature_list'));}
-export async function executePersistentCombat(user:string,campaignId:string,id:string,version:number,command:CombatAction|{action:'ready';ready:boolean},faces:readonly (number|null)[]=[],override=false){
+export async function executePersistentCombat(user:string,campaignId:string,id:string,version:number,command:SavedCombatCommand,faces:readonly (number|null)[]=[],override=false){
  return db.transaction(async tx=>{
   await tx.select({id:campaigns.id}).from(campaigns).where(eq(campaigns.id,campaignId)).for('update');
   const access=await requireCampaignMember(user,campaignId,tx);
   const [row]=await tx.select().from(encounters).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId))).for('update');
   if(!row)throw new ApiError(404,'Encounter not found');
-  requireLegacyEncounter(row.state);
+  const previous=readEncounter(row);
+  const v2=isV2Combat(previous);
   if(row.archivedAt)throw new ApiError(409,'This encounter is archived. Restore it before making changes.');
   const permissions=campaignPermissions(access);const principal={memberId:access.membership.id,manager:permissions.owner||permissions.dm,player:permissions.player,automated:access.campaign.dmMode==='automated',override};
   if(access.campaign.playMode==='multiplayer'&&!row.lobby)throw new ApiError(409,'This encounter has no multiplayer preparation record.');
   if(!row.lobby&&!canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo'))throw new ApiError(403,'Encounter management permission required');
-  if(['ruling','configure','map','place','environment'].includes(command.action)&&!campaignPermissions(access).owner&&!campaignPermissions(access).dm)throw new ApiError(403,'DM permission required');
+  if(!v2&&['ruling','configure','map','place','environment'].includes(command.action)&&!campaignPermissions(access).owner&&!campaignPermissions(access).dm)throw new ApiError(403,'DM permission required');
   if(access.campaign.status!=='active')throw new ApiError(409,'Campaign must be active');
   if(row.version!==version)throw new ApiError(409,'Stale encounter version');
   const roster=command.action==='register'&&command.selection.kind==='roster'?await tx.select({id:campaignPokemon.id,memberId:campaignMembers.id,trainerId:campaignCharacters.id,trainerName:campaignCharacters.name,name:campaignPokemon.name,number:campaignPokemon.number,data:campaignPokemon.data}).from(campaignPokemon).innerJoin(campaignCharacters,eq(campaignPokemon.characterId,campaignCharacters.id)).innerJoin(campaignMembers,eq(campaignCharacters.memberId,campaignMembers.id)).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true),eq(campaignPokemon.id,command.selection.pokemonId))):[];
   let lobby=row.lobby;
-  if(command.action==='ready'){
-   if(!lobby)throw new ApiError(409,'Multiplayer lobby required');
-   try{lobby=setReady(row.state,lobby,principal,command.ready);}catch(e){throw new ApiError(409,e instanceof Error?e.message:'Invalid readiness');}
-   const state={...row.state,version:version+1};
-   const [updated]=await tx.update(encounters).set({state,lobby,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.version,version))).returning();
-   if(!updated)throw new ApiError(409,'Stale encounter version');
-   await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:'ready',details:{ready:command.ready}});
-   return {...updated,state:publicEncounter(state),message:'Readiness updated',rolls:[]};
+  let state:StoredCombat;
+  let message:string;
+  let rolls:readonly DicePrompt[]=[];
+  let entryEvents:V2Events|undefined;
+
+  if(v2){
+   const reason=authorizeV2(previous,lobby,principal,command,roster[0]?.memberId);
+   if(reason)throw new ApiError(403,reason);
+  }else if(v2OnlyCommand(command)||faces.length>200||command.action==='move'&&(command.path.length>30||(command.reactions?.length??0)>12)){
+   throw new ApiError(400,'Invalid command or payload for legacy combat');
   }
-  if(lobby){
-   const reason=authorizeMultiplayer(row.state,lobby,principal,command,roster[0]?.memberId);if(reason)throw new ApiError(403,reason);
-   if(command.action==='start'){
-    const active=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true)));
-    if(!registeredTrainersEligible(lobby,new Set(active.map(member=>member.id))))throw new ApiError(409,'Registered trainer is no longer active');
+
+  if(!v2&&lobby&&command.action!=='ready'){
+   const reason=authorizeMultiplayer(previous,lobby,principal,command as CombatAction,roster[0]?.memberId);
+   if(reason)throw new ApiError(403,reason);
+  }
+  if(command.action==='start'&&lobby){
+   const active=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true)));
+   const members=new Set(active.map(member=>member.id));
+   const eligible=v2?previous.teams.every(team=>members.has(team.memberId)):registeredTrainersEligible(lobby,members);
+   if(!eligible)throw new ApiError(409,'Registered trainer is no longer active');
+  }
+
+  try {
+   if(command.action==='ready'){
+    if(!lobby)throw new ApiError(409,'Multiplayer lobby required');
+    if(version===2147483647)throw new ApiError(409,'Encounter revision limit reached');
+    lobby=v2?{owners:{},ready:{...lobby.ready,[principal.memberId]:command.ready}}:setReady(previous,lobby,principal,command.ready);
+    state={...previous,version:version+1};
+    message='Readiness updated';
+   }else if(v2){
+    if(command.action==='trainer')throw new ApiError(403,'Trainer tactical actions are unavailable in v2');
+    const {result,rolls:resolvedRolls}=applyV2Combat(previous,version,command,{
+     registry:data(),roster,difficulty:effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),automated:principal.automated,
+    },faces);
+    state=result.state;
+    message=result.message;
+    rolls=resolvedRolls;
+    entryEvents=result.events;
+    if(lobby)lobby=updateV2Readiness(previous,state,lobby,command,roster[0]?.memberId);
+   }else{
+    const legacy=command as CombatAction;
+    const result=applyCombat(previous,data(),legacy,roster,effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),principal.automated,faces);
+    state=result.result.state;
+    message=result.result.message;
+    rolls=result.rolls;
+    if(lobby&&legacy.action==='register'&&legacy.side===0&&roster[0]){
+     const member=roster[0].memberId;const owners={...lobby.owners};
+     for(const c of state.combatants)if(c.id===roster[0].id||c.id===`trainer-${roster[0].trainerId}`)owners[c.id]=member;
+     lobby={owners,ready:{...lobby.ready,[member]:false}};
+    }
+    if(lobby&&(legacy.action==='remove-setup'||legacy.action==='deploy-setup')){
+     const owners=Object.fromEntries(Object.entries(lobby.owners).filter(([id])=>state.combatants.some(c=>c.id===id)));
+     const ready={...lobby.ready};const member=lobby.owners[legacy.actorId];if(member)ready[member]=false;
+     lobby={owners,ready};
+    }
    }
-  }
-  const r=data();let result:ReturnType<typeof applyCombat>;
-  try{result=applyCombat(row.state,r,command,roster,access.campaign.settings.difficulty==='easy'?'easy':access.campaign.settings.difficulty==='hard'?'hard':'normal',access.campaign.dmMode==='automated',faces);}catch(e){if(e instanceof PendingDice){const {value:_,...prompt}=e.prompt;return {pendingDice:prompt,version:row.version};}throw new ApiError(409,e instanceof Error?e.message:'Invalid combat action');}
-  const state=result.result.state;
-  if(lobby&&command.action==='register'&&command.side===0&&roster[0]){
-   const member=roster[0].memberId;const owners={...lobby.owners};
-   for(const c of state.combatants)if(c.id===roster[0].id||c.id===`trainer-${roster[0].trainerId}`)owners[c.id]=member;
-   lobby={owners,ready:{...lobby.ready,[member]:false}};
-  }
-  if(lobby&&(command.action==='remove-setup'||command.action==='deploy-setup')){
-   const owners=Object.fromEntries(Object.entries(lobby.owners).filter(([id])=>state.combatants.some(c=>c.id===id)));
-   const ready={...lobby.ready};const member=lobby.owners[command.actorId];if(member)ready[member]=false;
-   lobby={owners,ready};
+  } catch(e) {
+   if(e instanceof PendingDice){
+    const {value:_,...prompt}=e.prompt;
+    return {pendingDice:prompt,version:row.version};
+   }
+   if(e instanceof ApiError)throw e;
+   throw new ApiError(409,e instanceof Error?e.message:'Invalid combat action');
   }
   if(state.version<=version)throw new ApiError(409,'No state transition');
-  const [updated]=await tx.update(encounters).set({state,lobby,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.version,version))).returning();
+  const [updated]=await tx.update(encounters).set({state,lobby,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId),eq(encounters.version,version))).returning();
   if(!updated)throw new ApiError(409,'Stale encounter version');
-  await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:command.action,details:{message:result.result.message,rolls:result.rolls,command,override}});
-  await recordCompletion(tx,updated,row.state.turn?.round??1,user);
-  return {...updated,state:publicEncounter(state),message:result.result.message,rolls:result.rolls};
+  const details=command.action==='ready'?{ready:command.ready}:{message,rolls,command,override,...entryEvents};
+  await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:command.action,details});
+  await recordCompletion(tx,updated,isV2Combat(state)?Math.max(1,state.round):previous.turn?.round??1,user);
+  return {...visibleEncounter(updated),message,rolls};
  });
+}
+
+function updateV2Readiness(previous:V2Encounter,state:V2Encounter,lobby:NonNullable<typeof encounters.$inferSelect.lobby>,command:V2Command,rosterMember?:string){
+ if(previous.status!=='setup')return lobby;
+ const editedActor=command.action==='remove-setup'||command.action==='deploy-setup'||command.action==='place'
+  ? previous.combatants.find(actor=>actor.id===command.actorId):undefined;
+ const changedMember=command.action==='register'&&command.side===0?rosterMember:previous.teams.find(team=>team.id===editedActor?.teamId)?.memberId;
+ if(!changedMember)return lobby;
+ const ready={...lobby.ready};
+ if(state.teams.some(team=>team.memberId===changedMember))ready[changedMember]=false;
+ else delete ready[changedMember];
+ return {...lobby,ready};
 }

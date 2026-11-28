@@ -25,7 +25,10 @@ let patches=[];
 let inserts=[];
 let completions=[];
 let status='active';
-let row={id,campaignId:campaign,status:'setup',version:2,createdBy:'owner',archivedAt:null,archivedBy:null,updatedAt:new Date(),state:{id,campaignId:campaign,status:'setup',version:2,rules:{battlefield:'grid'},kind:'wild',combatants:[]},lobby:{owners:{a:'m',b:'m',c:'n'},ready:{m:true}}};
+const {createEncounter}=require('../src/engine/core/encounter.ts');
+const {createRulesetSnapshot}=require('../src/engine/core/rules.ts');
+const legacy=(id,campaignId,kind)=>({...createEncounter(id,kind,createRulesetSnapshot(),17),campaignId});
+let row={id,campaignId:campaign,status:'setup',version:2,createdBy:'owner',archivedAt:null,archivedBy:null,updatedAt:new Date(),state:{...legacy(id,campaign,'wild'),version:2},lobby:{owners:{a:'m',b:'m',c:'n'},ready:{m:true}}};
 let transactionTail=Promise.resolve();
 const db={
  select(){return {
@@ -54,9 +57,8 @@ Module._load=function(request,...args){
  if(request==='./persistent-history')return {recordCompletion:async(_tx,record)=>{if(record.status==='completed')completions.push(record.id);}};
  if(request==='./campaign-permissions')return {requireCampaignMember:async(user,campaignId)=>{
   if(user==='outsider')throw new ApiError(404,'Campaign not found');
-  return {campaign:{id:campaignId,status,name:'Campaign',playMode:'multiplayer',dmMode:'human',settings:{difficulty:'normal'}},membership:{isPlayer:true},user};
+  return {campaign:{id:campaignId,status,name:'Campaign',playMode:'multiplayer',dmMode:'human',settings:{difficulty:'normal',defaultActivePokemonLimit:1}},membership:{isPlayer:true},user};
  },campaignPermissions:({user})=>({owner:user==='owner',dm:user==='gm',player:user==='player',createEncounter:user==='owner'||user==='gm'})};
- if(request==='@/engine/core/campaign-rules')return {createCampaignEncounter:(campaign,id,kind)=>({id,campaignId:campaign.id,kind,status:'setup',version:0,rules:{initiative:'shared'}})};
  return load.call(this,request,...args);
 };
 const {ApiError}=require('../src/lib/game-api.ts');
@@ -120,7 +122,7 @@ async function verify(){
  const legacyState=row.state;
  for(const state of [{...legacyState,modelVersion:2},{...legacyState,modelVersion:'2'},{...legacyState,modelVersion:3},{...legacyState,pendingReplacements:[]}]){
   row={...row,state};
-  const unavailable=e=>e.status===409&&/combat model/.test(e.message);
+  const unavailable=e=>e.status===409&&/combat snapshot/.test(e.message);
   await assert.rejects(service.getPersistentEncounter('owner',campaign,id),unavailable);
   await assert.rejects(combat.executePersistentCombat('owner',campaign,id,row.version,{action:'start'}),unavailable);
   await assert.rejects(service.changePersistentEncounter('owner',campaign,id,'terminate',row.version),unavailable);
@@ -129,9 +131,15 @@ async function verify(){
  row={...row,state:legacyState};
  assert.equal(patches.length,0);
  const first=await service.createPersistentEncounter('owner',campaign,'wild');
- assert.equal(Object.hasOwn(first.state,'modelVersion'),false);
+ assert.equal(first.state.modelVersion,2);
+ assert.equal(first.state.version,0);
+ assert.equal(first.state.rules.trainerParticipation,false);
+ assert.deepEqual(first.lobby,{owners:{},ready:{}});
  const second=await service.createPersistentEncounter('gm',campaign,'wild');
  assert.notEqual(first.id,second.id);
+ assert.equal(second.state.modelVersion,2);
+ assert.deepEqual(inserts.filter(insert=>insert.table==='campaign_encounter_events')
+  .map(insert=>insert.values.details),[{modelVersion:2},{modelVersion:2}]);
  assert.ok(createdEncounterHref(campaign,second));
  assert.equal(inserts.filter(insert=>insert.table==='campaign_encounters').length,2);
  await assert.rejects(service.changePersistentEncounter('player',campaign,id,'terminate',2),e=>e.status===403);

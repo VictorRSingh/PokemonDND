@@ -22,26 +22,26 @@ export function deployed(actor: V2Pokemon) {
   return actor.deployment === 'active' && actor.currentHP > 0;
 }
 
-export function legalPlacement(state: V2Encounter, position: Position, ...except: string[]) {
+export function legalPlacement(state: Pick<V2Encounter, 'battlefieldTerrain' | 'combatants'>, position: Position, ...except: string[]) {
   const terrain = (state.battlefieldTerrain ?? {}) as TerrainMap;
   return boardPosition(position) && Number.isFinite(terrainMultiplier(terrain[terrainKey(position)] ?? 'normal'))
     && !state.combatants.some(actor => deployed(actor) && !except.includes(actor.id) && samePosition(actor.position, position));
 }
 
-export function activeCapacity(state: V2Encounter, actor: V2Pokemon, excluding?: string) {
+export function activeCapacity(state: Pick<V2Encounter, 'combatants' | 'policies'>, actor: V2Pokemon, excluding?: string) {
   const active = state.combatants.filter(other => other.id !== excluding && other.id !== actor.id && deployed(other));
   const {activeLimitPerTeam,activeLimitPerSide} = state.policies;
   return (activeLimitPerTeam === undefined || actor.teamId === undefined || active.filter(other => other.teamId === actor.teamId).length < activeLimitPerTeam)
     && (activeLimitPerSide === undefined || active.filter(other => other.sideId === actor.sideId).length < activeLimitPerSide);
 }
 
-export function setupPosition(state: V2Encounter, side: V2Side) {
+export function setupPosition(state: Pick<V2Encounter, 'battlefieldTerrain' | 'combatants'>, side: V2Side) {
   const origin = side === 'side-0' ? 0 : 5;
   return [...ground].sort((a,b) => Math.abs(a.x-origin) - Math.abs(b.x-origin) || Math.abs(a.y) - Math.abs(b.y) || a.x - b.x || a.y - b.y)
     .find(position => legalPlacement(state,position));
 }
 
-export function replacementPositions(state: V2Encounter, outgoing: V2Pokemon, incoming: V2Pokemon) {
+export function replacementPositions(state: Pick<V2Encounter, 'combatants' | 'policies' | 'battlefieldTerrain'>, outgoing: V2Pokemon, incoming: V2Pokemon) {
   if (!activeCapacity(state,incoming,outgoing.id)) return [];
   if (outgoing.position && legalPlacement(state,outgoing.position,outgoing.id)) return [outgoing.position];
   return [...(state.policies.spawnCells[outgoing.sideId] ?? ground)]

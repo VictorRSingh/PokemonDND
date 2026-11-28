@@ -77,3 +77,10 @@ Improved short-screen battlefield editing and live map fit, saved-encounter retu
 ## RF.2 Checkpoint B
 
 Added the gated v2 Pokémon-only engine with versioned JSONB snapshots, stable initiative and independent turns, paid switching and deployment, and non-destructive fainted replacement. Retained v1 application behavior and added mixed-model storage and deterministic comparison fixtures. [Results](implementation/RF2B-Versioned-Combat-Checkpoint.md)
+
+## RF.2 Checkpoint C
+
+- Integrated versioned saved combat, ownership, readiness, lifecycle events and historical results on the existing encounter JSONB.
+- Added Pokémon-only preparation, team ownership, next-round entry, replacement and deployment controls.
+- Following owner manual acceptance, made all ordinary persistent encounters Pokémon-only, including creation from Headquarters, Battle encounters and GM Center.
+- Verified authenticated solo and multiplayer routes against disposable PostgreSQL and rehearsed a mixed-model restore. [Results](implementation/RF2C-Integrated-Combat-Checkpoint.md)

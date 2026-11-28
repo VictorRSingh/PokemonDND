@@ -1,6 +1,6 @@
 # Requirements traceability
 
-The matrix evaluates the current checkout against the approved v2 target. Implemented means the requested capability exists in source. Partial covers an existing mechanism with a missing workflow or scope. Missing indicates no implementation in the relevant route, service or schema inventory. Conflicting indicates an existing rule that produces different behavior. Runtime acceptance is separate from source status. The final column specifies proposed verification.
+The original audit matrix evaluates the audit baseline against the approved v2 target. The checkpoint evidence below records subsequent implementation and verification. Implemented means the requested capability exists in source. Partial covers an existing mechanism with a missing workflow or scope. Missing indicates no implementation in the relevant route, service or schema inventory. Conflicting indicates an existing rule that produces different behavior. Runtime acceptance is separate from source status. The final column specifies proposed verification.
 
 | Requirement | Current status | Source evidence | Gap or present behavior | Proposed work | Verification |
 | --- | --- | --- | --- | --- | --- |
@@ -54,3 +54,16 @@ The matrix evaluates the current checkout against the approved v2 target. Implem
 ## RF.2 Checkpoint B evidence
 
 The original audit statuses remain a baseline. The gated v2 engine adds coverage for G01–G07 and G09–G13 and keeps G15 in encounter selection only. G08 has a disabled default and still needs authoritative inventory. G14 and G16 remain campaign ownership and isolation boundaries. G35 reuses the existing rule-based opponent AI. No public v2 gameplay coverage is claimed. [Checkpoint B report](../implementation/RF2B-Versioned-Combat-Checkpoint.md)
+
+## RF.2 Checkpoint C evidence
+
+| Requirements | Checkpoint C coverage |
+| --- | --- |
+| G01–G05, G07, G12–G13 | Gated saved v2 fought as Pokémon only. Authenticated multiplayer launched with seven allied Pokémon across two trainers, individual initiative, grid movement, a move with PP spend, and a reaction against movement. |
+| G06, G09–G11 | Authenticated v2 verified a round-one paid switch, an owner-controlled free replacement after reconnect, and policy-enabled paid deployment. Entry events and snapshots retained independent initiative and next-round eligibility. The engine fixture covers the blocked-tile fallback and simultaneous fainting. |
+| G08 | Per-encounter bag policy is stored and defaults off. Enabling bag access is rejected pending authoritative inventory. |
+| G14–G16, G35 | Server verifies active campaign membership and team ownership. Six selected Pokémon per trainer applies to the encounter. Persistent travelling/storage and campaign progression settlement remain pending. Authenticated solo verified model-specific automated opponent dispatch. |
+
+The owner’s local solo walkthrough also verified G01 and G05 on a completed saved v2 encounter. Read-only inspection confirmed model 2, two Pokémon, zero trainer actors and one Pokémon per initiative slot. The earlier trainer token and shared initiative came from ordinary v1 creation. The owner subsequently reported full RF.2 manual acceptance passed in solo and multiplayer. Ordinary persistent creation now uses v2 across all creation entry points, with the original model retained for existing records.
+
+The original 46 requirement IDs and G42's configurable shared storage access requirement remain the audit baseline. [Checkpoint C evidence](../implementation/RF2C-Integrated-Combat-Checkpoint.md)

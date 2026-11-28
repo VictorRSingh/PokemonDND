@@ -156,6 +156,6 @@ Campaign headquarters now shows Invite Players beside View Party for eligible mu
 
 A local, opt-in Test Trainer sign-in uses the existing NextAuth database session adapter and fixed dev-test-trainer-001 user. Development and production behavior, invitation verification and two-profile registration are tracked in [testing](TESTING.md#rf11-invitations-and-development-sign-in). The B05 startedAt lifecycle gap remains open.
 
-## RF.2 Checkpoint B
+## RF.2 accepted
 
-The Pokémon-only v2 engine, scheduler and deployment lifecycle are ready for review. Existing saved encounters and Sandbox continue through v1. Ordinary v2 creation stays gated. The disposable PostgreSQL check verified mixed-model JSONB storage and rollback using the existing schema. Authenticated v2 command dispatch and UI are pending Checkpoint B approval. [Checkpoint B evidence](implementation/RF2B-Versioned-Combat-Checkpoint.md)
+The owner reports that RF.2 manual acceptance passed, including genuine v2 solo and multiplayer combat. New saved encounters use Pokémon-only model 2 from Headquarters, Battle encounters and GM Center. Model-aware preparation, combat and results retain support for existing v1 and v2 snapshots. The existing JSONB storage required no migration. B03 and B05 remain open. [Final RF.2 report](implementation/RF2C-Integrated-Combat-Checkpoint.md)

@@ -63,7 +63,10 @@ async function check(){
  assert.deepEqual(calls.map(call=>call[1]),[[campaign,id],[campaign,id]]);
  tables.campaign_encounters=[{id,status:'active'}];
  await assert.rejects(handler(req,res,'member'),error=>error.status===409);
- tables.campaign_encounters=[{id,status:'completed',state:{status:'completed',rngState:'private',combatants:[]}}];
+ const {createEncounter}=require('../src/engine/core/encounter.ts');
+ const {createRulesetSnapshot}=require('../src/engine/core/rules.ts');
+ const state={...createEncounter(id,'wild',createRulesetSnapshot(),17),campaignId:campaign,status:'completed',version:2};
+ tables.campaign_encounters=[{id,campaignId:campaign,status:'completed',version:2,state,lobby:null}];
  tables.campaign_encounter_events=[first];
  await handler(req,res,'member');
  assert.equal(res.data.state.rngState,undefined);

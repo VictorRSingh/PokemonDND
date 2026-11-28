@@ -46,7 +46,12 @@ window.fetch=async(input,options)=>{
  if(path.endsWith('/members'))return Response.json([{id:'trainer',userId:'user',name:'Trainer member',status:'active',isPlayer:true,isDm:false,trainerName:'Fixture trainer'}]);
  if(path.endsWith('/gm-party'))return Response.json({scope:'own',hasMore:false,rows:[{id:'pk-1',name:'Charmander',number:4,trainerName:'Fixture trainer',data:{given_name:'A very long nickname for overflow testing',hit_points:16,current_hit_points:8,level:4,type:['Fire'],selected_moves:['Scratch']}}]});
  if(path.endsWith('/encounters')){
-  if(method==='POST'){const next=row('setup',10+rows.length);rows=[...rows,next];return Response.json({...next,campaignId:'fixture'},{status:201});}
+  if(method==='POST'){
+   window.creationRequest={query:url.search,body:JSON.parse(options.body)};
+   const next=row('setup',10+rows.length);
+   rows=[...rows,next];
+   return Response.json({...next,campaignId:'fixture',state:{modelVersion:2}},{status:201});
+  }
   return Response.json({campaignName:'Verdant Expedition With A Long Campaign Name',isPlayer:false,manager:true,campaignActive:true,canCreate:true,
    counts:{preparing:rows.filter(row=>row.status==='setup').length,ongoing:rows.filter(row=>row.status==='active'||row.status==='paused').length,completed:rows.filter(row=>row.status==='completed').length},
    activeCount:rows.filter(row=>row.status==='active').length,trainerCount:1,dmMode:mode,difficulty,owner:true,ownerPlays:false,playMode:'multiplayer',importPolicy:'restricted',archivedCount:rows.filter(row=>row.archivedAt).length,encounters:rows.filter(row=>Boolean(row.archivedAt)===url.searchParams.has('archived')),hasMore:false});
@@ -139,6 +144,14 @@ async function run(){
   }
   console.log(width+'px GM overview and all six route sections passed');
  }
+ await navigate(rootRoute+'?section=encounters','.gm-entry');
+ await click(button('Create New Encounter'));
+ await waitFor("!!("+button('Create encounter')+")");
+ assert.equal(await js("document.querySelector('dialog').textContent.includes('Pokémon-only encounter')"),true);
+ await click(button('Create encounter'));
+ await waitFor("location.pathname.endsWith('/battle')&&location.search==='?encounter=12000000-0000-4000-8000-000000000014'");
+ assert.deepEqual(await js('window.creationRequest'),{query:'',body:{kind:'wild'}});
+ console.log('GM Center uses the ordinary Pokémon-only creation request and navigates to the saved ID');
  await navigate(rootRoute+'?section=bestiary&encounter=12000000-0000-4000-8000-000000000001','.gm-panel');
  const search="document.querySelector('input[type=search]')";
  await js(search+'.focus()');await cdp('Input.insertText',{text:'Charmander'});

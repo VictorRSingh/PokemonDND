@@ -68,12 +68,13 @@ window.fetch=async(input,options)=>{
  }
  const list=rows();
  if(path.endsWith('/encounters')&&method==='POST'){
+  if(url.search)throw Error('Ordinary encounter creation must not send a query flag');
   record({method,body:JSON.parse(options.body)});
   await new Promise(resolve=>setTimeout(resolve,300));
   if(!manage||role==='inactive'||window.rejectCreate)return Response.json({error:'Encounter creation permission required'},{status:403});
   const row=createRow(['setup',10+list.length]);
   save([...list,row]);
-  return window.ambiguous?Response.json({error:'Lost response'},{status:500}):Response.json({...row,campaignId:fixture},{status:201});
+  return window.ambiguous?Response.json({error:'Lost response'},{status:500}):Response.json({...row,campaignId:fixture,state:{modelVersion:2}},{status:201});
  }
  if(path.endsWith('/encounters')){
   if(url.searchParams.get('overview')!=='1')return Response.json(list);

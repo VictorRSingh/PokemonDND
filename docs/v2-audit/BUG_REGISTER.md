@@ -53,3 +53,7 @@ B01 and B02 are repaired locally. The saved route loads and validates an authori
 ## RF.2 Checkpoint B disposition
 
 B04 remains the legacy contract and is verified by the accepted v1 fixture. The gated v2 engine rolls each Pokémon's first initiative and defers mid-battle entries to the next round. B03 reaction/participant continuity and B05 campaign-start enforcement remain open. [Checkpoint B evidence](../implementation/RF2B-Versioned-Combat-Checkpoint.md)
+
+## RF.2 Checkpoint C disposition
+
+B04 is resolved for v2, now the approved default for new persistent encounters. First entry rolls individual initiative, replacements wait until the next round, and legacy v1 keeps its historical slot behavior. B03 remains open for durable multi-client human reaction decisions and recovery after controller loss. The verified human encounter used explicit GM adjudication. B05 remains open for campaign lifecycle. [Checkpoint C evidence](../implementation/RF2C-Integrated-Combat-Checkpoint.md)

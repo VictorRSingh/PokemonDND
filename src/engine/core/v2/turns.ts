@@ -33,7 +33,7 @@ export function rollEntry(state: V2Encounter, actor: V2Pokemon, eligibleRound: n
     ? {...actor,entry:{...actor.entry,initiative,eligibleRound}} : other)};
 }
 
-export function reservesFor(state: V2Encounter, outgoing: V2Pokemon) {
+export function reservesFor(state: Pick<V2Encounter, 'combatants'>, outgoing: V2Pokemon) {
   return state.combatants.filter(actor => actor.teamId && actor.teamId === outgoing.teamId
     && actor.sideId === outgoing.sideId && actor.deployment === 'recalled' && actor.currentHP > 0);
 }

@@ -67,3 +67,9 @@ Leave the campaign start timestamp and late-join activation point to the campaig
 ## RF.2 Checkpoint A approval
 
 The owner approved the immutable encounter model discriminator in JSONB, distinct from the optimistic revision. Preserve v1 snapshots without backfill or schema changes. First entries roll once and reentry retains initiative. Mid-battle entry waits until the next round for turns and reactions. Round-one voluntary switching costs the outgoing action, and fainted replacement is free. Prefer a legal vacated tile. Otherwise use an eligible position selected by the owner or authorized DM, with deterministic automated placement and a safe pending state when blocked. Additional deployment defaults off and costs an active Pokémon's action. Bag access defaults off pending authoritative inventory. Preserve six selected travelling Pokémon per trainer and existing collections. Keep ordinary v2 creation gated until integration acceptance. [Accepted contract](implementation/RF2A-Versioned-Combat-Checkpoint.md)
+
+### RF.2 accepted creation default
+
+After owner-reported solo and multiplayer manual acceptance, the owner approved model 2 for every newly created persistent encounter. This supersedes the temporary development opt-in and the proposed per-campaign rollout preference. The server chooses model 2 under the normal campaign creation policy. Existing model tags, revisions and historical results retain their original contract. Test Trainer sign-in continues to require its own development and loopback gates.
+
+Human reaction decisions use explicit, logged GM override. Automated opponents use their server-side reaction planner during player movement. Durable human handoff and participant continuity belong to B03. Physical-only dice require a human to resolve turns. Use digital or hybrid dice with automated opponents. [Checkpoint C](implementation/RF2C-Integrated-Combat-Checkpoint.md)

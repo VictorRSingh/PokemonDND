@@ -58,6 +58,8 @@ Illustrative wire fragments, omitting unchanged fields:
 
 ## Approved Checkpoint A decisions
 
+The activation row below records the Checkpoint A decision. Following Checkpoint C manual acceptance, the owner approved model 2 for every newly created persistent encounter. That final decision supersedes the rollout preference and gate only. [Final activation and verification](RF2C-Integrated-Combat-Checkpoint.md#ordinary-creation-and-model-verification)
+
 | Topic | Approved policy and implementation detail |
 | --- | --- |
 | Activation and rollback | Store an owner-controlled `campaign.settings.encounterModelPreference?: 1 \| 2` behind a release-level v2 creation gate that defaults off. Existing campaigns with the field absent behave as v1. Permit explicit opt-in once enabled. When enabled, initialize new campaigns to 2 server-side. When the creation gate is off, create v1 and expose the effective mode to owners. Opt-out only affects future encounters. Retain dual readers and compatible writers on rollback. If v2 execution itself must be stopped, make those rows explicitly read-only until recovered. |

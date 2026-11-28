@@ -3,25 +3,28 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import { and, count, desc, eq, inArray, isNull, isNotNull } from 'drizzle-orm';
 import { db } from '@/db';
 import { campaigns, campaignCharacters, campaignMembers, campaignEncounters as encounters, campaignEncounterEvents as events } from '@/db/schema/campaigns';
-import { createCampaignEncounter } from '@/engine/core/campaign-rules';
-import { publicEncounter, transitionEncounter, canManageEncounter, type LifecycleAction } from '@/engine/core/persistent-lifecycle';
+import { createV2Encounter } from '@/engine/core/v2/snapshot';
+import { transitionV2Encounter } from '@/engine/core/v2/combat';
+import { v2Readiness } from '@/engine/core/v2/views';
+import { resolveCampaignRules } from '@/engine/core/campaign-rules';
+import { transitionEncounter, canManageEncounter, type LifecycleAction } from '@/engine/core/persistent-lifecycle';
 import type { EncounterKind } from '@/engine/core/types';
 import { ApiError } from '@/lib/game-api';
 import { requireCampaignMember, campaignPermissions } from './campaign-permissions';
-import { legacyEncounterAvailable, requireLegacyEncounter } from './encounter-model';
+import { isV2Combat, readEncounter, visibleEncounter as visible, type StoredCombat } from './encounter-model';
 type Row = typeof encounters.$inferSelect;
-function visible(row:Row) { requireLegacyEncounter(row.state); const {archivedBy:_,...publicRow}=row;return {...publicRow,state:publicEncounter(row.state)}; }
 export async function createPersistentEncounter(user:string,campaignId:string,kind:EncounterKind) {
  return db.transaction(async tx=>{
   await tx.select({id:campaigns.id}).from(campaigns).where(eq(campaigns.id,campaignId)).for('update');
   const access=await requireCampaignMember(user,campaignId,tx);
   if(!campaignPermissions(access).createEncounter) throw new ApiError(403,'Encounter creation permission required');
   if(access.campaign.status!=='active') throw new ApiError(409,'Campaign must be active');
-  const id=randomUUID(); let state=createCampaignEncounter(access.campaign,id,kind,randomBytes(4).readUInt32LE());
+  const id=randomUUID();
+  const seed=randomBytes(4).readUInt32LE();
   const multiplayer=access.campaign.playMode==='multiplayer';
-  if(multiplayer)state={...state,rules:{...state.rules,initiative:'individual'}};
+  const state=createV2Encounter(campaignId,id,kind,seed,resolveCampaignRules(access.campaign.settings));
   const [row]=await tx.insert(encounters).values({id,campaignId,createdBy:user,status:state.status,version:state.version,state,lobby:multiplayer?{owners:{},ready:{}}:null}).returning();
-  await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:'created'});
+  await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:'created',details:{modelVersion:state.modelVersion}});
   return visible(row);
  });
 }
@@ -44,17 +47,17 @@ export async function changePersistentEncounter(user:string,campaignId:string,id
   const access=await requireCampaignMember(user,campaignId,tx);
   const [row]=await tx.select().from(encounters).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId))).for('update');
   if(!row) throw new ApiError(404,'Encounter not found');
-  requireLegacyEncounter(row.state);
+  const previous=readEncounter(row);
   if(!canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo')) throw new ApiError(403,'Encounter management permission required');
   if(row.archivedAt) throw new ApiError(409,'This encounter is archived. Restore it before making changes.');
   if(access.campaign.playMode==='multiplayer'&&!row.lobby) throw new ApiError(409,'This encounter has no multiplayer preparation record.');
   if(action==='resume' && access.campaign.status!=='active') throw new ApiError(409,'Campaign must be active');
   if(row.version!==version) throw new ApiError(409,'Stale encounter version');
-  let state; try {state=transitionEncounter(row.state,action,version);} catch {throw new ApiError(409,'Invalid lifecycle transition');}
-  const [updated]=await tx.update(encounters).set({state,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.version,version))).returning();
+  let state; try {state=isV2Combat(previous)?transitionV2Encounter(previous,action,version):transitionEncounter(previous,action,version);} catch {throw new ApiError(409,'Invalid lifecycle transition');}
+  const [updated]=await tx.update(encounters).set({state,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId),eq(encounters.version,version))).returning();
   if(!updated) throw new ApiError(409,'Stale encounter version');
   await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:action});
-  await recordCompletion(tx,updated,row.state.turn?.round??1,user);
+  await recordCompletion(tx,updated,isV2Combat(state)?Math.max(1,state.round):previous.turn?.round??1,user);
   return visible(updated);
  });
 }
@@ -69,7 +72,7 @@ export async function setPersistentEncounterArchived(user:string,campaignId:stri
   const access=await requireCampaignMember(user,campaignId,tx);
   const [row]=await tx.select().from(encounters).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId))).for('update');
   if(!row) throw new ApiError(404,'Encounter not found');
-  requireLegacyEncounter(row.state);
+  readEncounter(row);
   const permissions=campaignPermissions(access);
   if(!row.createdBy||row.createdBy!==user||!canManageEncounter(permissions,row.createdBy,user,access.campaign.playMode==='solo'))
    throw new ApiError(403,'Encounter ownership and management permission required');
@@ -95,7 +98,7 @@ export async function encounterOverview(user:string,campaignId:string,page:numbe
  const [totals,rows,trainers,archiveTotals]=await Promise.all([
   db.select({status:encounters.status,total:count()}).from(encounters).where(and(scope,isNull(encounters.archivedAt))).groupBy(encounters.status),
   db.select({id:encounters.id,status:encounters.status,version:encounters.version,createdAt:encounters.createdAt,updatedAt:encounters.updatedAt,
-    createdBy:encounters.createdBy,state:encounters.state,lobby:encounters.lobby,archivedAt:encounters.archivedAt})
+    campaignId:encounters.campaignId,createdBy:encounters.createdBy,state:encounters.state,lobby:encounters.lobby,archivedAt:encounters.archivedAt})
    .from(encounters).where(and(scope,archived?isNotNull(encounters.archivedAt):isNull(encounters.archivedAt),inArray(encounters.status,gm?['setup','active','paused','completed']:['setup','active','paused'])))
    .orderBy(desc(encounters.updatedAt),encounters.id).limit(limit+1).offset(page*limit),
   gm?db.select({total:count()}).from(campaignCharacters).innerJoin(campaignMembers,eq(campaignCharacters.memberId,campaignMembers.id)).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true))):undefined,
@@ -108,15 +111,19 @@ export async function encounterOverview(user:string,campaignId:string,page:numbe
   counts:{preparing:total('setup'),ongoing:total('active')+total('paused'),completed:total('completed')},
   hasMore:rows.length>limit,
   ...(gm&&{archivedCount:archiveTotals?.[0]?.total??0,activeCount:total('active'),trainerCount:trainers?.[0]?.total,dmMode:access.campaign.dmMode,difficulty:access.campaign.settings.difficulty,owner:permissions.owner,ownerPlays:access.membership.isPlayer,playMode:access.campaign.playMode,importPolicy:access.campaign.settings.characterImportPolicy}),
-  encounters:rows.slice(0,limit).filter(row=>legacyEncounterAvailable(row.state)).map(row=>{
+  encounters:rows.slice(0,limit).flatMap(row=>{
+   let state:StoredCombat;
+   try{state=readEncounter(row);}catch{return [];}
+   const v2=isV2Combat(state)?state:null;
    const lobby=row.lobby;
    const owners=lobby?new Set(Object.values(lobby.owners)):null;
-   return {id:row.id,status:row.status,version:row.version,createdAt:row.createdAt,updatedAt:row.updatedAt,
-    kind:row.state.kind,battlefield:row.state.rules.battlefield,round:row.state.turn?.round,
+   const readiness=v2&&lobby?v2Readiness(v2,lobby.ready):null;
+   return [{id:row.id,status:row.status,version:row.version,createdAt:row.createdAt,updatedAt:row.updatedAt,
+    kind:state.kind,battlefield:state.rules.battlefield,round:v2?v2.round||undefined:state.turn?.round,modelVersion:v2?2:1,
     combatants:row.state.combatants.length,
-    readiness:owners?{total:owners.size,ready:[...owners].filter(id=>lobby?.ready[id]===true).length}:null,
+    readiness:readiness?{total:readiness.total,ready:readiness.ready}:owners?{total:owners.size,ready:[...owners].filter(id=>lobby?.ready[id]===true).length}:null,
     ...(gm&&{owned:row.createdBy===user,archivedAt:row.archivedAt,cancelled:row.state.result?.kind==='terminated'&&row.state.initiative?.length===0,archiveEligible:archiveEligible(row),difficultyOverride:row.state.difficultyOverride??'campaign'}),
-    canManage:canManageEncounter(permissions,row.createdBy,user,access.campaign.playMode==='solo')};
+    canManage:canManageEncounter(permissions,row.createdBy,user,access.campaign.playMode==='solo')}];
   }),
  };
 }

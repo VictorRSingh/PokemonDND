@@ -1,7 +1,7 @@
 import {isEncounterId,savedBattleHref,type SavedEncounter} from './campaign-adventure';
 
 export type ManagedEncounter=SavedEncounter&{
- version:number;updatedAt:string;kind:string;battlefield:string;round?:number;combatants:number;
+ version:number;updatedAt:string;kind:string;battlefield:string;round?:number;combatants:number;modelVersion?:1|2;
  readiness:{total:number;ready:number}|null;canManage:boolean;
 };
 export type EncounterOverview={

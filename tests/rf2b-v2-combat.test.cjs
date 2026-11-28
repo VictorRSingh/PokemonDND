@@ -8,6 +8,7 @@ require.extensions['.ts'] = (module, file) => module._compile(ts.transpileModule
 
 const {createV2Encounter,decodeCombatSnapshot,readV2Snapshot,sharedRules}=require('../src/engine/core/v2/snapshot.ts');
 const {applyV2Combat,transitionV2Encounter}=require('../src/engine/core/v2/combat.ts');
+const {authorizeV2}=require('../src/engine/core/v2/access.ts');
 const {publicV2Encounter,v2Readiness}=require('../src/engine/core/v2/views.ts');
 const {applyCombat}=require('../src/engine/core/persistent-combat.ts');
 const {createRulesetSnapshot}=require('../src/engine/core/rules.ts');
@@ -217,6 +218,21 @@ const scope=s=>({id:s.id,campaignId:s.campaignId,version:s.version,status:s.stat
   assert.throws(()=>run(returned,move,[16,3]),/Invalid opportunity choice/);
   assert.equal(end(returned).reactionAvailable.a,true);
   console.log('Shared terrain and opportunity reactions preserve independent spent reactions and movement');
+}
+
+{
+  const state=end(start(fixture(),[1,20]));
+  const allyMove={action:'move',actorId:'a',path:[pos(-5)]};
+  const gm={memberId:'gm',manager:true,player:false,automated:false};
+  assert.match(authorizeV2(state,null,gm,allyMove),/ownership/);
+  assert.equal(authorizeV2(state,null,{...gm,override:true},allyMove),undefined);
+  assert.match(authorizeV2(state,null,{...gm,automated:true,override:true},allyMove),/override/);
+  assert.throws(()=>run(state,allyMove),/Opportunity attacks possible/);
+  const automated=run(state,allyMove,[16,2],{automated:true});
+  assert.equal(automated.reactionAvailable[foe],false);
+  assert.equal(automated.reactionAvailable.a,true);
+  assert.deepEqual(actor(automated,'a').position,pos(-5));
+  console.log('Automated enemy reaction and explicit human GM authority passed');
 }
 
 {

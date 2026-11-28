@@ -19,6 +19,9 @@ import {createRulesetSnapshot} from '@/engine/core/rules';
 import {startPrototype} from '@/engine/core/prototype';
 import {createGameDataRegistry} from '@/engine/data/registry';
 import {applyCombat} from '@/engine/core/persistent-combat';
+import {createV2Encounter} from '@/engine/core/v2/snapshot';
+import {applyV2Combat} from '@/engine/core/v2/combat';
+import {publicV2Encounter,v2Lobby} from '@/engine/core/v2/views';
 const realFetch=fetch;
 const query=new URL(location.href).searchParams;
 const destination=query.has('encounter')&&location.pathname.endsWith('/battle');
@@ -26,12 +29,14 @@ const role=destination?sessionStorage.getItem('rf1-mode'):query.get('role');
 const createMode=role==='create-solo'?'flow-solo':role==='create-multi'?'flow-multi':null;
 const flow=role==='flow-solo'||role==='flow-multi';
 const multiFlow=role==='flow-multi';
+const v2=role?.startsWith('v2-');
+const v2Multi=role==='v2-multi';
 const manager=role!=='player'&&role!=='archive-player';
 const id='12000000-0000-4000-8000-000000000000';
 Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/data/'+name+'.json').then(r=>r.json()))).then(raw=>{
  const registry=createGameDataRegistry(...raw);
  const ally=registry.getSpecies('charmander');
- const roster=flow?[{id:'13000000-0000-4000-8000-000000000000',trainerId:'test-trainer',trainerName:'Test trainer',name:'Charmander',number:ally.number,
+ const roster=flow||v2?[{id:'13000000-0000-4000-8000-000000000000',trainerId:'test-trainer',trainerName:'Test trainer',name:'Charmander',number:ally.number,
   data:{level:ally.baseLevel,current_level:null,armor_class:ally.armorClass,hit_points:ally.baseHP,current_hit_points:null,stats:Object.fromEntries(Object.entries(ally.abilityScores).map(([k,v])=>[k,{value:v}]))}}]:[];
  if(createMode){
   window.fetch=async (url,options)=>{
@@ -65,12 +70,35 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  if(role==='completed')state=completeEncounter(state,state.version);
  if(flow||['archive-player','solo-setup','multi-setup','legacy-multi'].includes(role))state={...setup,campaignId:'fixture'};
  if(multiFlow)lobby={owners:{},ready:{}};
+ let ready={};
+ if(v2){
+   roster[0].memberId='gm';
+   for(const index of [1,2])roster.push({...roster[0],id:roster[0].id.slice(0,-1)+index,data:{...roster[0].data,given_name:'Fixture Pokémon '+index}});
+   state=createV2Encounter('fixture',id,'wild',123);
+   const apply=(command,faces=[])=>{state=applyV2Combat(state,state.version,command,{registry,roster},faces).result.state;};
+   apply({action:'register',side:0,selection:{kind:'roster',pokemonId:roster[0].id}});
+   apply({action:'register',side:0,selection:{kind:'roster',pokemonId:roster[1].id},reserve:true});
+   apply({action:'register',side:1,selection:{kind:'species',speciesId:'bulbasaur'}});
+   if(role==='v2-active'){
+     apply({action:'register',side:0,selection:{kind:'roster',pokemonId:roster[2].id}});
+     apply({action:'encounter-policy',policies:{allowAdditionalDeployment:true,spawnCells:{'side-0':[{x:0,y:15,elevation:0}]}}});
+     apply({action:'configure',dice:'physical'});
+     apply({action:'start'},[20,15,1]);
+     apply({action:'configure',dice:'digital'});
+   }
+   if(role==='v2-pending'){
+     apply({action:'configure',dice:'physical'});
+     apply({action:'start'},[1,20]);
+     apply({action:'ruling',actorId:'generated-1-0',targetId:roster[0].id,moveId:'struggle',amount:99,reason:'Browser fixture'});
+     apply({action:'configure',dice:'digital'});
+   }
+ }
  const stored=flow?JSON.parse(sessionStorage.getItem('rf1-encounter')??'null'):null;
  if(stored){state=stored.state;lobby=stored.lobby;}
  const saveFixture=()=>{if(flow)sessionStorage.setItem('rf1-encounter',JSON.stringify({state,lobby}));};
  const events=[];
  let updatedAt=new Date(1000).toISOString(),archivedAt=null,olderPayload;
- const payload=()=>({id,state,version:state.version,lobby:['sandbox','solo-setup','legacy-multi','flow-solo'].includes(role)?null:role==='multi-setup'?{owners:{},ready:{}}:lobby,events,updatedAt,archivedAt});
+ const payload=()=>({id,state:v2?publicV2Encounter(state):state,version:state.version,lobby:v2?(v2Multi?v2Lobby(state,ready):null):['sandbox','solo-setup','legacy-multi','flow-solo'].includes(role)?null:role==='multi-setup'?{owners:{},ready:{}}:lobby,events,updatedAt,archivedAt});
  window.toggleRemoteArchive=archive=>{olderPayload=payload();updatedAt=new Date(Date.parse(updatedAt)+1000).toISOString();archivedAt=archive?updatedAt:null;};
  window.staleArchiveReply=false;
  window.pollMetrics={started:0,active:0,peak:0};
@@ -103,6 +131,17 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
      window.commands.push(flow?{...body.command,expectedVersion:body.expectedVersion}:body.command);
      if(window.rejectMove||body.expectedVersion!==state.version)return Response.json({error:'Conflict'},{status:409});
      try{
+       if(v2){
+        if(body.command.action==='ready'){
+          ready={gm:body.command.ready};
+          state={...state,version:state.version+1};
+          return Response.json({...payload(),message:'Readiness saved'});
+        }
+        const {result,rolls}=applyV2Combat(state,state.version,body.command,{registry,roster},body.faces);
+        state=result.state;
+        if(state.status==='setup'&&body.command.action==='register')ready={gm:false};
+        return Response.json({...payload(),message:result.message,rolls});
+       }
        if(multiFlow){
         const principal={memberId:'gm',player:true,manager:true,automated:false};
         if(body.command.action==='ready'){
@@ -137,7 +176,7 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  };
  const root=createRoot(document.querySelector('#root'));
  window.unmountBattle=()=>root.unmount();
- root.render(React.createElement(Battle,{entry:role==='sandbox'?'sandbox':role==='recovery'?'recovery':'saved',campaignId:'fixture',campaignActive:role!=='inactive-campaign',encounterTarget:role==='sandbox'?null:destination?query.get('encounter'):id,memberId:manager?'gm':'player',manager,player:true,multiplayer:!['sandbox','solo-setup','flow-solo'].includes(role),canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster}));
+ root.render(React.createElement(Battle,{entry:role==='sandbox'?'sandbox':role==='recovery'?'recovery':'saved',campaignId:'fixture',campaignActive:role!=='inactive-campaign',encounterTarget:role==='sandbox'?null:destination?query.get('encounter'):id,memberId:manager?'gm':'player',manager,player:true,multiplayer:!['sandbox','solo-setup','flow-solo','v2-solo','v2-active','v2-pending'].includes(role),canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster}));
 });
 `);
 const config={mode:'production',optimization:{minimize:false},entry,output:{path:temp,filename:'bundle.js'},resolve:{extensions:['.tsx','.ts','.js'],modules:[path.join(root,'node_modules'),'node_modules'],alias:{'@/services/campaign-characters$':noop,'@/services/campaign-permissions$':noop,'crypto$':noop,'@/lib/require-session$':noop,'next/router$':router,'next/link$':link,'next/head$':noop,'next-auth/react$':noop,'@':path.join(root,'src')}},module:{rules:[{test:/\.tsx?$/,include:path.join(root,'src'),use:loader}]}};
@@ -176,7 +215,7 @@ async function run(){
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     const url=origin+'/?role='+role+'&visit='+ ++visit+(role==='sandbox'?'&encounter=sandbox':'');
     await cdp('Page.navigate',{url});
-    await waitFor("location.href==="+JSON.stringify(url)+" && !!document.querySelector("+JSON.stringify(role==='unavailable'?'[role=alert]':role==='archive-player'?'main.hud-preparation,main .battle-prep-page,.prep-page,main .hud-header':'.hud-tiles')+")");
+    await waitFor("location.href==="+JSON.stringify(url)+" && !!document.querySelector("+JSON.stringify(role==='unavailable'?'[role=alert]':role==='archive-player'||role.startsWith('v2-')?'main .hud-header':'.hud-tiles')+")");
     if(role!=='unavailable')await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))');
   }
   const button=label=>"Array.from(document.querySelectorAll('button')).find(b=>!b.closest('[hidden]')&&b.textContent.trim()==="+JSON.stringify(label)+")";
@@ -250,6 +289,31 @@ async function run(){
   assert.equal(await js("window.requests.length"),0);
   assert.equal(await js("document.body.textContent.includes('ENCOUNTER BUILDER')"),false);
   console.log('Created exact-ID entry, solo and multiplayer persisted start, readiness, stale recovery, refresh, history, inactive campaign and failed lookup fixtures passed');
+  for(const role of ['v2-solo','v2-multi']){
+    await load(role,1280,800);
+    await waitFor("!!document.querySelector('[aria-label=\"Pokémon-only battle preparation\"]')");
+    await click(button('Add active Pokémon'));
+    await waitFor("document.body.innerText.includes('3/6 selected · 2 active')");
+    if(role==='v2-multi')await click(button('Ready up'));
+    await waitFor("[...document.querySelectorAll('button')].some(b=>b.textContent==='Start battle'&&!b.disabled)");
+    await click(button('Start battle'));
+    await waitFor("document.querySelectorAll('.hud-slot-member').length===3");
+    assert.equal(await js("document.querySelector('[aria-label=\"Initiative order\"]').innerText.includes('Test trainer')"),true);
+    assert.equal(await js("[...document.querySelectorAll('.hud-slot-member strong')].some(node=>node.textContent==='Test trainer')"),false);
+  }
+  await load('v2-active',1280,800);
+  await waitFor("!!"+button('Switch / deploy'));
+  await click(button('Switch / deploy'));
+  await waitFor("!!"+button('Deploy Fixture Pokémon 1'));
+  await click(button('Deploy Fixture Pokémon 1'));
+  await waitFor("document.body.innerText.includes('Enters round 2')");
+  assert.equal(await js("window.commands.some(command=>command.action==='deploy')"),true);
+  await load('v2-pending',390,844);
+  await waitFor("document.body.innerText.includes('Pending replacements')");
+  await click(button('Replace for free'));
+  await waitFor("document.body.innerText.includes('Enters round 2')");
+  assert.equal(await js("window.commands.some(command=>command.action==='replace-fainted')"),true);
+  console.log('V2 solo and multiplayer preparation, two allied initiative entries, Pokémon-only rendering, additional deployment and mobile free replacement passed.');
   if(process.env.RF1_PREPARATION_ONLY)return;
   if(process.env.UX9_POLL_PROFILE){
     await load('gm',1440,900);

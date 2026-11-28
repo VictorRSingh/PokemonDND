@@ -10,12 +10,12 @@ import {archiveDate,archivedParty,archivedLog,combatContributions,encounterTitle
 const tabs=['Performance','Battle Timeline','Progression'] as const;
 const filters=['All events','Combat','Movement','Dice'] as const;
 const pageSize=40;
-const eventTitles:Record<string,string>={created:'Encounter created',start:'Battle began','end-turn':'Turn ended',move:'Combatant moved',attack:'Pokémon move',trainer:'Trainer action',switch:'Pokémon switched',terminate:'Encounter ended',pause:'Encounter paused',resume:'Encounter resumed',ai:'Automated opponent action',ruling:'GM ruling',ready:'Readiness changed',register:'Combatant registered','remove-setup':'Combatant removed','deploy-setup':'Deployment changed',environment:'Battlefield conditions changed',dash:'Dash',dodge:'Dodge',disengage:'Disengage',map:'Map updated',place:'Starting position set',configure:'Battle settings updated'};
+const eventTitles:Record<string,string>={created:'Encounter created',start:'Battle began','end-turn':'Turn ended',move:'Combatant moved',attack:'Pokémon move',trainer:'Trainer action',switch:'Pokémon switched',deploy:'Pokémon deployed','replace-fainted':'Fainted Pokémon replaced','decline-replacement':'Replacement declined','encounter-policy':'Encounter policies changed',terminate:'Encounter ended',pause:'Encounter paused',resume:'Encounter resumed',ai:'Automated opponent action',ruling:'GM ruling',ready:'Readiness changed',register:'Combatant registered','remove-setup':'Combatant removed','deploy-setup':'Deployment changed',environment:'Battlefield conditions changed',dash:'Dash',dodge:'Dodge',disengage:'Disengage',map:'Map updated',place:'Starting position set',configure:'Battle settings updated'};
 export function BattleTimeline({events,legacy=[],sandbox=false}:{events:RecordedEvent[];legacy?:readonly string[];sandbox?:boolean}){
  const [filter,setFilter]=useState<typeof filters[number]>('All events');
  const [visible,setVisible]=useState(pageSize);
  const ordered=recordedEvents(events);
- const shown=ordered.filter(event=>filter==='All events'||filter==='Dice'&&!!eventDetail(event.details).rolls?.length||filter==='Movement'&&event.kind==='move'||filter==='Combat'&&['attack','trainer','switch','ai','ruling'].includes(event.kind));
+ const shown=ordered.filter(event=>filter==='All events'||filter==='Dice'&&!!eventDetail(event.details).rolls?.length||filter==='Movement'&&event.kind==='move'||filter==='Combat'&&['attack','trainer','switch','deploy','replace-fainted','ai','ruling'].includes(event.kind));
  return <section aria-label="Recorded battle timeline">
   {ordered.length>0&&<div className="journal-buttons" role="group" aria-label="Timeline filter">{filters.map(value=><button key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setVisible(pageSize);}}>{value}</button>)}</div>}
   {ordered.length===0&&legacy.length>0&&<p>{sandbox?'Local combat log.':'Archived log excerpt. Event sequence and dice details are unavailable.'}</p>}
@@ -50,9 +50,10 @@ export default function BattleResults({archive,campaignId,encounterId,registry,s
  const max=Math.max(1,...counts.values());
  const selected=party.find(actor=>actor.id===inspected);
  const current=roles.get(inspected);
- const finalRounds=entry?.summary.round??round;
+ const model2=state&&'modelVersion' in state&&state.modelVersion===2?state:undefined;
+ const finalRounds=entry?.summary.round??(model2?.round||round);
  const finalInitiative=new Set(state?.initiative.flatMap(slot=>slot.combatantIds));
- const alliesStanding=snapshot.filter(actor=>actor.sideId==='side-0'&&finalInitiative.has(actor.id)&&actor.currentHP>0&&!(actor.kind==='pokemon'&&actor.deployment==='recalled')).length;
+ const alliesStanding=snapshot.filter(actor=>actor.sideId==='side-0'&&(model2||finalInitiative.has(actor.id))&&actor.currentHP>0&&!(actor.kind==='pokemon'&&actor.deployment==='recalled')).length;
  const defeated=snapshot.filter(actor=>actor.sideId==='side-1'&&actor.currentHP===0&&(finalInitiative.has(actor.id)||actor.kind==='pokemon'&&actor.deployment==='active')).length;
  const base='/campaigns/'+encodeURIComponent(campaignId);
  const journalQuery=new URLSearchParams(search);
@@ -65,7 +66,7 @@ export default function BattleResults({archive,campaignId,encounterId,registry,s
  }
  return <div className="battle-archive">
   <header className="archive-banner" data-outcome={result}>
-   <p>{sandbox?'Local sandbox':archive.campaignName}</p><h1>{outcomeLabels[result]}</h1><h2>{encounterTitle(state?.kind??entry?.kind)}</h2>
+   <p>{sandbox?'Local sandbox':archive.campaignName}{model2?' · Pokémon-only combat':''}</p><h1>{outcomeLabels[result]}</h1><h2>{encounterTitle(state?.kind??entry?.kind)}</h2>
    <p>{archiveDate(archive.completedAt)??(archiveDate(entry?.createdAt)?'Recorded '+archiveDate(entry?.createdAt):entry?'Archived encounter':'Battle summary')}</p>
    {sandbox&&<p>Temporary battle. Campaign history and progression are unavailable.</p>}
    {entry?.source==='legacy'&&<p>Legacy record · Unverified summary</p>}

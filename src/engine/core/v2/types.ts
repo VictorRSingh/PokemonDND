@@ -49,6 +49,8 @@ export interface V2Encounter extends Omit<EncounterState, 'rules' | 'combatants'
   readonly pendingReplacements: readonly string[];
 }
 
+export type PublicV2Encounter = Omit<V2Encounter, 'rngState'>;
+
 export type V2Command =
   | Exclude<CombatAction, { action: 'trainer' | 'register' }>
   | { action: 'register'; side: 0 | 1; selection: Selection; reserve?: boolean }

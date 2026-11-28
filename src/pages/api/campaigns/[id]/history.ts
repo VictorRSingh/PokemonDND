@@ -5,9 +5,8 @@ import {campaignEncounterHistory as history,campaignEncounters as encounters,cam
 import {gameApi,ApiError} from '@/lib/game-api';
 import {idInput} from '@/lib/game-validation';
 import {requireCampaignMember} from '@/services/campaign-permissions';
-import {publicEncounter} from '@/engine/core/persistent-lifecycle';
 import {eventDetail} from '@/lib/battle-results';
-import {requireLegacyEncounter} from '@/services/encounter-model';
+import {visibleEncounter} from '@/services/encounter-model';
 
 const query=z.object({entry:idInput.optional(),page:z.coerce.number().int().min(0).max(100000).optional(),q:z.string().trim().max(120).optional(),filter:z.enum(['all','victory','defeat','draw','terminated','unknown']).optional(),oldest:z.enum(['1']).optional()});
 const PAGE_SIZE=20;
@@ -18,16 +17,18 @@ export default gameApi(['GET'],async(req,res,userId)=>{
  if(options.entry){
   const [row]=await db.select().from(encounters).where(and(eq(encounters.campaignId,id),eq(encounters.id,options.entry)));
   const [entry]=await db.select({id:history.id,source:history.source,summary:history.summary,createdAt:history.createdAt}).from(history).where(and(eq(history.campaignId,id),eq(history.id,options.entry)));
-  if(row)requireLegacyEncounter(row.state);
+  const view=row?visibleEncounter(row):null;
+  const v2=view&&'modelVersion' in view.state&&view.state.modelVersion===2;
   if(row&&row.status!=='completed')throw new ApiError(409,'This encounter is still in progress.');
   if(!entry&&!row)throw new ApiError(404,'Encounter not found');
   const records=row?await db.select({version:events.version,kind:events.kind,details:events.details}).from(events).where(eq(events.encounterId,row.id)).orderBy(events.version):[];
   const trainerOwners=Object.fromEntries((row?.state.combatants??[])
    .filter(actor=>actor.kind==='trainer'&&row?.lobby?.owners[actor.id])
    .map(actor=>[actor.id,row!.lobby!.owners[actor.id]]));
-  res.status(200).json({trainerOwners,campaignName:access.campaign.name,entry:entry??null,state:row?publicEncounter(row.state):null,events:records.map(record=>{
+  res.status(200).json({trainerOwners,campaignName:access.campaign.name,entry:entry??null,state:view?.state??null,events:records.map(record=>{
    const {message,rolls,command}=eventDetail(record.details);
-   return {...record,details:{message,rolls,command:command?.actorId?{actorId:command.actorId}:undefined}};
+   const entries=v2&&record.details&&typeof record.details==='object'&&'entries' in record.details?record.details.entries:undefined;
+   return {...record,details:{message,rolls,entries,command:command?.actorId?{actorId:command.actorId}:undefined}};
   }),createdAt:row?.createdAt,completedAt:row?.updatedAt});
   return;
  }

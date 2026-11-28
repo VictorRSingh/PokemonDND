@@ -6,7 +6,7 @@ import { createRulesetSnapshot, restoreRulesetSnapshot } from '../rules';
 import type { EncounterKind, EncounterState, RulesetSnapshot } from '../types';
 import { activeCapacity, boardPosition, deployed, validatePolicies } from './placement';
 import { terrainKey } from '../tactical-prototype';
-import type { V2Encounter, V2Pokemon, V2Rules } from './types';
+import type { PublicV2Encounter, V2Encounter, V2Pokemon, V2Rules } from './types';
 
 const kinds: EncounterKind[] = ['wild','trainer','gym','boss','raid','pvp','custom'];
 const statuses = ['setup','active','paused','completed'];
@@ -64,8 +64,7 @@ export function validateTerrain(terrain: Readonly<Record<string,string>>) {
       })) throw Error('Invalid terrain');
 }
 
-function v2Snapshot(value: unknown): V2Encounter {
-  const state = value as V2Encounter;
+export function validateV2Snapshot<State extends PublicV2Encounter>(state: State): State {
   if (state.modelVersion !== 2 || typeof state.campaignId !== 'string' || !state.campaignId
     || !state.rules || state.rules.initiative !== 'individual' || state.rules.battlefield !== 'grid'
     || state.rules.trainerParticipation !== false || Object.hasOwn(state.rules,'activePokemonLimit')
@@ -151,7 +150,7 @@ export function decodeCombatSnapshot(value: unknown, scope?: {
     throw Error('Invalid combat snapshot envelope');
   }
   restoreRandom(state.rngState);
-  if (model === 2) return v2Snapshot(value);
+  if (model === 2) return validateV2Snapshot(value as V2Encounter);
   restoreRulesetSnapshot(state.rules);
   if (state.combatants.some(actor => !actor || (actor.kind !== 'trainer' && actor.kind !== 'pokemon')
     || Object.hasOwn(actor,'teamId') || Object.hasOwn(actor,'entry')) || ((state.status === 'active' || state.status === 'paused')

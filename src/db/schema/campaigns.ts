@@ -119,7 +119,7 @@ export const campaignEncounters = pgTable('campaign_encounters', {
   status: text('status').$type<import('@/engine/core/types').EncounterState['status']>().notNull(),
   version: integer('version').notNull(),
   lobby: jsonb('lobby').$type<import('@/engine/core/multiplayer').Lobby>(),
-  state: jsonb('state').$type<import('@/engine/core/types').EncounterState>().notNull(),
+  state: jsonb('state').$type<import('@/engine/core/types').EncounterState | import('@/engine/core/v2/types').V2Encounter>().notNull(),
   createdAt: createdAt(), updatedAt: updatedAt(),
 }, t => [index('campaign_encounters_campaign_idx').on(t.campaignId,t.createdAt),
   check('campaign_encounters_status_check',sql`${t.status} in ('setup','active','paused','completed')`),
