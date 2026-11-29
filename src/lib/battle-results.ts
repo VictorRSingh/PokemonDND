@@ -1,3 +1,4 @@
+import type { AdventureBattleOrigin } from './adventure-view';
 import type { EncounterState } from '@/engine/core/types';
 import type { PublicV2Encounter } from '@/engine/core/v2/types';
 import type { summarizeEncounter } from '@/engine/core/encounter-history';
@@ -5,7 +6,7 @@ import type { summarizeEncounter } from '@/engine/core/encounter-history';
 export type Summary = ReturnType<typeof summarizeEncounter>;
 export type JournalRow = { id:string; createdAt:string; source:'legacy'|'authoritative'; summary:Summary; kind?:string|null };
 export type RecordedEvent = { version:number; kind:string; details:unknown };
-export type BattleArchive = { campaignName:string; entry:JournalRow|null; state:EncounterState|PublicV2Encounter|null; events:RecordedEvent[]; createdAt?:string; completedAt?:string; trainerOwners?:Record<string,string> };
+export type BattleArchive = { campaignName:string; entry:JournalRow|null; state:EncounterState|PublicV2Encounter|null; events:RecordedEvent[]; createdAt?:string; completedAt?:string; trainerOwners?:Record<string,string>; adventure?:AdventureBattleOrigin };
 export const outcomeLabels = { victory:'Victory', defeat:'Defeat', terminated:'GM-ended', draw:'Draw', unknown:'Outcome unavailable', unfinished:'Battle in progress' };
 export function outcome(result?: Summary['result'], status='completed'): keyof typeof outcomeLabels {
   if(status!=='completed')return 'unfinished';

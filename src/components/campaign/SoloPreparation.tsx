@@ -63,7 +63,7 @@ export default function SoloPreparation({ state, registry, roster, canManage, ca
       <legend>Allied team</legend>
       {!allies.length && !available.length && <p>No eligible campaign Pokémon are available. Open your campaign roster to check your team.</p>}
       {!!available.length && <>
-        <label>Campaign Pokémon <select value={selected?.id ?? ''} onChange={event => setChosenId(event.target.value)}>
+        <label>Campaign Pokémon <select className="prep-roster-select" value={selected?.id ?? ''} onChange={event => setChosenId(event.target.value)}>
           {available.map(row => <option key={row.id} value={row.id}>{row.data.given_name || row.name} · {row.trainerName}</option>)}
         </select></label>
         <GameButton disabled={!selected || allies.length >= 6 || !canActivate(`trainer-${selected.trainerId}`)} onClick={() => {

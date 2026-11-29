@@ -31,6 +31,7 @@ const flow=role==='flow-solo'||role==='flow-multi';
 const multiFlow=role==='flow-multi';
 const v2=role?.startsWith('v2-');
 const v2Multi=role==='v2-multi';
+const v2Adventure=role==='v2-adventure';
 const manager=role!=='player'&&role!=='archive-player';
 const id='12000000-0000-4000-8000-000000000000';
 Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/data/'+name+'.json').then(r=>r.json()))).then(raw=>{
@@ -79,6 +80,7 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
    apply({action:'register',side:0,selection:{kind:'roster',pokemonId:roster[0].id}});
    apply({action:'register',side:0,selection:{kind:'roster',pokemonId:roster[1].id},reserve:true});
    apply({action:'register',side:1,selection:{kind:'species',speciesId:'bulbasaur'}});
+   if(v2Adventure)state=applyV2Combat(state,state.version,{action:'register',side:1,selection:{kind:'species',speciesId:'bulbasaur'}},{registry,roster}).result.state;
    if(role==='v2-active'){
      apply({action:'register',side:0,selection:{kind:'roster',pokemonId:roster[2].id}});
      apply({action:'encounter-policy',policies:{allowAdditionalDeployment:true,spawnCells:{'side-0':[{x:0,y:15,elevation:0}]}}});
@@ -98,7 +100,7 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  const saveFixture=()=>{if(flow)sessionStorage.setItem('rf1-encounter',JSON.stringify({state,lobby}));};
  const events=[];
  let updatedAt=new Date(1000).toISOString(),archivedAt=null,olderPayload;
- const payload=()=>({id,state:v2?publicV2Encounter(state):state,version:state.version,lobby:v2?(v2Multi?v2Lobby(state,ready):null):['sandbox','solo-setup','legacy-multi','flow-solo'].includes(role)?null:role==='multi-setup'?{owners:{},ready:{}}:lobby,events,updatedAt,archivedAt});
+ const payload=()=>({id,...(v2Adventure&&{adventure:{id:'origin',runId:'run',visitId:'visit',title:'The tower entrance'}}),state:v2?publicV2Encounter(state):state,version:state.version,lobby:v2?(v2Multi?v2Lobby(state,ready):null):['sandbox','solo-setup','legacy-multi','flow-solo'].includes(role)?null:role==='multi-setup'?{owners:{},ready:{}}:lobby,events,updatedAt,archivedAt});
  window.toggleRemoteArchive=archive=>{olderPayload=payload();updatedAt=new Date(Date.parse(updatedAt)+1000).toISOString();archivedAt=archive?updatedAt:null;};
  window.staleArchiveReply=false;
  window.pollMetrics={started:0,active:0,peak:0};
@@ -112,12 +114,13 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
   state={...state,version:state.version+1,combatants:state.combatants.map(actor=>actor.id===active?actor:{...actor,
    position:{x:40,y:40,elevation:0},currentHP:fainted?0:actor.currentHP})};
  };
- window.remoteAttack=(moveId)=>{
+ window.remoteAttack=(moveId, copies=1)=>{
    const target=state.combatants.find(actor=>actor.id!==active);
    const {result,rolls}=applyCombat(state,registry,{action:'attack',actorId:active,targetId:target.id,moveId},[],'normal',false);
    state=result.state;
-   events.push({kind:'attack',version:state.version,details:{message:result.message,rolls}});
-   return rolls.length;
+   const displayed=Array.from({length:copies},()=>rolls).flat();
+   events.push({kind:'attack',version:state.version,details:{message:result.message,rolls:displayed}});
+   return displayed.length;
  };
  window.fetch=async (url,config)=>{
    if(String(url).startsWith('/api/'))window.requests.push({url,method:config?.method??'GET'});
@@ -176,7 +179,7 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  };
  const root=createRoot(document.querySelector('#root'));
  window.unmountBattle=()=>root.unmount();
- root.render(React.createElement(Battle,{entry:role==='sandbox'?'sandbox':role==='recovery'?'recovery':'saved',campaignId:'fixture',campaignActive:role!=='inactive-campaign',encounterTarget:role==='sandbox'?null:destination?query.get('encounter'):id,memberId:manager?'gm':'player',manager,player:true,multiplayer:!['sandbox','solo-setup','flow-solo','v2-solo','v2-active','v2-pending'].includes(role),canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster}));
+ root.render(React.createElement(Battle,{entry:role==='sandbox'?'sandbox':role==='recovery'?'recovery':'saved',campaignId:'fixture',campaignActive:role!=='inactive-campaign',encounterTarget:role==='sandbox'?null:destination?query.get('encounter'):id,memberId:manager?'gm':'player',manager,player:true,multiplayer:!['sandbox','solo-setup','flow-solo','v2-solo','v2-active','v2-pending','v2-adventure'].includes(role),canCreate:manager,initialGmDrawer:role==='gm-drawer',dmMode:v2Adventure?'automated':'human',initial:role==='sandbox'?state:{...setup,campaignId:'fixture'},campaignName:'Verdant Crossing',roster}));
 });
 `);
 const config={mode:'production',optimization:{minimize:false},entry,output:{path:temp,filename:'bundle.js'},resolve:{extensions:['.tsx','.ts','.js'],modules:[path.join(root,'node_modules'),'node_modules'],alias:{'@/services/campaign-characters$':noop,'@/services/campaign-permissions$':noop,'crypto$':noop,'@/lib/require-session$':noop,'next/router$':router,'next/link$':link,'next/head$':noop,'next-auth/react$':noop,'@':path.join(root,'src')}},module:{rules:[{test:/\.tsx?$/,include:path.join(root,'src'),use:loader}]}};
@@ -215,7 +218,7 @@ async function run(){
     await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     const url=origin+'/?role='+role+'&visit='+ ++visit+(role==='sandbox'?'&encounter=sandbox':'');
     await cdp('Page.navigate',{url});
-    await waitFor("location.href==="+JSON.stringify(url)+" && !!document.querySelector("+JSON.stringify(role==='unavailable'?'[role=alert]':role==='archive-player'||role.startsWith('v2-')?'main .hud-header':'.hud-tiles')+")");
+    await waitFor("location.href==="+JSON.stringify(url)+" && !!document.querySelector("+JSON.stringify(role==='unavailable'?'[role=alert]':(role==='archive-player'||role==='flow-solo'||role.startsWith('v2-'))?'main .hud-header':'.hud-tiles')+")");
     if(role!=='unavailable')await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))');
   }
   const button=label=>"Array.from(document.querySelectorAll('button')).find(b=>!b.closest('[hidden]')&&b.textContent.trim()==="+JSON.stringify(label)+")";
@@ -289,9 +292,26 @@ async function run(){
   assert.equal(await js("window.requests.length"),0);
   assert.equal(await js("document.body.textContent.includes('ENCOUNTER BUILDER')"),false);
   console.log('Created exact-ID entry, solo and multiplayer persisted start, readiness, stale recovery, refresh, history, inactive campaign and failed lookup fixtures passed');
+  async function checkRosterContrast(){
+    await waitFor("!!document.querySelector('.prep-roster-select option')");
+    const ratios=await js(`Array.from(document.querySelectorAll('.prep-roster-select, .prep-roster-select option'), node=>{
+      const toLuminance=color=>color.match(/\\d+/g).slice(0,3).map(n=>Number(n)/255)
+        .map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4)
+        .reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+      const style=getComputedStyle(node);
+      const levels=[toLuminance(style.color),toLuminance(style.backgroundColor)].sort((a,b)=>b-a);
+      return (levels[0]+.05)/(levels[1]+.05);
+    })`);
+    assert(ratios.length>1);
+    assert(ratios.every(ratio=>ratio>=4.5),JSON.stringify(ratios));
+  }
+  await js("sessionStorage.removeItem('rf1-encounter');true");
+  await load('flow-solo',390,844);
+  await checkRosterContrast();
   for(const role of ['v2-solo','v2-multi']){
     await load(role,1280,800);
     await waitFor("!!document.querySelector('[aria-label=\"Pokémon-only battle preparation\"]')");
+    await checkRosterContrast();
     await click(button('Add active Pokémon'));
     await waitFor("document.body.innerText.includes('3/6 selected · 2 active')");
     if(role==='v2-multi')await click(button('Ready up'));
@@ -301,6 +321,17 @@ async function run(){
     assert.equal(await js("document.querySelector('[aria-label=\"Initiative order\"]').innerText.includes('Test trainer')"),true);
     assert.equal(await js("[...document.querySelectorAll('.hud-slot-member strong')].some(node=>node.textContent==='Test trainer')"),false);
   }
+  for(const width of [1440,390]){
+    await load('v2-adventure',width,844);
+    await waitFor("!!("+button('Begin Battle')+")");
+    await checkRosterContrast();
+    assert.equal(await js("!!("+button('Add opponent')+")"),false);
+    assert.equal(await js("document.documentElement.scrollWidth<=document.documentElement.clientWidth"),true);
+    await click(button('Add active Pokémon'));
+    await waitFor("!("+button('Begin Battle')+").disabled");
+    assert.equal(await js("Array.from(document.links).some(a=>a.textContent==='Return to Adventure'&&a.href.endsWith('/adventure'))"),true);
+  }
+  console.log('Linked automated preparation shows team selection and Begin Battle at desktop and mobile.');
   await load('v2-active',1280,800);
   await waitFor("!!"+button('Switch / deploy'));
   await click(button('Switch / deploy'));
@@ -530,6 +561,32 @@ async function run(){
   assert.ok(await js("window.remoteAttack(document.querySelector('[data-active=true]').getAttribute('aria-label').includes('Charmander')?'scratch':'tackle')")>0);
   await waitFor("!!document.querySelector('.combat-dice-overlay')");
   assert.equal(await js('window.commands.length'),0);
+  for(const [width,height] of [[390,450],[640,320]]){
+    await load('gm',width,height);
+    await click(button('Settings'));
+    await waitFor("!!document.querySelector('.combat-settings')");
+    await click("Array.from(document.querySelectorAll('.combat-settings label')).find(l=>l.textContent.includes('Auto-dismiss')).querySelector('input')");
+    await click(button('Done'));
+    const count=await js("window.remoteAttack(document.querySelector('[data-active=true]').getAttribute('aria-label').includes('Charmander')?'scratch':'tackle',16)");
+    assert(count>=16);
+    const nextDie="document.querySelector('.combat-dice-actions button')";
+    await waitFor("!!("+nextDie+")");
+    const inViewport=nextDie+`&&(()=>{const r=(${nextDie}).getBoundingClientRect();
+      const panel=document.querySelector('.combat-dice-panel').getBoundingClientRect();
+      return r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=panel.top&&r.bottom<=Math.min(innerHeight,panel.bottom)})()`;
+    assert.equal(await js(inViewport),true,'Individual replay action fits the viewport');
+    for(let i=0;i<count;i++)await click(nextDie);
+    await waitFor("document.querySelector('.combat-dice-body').querySelectorAll('svg').length==="+count);
+    assert.equal(await js("(()=>{const details=document.querySelector('.combat-dice-body');return details.scrollHeight>details.clientHeight})()"),true);
+    assert.equal(await js(inViewport),true,'Results action stays visible while details overflow');
+    assert.equal(await js(`document.elementFromPoint(innerWidth/2,(${nextDie}).getBoundingClientRect().top+10)===${nextDie}`),true);
+    await js(nextDie+'.focus();true');
+    await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});
+    await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    await waitFor("!document.querySelector('.combat-dice-overlay')");
+    assert.equal(await js('window.commands.length'),0,'Skipping a replay never resubmits the roll');
+  }
+  console.log('Roster contrast and keyboard dismissal of overflowing shared dice results passed at compact viewports');
   await load('visual',390,768);
   await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:2,y:2});
   const tokenAt=position=>"[data-combat-position='"+position+"'] .combat-token";

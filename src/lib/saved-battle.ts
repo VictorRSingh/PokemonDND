@@ -1,3 +1,4 @@
+import type { AdventureBattleOrigin } from './adventure-view';
 import { encounterStatuses } from './campaign-adventure';
 import { combatModelVersion } from '@/engine/core/combat-model';
 import { sharedRules, validateV2Snapshot } from '@/engine/core/v2/snapshot';
@@ -14,6 +15,7 @@ export type SavedSnapshot = {
   state: EncounterState;
   lobby: Lobby | null;
   v2?: PublicV2Encounter;
+  adventure?: AdventureBattleOrigin;
   canManage?: boolean;
   updatedAt?: string;
   archivedAt?: string | null;

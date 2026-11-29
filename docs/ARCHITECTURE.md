@@ -149,3 +149,7 @@ The protected Pages Router adventure handlers read or validate commands, then de
 ### Checkpoint B owner acceptance
 
 Checkpoint B is owner-accepted. The linked encounter relations and resolver provide the boundary for Checkpoint C. Accepted automated adventure skill checks use the server d20. Manual choice for automated adventures belongs to RF.5.
+
+### RF.3 linked encounter transaction
+
+The adventure campaign lock guards occurrence discovery, preparation and settlement. The typed scene action and discovery event pin the generation template. The existing scoped link and encounter factory connect one prepared battle to that visit. The Continue Adventure projection reads its lifecycle and exact encounter ID. The terminal battle snapshot remains the result authority. An explicit world command consumes its revision once and persists the authored victory effect and journal return. [Integration report](implementation/RF3C-Integrated-Adventure-Checkpoint.md)

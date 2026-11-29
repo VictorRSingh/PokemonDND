@@ -1,7 +1,8 @@
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { campaignEncounters } from '@/db/schema/campaigns';
-import type { AdventureChoice } from '@/engine/core/adventure';
+import { encounteredChoices, readOccurrence } from './adventure-encounters';
+import type { SceneEntry } from '@/engine/core/adventure';
 import { defaultTrainerSkillProfile, trainerSkillModifier, trainerSkillProfileInput, type TrainerSkillModifier } from '@/engine/core/trainer-skill';
 import { projectRegionMap } from '@/engine/core/region-map';
 import { listAdventureTrainers } from './adventure-trainers';
@@ -16,7 +17,7 @@ import { readProgress, type AdventureProgress, type AdventureTx } from './advent
 
 type World = NonNullable<AdventureView['world']>;
 type Cursor = Pick<World,'title'|'region'|'location'|'mode'|'status'|'scene'|'narrative'> & {
-  runId:string;visitId:string;regionId:string;locationName:string;definitionId:string;sceneKey:string;entryLocation:string;choices:AdventureChoice[];
+  runId:string;visitId:string;regionId:string;locationName:string;definitionId:string;sceneKey:string;entryLocation:string;choices:SceneEntry[];
 };
 type Start = Awaited<ReturnType<typeof campaignStartState>>;
 
@@ -42,7 +43,11 @@ async function resolveContinue(tx:AdventureTx,access:CampaignAccess,progress:Adv
   const id=campaign.id;
   const permissions=campaignPermissions(access);
   const manager=permissions.owner||permissions.dm;
-  const response={campaignId:id,revision:progress.revision,
+  const link=cursor?await readOccurrence(tx,{campaign_id:id,run_id:cursor.runId,visit_id:cursor.visitId}):undefined;
+  const allowed=manager||permissions.player;
+  const encounter=link?.discovery&&allowed?{id:link.id,title:link.discovery.template.title,trigger:link.discovery.trigger,
+    encounterId:link.encounter_id??undefined}:undefined;
+  const response={campaignId:id,revision:progress.revision,encounter,
     ...(cursor&&{context:{title:cursor.title,location:cursor.locationName}}),capabilities:{manager,owner:permissions.owner,player:permissions.player}};
   const base='/campaigns/'+encodeURIComponent(id);
   const adventure={kind:'adventure',href:base+'/adventure'} as const;
@@ -53,20 +58,20 @@ async function resolveContinue(tx:AdventureTx,access:CampaignAccess,progress:Adv
   if(progress.run_id&&!cursor)return recovery('The saved adventure position is unavailable.');
   if(cursor?.status==='completed'||cursor?.status==='ended')return {...response,state:'completed',target:adventure};
   if(cursor){
-    const {rows:[link]}=await tx.execute<{id:string;status:string;encounter_id:string|null}>(sql`
-      select id,status,encounter_id from adventure_encounter_links where campaign_id=${id}
-        and run_id=${cursor.runId} and visit_id=${cursor.visitId} and status in ('discovered','linked')
-    `);
-    if(link?.status==='discovered')return {...response,state:'discovered',target:adventure};
+    if(link?.status==='discovered')return {...response,state:'discovered',target:adventure,
+      ...(encounter&&{encounter:{...encounter,canPrepare:true,canDecline:manager}})};
     if(link){
       if(!manager&&!permissions.player)return recovery('Battle access requires a player or manager role.');
       const [row]=await tx.select().from(campaignEncounters).where(and(eq(campaignEncounters.campaignId,id),eq(campaignEncounters.id,link.encounter_id!)));
-      if(!row||row.archivedAt&&row.status!=='completed')return recovery('The linked saved encounter is unavailable.');
+      if(!row)return recovery('The linked saved encounter is unavailable.');
+      if(row.archivedAt&&row.status!=='completed')return {...recovery('The linked preparation was archived.'),
+        ...(encounter&&{encounter:{...encounter,canDecline:manager&&row.status==='setup'}})};
       try{
         const snapshot=readEncounter(row);
         if(campaign.playMode==='multiplayer'&&!row.lobby&&row.status!=='completed')return recovery('This saved battle has no multiplayer preparation record.');
         const target={kind:'battle',href:savedBattleHref(id,row.id)} as const;
-        if(row.status==='completed')return {...response,state:'results',target:{kind:'results',href:base+'/encounters/'+row.id+'/results'}};
+        if(row.status==='completed')return {...response,state:'results',
+          ...(encounter&&{encounter:{...encounter,version:row.version,canSettle:isV2Combat(snapshot)}}),target:{kind:'results',href:base+'/encounters/'+row.id+'/results'}};
         if(row.status==='active'||row.status==='paused')return {...response,state:row.status==='active'?'battle':'battle-paused',target};
         const ready=row.lobby && (isV2Combat(snapshot)?v2Readiness(snapshot,row.lobby.ready):multiplayerStartChecks(snapshot,row.lobby));
         return {...response,state:ready&&ready.total>0?'readiness':'preparation',target};
@@ -137,15 +142,32 @@ async function readWorld(tx:AdventureTx,cursor:Cursor,access:CampaignAccess,prof
         or (kind='choice-resolved' and detail->>'completed'='true'))
       order by revision desc limit 1
   `)).rows[0]?.message;
-  return {...visible,map,conclusion:ending,
-    actions:choices.map(choice=>{
+  const spent=choices.some(choice=>choice.kind==='encounter')?
+    await encounteredChoices(tx,access.campaign.id,cursor.runId,cursor.sceneKey):new Set<string>();
+  const {rows:[lastEncounter]}=await tx.execute<{message:string}>(sql`
+    select detail->>'message' as message from adventure_events where campaign_id=${access.campaign.id}
+      and kind='encounter-settled' and detail->>'visitId'=${cursor.visitId}
+      order by revision desc limit 1
+  `);
+  const {rows:[aftermath]}=await tx.execute<{narrative:string}>(sql`
+    select detail->>'sceneNarrative' as narrative from adventure_events where campaign_id=${access.campaign.id}
+      and kind='encounter-settled' and detail->>'runId'=${cursor.runId}
+      and detail->>'sceneKey'=${cursor.sceneKey} and detail->>'sceneNarrative' is not null
+      order by revision desc limit 1
+  `);
+  return {...visible,narrative:aftermath?.narrative??visible.narrative,map,conclusion:ending,lastEncounter,
+    encounterChoices:choices.flatMap(choice=>choice.kind==='encounter'&&choice.trigger!=='random'
+      && !spent.has(choice.key) && (manager||permissions.player) && (choice.trigger!=='wild'||permissions.createEncounter)
+      ?[{key:choice.key,label:choice.label}]:[]),
+    actions:choices.flatMap(choice=>{
+      if(choice.kind==='encounter')return [];
       const request=requests.find(item=>item.own&&item.kind===choice.kind&&item.payload.choiceId===choice.key
         && (item.status==='pending'||item.status==='accepted'));
       const attempt=request?.status==='pending'?'pending' as const:request?'accepted' as const:undefined;
       const action={key:choice.key,label:choice.label,kind:choice.kind,attempt};
-      if(choice.kind!=='skill')return action;
-      return {...action,skill:choice.skill,dc:manager||!choice.hideDC?choice.dc:undefined,
-        check:request?.payload.check??(stats?trainerSkillModifier(stats,choice.skill,choice.ability):undefined)};
+      if(choice.kind!=='skill')return [action];
+      return [{...action,skill:choice.skill,dc:manager||!choice.hideDC?choice.dc:undefined,
+        check:request?.payload.check??(stats?trainerSkillModifier(stats,choice.skill,choice.ability):undefined)}];
     }),
     locations:locations.filter(location=>known.has(location.key)),connections,objectives,
     requests:requests.map(({payload,...request})=>{
@@ -177,12 +199,15 @@ const messages:Record<string,string>={
   'campaign-complete':'The campaign completed.',
   'campaign-archive':'The campaign was archived.',
 };
-type JournalDetail = {title?:string;message?:string;choice?:string;trainerName?:string;skill?:string;
+type JournalDetail = {title?:string;discovery?:{template:{title:string}};message?:string;choice?:string;trainerName?:string;skill?:string;
   die?:number;modifier?:number;total?:number;dc?:number;success?:boolean;hideDC?:boolean};
 
 function journalMessage(kind:string,detail:JournalDetail,manager:boolean){
   if(kind==='adventure-begun'&&detail.title)return 'The party began '+detail.title+'.';
-  if(kind==='party-travelled'&&detail.title)return 'The party travelled to '+detail.title+'.';
+  if(kind==='party-travelled'&&detail.title)return 'The party travelled to '+detail.title+'.'+
+    (detail.discovery?' The party discovered '+detail.discovery.template.title+'.':'');
+  if(kind==='encounter-discovered'&&detail.discovery)return 'The party discovered '+detail.discovery.template.title+'.';
+  if(kind==='encounter-prepared'&&detail.title)return 'The party prepared for '+detail.title+'.';
   if(kind==='skill-resolved'&&detail.die!==undefined&&detail.modifier!==undefined){
     const total=detail.total??detail.die+detail.modifier;
     const difficulty=(manager||!detail.hideDC)&&detail.dc!==undefined?' vs DC '+detail.dc:'';

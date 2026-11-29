@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { encounterTemplateInput } from '@/engine/core/adventure-encounter';
 import { bellwater } from '@/engine/core/adventure';
 import type { AdventureView } from '@/lib/adventure-view';
 import AdventureTrainerProfiles from './AdventureTrainerProfiles';
@@ -8,7 +9,7 @@ import { GameButton, GameLink } from '@/components/game/GameUI';
 type Definition = Omit<Extract<DefinitionInput,{definition:unknown}>,'expectedRevision'|'commandId'>;
 export default function AdventureStudio({view,base,busy,publish,lifecycle,play}:{
   view:AdventureView;base:string;busy:boolean;
-  publish:(input:Definition|{template:'bellwater';mode:'structured'|'open-ended'})=>Promise<boolean>;
+  publish:(input:Definition|{template:'bellwater'|'bellwater-tower';mode:'structured'|'open-ended'})=>Promise<boolean>;
   lifecycle:(command:LifecycleInput['command'])=>Promise<boolean>;
   play:(command:AdventureCommand['command'])=>Promise<boolean>;
 }){
@@ -44,6 +45,9 @@ export default function AdventureStudio({view,base,busy,publish,lifecycle,play}:
       </form>}
     </section>
     {active&&view.trainerProfiles&&<AdventureTrainerProfiles trainers={view.trainerProfiles} busy={busy} save={lifecycle}/>}
+    {canEnd&&view.campaign.dmMode!=='automated'&&<details className="campaign-panel"><summary>Create an adventure encounter</summary>
+      <GmEncounterForm visitId={world.visitId} busy={busy} play={play}/>
+    </details>}
     {canEnd&&<details className="campaign-panel"><summary>Current adventure administration</summary>
       {world.mode==='open-ended'&&<GameButton variant="secondary" disabled={busy}
         onClick={()=>void play({kind:'finish',visitId:world.visitId})}>Complete open-ended adventure</GameButton>}
@@ -61,6 +65,7 @@ export default function AdventureStudio({view,base,busy,publish,lifecycle,play}:
         <option value="structured">Structured</option><option value="open-ended">Open-ended</option>
       </select></label>
         <GameButton disabled={!active||busy} onClick={()=>void publish({template:'bellwater',mode})}>Publish The Lamps of Bellwater</GameButton>
+        <GameButton disabled={!active||busy} onClick={()=>void publish({template:'bellwater-tower',mode})}>Publish The Bellwater Tower Encounter</GameButton>
       </div>
       <details><summary>Import a custom region and adventure</summary>
         <form className="adventure-form" onSubmit={async event=>{
@@ -79,4 +84,30 @@ export default function AdventureStudio({view,base,busy,publish,lifecycle,play}:
       </details>
     </section>
   </div>;
+}
+
+function GmEncounterForm({visitId,busy,play}:{visitId:string;busy:boolean;play:(command:AdventureCommand['command'])=>Promise<boolean>}){
+  const [issue,setIssue]=useState('');
+  return <form className="adventure-form" onSubmit={async event=>{
+    event.preventDefault();
+    const input=new FormData(event.currentTarget);
+    const parsed=encounterTemplateInput.safeParse({title:input.get('title'),
+      pool:String(input.get('pool')).split(',').map(item=>item.trim().toLowerCase()).filter(Boolean),
+      count:Number(input.get('count')),map:input.get('map'),difficulty:input.get('difficulty')});
+    if(!parsed.success){setIssue(parsed.error.issues[0]?.message??'Check the encounter settings.');return;}
+    setIssue('');
+    await play({kind:'gm-encounter',visitId,template:parsed.data});
+  }}>
+    <label>Encounter name<input name="title" required maxLength={100}/></label>
+    <label>Species IDs, separated by commas<input name="pool" required maxLength={800} placeholder="bulbasaur, squirtle"/></label>
+    <div className="adventure-roll-controls">
+      <label>Opponents<input name="count" type="number" min={1} max={3} defaultValue={1} required/></label>
+      <label>Battlefield<select name="map"><option value="clearing">Clearing</option><option value="trail">Trail</option></select></label>
+      <label>Difficulty<select name="difficulty"><option value="campaign">Campaign default</option>
+        <option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option>
+      </select></label>
+    </div>
+    {issue&&<p role="alert">{issue}</p>}
+    <GameButton type="submit" disabled={busy}>Discover encounter here</GameButton>
+  </form>;
 }

@@ -8,6 +8,13 @@ import { GameBadge, GameButton, GameLink, GameLoadingState } from '@/components/
 import { request } from '@/lib/game-client';
 import type { AdventureView } from '@/lib/adventure-view';
 
+const encounterStatusText:Partial<Record<AdventureView['next']['state'],string>>={
+  discovered:'The party discovered an encounter.',preparation:'Choose your team for the saved encounter.',
+  readiness:'Open preparation to check party readiness.',battle:'The party is in battle.',
+  'battle-paused':'This battle is paused.',results:'Review the result and return to this scene.',
+  paused:'The campaign is paused. Battle progress is saved.',recovery:'An authorized manager can review the saved preparation.',
+};
+
 type View = 'adventure'|'studio'|'bag';
 type Pending = {segment:string;body:Record<string,unknown>};
 export default function AdventureScreen({screen='adventure'}:{screen?:View}){
@@ -82,6 +89,7 @@ function AdventureSession({id,screen}:{id:string;screen:View}){
   </main>;
 
   const {world,campaign,next,definitions}=view;
+  const encounter=next.encounter;
   const manager=next.capabilities.manager;
   const definition=definitions.find(item=>item.id===choice)??definitions[0];
   const active=campaign.status==='active';
@@ -105,9 +113,28 @@ function AdventureSession({id,screen}:{id:string;screen:View}){
     :<>
       {next.recovery&&<section className="campaign-panel"><p role="status">{next.recovery}</p>
         {manager&&<GameLink href={base+'/studio'} variant="secondary">GM Studio</GameLink>}</section>}
-      {next.target&&next.target.kind!=='adventure'&&<section className="campaign-panel adventure-lead">
+      {!encounter&&next.target&&next.target.kind!=='adventure'&&<section className="campaign-panel adventure-lead">
         <h2>{next.state==='results'?'Battle results':'Saved encounter'}</h2>
         <GameLink href={next.target.href}>{next.state==='results'?'View results':'Open saved encounter'}</GameLink>
+      </section>}
+      {encounter&&world&&<section className="campaign-panel adventure-lead" aria-label="Adventure encounter">
+        <div><h2>{encounter.title}</h2><p>{encounterStatusText[next.state]}</p></div>
+        <div className="adventure-actions">
+          {encounter.canPrepare&&<GameButton disabled={pending} onClick={()=>void mutate('/adventure/commands',{command:{
+            kind:'prepare-encounter',visitId:world.visitId,linkId:encounter.id,
+          }})}>Prepare encounter</GameButton>}
+          {next.target?.kind==='battle'&&<GameLink href={next.target.href}>{next.state==='battle'?'Resume Battle':
+            next.state==='battle-paused'?'Open paused battle':'Open preparation'}</GameLink>}
+          {next.target?.kind==='results'&&<GameLink href={next.target.href} variant="secondary">View battle results</GameLink>}
+          {next.state==='paused'&&encounter.encounterId&&<GameLink href={base+'/battle?encounter='+encounter.encounterId}
+            variant="secondary">View saved battle</GameLink>}
+          {encounter.canSettle&&encounter.version!==undefined&&<GameButton disabled={pending}
+            onClick={()=>void mutate('/adventure/commands',{command:{kind:'settle-encounter',visitId:world.visitId,
+              linkId:encounter.id,encounterVersion:encounter.version}})}>Return to scene</GameButton>}
+          {encounter.canDecline&&<GameButton disabled={pending} variant="secondary"
+            onClick={()=>void mutate('/adventure/commands',{command:{kind:'decline-encounter',visitId:world.visitId,linkId:encounter.id}})}>
+            {next.state==='recovery'?'Release archived preparation':'Pass by encounter'}</GameButton>}
+        </div>
       </section>}
       {world&&world.status!=='running'&&<section className="campaign-panel adventure-summary">
         <h2>{world.status==='completed'?'Adventure complete':'Adventure ended'}</h2>

@@ -112,13 +112,48 @@
   .battle-hud.immersive-combat .hud-history { bottom: 8rem; }
 }
 
-.immersive-combat .combat-dice-overlay {
-  position: fixed; inset: 0; display: grid; place-items: center; padding: .65rem;
-  z-index: 50; background: #081120ab;
+.combat-dice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .65rem;
+  padding-bottom: max(.65rem, env(safe-area-inset-bottom));
 }
-.immersive-combat .combat-dice-overlay > div {
-  width: min(27rem, 100%); max-height: min(82dvh, 36rem); overflow: auto;
-  background: #14263a; border: 1px solid #d1aa66; border-radius: .65rem; padding: .75rem;
+.combat-dice-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.combat-dice-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: .9rem;
+}
+.combat-dice-body:focus-visible { outline: 2px solid #f6cd80; outline-offset: -3px; }
+.combat-dice-actions {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  padding: .65rem;
+  border-top: 1px solid #a88b5880;
+}
+.combat-dice-actions button { min-height: 2.75rem; }
+.immersive-combat .combat-dice-overlay { background: #081120ab; }
+.immersive-combat .combat-dice-panel {
+  width: min(27rem, 100%);
+  max-height: min(100%, 36rem);
+  background: #14263a;
+  border: 1px solid #d1aa66;
+  border-radius: .65rem;
   box-shadow: 0 12px 35px #0008;
 }
 .immersive-combat .combat-dice-overlay svg { width: 4.2rem; height: 4.2rem; }

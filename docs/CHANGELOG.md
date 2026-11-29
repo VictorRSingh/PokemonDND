@@ -99,3 +99,9 @@ Replaced the location-card grid with a selectable route map. Added automated and
 ### Checkpoint B owner acceptance
 
 The owner accepted RF.3 Checkpoint B, including the visual region map, automated trainer checks, saved clue behavior and responsive skill panel.
+
+### RF.3 Checkpoint C accepted
+
+Added server-authoritative story, random, wild and GM adventure encounters through the existing model 2 factory. Continue Adventure now follows linked preparation, combat and results. Added the Bellwater Tower walkthrough and explicit exactly-once result settlement in the original scene.
+
+The owner demonstrated the integrated solo and multiplayer loop. The closeout improves campaign Pokémon picker contrast, keeps dice dialog actions in reach on short screens, and lets authored encounter outcomes update the scene description while preserving prior definitions and results. The owner confirmed all RF.3 manual acceptance tests passed and authorized the local checkpoint. Full Discord OAuth remains open.

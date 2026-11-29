@@ -1,5 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { adventureInput, bellwater } from '@/engine/core/adventure';
+import { validateEncounterPool } from '@/engine/core/adventure-encounter';
+import { gameData } from './game-data';
+import { adventureInput, adventureTemplates } from '@/engine/core/adventure';
 import type { DefinitionInput } from '@/lib/adventure-input';
 import { ApiError } from '@/lib/game-api';
 import { writeAdventure } from './adventure-store';
@@ -11,7 +13,15 @@ export function publishAdventure(id: string,user: string,input: DefinitionInput)
     if(!permissions.owner&&!permissions.dm)throw new ApiError(403,'Campaign manager permission required.');
     if(access.campaign.status!=='active')throw new ApiError(409,'Campaign must be active to publish a region.');
     const template='template' in input;
-    const definition=template?adventureInput.parse({...bellwater,mode:input.mode??bellwater.mode}):input.definition;
+    const definition=template?adventureInput.parse({...adventureTemplates[input.template],
+      mode:input.mode??adventureTemplates[input.template].mode}):input.definition;
+    for(const scene of definition.scenes){
+      for(const choice of scene.choices){
+        if(choice.kind!=='encounter')continue;
+        try{validateEncounterPool(choice.template,gameData());}
+        catch(error){throw new ApiError(400,error instanceof Error?error.message:'Invalid encounter pool.');}
+      }
+    }
     let chapterId:string|null=null;
     if(definition.chapter){
       if('id' in definition.chapter){

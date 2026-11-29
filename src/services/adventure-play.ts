@@ -1,20 +1,22 @@
 import { createHash } from 'node:crypto';
-import { sql } from 'drizzle-orm';
+import { and,eq,inArray,sql } from 'drizzle-orm';
 import { resolveTrainerSkill, trainerSkillModifier, type TrainerSkillModifier } from '@/engine/core/trainer-skill';
 import { adventureTrainerProfile } from './adventure-trainers';
-import type { AdventureChoice } from '@/engine/core/adventure';
+import { declineOccurrence, discoverEncounter, discoverOnArrival, prepareOccurrence, settleOccurrence } from './adventure-encounters';
+import { campaignEncounters } from '@/db/schema/campaigns';
+import type { AdventureChoice, EncounterChoice, SceneEntry } from '@/engine/core/adventure';
 import type { AdventureCommand } from '@/lib/adventure-input';
 import { ApiError } from '@/lib/game-api';
 import { writeAdventure, type AdventureTx } from './adventure-store';
 import { campaignPermissions } from './campaign-permissions';
 
 type Visit = { campaign_id:string; run_id:string; visit_id:string; definition_id:string; region_id:string; location_key:string;
-  ordinal:number; scene_key:string; choices:AdventureChoice[]; mode:'structured'|'open-ended'; seed:string };
+  ordinal:number; scene_key:string; choices:SceneEntry[]; mode:'structured'|'open-ended'; seed:string };
 type RequestKind = 'choice'|'travel'|'skill'|'text';
 type Intent = { choiceId?:string; connectionId?:string; text?:string; check?:TrainerSkillModifier };
 type StoredRequest = {id:string; kind:RequestKind; payload:Intent; status:string; member_id:string; trainer_id:string; trainer_name:string; skill_profile:unknown; eligible:boolean};
 
-async function currentVisit(tx:AdventureTx,id:string,visitId:string){
+async function currentVisit(tx:AdventureTx,id:string,visitId:string,linkedCommand:boolean){
   const {rows:[visit]}=await tx.execute<Visit>(sql`
     select run.campaign_id,run.id as run_id,run.definition_id,run.seed,def.mode,def.region_id,visit.id as visit_id,visit.ordinal,visit.scene_key,
       scene.location_key,scene.choices
@@ -27,7 +29,7 @@ async function currentVisit(tx:AdventureTx,id:string,visitId:string){
   if(!visit)throw new ApiError(409,'This scene is no longer current.');
   const blocking=await tx.execute(sql`select 1 from adventure_encounter_links
     where campaign_id=${id} and visit_id=${visitId} and status in ('discovered','linked')`);
-  if(blocking.rows.length)throw new ApiError(409,'Resolve the current encounter before continuing.');
+  if(!linkedCommand&&blocking.rows.length)throw new ApiError(409,'Resolve the current encounter before continuing.');
   return visit;
 }
 
@@ -38,8 +40,8 @@ async function requireNoPending(tx:AdventureTx,visit:Visit,except:string|null){
 }
 
 async function travelTo(tx:AdventureTx,id:string,visit:Visit,connectionId:string,except:string|null){
-  const {rows:[destination]}=await tx.execute<{key:string;title:string}>(sql`
-    select scene.key,location.name as title from adventure_connections edge
+  const {rows:[destination]}=await tx.execute<{key:string;title:string;choices:SceneEntry[]}>(sql`
+    select scene.key,location.name as title,scene.choices from adventure_connections edge
     join adventure_locations location on location.region_id=edge.region_id and location.key=edge.destination
     join adventure_scenes scene on scene.definition_id=${visit.definition_id} and scene.location_key=edge.destination
     where edge.region_id=${visit.region_id} and edge.origin=${visit.location_key} and edge.key=${connectionId}
@@ -49,7 +51,9 @@ async function travelTo(tx:AdventureTx,id:string,visit:Visit,connectionId:string
   const {rows:[next]}=await tx.execute<{id:string}>(sql`insert into adventure_visits(run_id,definition_id,scene_key,ordinal)
     values (${visit.run_id},${visit.definition_id},${destination.key},${visit.ordinal+1}) returning id`);
   await tx.execute(sql`update campaign_progress set visit_id=${next.id} where campaign_id=${id} and run_id=${visit.run_id}`);
-  return {visitId:next.id,title:destination.title};
+  const random=destination.choices.find((item):item is EncounterChoice=>item.kind==='encounter'&&item.trigger==='random');
+  const discovery=random?await discoverOnArrival(tx,{...visit,scene_key:destination.key,visit_id:next.id,ordinal:visit.ordinal+1},random):undefined;
+  return {visitId:next.id,title:destination.title,discovery};
 }
 
 async function queue(tx:AdventureTx,visit:Visit,memberId:string,trainerId:string,kind:RequestKind,payload:Intent){
@@ -76,7 +80,7 @@ async function finishRun(tx:AdventureTx,visit:Visit,except:string|null){
 
 function getChoice(visit:Visit,key:string|undefined){
   const choice=visit.choices.find(candidate=>candidate.key===key);
-  if(!choice)throw new ApiError(404,'Choice not found in the current scene.');
+  if(!choice||choice.kind==='encounter')throw new ApiError(404,'Choice not found in the current scene.');
   return choice;
 }
 
@@ -119,7 +123,37 @@ export function playAdventure(id:string,user:string,input:AdventureCommand){
     if(!manager&&!permissions.player)throw new ApiError(403,'Adventure action permission required.');
     if(access.campaign.status!=='active')throw new ApiError(409,'Campaign must be active.');
     const action=input.command;
-    const visit=await currentVisit(tx,id,action.visitId);
+    const linkedCommand=action.kind==='prepare-encounter'||action.kind==='decline-encounter'||action.kind==='settle-encounter';
+    const visit=await currentVisit(tx,id,action.visitId,linkedCommand);
+    if(action.kind==='prepare-encounter'){
+      const ongoing=await tx.select({id:campaignEncounters.id}).from(campaignEncounters)
+        .where(and(eq(campaignEncounters.campaignId,id),inArray(campaignEncounters.status,['active','paused']))).limit(1);
+      if(ongoing.length)throw new ApiError(409,'Resolve the ongoing battle before preparing this encounter.');
+      return prepareOccurrence(tx,access,user,visit,action.linkId);
+    }
+    if(action.kind==='decline-encounter'){
+      if(!manager)throw new ApiError(403,'Campaign manager permission required.');
+      return declineOccurrence(tx,visit,action.linkId);
+    }
+    if(action.kind==='settle-encounter')return settleOccurrence(tx,visit,action.linkId,action.encounterVersion);
+    if(action.kind==='gm-encounter'){
+      if(!manual)throw new ApiError(403,'A human or assisted GM is required.');
+      await requireNoPending(tx,visit,null);
+      if(action.template.victory?.objective){
+        const goal=await tx.execute(sql`select 1 from adventure_objectives where definition_id=${visit.definition_id} and key=${action.template.victory.objective}`);
+        if(!goal.rows.length)throw new ApiError(400,'Encounter references an unknown objective.');
+      }
+      const discovery=await discoverEncounter(tx,visit,'gm','gm:'+visit.visit_id,action.template);
+      return {kind:'encounter-discovered',detail:{discovery},result:{linkId:discovery.id}};
+    }
+    if(action.kind==='discover-encounter'){
+      await requireNoPending(tx,visit,null);
+      const choice=visit.choices.find((item):item is EncounterChoice=>item.kind==='encounter'&&item.key===action.choiceId&&item.trigger!=='random');
+      if(!choice)throw new ApiError(404,'Encounter opportunity not found in this scene.');
+      if(choice.trigger==='wild'&&!permissions.createEncounter)throw new ApiError(403,'Wild encounter creation permission required.');
+      const discovery=await discoverEncounter(tx,visit,choice.trigger,choice.key,choice.template);
+      return {kind:'encounter-discovered',detail:{discovery},result:{linkId:discovery.id}};
+    }
     if(action.kind==='withdraw'){
       const {rows:[request]}=await tx.execute<{id:string}>(sql`select id from adventure_requests where id=${action.requestId}
         and campaign_id=${id} and run_id=${visit.run_id} and visit_id=${visit.visit_id} and member_id=${access.membership.id}
@@ -166,9 +200,9 @@ export function playAdventure(id:string,user:string,input:AdventureCommand){
         return {kind:'narrative-resolved',detail:{...detail,message:'A trainer’s local request was adjudicated.'}};
       }
       if(request.kind==='travel'){
-        const next=await travelTo(tx,id,visit,request.payload.connectionId!,request.id);
+        const {discovery,...next}=await travelTo(tx,id,visit,request.payload.connectionId!,request.id);
         await saveOutcome(tx,request.id,'accepted',{reason:action.reason,...next});
-        return {kind:'party-travelled',detail:{...detail,...next},result:{visitId:next.visitId}};
+        return {kind:'party-travelled',detail:{...detail,...next,discovery},result:{visitId:next.visitId,...(discovery&&{linkId:discovery.id})}};
       }
       const choice=getChoice(visit,request.payload.choiceId);
       if(request.kind==='choice'&&choice.kind==='choice'){
@@ -184,7 +218,7 @@ export function playAdventure(id:string,user:string,input:AdventureCommand){
     }
     if(action.kind==='travel'&&manager){
       const next=await travelTo(tx,id,visit,action.connectionId,null);
-      return {kind:'party-travelled',detail:next,result:{visitId:next.visitId}};
+      return {kind:'party-travelled',detail:next,result:{visitId:next.visitId,...(next.discovery&&{linkId:next.discovery.id})}};
     }
     if(!permissions.player)throw new ApiError(403,'A player-controlled trainer is required for this action.');
     const {rows:[trainer]}=await tx.execute<{id:string;name:string;skill_profile:unknown}>(sql`

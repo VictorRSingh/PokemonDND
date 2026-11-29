@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { encounterTemplateInput } from '@/engine/core/adventure-encounter';
 import { adventureInput, worldKey } from '@/engine/core/adventure';
 import { trainerSkillProfileInput } from '@/engine/core/trainer-skill';
 
@@ -17,7 +18,7 @@ export const lifecycleInput = z.object({
 }).strict();
 
 export const definitionInput = z.union([
-  z.object({ ...envelope, template: z.literal('bellwater'), mode: z.enum(['structured','open-ended']).optional() }).strict(),
+  z.object({ ...envelope, template: z.enum(['bellwater','bellwater-tower']), mode: z.enum(['structured','open-ended']).optional() }).strict(),
   z.object({ ...envelope, definition: adventureInput }).strict(),
 ]);
 
@@ -25,6 +26,11 @@ export const commandInput = z.object({
   ...envelope,
   command: z.discriminatedUnion('kind',[
     z.object({ kind: z.literal('travel'), visitId: uuid, connectionId: worldKey }).strict(),
+    z.object({kind:z.literal('discover-encounter'),visitId:uuid,choiceId:worldKey}).strict(),
+    z.object({kind:z.literal('gm-encounter'),visitId:uuid,template:encounterTemplateInput}).strict(),
+    z.object({kind:z.literal('prepare-encounter'),visitId:uuid,linkId:uuid}).strict(),
+    z.object({kind:z.literal('decline-encounter'),visitId:uuid,linkId:uuid}).strict(),
+    z.object({kind:z.literal('settle-encounter'),visitId:uuid,linkId:uuid,encounterVersion:envelope.expectedRevision}).strict(),
     z.object({ kind: z.literal('choose'), visitId: uuid, choiceId: worldKey }).strict(),
     z.object({ kind: z.literal('request'), visitId: uuid, text: z.string().trim().min(1).max(1000) }).strict(),
     z.object({ kind: z.literal('adjudicate'), visitId: uuid, requestId: uuid, accept: z.boolean(),

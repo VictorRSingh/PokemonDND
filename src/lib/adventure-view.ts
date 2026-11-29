@@ -1,15 +1,20 @@
 import type { TrainerSkillModifier, TrainerSkillProfile } from '@/engine/core/trainer-skill';
+import type { AdventureEncounterTrigger } from '@/engine/core/adventure-encounter';
 import type { RegionMap } from '@/engine/core/region-map';
 import type { CampaignStartState } from './campaign-invite-policy';
 
 export type ContinueState = 'draft'|'exploration'|'scene'|'discovered'|'preparation'|'readiness'|'battle'|
   'battle-paused'|'results'|'completed'|'paused'|'closed'|'legacy'|'choose-battle'|'recovery';
 
+export type AdventureBattleOrigin={id:string;runId:string;visitId:string;title:string};
+
 export interface ContinueAdventure {
   campaignId:string;
   revision:number;
   state:ContinueState;
   context?:{title:string;location:string};
+  encounter?:{id:string;title:string;trigger:AdventureEncounterTrigger;encounterId?:string;version?:number;
+    canPrepare?:boolean;canDecline?:boolean;canSettle?:boolean};
   target?:{kind:'adventure'|'battle'|'results'|'encounters';href:string};
   battles?:{id:string;status:string;href:string}[];
   recovery?:string;
@@ -29,6 +34,8 @@ export interface AdventureView {
       attempt?:'pending'|'accepted'}[];
     map:RegionMap;
     conclusion?:string;
+    encounterChoices?:{key:string;label:string}[];
+    lastEncounter?:{message:string};
     locations:{key:string;name:string;description:string;visited:boolean}[];
     connections:{key:string;origin:string;destination:string}[];
     objectives:{key:string;title:string;required:boolean;status:'open'|'completed'|'failed'}[];

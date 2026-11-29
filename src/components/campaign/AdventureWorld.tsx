@@ -32,6 +32,11 @@ export default function AdventureWorld({view,base,busy,play}:{
     <section className="campaign-panel adventure-scene">
       <header><h2>{world.scene}</h2></header>
       <p className="adventure-narrative">{world.narrative}</p>
+      {world.lastEncounter&&<p role="status" className="adventure-skill-result">{world.lastEncounter.message}</p>}
+      {live&&world.encounterChoices&&world.encounterChoices.length>0&&<div className="adventure-actions">
+        {world.encounterChoices.map(choice=><GameButton key={choice.key} disabled={busy}
+          onClick={()=>void play({kind:'discover-encounter',visitId:world.visitId,choiceId:choice.key})}>{choice.label}</GameButton>)}
+      </div>}
       {live&&view.next.capabilities.player&&!view.trainer&&<GameLink variant="secondary" href={base+'/trainer'}>Set up your trainer</GameLink>}
       {canAct&&world.actions.length>0&&<div className="adventure-scene-actions" aria-label="Scene actions">
         {world.actions.map(action=>{

@@ -66,11 +66,12 @@ export default function BattleResults({archive,campaignId,encounterId,registry,s
  }
  return <div className="battle-archive">
   <header className="archive-banner" data-outcome={result}>
-   <p>{sandbox?'Local sandbox':archive.campaignName}{model2?' · Pokémon-only combat':''}</p><h1>{outcomeLabels[result]}</h1><h2>{encounterTitle(state?.kind??entry?.kind)}</h2>
+   <p>{sandbox?'Local sandbox':archive.campaignName}{model2?' · Pokémon-only combat':''}</p><h1>{outcomeLabels[result]}</h1><h2>{archive.adventure?.title??encounterTitle(state?.kind??entry?.kind)}</h2>
    <p>{archiveDate(archive.completedAt)??(archiveDate(entry?.createdAt)?'Recorded '+archiveDate(entry?.createdAt):entry?'Archived encounter':'Battle summary')}</p>
    {sandbox&&<p>Temporary battle. Campaign history and progression are unavailable.</p>}
    {entry?.source==='legacy'&&<p>Legacy record · Unverified summary</p>}
-   <nav aria-label="Post-battle navigation"><GameLink href={base}>Return to Headquarters</GameLink>{!sandbox&&<GameLink href={journalHref} variant="secondary">Adventure Journal</GameLink>}{onReplay&&<button onClick={onReplay}>Replay encounter</button>}</nav>
+   <nav aria-label="Post-battle navigation">{!sandbox&&archive.adventure&&<GameLink href={base+'/adventure'}>Continue Adventure</GameLink>}
+    <GameLink href={base} variant={archive.adventure?'secondary':'primary'}>Return to Headquarters</GameLink>{!sandbox&&<GameLink href={journalHref} variant="secondary">Adventure Journal</GameLink>}{onReplay&&<button onClick={onReplay}>Replay encounter</button>}</nav>
   </header>
   <div className="archive-stats">{finalRounds!==undefined&&<div><strong>{finalRounds}</strong><span>Final round</span></div>}
    {finalInitiative.size>0?<><div><strong>{alliesStanding}</strong><span>Allies standing in final initiative</span></div><div><strong>{defeated}</strong><span>Opponents fainted in final lineup</span></div></>:party.length>0&&<div><strong>{party.length}</strong><span>Recorded combatants</span></div>}

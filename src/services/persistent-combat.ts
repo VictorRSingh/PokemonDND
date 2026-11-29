@@ -1,12 +1,11 @@
 import {registeredTrainersEligible,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
 import {recordCompletion} from './persistent-history';
 import { recordDirectBattleStart } from './campaign-start';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { gameData } from './game-data';
 import { and,eq } from 'drizzle-orm';
+import { adventureEncounterLinks, campaignProgress } from '@/db/schema/adventures';
 import { db } from '@/db';
 import { campaigns,campaignMembers,campaignCharacters,campaignPokemon,campaignEncounters as encounters,campaignEncounterEvents as events } from '@/db/schema/campaigns';
-import { createGameDataRegistry,type GameDataRegistry } from '@/engine/data/registry';
 import { applyCombat,type CombatAction } from '@/engine/core/persistent-combat';
 import { canManageEncounter } from '@/engine/core/persistent-lifecycle';
 import {effectiveDifficulty} from '@/engine/core/battle-preferences';
@@ -18,12 +17,10 @@ import { authorizeV2, v2OnlyCommand, type SavedCombatCommand } from '@/engine/co
 import { applyV2Combat } from '@/engine/core/v2/combat';
 import type { V2Command, V2Encounter, V2Events } from '@/engine/core/v2/types';
 import type { DicePrompt } from '@/engine/core/random';
-let registry:GameDataRegistry|undefined;
 export const v2GridCells = 15 * 15;
 export const v2MaxPath = v2GridCells * 13;
 export const v2MaxFaces = v2GridCells * 64;
 
-function data(){const load=(name:string)=>JSON.parse(readFileSync(join(process.cwd(),'public','data',name+'.json'),'utf8'));return registry??=createGameDataRegistry(load('pokemon_master_list'),load('move_list'),load('nature_list'));}
 export async function executePersistentCombat(user:string,campaignId:string,id:string,version:number,command:SavedCombatCommand,faces:readonly (number|null)[]=[],override=false){
  return db.transaction(async tx=>{
   await tx.select({id:campaigns.id}).from(campaigns).where(eq(campaigns.id,campaignId)).for('update');
@@ -57,6 +54,12 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
    const reason=authorizeMultiplayer(previous,lobby,principal,command as CombatAction,roster[0]?.memberId);
    if(reason)throw new ApiError(403,reason);
   }
+  if(v2&&previous.status==='setup'){
+   const [link]=await tx.select({status:adventureEncounterLinks.status,visit:adventureEncounterLinks.visitId,current:campaignProgress.visitId})
+    .from(adventureEncounterLinks).leftJoin(campaignProgress,eq(campaignProgress.campaignId,campaignId))
+    .where(and(eq(adventureEncounterLinks.campaignId,campaignId),eq(adventureEncounterLinks.encounterId,id)));
+   if(link&&(link.status!=='linked'||link.visit!==link.current))throw new ApiError(409,'This linked preparation is no longer current.');
+  }
   if(command.action==='start'&&!principal.manager)throw new ApiError(403,'Only an owner or GM can launch a battle.');
   if(command.action==='start'&&lobby){
    const active=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true)));
@@ -75,7 +78,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
    }else if(v2){
     if(command.action==='trainer')throw new ApiError(403,'Trainer tactical actions are unavailable in v2');
     const {result,rolls:resolvedRolls}=applyV2Combat(previous,version,command,{
-     registry:data(),roster,difficulty:effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),automated:principal.automated,
+     registry:gameData(),roster,difficulty:effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),automated:principal.automated,
     },faces);
     state=result.state;
     message=result.message;
@@ -84,7 +87,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
     if(lobby)lobby=updateV2Readiness(previous,state,lobby,command,roster[0]?.memberId);
    }else{
     const legacy=command as CombatAction;
-    const result=applyCombat(previous,data(),legacy,roster,effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),principal.automated,faces);
+    const result=applyCombat(previous,gameData(),legacy,roster,effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),principal.automated,faces);
     state=result.result.state;
     message=result.result.message;
     rolls=result.rolls;

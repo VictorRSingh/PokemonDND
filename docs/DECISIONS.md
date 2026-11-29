@@ -81,3 +81,7 @@ The owner approved the campaign-first locking, lifecycle, additive storage and c
 ### Checkpoint B owner acceptance
 
 The owner approved deferring manual dice in automated adventures to RF.5. G07 stays approved and partial across gameplay. Encounter hybrid and human/assisted adventure rulings retain their accepted scope.
+
+### RF.3 Checkpoint C generation defaults
+
+Checkpoint C uses manager-authored eligible pools, one opponent and a clearing by default, with campaign difficulty inherited by the existing engine. Custom templates can choose one to three opponents and a difficulty or map preset. Random discovery is opt-in on travel into an eligible scene. Cancellations and other non-victory outcomes release the world cursor and record the result. The demonstration uses an optional victory objective. G07 automated adventure manual dice remains assigned to RF.5.

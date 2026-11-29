@@ -394,3 +394,9 @@ After the RF.3 foundation SQL, apply `migrations/rf3b1-trainer-skill-profile.sql
 ### Checkpoint B owner acceptance
 
 The owner completed Checkpoint B manual acceptance, including RF.3B.1 and the final skill-panel follow-up. The acceptance applies to the reviewed adventure and lifecycle workflows. Full Discord OAuth remains a separate verification item.
+
+### RF.3 Checkpoint C
+
+Run `node tests/rf3c-adventure.integration.cjs` under the same disposable `rf3b` and `RF3B_VERIFY_DISPOSABLE_DB=true` setup described above, with the accepted RF.3B migration chain. It exercises the same real route handlers and NextAuth test sessions through the loopback harness. The generation stage and authenticated solo and multiplayer stages cover the new persistence contract. Keep each suite on a fresh disposable database. Closeout covers defeat, simultaneous-faint draw, live termination, saved results, refresh, revisiting the originating scene and exactly-once settlement. The draw seeds HP and Aftermath in disposable preparation and resolves through the actual combat API.
+
+Run `node tests/combat-hud.browser.cjs` for fixture-based contrast of model 1 and model 2 campaign Pokémon pickers and keyboard access to individual dice replay and the overflowing results summary. Run `node tests/battle-results.browser.cjs` for saved outcomes and read-only refresh. The owner demonstrated the integrated loop and confirmed all RF.3 manual acceptance tests passed, including the closeout. Full Discord OAuth remains open. [Commands, results and manual steps](implementation/RF3C-Integrated-Adventure-Checkpoint.md)

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ABILITY_KEYS } from '../data/types';
 import { canonicalTrainerSkill } from './trainer-skill';
+import { encounterTemplateInput } from './adventure-encounter';
 
 export const worldKey = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/);
 const title = z.string().trim().min(1).max(100);
@@ -13,6 +14,11 @@ const choiceInput = z.discriminatedUnion('kind', [
     failureOutcome:narrative.optional(), hideDC:z.boolean().optional() }).strict(),
 ]);
 
+const encounterChoiceInput=z.object({kind:z.literal('encounter'),key:worldKey,label:title,
+  trigger:z.enum(['story','random','wild']),chancePercent:z.number().int().min(1).max(100).optional(),
+  template:encounterTemplateInput,
+}).strict().refine(choice=>(choice.trigger==='random')===(choice.chancePercent!==undefined),'Random encounters require a chance percentage.');
+
 export const adventureInput = z.object({
   title, mode: z.enum(['structured','open-ended']),
   chapter: z.union([z.object({ title }).strict(), z.object({ id: z.string().uuid() }).strict()]).optional(),
@@ -23,7 +29,7 @@ export const adventureInput = z.object({
   }).strict(),
   entry: worldKey,
   scenes: z.array(z.object({
-    key: worldKey, location: worldKey, title, narrative, choices: z.array(choiceInput).max(12),
+    key: worldKey, location: worldKey, title, narrative, choices: z.array(z.union([choiceInput,encounterChoiceInput])).max(12),
   }).strict()).min(1).max(40),
   objectives: z.array(z.object({ key: worldKey, title, required: z.boolean() }).strict()).max(30),
 }).strict().superRefine((input, ctx) => {
@@ -52,14 +58,16 @@ export const adventureInput = z.object({
     if (reachable.size !== locations.size) error('Every location must be reachable from the entry scene.');
   }
   if (input.scenes.some(scene => !unique(scene.choices.map(choice => choice.key))
-    || scene.choices.some(choice => choice.objective && !goals.has(choice.objective)))) {
+    || scene.choices.filter(choice=>choice.kind==='encounter'&&choice.trigger==='random').length>1
+    || scene.choices.some(choice=>{const objective=choice.kind==='encounter'?choice.template.victory?.objective:choice.objective;
+      return objective&&!goals.has(objective);}))) {
     error('Scene choice keys must be unique and reference known objectives.');
   }
   const choices = input.scenes.flatMap(scene => scene.choices);
   if(choices.some(choice=>choice.kind==='skill'&&!choice.ability&&!canonicalTrainerSkill(choice.skill))) {
     error('Custom skill checks need an ability score.');
   }
-  if (input.objectives.some(goal => goal.required && !choices.some(choice => choice.objective === goal.key))) {
+  if (input.objectives.some(goal => goal.required && !choices.some(choice => (choice.kind==='encounter'?choice.template.victory?.objective:choice.objective) === goal.key))) {
     error('Every required objective needs a resolution choice.');
   }
   if (input.mode === 'structured' && !choices.some(choice => choice.kind === 'choice' && choice.finish)) {
@@ -69,6 +77,8 @@ export const adventureInput = z.object({
 
 export type AdventureDefinition = z.output<typeof adventureInput>;
 export type AdventureChoice = z.output<typeof choiceInput>;
+export type EncounterChoice=z.output<typeof encounterChoiceInput>;
+export type SceneEntry=AdventureChoice|EncounterChoice;
 
 export const bellwater: AdventureDefinition = {
   title: 'The Lamps of Bellwater', mode: 'structured', chapter: { title: 'Across the marsh' }, entry: 'landing',
@@ -103,3 +113,27 @@ export const bellwater: AdventureDefinition = {
     { key:'markers', title:'Decode the route markers', required:false },
   ],
 };
+
+export const bellwaterTower:AdventureDefinition={
+  ...bellwater,
+  title:'The Bellwater Tower Encounter',
+  objectives:[...bellwater.objectives,{key:'passage',title:'Clear the tower entrance',required:false}],
+  scenes:bellwater.scenes.map(scene=>scene.key==='tower'?{
+    ...scene,
+    narrative:'A new wick lies beside the tower lamp. Boats wait in the fog below, and a rustle draws your attention to the entrance.',
+    choices:[...scene.choices,{
+      kind:'encounter',key:'gate',trigger:'story',label:'Investigate the tower entrance',
+      template:{title:'The tower entrance',pool:['bulbasaur'],count:1,map:'trail',difficulty:'campaign',
+        victory:{message:'The tower entrance is clear. The party can tend the lamp.',objective:'passage'},
+        aftermath:{
+          victory:'The wild Pokémon has retreated from the tower. A fresh wick waits beside the lamp, and boats drift in the fog below.',
+          defeat:'The party falls back from the tower entrance to regroup. From the path you can still see the wick beside the lamp.',
+          draw:'Both sides pull back from the tower entrance. The lamp is still within reach, though the path is quiet now.',
+          cancelled:'The party steps back from the entrance before the encounter begins. The tower lamp and its fresh wick still wait.',
+          terminated:'The fight at the tower has ended early. The party regroups by the lamp, with the boats still waiting in the fog.',
+        }},
+    }],
+  }:scene),
+};
+
+export const adventureTemplates={bellwater,'bellwater-tower':bellwaterTower} as const;

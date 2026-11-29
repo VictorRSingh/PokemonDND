@@ -86,8 +86,12 @@ The owner reports solo and multiplayer manual acceptance passed and approved v2 
 
 ## RF.3 Checkpoint B review
 
-Review lifecycle and admission enforcement, local schema preservation, the world cursor, Continue Adventure, navigation and noncombat exploration. The owner accepted Checkpoint A, and the RF.3B–E implementation awaits owner acceptance. Encounter generation and scene-to-battle settlement, campaign presets and any remaining RF.3 work start at RF.3F under a separate approval. B03 stays with multiplayer continuity. [RF.3B acceptance checklist](implementation/RF3B-Campaign-Adventure-Checkpoint.md#acceptance-checklist)
+Review lifecycle and admission enforcement, local schema preservation, the world cursor, Continue Adventure, navigation and noncombat exploration. The owner accepted Checkpoints A and B. Checkpoint C separately covered encounter generation and scene-to-battle settlement. B03 stays with multiplayer continuity. [RF.3B acceptance checklist](implementation/RF3B-Campaign-Adventure-Checkpoint.md#acceptance-checklist)
 
 ### Checkpoint B owner acceptance
 
-RF.3 Checkpoint B is owner-accepted. RF.3F–H are approved for combined Checkpoint C implementation with generation and authenticated integration verification gates. RF.5 retains automated adventure manual dice.
+RF.3 Checkpoint B is owner-accepted. RF.3F–H were implemented under Checkpoint C with generation and authenticated integration verification gates. RF.5 retains automated adventure manual dice.
+
+### RF.3 Checkpoint C review
+
+Checkpoint B was finalized at `f33a288`. The owner demonstrated the integrated solo and multiplayer Bellwater Tower flow. The owner confirmed all RF.3 manual acceptance tests passed and formally approved Checkpoint C, including preparation contrast, compact dice controls and outcome-specific scene text. The finalized RF.3 commit is the baseline for RF.4 Checkpoint A. Full Discord OAuth remains open. RF.5 retains G07 automated adventure hybrid dice, B03 continuity and expanded GM automation. RF.6 retains the comprehensive preparation and combat interface redesign. [Acceptance walkthrough](implementation/RF3C-Integrated-Adventure-Checkpoint.md#manual-acceptance)

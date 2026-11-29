@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {db} from '@/db';
 import {campaignEncounterHistory as history,campaignEncounters as encounters,campaignEncounterEvents as events} from '@/db/schema/campaigns';
 import {gameApi,ApiError} from '@/lib/game-api';
+import type { AdventureBattleOrigin } from '@/lib/adventure-view';
 import {idInput} from '@/lib/game-validation';
 import {requireCampaignMember} from '@/services/campaign-permissions';
 import {eventDetail} from '@/lib/battle-results';
@@ -22,10 +23,11 @@ export default gameApi(['GET'],async(req,res,userId)=>{
   if(row&&row.status!=='completed')throw new ApiError(409,'This encounter is still in progress.');
   if(!entry&&!row)throw new ApiError(404,'Encounter not found');
   const records=row?await db.select({version:events.version,kind:events.kind,details:events.details}).from(events).where(eq(events.encounterId,row.id)).orderBy(events.version):[];
+  const created=records.find(event=>event.kind==='created'&&event.version===0)?.details as {adventure?:AdventureBattleOrigin}|null|undefined;
   const trainerOwners=Object.fromEntries((row?.state.combatants??[])
    .filter(actor=>actor.kind==='trainer'&&row?.lobby?.owners[actor.id])
    .map(actor=>[actor.id,row!.lobby!.owners[actor.id]]));
-  res.status(200).json({trainerOwners,campaignName:access.campaign.name,entry:entry??null,state:view?.state??null,events:records.map(record=>{
+  res.status(200).json({trainerOwners,adventure:created?.adventure,campaignName:access.campaign.name,entry:entry??null,state:view?.state??null,events:records.map(record=>{
    const {message,rolls,command}=eventDetail(record.details);
    const entries=v2&&record.details&&typeof record.details==='object'&&'entries' in record.details?record.details.entries:undefined;
    return {...record,details:{message,rolls,entries,command:command?.actorId?{actorId:command.actorId}:undefined}};

@@ -10,7 +10,10 @@ import { resolveCampaignRules } from '@/engine/core/campaign-rules';
 import { transitionEncounter, canManageEncounter, type LifecycleAction } from '@/engine/core/persistent-lifecycle';
 import type { EncounterKind } from '@/engine/core/types';
 import { ApiError } from '@/lib/game-api';
-import { requireCampaignMember, campaignPermissions } from './campaign-permissions';
+import type { AdventureBattleOrigin } from '@/lib/adventure-view';
+import type { V2Encounter } from '@/engine/core/v2/types';
+import type { AdventureTx } from './adventure-store';
+import { requireCampaignMember, campaignPermissions, type CampaignAccess } from './campaign-permissions';
 import { isV2Combat, readEncounter, visibleEncounter as visible, type StoredCombat } from './encounter-model';
 type Row = typeof encounters.$inferSelect;
 export async function createPersistentEncounter(user:string,campaignId:string,kind:EncounterKind) {
@@ -18,15 +21,22 @@ export async function createPersistentEncounter(user:string,campaignId:string,ki
   await tx.select({id:campaigns.id}).from(campaigns).where(eq(campaigns.id,campaignId)).for('update');
   const access=await requireCampaignMember(user,campaignId,tx);
   if(!campaignPermissions(access).createEncounter) throw new ApiError(403,'Encounter creation permission required');
-  if(access.campaign.status!=='active') throw new ApiError(409,'Campaign must be active');
-  const id=randomUUID();
-  const seed=randomBytes(4).readUInt32LE();
-  const multiplayer=access.campaign.playMode==='multiplayer';
-  const state=createV2Encounter(campaignId,id,kind,seed,resolveCampaignRules(access.campaign.settings));
-  const [row]=await tx.insert(encounters).values({id,campaignId,createdBy:user,status:state.status,version:state.version,state,lobby:multiplayer?{owners:{},ready:{}}:null}).returning();
-  await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:'created',details:{modelVersion:state.modelVersion}});
-  return visible(row);
+  return visible(await insertPersistentEncounter(tx,access,user,kind));
  });
+}
+
+/** The caller has the campaign lock and has authorized the particular creation path. */
+export async function insertPersistentEncounter(tx:AdventureTx,access:CampaignAccess,user:string,kind:EncounterKind,
+  seed=randomBytes(4).readUInt32LE(),configure?:(base:V2Encounter)=>V2Encounter,adventure?:AdventureBattleOrigin){
+ const {campaign}=access;
+ if(campaign.status!=='active')throw new ApiError(409,'Campaign must be active');
+ const id=randomUUID();
+ const base=createV2Encounter(campaign.id,id,kind,seed,resolveCampaignRules(campaign.settings));
+ const state=configure?configure(base):base;
+ const lobby=campaign.playMode==='multiplayer'?{owners:{},ready:{}}:null;
+ const [row]=await tx.insert(encounters).values({id,campaignId:campaign.id,createdBy:user,status:state.status,version:state.version,state,lobby}).returning();
+ await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:'created',details:{modelVersion:state.modelVersion,...(adventure&&{adventure})}});
+ return row;
 }
 export async function listPersistentEncounters(user:string,campaignId:string) {
  await requireCampaignMember(user,campaignId);
@@ -39,7 +49,9 @@ export async function getPersistentEncounter(user:string,campaignId:string,id:st
  if(!row) throw new ApiError(404,'Encounter not found');
  const query=db.select().from(events).where(eq(events.encounterId,id));
  const log=gmPreview?(await query.orderBy(desc(events.version)).limit(8)).reverse():await query.orderBy(events.version);
- return {...visible(row),events:log,canManage:canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo')};
+ const created=log.find(event=>event.kind==='created'&&event.version===0)?.details as {adventure?:AdventureBattleOrigin}|null|undefined;
+ const adventure=created?.adventure;
+ return {...visible(row),events:log,...(adventure&&{adventure}),canManage:canManageEncounter(campaignPermissions(access),row.createdBy,user,access.campaign.playMode==='solo')};
 }
 export async function changePersistentEncounter(user:string,campaignId:string,id:string,action:LifecycleAction,version:number) {
  return db.transaction(async tx=>{

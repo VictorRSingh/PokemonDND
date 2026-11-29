@@ -15,11 +15,13 @@ import PreparationMap from './PreparationMap';
 const cells = mapAxis.flatMap(x => mapAxis.map(y => ({ x, y, elevation: 0 })));
 const key = (cell: Position) => [cell.x, cell.y, cell.elevation].join(', ');
 
-export default function V2Preparation({ model, view, lobby, principal, registry, roster, busy, send }: {
+export default function V2Preparation({ model, view, lobby, principal, registry, roster, busy, send, automaticSetup=false }: {
   model: PublicV2Encounter; view: EncounterState; lobby: Lobby | null; principal: Principal;
   registry: GameDataRegistry; roster: RosterEntry[]; busy: boolean;
   send: (command: SavedCombatCommand) => Promise<boolean>;
+  automaticSetup?:boolean;
 }) {
+  const configure=principal.manager&&!automaticSetup;
   const [chosenId, setChosenId] = useState('');
   const [speciesId, setSpeciesId] = useState('');
   const [chosenSpawn, setChosenSpawn] = useState('');
@@ -47,8 +49,8 @@ export default function V2Preparation({ model, view, lobby, principal, registry,
   function actorRow(actor: V2Pokemon) {
     const remove = { action: 'remove-setup', actorId: actor.id } as const;
     const change = { action: 'deploy-setup', actorId: actor.id, reserve: actor.deployment === 'active' } as const;
-    const own = !authorizeV2(model, lobby, principal, remove);
-    const positions = own && deployed(actor) ? cells.filter(cell => legalPlacement(model, cell, actor.id)) : [];
+    const own = (!automaticSetup||Boolean(actor.teamId))&&!authorizeV2(model, lobby, principal, remove);
+    const positions = !automaticSetup && own && deployed(actor) ? cells.filter(cell => legalPlacement(model, cell, actor.id)) : [];
     const current = actor.position && key(actor.position);
     return <li key={actor.id} className="flex flex-wrap items-center gap-2">
       <span>{actor.name} · {deployed(actor) ? 'Active' : 'Reserve'}</span>
@@ -73,7 +75,7 @@ export default function V2Preparation({ model, view, lobby, principal, registry,
         <ul>{model.combatants.filter(actor => actor.teamId === team.teamId).map(actorRow)}</ul>
       </section>)}
       {principal.player && <>
-        {selected ? <label>Campaign Pokémon <select value={selected.id} onChange={event => setChosenId(event.target.value)}>
+        {selected ? <label>Campaign Pokémon <select className="prep-roster-select" value={selected.id} onChange={event => setChosenId(event.target.value)}>
           {available.map(row => <option key={row.id} value={row.id}>{row.data.given_name || row.name} · {row.trainerName}</option>)}
         </select></label> : <p>No further campaign Pokémon are available to select.</p>}
         <div className="flex flex-wrap gap-2">
@@ -90,14 +92,14 @@ export default function V2Preparation({ model, view, lobby, principal, registry,
     </fieldset>
     <fieldset className="space-y-3" disabled={busy}>
       <legend>Opponents</legend>
-      {principal.manager && <><label>Opponent species <select value={species?.id ?? ''} onChange={event => setSpeciesId(event.target.value)}>
+      {configure && <><label>Opponent species <select value={species?.id ?? ''} onChange={event => setSpeciesId(event.target.value)}>
         {choices.map(choice => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
       </select></label> <GameButton disabled={!species || !setupPosition(model, 'side-1') || opponents.filter(deployed).length >= (model.policies.activeLimitPerSide ?? Infinity)} onClick={() => {
         if (species) void send({ action:'register', side:1, selection:{ kind:'species', speciesId:species.id } });
       }}>Add opponent</GameButton></>}
       <ul>{opponents.map(actorRow)}</ul>
     </fieldset>
-    <fieldset className="space-y-2" disabled={busy}>
+    {!automaticSetup&&<fieldset className="space-y-2" disabled={busy}>
       <legend>Encounter policies</legend>
       <p>Bag unavailable until campaign inventory support is available.</p>
       {principal.manager ? <label><input type="checkbox" checked={model.policies.allowAdditionalDeployment} onChange={event => void send({
@@ -110,11 +112,11 @@ export default function V2Preparation({ model, view, lobby, principal, registry,
         </select></label> <GameButton disabled={!spawn} onClick={() => { if (spawn) changeSpawn([...allyCells, spawn]); }}>Add spawn tile</GameButton>
         <ul>{allyCells.map(cell => <li key={key(cell)}>{key(cell)} <GameButton aria-label={'Remove spawn tile ' + key(cell)} onClick={() => changeSpawn(allyCells.filter(item => !samePosition(item, cell)))}>Remove</GameButton></li>)}</ul>
       </>}
-    </fieldset>
+    </fieldset>}
     <section aria-label="Battlefield"><h3>Battlefield</h3>
-      <PreparationMap state={view} registry={registry} edit={principal.manager} busy={busy} send={send}/>
+      <PreparationMap state={view} registry={registry} edit={configure} busy={busy} send={send}/>
     </section>
     {startBlocker && <p role="status">{startBlocker}</p>}
-    <GameButton disabled={busy || !!startBlocker} onClick={() => void send(start)}>Start battle</GameButton>
+    <GameButton disabled={busy || !!startBlocker} onClick={() => void send(start)}>{automaticSetup?'Begin Battle':'Start battle'}</GameButton>
   </section>;
 }

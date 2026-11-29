@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { boolean, check, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-import type { AdventureChoice } from '@/engine/core/adventure';
+import type { SceneEntry } from '@/engine/core/adventure';
 import { users } from './auth';
 import { campaigns, campaignCharacters, campaignEncounters, campaignMembers } from './campaigns';
 
@@ -64,7 +64,7 @@ export const adventureScenes = pgTable('adventure_scenes', {
   locationKey: text('location_key').notNull(),
   title: text('title').notNull(),
   narrative: text('narrative').notNull(),
-  choices: jsonb('choices').$type<AdventureChoice[]>().notNull(),
+  choices: jsonb('choices').$type<SceneEntry[]>().notNull(),
 }, t => [
   primaryKey({columns:[t.definitionId,t.key]}),unique().on(t.definitionId,t.locationKey),
   foreignKey({columns:[t.definitionId,t.regionId],foreignColumns:[adventureDefinitions.id,adventureDefinitions.regionId]}),

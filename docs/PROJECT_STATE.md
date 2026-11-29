@@ -162,7 +162,7 @@ The owner reports that RF.2 manual acceptance passed, including genuine v2 solo 
 
 ## RF.3 Checkpoint B review
 
-The RF.3 branch starts at accepted RF.2 commit `a6b2fe9`. The owner-approved design is committed as `9528603`. The working tree contains RF.3B–E. A first successful adventure or direct battle launch records start under the same campaign lock as admissions. Legacy prior play is recognized without filling unknown historical timestamps. The local development database has the verified additive RF.3 schema. Headquarters, read-only Continue Adventure, world autosave, GM Studio and the Bellwater exploration sample are available for owner review. B03, full Discord OAuth, and the 36 existing raw-data findings remain open. [Checkpoint B report](implementation/RF3B-Campaign-Adventure-Checkpoint.md)
+The RF.3 branch starts at accepted RF.2 commit `a6b2fe9`. The owner-approved design is committed as `9528603`. RF.3B–E were finalized at `f33a288`. A first successful adventure or direct battle launch records start under the same campaign lock as admissions. Legacy prior play is recognized without filling unknown historical timestamps. The local development database has the verified additive RF.3 schema. Headquarters, read-only Continue Adventure, world autosave, GM Studio and the Bellwater exploration sample are available for owner review. B03, full Discord OAuth, and the 36 existing raw-data findings remain open. [Checkpoint B report](implementation/RF3B-Campaign-Adventure-Checkpoint.md)
 
 ### RF.3B.1 owner re-review
 
@@ -170,4 +170,8 @@ Manual review reported that the map needed visual routes and that automated camp
 
 ### Checkpoint B owner acceptance
 
-The owner accepted RF.3 Checkpoint B, including RF.3B.1 and the final skill-panel follow-up. Automated adventure manual dice remains deferred to RF.5 under G07. Checkpoint C starts from this accepted local baseline.
+The owner accepted RF.3 Checkpoint B, including RF.3B.1 and the final skill-panel follow-up. Automated adventure manual dice remains deferred to RF.5 under G07. Checkpoint C built on this accepted local baseline.
+
+### RF.3 Checkpoint C review
+
+Checkpoint B is owner-accepted and committed at `f33a288`. Checkpoint C connects scoped adventure discoveries to existing model 2 battles and applies the authoritative result when returning to the same scene. The owner demonstrated the integrated solo and multiplayer loop in the Bellwater Tower walkthrough. Closeout adds a readable Pokémon picker, reachable dice dialog actions on short screens and authored post-battle scene text. Disposable PostgreSQL verification covered refresh recovery, victory, cancellation, defeat, draw, live termination and exactly-once outcome application. The owner confirmed all RF.3 manual acceptance tests passed and formally approved Checkpoint C and its closeout. Full Discord OAuth remains open. RF.5 retains B03, automated adventure hybrid dice and expanded GM automation. RF.6 retains the comprehensive preparation and combat interface redesign. [Checkpoint C report](implementation/RF3C-Integrated-Adventure-Checkpoint.md)
