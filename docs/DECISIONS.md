@@ -85,3 +85,7 @@ The owner approved deferring manual dice in automated adventures to RF.5. G07 st
 ### RF.3 Checkpoint C generation defaults
 
 Checkpoint C uses manager-authored eligible pools, one opponent and a clearing by default, with campaign difficulty inherited by the existing engine. Custom templates can choose one to three opponents and a difficulty or map preset. Random discovery is opt-in on travel into an eligible scene. Cancellations and other non-victory outcomes release the world cursor and record the result. The demonstration uses an optional victory objective. G07 automated adventure manual dice remains assigned to RF.5.
+
+## RF.4 Checkpoint A approval
+
+The owner approved the RF.4 ownership and progression architecture and D1–D14 with explicit gameplay decisions. The original Generation I–VII handbook and the Pokémon-only adaptations must be verified before enabling numerical writers. [Approved policies and gate](implementation/RF4A-Progression-Design-Checkpoint.md#owner-approval)

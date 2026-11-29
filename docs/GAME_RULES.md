@@ -27,6 +27,10 @@ Shared travel moves the party along visible connected locations. Trainer actions
 
 Automated DM resolves a predefined trainer check with a server-seeded d20, the relevant ability modifier and the trainer's proficiency bonus when trained in that skill. An unconfigured campaign trainer uses the existing level-one baseline with all scores at 10 and no recorded proficiencies. An owner or authorized GM can record known scores and skills in Studio. Human and assisted GMs can roll digitally or record one physical d20 and a ruling. A check can hide its DC from players. Accepted results and their objective effects persist, with one attempt per trainer for the same authored check in a run. See the [RF.3B.1 report](implementation/RF3B-Campaign-Adventure-Checkpoint.md#rf3b1-adventure-experience-corrections).
 
+### RF.4 approved progression policies
+
+Owners choose available starters. Campaign policy controls Pokémon HP growth, repeat adventure rewards, capture XP, persistent battle resources and defeat consequences. HP growth defaults to fixed average and adventure rewards default to a single claim per published source and recipient. Combat capture will use one eligible active Pokémon's action. Trainers remain outside tactical combat. Permanent death is optional and requires an explicit rule and trigger. Zero HP alone causes fainting. Production progression writers require the verified original handbook rules and approved adaptations. [Approved design](implementation/RF4A-Progression-Design-Checkpoint.md#owner-approval)
+
 ### Linked adventure encounter outcomes
 
 The party discovers an authored, random, wild or GM opportunity in its current scene. Preparation uses the saved template and model 2 combat. All accepted results return to the same visit. Only victory applies the authored victory objective. Defeat, draw, termination and cancellation record their existing outcome and leave that optional objective open. [Checkpoint C](implementation/RF3C-Integrated-Adventure-Checkpoint.md)
