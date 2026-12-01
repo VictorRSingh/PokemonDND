@@ -1,11 +1,11 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { campaigns, campaignCharacters, campaignPokemon } from '@/db/schema/campaigns';
-import { characters, pokemon } from '@/db/schema/game';
+import { grantStarter, importCampaignTrainer } from './campaign-onboarding';
 import { ApiError } from '@/lib/game-api';
 import { requireCampaignMember } from './campaign-permissions';
 
-type Input = { mode: 'new'; name: string } | { mode: 'import'; sourceCharacterId: string };
+type Input = { mode: 'new'; name: string; starter?: string } | { mode: 'import'; sourceCharacterId: string };
 export async function getCampaignCharacter(userId: string, id: string) {
   return db.transaction(async tx => {
     await tx.select({id: campaigns.id}).from(campaigns).where(eq(campaigns.id,id)).for('share');
@@ -23,22 +23,17 @@ export async function createCampaignCharacter(userId: string, id: string, input:
     if (campaign.status !== 'active') throw new ApiError(409,'Campaign is not active');
     const [existing] = await tx.select({id:campaignCharacters.id}).from(campaignCharacters).where(eq(campaignCharacters.memberId,membership.id));
     if (existing) throw new ApiError(409,'Campaign trainer already exists');
-    if (input.mode === 'new') {
-      const [character] = await tx.insert(campaignCharacters).values({memberId:membership.id,name:input.name}).returning();
-      return {character,pokemon:[]};
-    }
-    if (campaign.settings.characterImportPolicy !== 'unrestricted') throw new ApiError(403,'Character import is not available under this campaign policy');
-    const [source] = await tx.select().from(characters).where(and(eq(characters.id,input.sourceCharacterId),eq(characters.userId,userId))).for('share');
-    if (!source) throw new ApiError(404,'Personal character not found');
-    const roster = await tx.select().from(pokemon).where(eq(pokemon.characterId,source.id));
-    const [character] = await tx.insert(campaignCharacters).values({memberId:membership.id,name:source.name,sourceCharacterId:source.id}).returning();
-    const copied = roster.length ? await tx.insert(campaignPokemon).values(roster.map(p=>({characterId:character.id,name:p.name,number:p.number,data:p.data}))).returning() : [];
-    return {character,pokemon:copied};
+    if (input.mode === 'import') return importCampaignTrainer(tx,{campaign,membership},userId,input.sourceCharacterId);
+    const [character] = await tx.insert(campaignCharacters).values({memberId:membership.id,name:input.name}).returning();
+    const owned = input.starter ? [await grantStarter(tx,{campaign,membership},character.id,input.starter)] : [];
+    if (campaign.settings.progressionRevision) await tx.execute(sql`update campaign_import_requests set status='withdrawn'
+      where campaign_id=${id} and member_id=${membership.id} and status='pending'`);
+    return {character,pokemon:owned};
   });
 }
 
 /** Read only active player rosters, restricted to campaign owner/DM. */
-export async function listBattleRoster(userId:string,id:string,page?:{limit:number;offset:number}) {
+export async function listBattleRoster(userId:string,id:string,page?:{limit:number;offset:number},encounterId?:string) {
   const access=await requireCampaignMember(userId,id);
   const {campaignPermissions}=await import('./campaign-permissions');
   const permissions=campaignPermissions(access);
@@ -47,6 +42,9 @@ export async function listBattleRoster(userId:string,id:string,page?:{limit:numb
   const query=db.select({id:campaignPokemon.id,trainerId:campaignCharacters.id,trainerName:campaignCharacters.name,name:campaignPokemon.name,number:campaignPokemon.number,data:campaignPokemon.data})
     .from(campaignPokemon).innerJoin(campaignCharacters,eq(campaignPokemon.characterId,campaignCharacters.id))
     .innerJoin(campaignMembers,eq(campaignCharacters.memberId,campaignMembers.id))
-    .where(and(eq(campaignMembers.campaignId,id),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true),access.campaign.playMode!=='multiplayer'&&(permissions.owner||permissions.dm)?undefined:eq(campaignMembers.id,access.membership.id)));
+    .where(and(eq(campaignMembers.campaignId,id),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true),access.campaign.playMode!=='multiplayer'&&(permissions.owner||permissions.dm)?undefined:eq(campaignMembers.id,access.membership.id),
+      access.campaign.settings.progressionRevision&&encounterId?sql`(
+        not exists(select 1 from encounter_progression_contexts where campaign_id=${id} and encounter_id=${encounterId})
+        or exists(select 1 from campaign_team_slots where campaign_id=${id} and pokemon_id=${campaignPokemon.id}))`:undefined));
   return page?query.orderBy(campaignCharacters.id,campaignPokemon.id).limit(page.limit).offset(page.offset):query;
 }

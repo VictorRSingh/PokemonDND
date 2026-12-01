@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import CampaignLayout from './CampaignLayout';
 import AdventureWorld, { WorldObjectives } from './AdventureWorld';
 import AdventureStudio from './AdventureStudio';
+import {ProgressionPolicyPanel} from './CampaignProgression';
 import { GameBadge, GameButton, GameLink, GameLoadingState } from '@/components/game/GameUI';
 import { request } from '@/lib/game-client';
 import type { AdventureView } from '@/lib/adventure-view';
@@ -105,6 +106,7 @@ function AdventureSession({id,screen}:{id:string;screen:View}){
       {last&&last.body.expectedRevision===next.revision&&<GameButton disabled={pending} variant="secondary" onClick={()=>void send(last)}>Retry same request</GameButton>}
       <GameButton variant="secondary" onClick={()=>{setError('');setRetry(value=>value+1);}}>Refresh</GameButton>
     </section>}
+    {screen==='studio'&&manager&&<ProgressionPolicyPanel id={id}/>}
     {screen==='bag'?<section className="campaign-panel"><h2>Campaign items</h2><p>Campaign inventory is not available yet.</p></section>
     :screen==='studio'?(manager?<AdventureStudio view={view} base={base} busy={pending}
       publish={payload=>mutate('/adventure/definitions',payload)} lifecycle={command=>mutate('/lifecycle',{command})}

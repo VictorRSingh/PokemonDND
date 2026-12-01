@@ -13,6 +13,7 @@ export const membershipStatus = pgEnum("campaign_membership_status", ["active", 
 
 export interface CampaignSettings {
   battleRules?: RulesetSnapshot;
+  progressionRevision?: number;
   maxPlayers: number;
   allowLateJoin: boolean;
   allowPlayerInvites: boolean;

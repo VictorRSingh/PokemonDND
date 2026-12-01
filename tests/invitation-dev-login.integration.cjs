@@ -149,7 +149,9 @@ async function main(checkpointC, suite = 'rf2c') {
         encounter:require('../src/pages/api/campaigns/[id]/encounters/[encounterId].ts').default,
         dev:require('../src/pages/api/auth/dev-login.ts').default,
         ...(checkpointC && {history:require('../src/pages/api/campaigns/[id]/history.ts').default}),
-        ...(suite === 'rf3b' && {
+        ...(suite === 'rf4b' && {progression:require('../src/pages/api/campaigns/[id]/progression.ts').default,
+          leave:require('../src/pages/api/campaigns/[id]/leave.ts').default}),
+        ...(['rf3b','rf4b'].includes(suite) && {
           campaignDetail:require('../src/pages/api/campaigns/[id]/index.ts').default,
           lifecycle:require('../src/pages/api/campaigns/[id]/lifecycle.ts').default,
           members:require('../src/pages/api/campaigns/[id]/members/index.ts').default,
@@ -166,7 +168,7 @@ async function main(checkpointC, suite = 'rf2c') {
       const { createElement } = require('react');
       const ownerToken = randomUUID();
       await authOptions.adapter.createSession({sessionToken:ownerToken,userId:owner,expires:new Date(Date.now()+600000)});
-      const adventureUi = suite === 'rf3b' ? await require('./adventure-browser-bundle.cjs')(root) : undefined;
+      const adventureUi = ['rf3b','rf4b'].includes(suite) ? await require('./adventure-browser-bundle.cjs')(root) : undefined;
       const server = http.createServer(async (req,res) => {
         try {
           const url = new URL(req.url, 'http://127.0.0.1');
@@ -205,6 +207,8 @@ async function main(checkpointC, suite = 'rf2c') {
             : pathname === '/api/campaigns/join' ? routes.join
             : parts[4] === 'invitations' ? (parts[5] ? routes.revoke : routes.invite)
             : parts[4] === 'history' ? routes.history
+            : parts[4] === 'leave' ? routes.leave
+            : parts[4] === 'progression' ? routes.progression
             : parts[4] === 'lifecycle' ? routes.lifecycle
             : parts[4] === 'members' ? (parts[5] ? routes.member : routes.members)
             : parts[4] === 'adventure' ? routes[parts[5] ?? 'adventure']

@@ -259,7 +259,7 @@ function CampaignDetails({ id }: { id: string }) {
         {canInvite && !manager && <GameButton variant="secondary" onClick={() => setPanel('invites')}>Invite players</GameButton>}
         <GameLink variant="secondary" href="/campaigns">Your Adventures</GameLink>
       </nav>}
-      {panel === 'trainer' && membership.isPlayer && <CampaignCharacter id={id} policy={campaign.settings.characterImportPolicy}
+      {panel === 'trainer' && membership.isPlayer && <CampaignCharacter id={id} policy={campaign.settings.characterImportPolicy} progressionEnabled={!!campaign.settings.progressionRevision}
         active={active} roster={roster} rosterError={rosterError} onViewTeam={() => closePanel('team')} onRosterChange={value => {
           setRoster(value);
           setRosterError(false);

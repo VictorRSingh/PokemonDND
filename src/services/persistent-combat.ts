@@ -1,5 +1,7 @@
 import {registeredTrainersEligible,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
 import {recordCompletion} from './persistent-history';
+import {encounterProgressionContext,recordProgressionCombat,releaseProgressionRoster,verifyProgressionLaunch} from './encounter-progression';
+import {assertPokemonFree} from './travelling-team';
 import { recordDirectBattleStart } from './campaign-start';
 import { gameData } from './game-data';
 import { and,eq } from 'drizzle-orm';
@@ -68,6 +70,13 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
    if(!eligible)throw new ApiError(409,'Registered trainer is no longer active');
   }
 
+  const policyRevision=access.campaign.settings.progressionRevision;
+  const progression=v2&&policyRevision ? await encounterProgressionContext(tx,row) : undefined;
+  if (command.action==='start' && previous.status==='setup' && policyRevision) {
+   if (v2) await verifyProgressionLaunch(tx,previous,!!progression);
+   else await assertPokemonFree(tx,campaignId,previous.combatants.filter(actor=>actor.kind==='pokemon'&&actor.sideId==='side-0').map(actor=>actor.id),id);
+  }
+
   try {
    if(command.action==='ready'){
     if(!lobby)throw new ApiError(409,'Multiplayer lobby required');
@@ -119,6 +128,10 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   const details=command.action==='ready'?{ready:command.ready}:{message,rolls,command,override,...entryEvents};
   await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:command.action,details});
   await recordCompletion(tx,updated,isV2Combat(state)?Math.max(1,state.round):previous.turn?.round??1,user);
+  if (progression && policyRevision && isV2Combat(previous) && isV2Combat(state) && command.action!=='ready' && command.action!=='trainer') {
+   await recordProgressionCombat(tx,previous,state,command,entryEvents,policyRevision);
+   if (state.status==='completed') await releaseProgressionRoster(tx,updated);
+  }
   return {...visibleEncounter(updated),message,rolls};
  });
 }

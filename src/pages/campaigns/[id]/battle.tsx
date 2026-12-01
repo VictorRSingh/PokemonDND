@@ -71,7 +71,7 @@ export const getServerSideProps: GetServerSideProps = async ctx => {
    const initial = createCampaignEncounter(access.campaign, randomUUID(), 'wild', randomInt(1, 2147483647));
    return { props: { ...props, ...shared, entry: 'sandbox', roster, initial } };
   }
-  const roster = campaignActive ? await listBattleRoster(props.session.user.id, campaignId) : [];
+  const roster = campaignActive ? await listBattleRoster(props.session.user.id, campaignId,undefined,requested) : [];
   return { props: { ...props, ...shared, entry: 'saved', roster, encounterTarget: requested.toLowerCase(), initialGmDrawer: ctx.query.gm === '1' && manager } };
  } catch {
   return unavailable();

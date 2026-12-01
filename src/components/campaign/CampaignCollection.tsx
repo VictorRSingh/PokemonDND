@@ -1,4 +1,4 @@
-﻿import Head from 'next/head';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { getCampaign, listMembers, roles, type CampaignEntry, type Member } from '@/lib/campaign-client';
@@ -7,6 +7,7 @@ import { request } from '@/lib/game-client';
 import { GameBadge, GameButton, GameEmptyState, GameLink, GameLoadingState, PokemonSprite } from '@/components/game/GameUI';
 import { TrainerAvatar } from '@/components/game/GameLayout';
 import PokemonCollection from '@/components/pokemon/PokemonSheet';
+import {TravellingTeamPanel} from './CampaignProgression';
 import CampaignCharacter from './CampaignCharacter';
 import CampaignLayout from './CampaignLayout';
 import type { CampaignRoster } from './CampaignTeamPreview';
@@ -61,6 +62,7 @@ function Collection({ id, view }: { id: string; view: 'trainer' | 'pokemon' }) {
       <GameLink href={base} variant="secondary">Headquarters</GameLink>
       {isPlayer && campaign.status === 'active' && <GameLink href={`${base}/encounters`} variant="secondary">Prepare for Battle</GameLink>}
     </div>
+    {isPlayer&&campaign.settings.progressionRevision&&view==='pokemon'&&<TravellingTeamPanel id={id} onCollectionChanged={()=>setRetry(value=>value+1)}/>}
     {!isPlayer ? <GameEmptyState title="Trainer access required"><p>Your current campaign role does not have a trainer roster.</p></GameEmptyState>
       : view === 'pokemon' ? state === 'team' && roster
         ? <PokemonCollection team={roster.pokemon} preferredId={selectedId} onSelect={pokemonId => {
@@ -68,7 +70,7 @@ function Collection({ id, view }: { id: string; view: 'trainer' | 'pokemon' }) {
         }} />
         : <GameEmptyState title={state === 'missing-trainer' ? 'Choose your trainer' : 'Your team is empty'}>
           <p>{state === 'missing-trainer' ? 'Set up your campaign trainer on My Trainer. Personal roster import is available when campaign rules allow it.'
-            : 'This campaign trainer has no Pokémon. Adding Pokémon or importing again after setup is unavailable.'}</p>
+            : 'This campaign trainer has no Pokémon in the collection.'}</p>
           <GameLink href={collectionPath(id, 'trainer')}>My Trainer</GameLink>
         </GameEmptyState>
       : <div className="campaign-showcase-grid">
@@ -90,9 +92,9 @@ function Collection({ id, view }: { id: string; view: 'trainer' | 'pokemon' }) {
                 </GameLink>
               </li>)}
             </ul>}
-            {!roster.pokemon.length && <p>No starter selection or roster additions are available for an existing campaign trainer.</p>}
+            {!roster.pokemon.length&&campaign.settings.progressionRevision&&<GameLink href={collectionPath(id,'pokemon')}>Check starter availability</GameLink>}
           </> : <CampaignCharacter id={id} roster={roster} rosterError={false} active={campaign.status === 'active'}
-            policy={campaign.settings.characterImportPolicy}
+            policy={campaign.settings.characterImportPolicy} progressionEnabled={!!campaign.settings.progressionRevision}
             onViewTeam={() => { void router.push(collectionPath(id, 'pokemon')); }}
             onRosterChange={value => setResult(previous => previous && { ...previous, roster: value })} />}
         </section>

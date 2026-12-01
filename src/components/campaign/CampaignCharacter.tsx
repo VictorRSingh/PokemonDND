@@ -1,8 +1,10 @@
-﻿import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { FaDownload, FaUserPlus } from 'react-icons/fa';
 import type { CampaignSettings } from '@/db/schema/campaigns';
 import { GameButton, GameLink } from '@/components/game/GameUI';
 import { request } from '@/lib/game-client';
+import {ImportRequests} from './CampaignProgression';
+import type { ProgressionView } from '@/services/progression-view';
 import type { CampaignRoster } from './CampaignTeamPreview';
 
 type Personal = { id: string; name: string };
@@ -13,10 +15,11 @@ const importLimits = {
   dm_approval: 'This campaign requires DM approval. Import approval is not available yet.',
 };
 
-export default function CampaignCharacter({ id, policy, active, roster, rosterError, onRosterChange, onViewTeam }: {
+export default function CampaignCharacter({ id, policy, active, roster, rosterError, onRosterChange, onViewTeam, progressionEnabled }: {
   id: string;
   policy: CampaignSettings['characterImportPolicy'];
   active: boolean;
+  progressionEnabled?: boolean;
   roster?: CampaignRoster | null;
   rosterError: boolean;
   onRosterChange: (value: CampaignRoster) => void;
@@ -32,7 +35,18 @@ export default function CampaignCharacter({ id, policy, active, roster, rosterEr
   const [preview, setPreview] = useState<{ id: string; count: number | null }>();
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
-  const canImport = policy === 'unrestricted';
+  const [starters,setStarters] = useState<readonly string[]>([]);
+  const [starter,setStarter] = useState('');
+  const [pendingImport,setPendingImport] = useState<string>();
+  const canImport = policy === 'unrestricted' || !!progressionEnabled && policy !== 'fresh_start';
+  useEffect(()=>{
+    if (!progressionEnabled) return;
+    let live=true;
+    void request<ProgressionView>(`/api/campaigns/${encodeURIComponent(id)}/progression`).then(result=>{
+      if(live)setStarters(result.policy?.settings.starters??[]);
+    }).catch(()=>{});
+    return ()=>{live=false;};
+  },[id,progressionEnabled]);
 
   useEffect(() => {
     if (mode !== 'import' || !canImport || !active || roster !== null) return;
@@ -61,8 +75,10 @@ export default function CampaignCharacter({ id, policy, active, roster, rosterEr
     setBusy(true);
     setError('');
     try {
-      const body = mode === 'new' ? { mode, name: name.trim() } : { mode, sourceCharacterId: source };
-      onRosterChange(await request<CampaignRoster>(`/api/campaigns/${encodeURIComponent(id)}/character`, 'POST', body));
+      const body = mode === 'new' ? { mode, name: name.trim(),...(starter&&{starter}) } : { mode, sourceCharacterId: source };
+      const result=await request<CampaignRoster|{pendingImport:{id:string}}>(`/api/campaigns/${encodeURIComponent(id)}/character`,'POST',body);
+      if ('pendingImport' in result) setPendingImport(result.pendingImport.id);
+      else onRosterChange(result);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Unable to save your trainer.');
     } finally {
@@ -77,7 +93,7 @@ export default function CampaignCharacter({ id, policy, active, roster, rosterEr
     <h3>{roster.character.name}</h3>
     <p>Your campaign trainer and Pokémon are separate from your personal collection.</p>
     {roster.pokemon.length ? <GameButton variant="secondary" onClick={onViewTeam}>Return to your team</GameButton>
-      : <p>Your campaign team is empty. Adding Pokémon or importing again after creating a campaign trainer is currently unavailable.</p>}
+      : <><p>Your campaign collection is empty.</p>{progressionEnabled&&<GameButton variant="secondary" onClick={onViewTeam}>Open travelling team</GameButton>}</>}
   </>;
   if (!active) return <p>Trainer setup is available while the campaign is ongoing.</p>;
 
@@ -89,9 +105,16 @@ export default function CampaignCharacter({ id, policy, active, roster, rosterEr
       <GameButton variant={mode === 'import' ? 'primary' : 'secondary'} disabled={busy} aria-pressed={mode === 'import'}
         onClick={() => { setMode('import'); setError(''); }}><FaDownload aria-hidden="true" />Import a Trainer</GameButton>
     </div>
-    {mode !== 'new' && policy !== 'unrestricted' && <p>{importLimits[policy]}</p>}
+    {mode !== 'new' && !canImport && <p>{importLimits[policy]}</p>}
+    {mode === 'import' && progressionEnabled && policy === 'dm_approval' && <ImportRequests key={pendingImport} id={id}/>}
     {mode === 'new' && <form className="game-form" onSubmit={submit}>
-      <p id="fresh-trainer-warning" className="campaign-trainer-warning">A fresh trainer starts without Pokémon. There is currently no starter selection or supported way to add Pokémon to an existing campaign trainer.</p>
+      <p id="fresh-trainer-warning" className="campaign-trainer-warning">{starters.length
+        ?'Choose one of the starters offered by the campaign owner.'
+        :'A fresh trainer starts without Pokémon when no starter is selected.'}</p>
+      {!!starters.length&&<label>Starter Pokémon<select className="game-field" value={starter} onChange={event=>setStarter(event.target.value)}>
+        <option value="">Choose later</option>
+        {starters.map(key=><option key={key} value={key}>{key.replace(/-/g,' ')}</option>)}
+      </select></label>}
       <label>Trainer name<input className="game-field" aria-describedby="fresh-trainer-warning" required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label>
       <GameButton type="submit" disabled={busy || !name.trim()}>{busy ? 'Creating…' : 'Create Trainer'}</GameButton>
     </form>}
@@ -106,7 +129,7 @@ export default function CampaignCharacter({ id, policy, active, roster, rosterEr
         {source && <p role="status">{preview?.id === source
           ? preview.count === null ? 'Team preview unavailable.' : `${preview.count} Pokémon will be copied.`
           : 'Checking the selected trainer…'}</p>}
-        <GameButton type="submit" disabled={busy || !source}>{busy ? 'Importing…' : 'Import Trainer and Pokémon'}</GameButton>
+        <GameButton type="submit" disabled={busy || !source}>{busy ? 'Importing…' : policy==='dm_approval'?'Request GM approval':'Import Trainer and Pokémon'}</GameButton>
       </form>)}
     {error && <p role="alert" className="game-error">{error}</p>}
   </>;

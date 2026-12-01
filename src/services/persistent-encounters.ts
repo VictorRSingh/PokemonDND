@@ -1,4 +1,5 @@
 import {recordCompletion} from './persistent-history';
+import {createProgressionContext, encounterProgressionContext, releaseProgressionRoster} from './encounter-progression';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { and, count, desc, eq, inArray, isNull, isNotNull } from 'drizzle-orm';
 import { db } from '@/db';
@@ -36,6 +37,7 @@ export async function insertPersistentEncounter(tx:AdventureTx,access:CampaignAc
  const lobby=campaign.playMode==='multiplayer'?{owners:{},ready:{}}:null;
  const [row]=await tx.insert(encounters).values({id,campaignId:campaign.id,createdBy:user,status:state.status,version:state.version,state,lobby}).returning();
  await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:'created',details:{modelVersion:state.modelVersion,...(adventure&&{adventure})}});
+ if (campaign.settings.progressionRevision) await createProgressionContext(tx,row);
  return row;
 }
 export async function listPersistentEncounters(user:string,campaignId:string) {
@@ -70,6 +72,8 @@ export async function changePersistentEncounter(user:string,campaignId:string,id
   if(!updated) throw new ApiError(409,'Stale encounter version');
   await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:action});
   await recordCompletion(tx,updated,isV2Combat(state)?Math.max(1,state.round):previous.turn?.round??1,user);
+  if (state.status==='completed' && isV2Combat(state) && access.campaign.settings.progressionRevision
+    && await encounterProgressionContext(tx,updated)) await releaseProgressionRoster(tx,updated);
   return visible(updated);
  });
 }
