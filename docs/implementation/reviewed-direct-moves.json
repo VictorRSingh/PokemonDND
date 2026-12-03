@@ -938,5 +938,36 @@
     "freezeDry": true,
     "status": "frozen",
     "threshold": 19
+  },
+  "First Impression": {
+    "sourceHash": "043dfe239b01a07bebe5a2d7bffa368213c7f21b5c56bc9fb86e3e0136d1f77d",
+    "bonusAction": true
+  },
+  "Sunsteel Strike": {
+    "sourceHash": "80fe5314cbc31e807f3322e540d66dd0b6e505cba5c8f0fb6b10a6070978e7ae",
+    "ignoreAbilities": true
+  },
+  "Snarl": {
+    "sourceHash": "f45180e443b09697396eb0cd7ed46f0cc420b080b32ab81486b8c7d1331a83ab",
+    "save": {
+      "ability": "wis",
+      "kind": "snarl",
+      "mode": "damage"
+    },
+    "saveNoHalf": true
+  },
+  "Crush Grip": {
+    "sourceHash": "0ffcb66053faab102170034ea0246c9b14375b0bc0cf68f38b610c1c09bd97db",
+    "trap": "grapple",
+    "highHpProficiency": true
+  },
+  "Fire Lash": {
+    "sourceHash": "67ad1e3fe03a9087db49136d07a08af2b40eb3d4fce643ca66e843f57c57ff6c",
+    "timedDuration": true,
+    "save": {
+      "ability": "con",
+      "kind": "fire-lash",
+      "mode": "on-hit"
+    }
   }
 }

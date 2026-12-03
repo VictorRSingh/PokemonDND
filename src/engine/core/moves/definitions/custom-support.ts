@@ -1,3 +1,10 @@
+import { laserFocus } from './laser-focus';
+import { flatter } from './flatter';
+import { playNice } from './play-nice';
+import { magnetRise } from './magnet-rise';
+import { guardSplit } from './guard-split';
+import { guardSwap } from './guard-swap';
+import { speedSwap } from './speed-swap';
 import { naturesMadness } from './natures-madness';
 import { cottonSpore } from './cotton-spore';
 import { spotlight } from './spotlight';
@@ -19,7 +26,7 @@ import type { CustomSupportDefinition } from './custom-support-types';
 import type { SupportRule } from '../../support-moves';
 
 /** Register one move-specific module here; shared effects remain in mechanics/. */
-const definitions: readonly CustomSupportDefinition[] = [lockOn,mindReader,aromaticMist,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn,painSplit,endeavor,guillotine,hornDrill,sheerCold,naturesMadness,cottonSpore,spotlight];
+const definitions: readonly CustomSupportDefinition[] = [lockOn,mindReader,aromaticMist,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn,painSplit,endeavor,guillotine,hornDrill,sheerCold,naturesMadness,cottonSpore,spotlight,laserFocus,flatter,playNice,magnetRise,guardSplit,guardSwap,speedSwap];
 const byId = new Map(definitions.map(definition=>[definition.id,definition]));
 if(byId.size!==definitions.length)throw Error('Duplicate custom support move');
 export const customSupportRules: Readonly<Record<string,SupportRule>> = Object.freeze(Object.fromEntries(definitions.map(d=>[d.id,d.rule])));

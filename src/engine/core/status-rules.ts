@@ -16,7 +16,8 @@ export function statusRestrictions(p: PokemonCombatant, paralysisBlocked = p.par
 }
 export function statusDisadvantages(p:PokemonCombatant, check:'attack'|'ability'|'save', ability?:AbilityKey):readonly string[] {
  const out:string[]=[];
- if(check==='attack'&&p.modifiers?.some(m=>m.kind==='attack-disadvantage'))out.push('Timed attack disadvantage');
+ if((check==='attack'||check==='ability')&&p.modifiers?.some(m=>m.kind==='flash-blind'))out.push('Blinded');
+ if(check==='attack'&&p.modifiers?.some(m=>(m.kind==='attack-disadvantage'||m.kind==='play-nice')))out.push('Timed attack disadvantage');
  if(check==='save'&&ability==='dex'&&p.modifiers?.some(m=>m.kind==='hammer-slow'))out.push('Hammer Arm / Ice Hammer');
  if((stringsRestrained(p)||p.modifiers?.some(m=>m.kind==='restrain'||m.kind==='anchor'||m.kind==='spider-web'))&&(check==='attack'||check==='save'&&ability==='dex'))out.push('Restrained');
  if(check==='attack'&&p.modifiers?.some(m=>m.kind==='prone'))out.push('Prone attacker');

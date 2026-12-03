@@ -620,6 +620,193 @@ export const compiledAreaMoves = {
       "4d8"
     ]
   },
+  "clanging-scales": {
+    "radius": 30,
+    "type": "dragon",
+    "pointRange": 30,
+    "cone": true,
+    "ability": "con",
+    "half": true,
+    "rider": "ac-penalty",
+    "margin": 5,
+    "dice": [
+      "3d6",
+      "3d8",
+      "6d6",
+      "7d8"
+    ]
+  },
+  "eruption": {
+    "radius": 15,
+    "type": "fire",
+    "pointRange": 15,
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "doubleStabFull": true,
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ]
+  },
+  "luster-purge": {
+    "radius": 30,
+    "type": "psychic",
+    "ability": "con",
+    "half": true,
+    "rider": "expose",
+    "margin": 5,
+    "timedDuration": "1 round",
+    "dice": [
+      "3d10",
+      "6d6",
+      "8d6",
+      "7d12"
+    ]
+  },
+  "seed-flare": {
+    "radius": 20,
+    "type": "grass",
+    "ability": "con",
+    "half": true,
+    "rider": "expose",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ]
+  },
+  "tri-attack": {
+    "radius": 30,
+    "type": "normal",
+    "pointRange": 30,
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "rider": "tri-status",
+    "margin": 5,
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "flash": {
+    "radius": 20,
+    "type": "normal",
+    "ability": "con",
+    "statusOnly": true,
+    "rider": "blind"
+  },
+  "screech": {
+    "radius": 20,
+    "type": "normal",
+    "ability": "wis",
+    "statusOnly": true,
+    "rider": "screech",
+    "timedDuration": "1 minute"
+  },
+  "tearful-look": {
+    "radius": 35,
+    "type": "normal",
+    "ability": "cha",
+    "statusOnly": true,
+    "rider": "tearful-look",
+    "timedDuration": "1 minute",
+    "casterRange": true
+  },
+  "eerie-impulse": {
+    "radius": 30,
+    "type": "electric",
+    "ability": "con",
+    "statusOnly": true,
+    "rider": "flinch-duration"
+  },
+  "light-of-ruin": {
+    "radius": 80,
+    "type": "fairy",
+    "pointRange": 80,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "recoilShared": 0.5,
+    "dice": [
+      "2d12",
+      "3d10",
+      "7d6",
+      "8d8"
+    ]
+  },
+  "disarming-voice": {
+    "radius": 20,
+    "type": "fairy",
+    "automatic": true,
+    "dice": [
+      "1d4",
+      "2d4",
+      "1d12",
+      "4d4"
+    ]
+  },
+  "shock-wave": {
+    "radius": 15,
+    "type": "electric",
+    "pointRange": 15,
+    "cone": true,
+    "automatic": true,
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d8",
+      "2d6"
+    ]
+  },
+  "moongeist-beam": {
+    "radius": 100,
+    "type": "ghost",
+    "pointRange": 100,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "ignoreAbilities": true,
+    "dice": [
+      "5d6",
+      "2d12",
+      "4d8",
+      "8d6"
+    ]
+  },
+  "leaf-storm": {
+    "radius": 20,
+    "type": "grass",
+    "pointRange": 40,
+    "ability": "dex",
+    "half": true,
+    "halfNextAttack": true,
+    "dice": [
+      "5d4",
+      "3d10",
+      "5d8",
+      "8d8"
+    ]
+  },
+  "self-destruct": {
+    "radius": 30,
+    "type": "normal",
+    "ability": "dex",
+    "half": true,
+    "selfDestruct": true,
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ]
+  },
   "acid": {
     "radius": 30,
     "type": "poison",

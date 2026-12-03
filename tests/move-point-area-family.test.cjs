@@ -78,7 +78,7 @@ for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>r
   assert.equal(passed.currentHP,500-Math.floor(Math.floor(subtotal/2)*mult),moveId);
   assert.equal(actor(result.state,'d').currentHP,500);
   assert.equal(actor(result.state,'e').currentHP,500);
-  assert.equal(source.currentHP,200);
+  assert.equal(source.currentHP,200-Math.floor(subtotal*(rule.recoilShared??0)));
   assert.equal(source.pokemon.learnedMoves[0].pp.remaining,2);
   if(rule.status==='confused')assert(failed.volatile.some(m=>m.kind==='confused'));
   else if(rule.status==='prone')assert(failed.modifiers.some(m=>m.kind==='prone'));

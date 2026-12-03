@@ -46,6 +46,7 @@ export function assertPokemon(actor: V2Pokemon) {
     ||history.sources.some(source=>!source||typeof source.id!=='string'||!source.id||!positiveInteger(source.turn)
       ||(source.previousTurn!==undefined&&(!positiveInteger(source.previousTurn)||source.previousTurn>=source.turn)))
     ||new Set(history.sources.map(source=>source.id)).size!==history.sources.length))throw Error('Invalid damage history');
+  if(actor.enteredTurn!==undefined&&!positiveInteger(actor.enteredTurn))throw Error('Invalid entry turn');
   if(actor.lastFinishedTurn!==undefined&&!positiveInteger(actor.lastFinishedTurn))throw Error('Invalid last finished turn');
   if(actor.lastAttackHit!==undefined&&typeof actor.lastAttackHit!=='boolean')throw Error('Invalid last attack result');
   if(actor.openingGuardUsed!==undefined&&typeof actor.openingGuardUsed!=='boolean')throw Error('Invalid Quick Guard history');

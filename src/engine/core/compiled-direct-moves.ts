@@ -2268,5 +2268,69 @@ export const compiledDirectMoves = {
       "kind": "frozen",
       "threshold": 19
     }
+  },
+  "first-impression": {
+    "range": 5,
+    "type": "bug",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "sunsteel-strike": {
+    "range": 5,
+    "type": "steel",
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ],
+    "ignoreAbilities": true
+  },
+  "snarl": {
+    "range": 30,
+    "type": "dark",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "saveNoHalf": true,
+    "save": {
+      "ability": "wis",
+      "kind": "snarl",
+      "mode": "damage"
+    }
+  },
+  "crush-grip": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "trap": "grapple",
+    "highHpProficiency": true
+  },
+  "fire-lash": {
+    "range": 10,
+    "type": "fire",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "save": {
+      "ability": "con",
+      "kind": "fire-lash",
+      "mode": "on-hit"
+    }
   }
 } as const;

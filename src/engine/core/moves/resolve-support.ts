@@ -1,7 +1,7 @@
 import { completeEncounter } from '../encounter';
 import type { SupportEffectResult } from './definitions/custom-support-types';
 import { customSupportDefinition } from './definitions/custom-support';
-import { concentrationAdvantage, concentrationRollDice, withinField, protectedBy, concentrating, stopConcentration, normalizeConcentration, type ConcentrationMove } from "../concentration";
+import { linkedSaveAdvantage, concentrationAdvantage, concentrationRollDice, withinField, protectedBy, concentrating, stopConcentration, normalizeConcentration, type ConcentrationMove } from "../concentration";
 import { effectiveScores, saveBoost, recordActivity, clearAcupressure } from "../advanced-modifiers";
 import { defensiveMoves, effectiveAC, effectiveSpeed } from "../defensive-effects";
 import { rollDice, recordManualRoll } from "../dice";
@@ -33,7 +33,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    if(['disable','feather-dance','imprison','taunt'].includes(kind)){
     const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
     const ability='wis' as const,bonus=getAbilityModifier(effectiveScores(target).wis)+(defender.savingThrows.includes(ability)?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
-    const sources={advantage:[...concentrationAdvantage(target,'save'),...penaltySources],disadvantage:[...statusDisadvantages(target,'save',ability),...(concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
+    const sources={advantage:[...concentrationAdvantage(target,'save'),...linkedSaveAdvantage(target,actor),...penaltySources],disadvantage:[...statusDisadvantages(target,'save',ability),...(concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
     const save=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,'WIS saving throw',()=>rollD20(bonus,rng,sources,'digital'));
     const success=save.total>=stats.saveDC;let disabled:string|undefined;
     caster=stopConcentration(recordActivity(caster));
@@ -69,7 +69,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    const [baseCount,sides]=support.heal[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);const count=baseCount*(input.moveId==='swallow'?recipient.modifiers?.filter(m=>m.kind==='stockpile').length??0:1);
    const expr={count,sides,modifier:stats.modifier*(support.grassy&&environmentAt(s).terrain==='grassy'||input.moveId==='shore-up'&&environmentAt(s).weather==='sandstorm'?2:1)};
    const heal=s.rules.rollMode==='manual'?recordManualRoll(expr,input.manualDamage?.[0]??[]):diceOwner(actor.name,'Healing roll',()=>diceLabel('Healing '+count+'d'+sides+' ('+expr.modifier+')',()=>rollDice(expr,rng,s.rules.rollMode==='digital'?'digital':'automatic')));
-   recipient={...recipient,currentHP:Math.min(recipient.maximumHP,recipient.currentHP+Math.max(0,heal.total))};if(input.moveId==='swallow')recipient={...recipient,modifiers:recipient.modifiers?.filter(m=>m.kind!=='stockpile')};if(input.moveId==='rest')recipient=applyVolatile(recipient,'asleep',actor.id,s.turn!.round,s,registry);
+   recipient={...recipient,currentHP:Math.min(recipient.maximumHP,recipient.currentHP+Math.max(0,heal.total))};if(input.moveId==='roost')recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!=='roost'),{kind:'roost',expiresRound:s.turn!.round+1,expiresOnTurn:true}]};if(input.moveId==='swallow')recipient={...recipient,modifiers:recipient.modifiers?.filter(m=>m.kind!=='stockpile')};if(input.moveId==='rest')recipient=applyVolatile(recipient,'asleep',actor.id,s.turn!.round,s,registry);
    message=recipient.name+' restored '+(recipient.currentHP-before)+' HP (rolled '+heal.rolls.join(' + ')+'; MOVE '+expr.modifier+'; total '+heal.total+')';
   }else if(support.effect==='defense'){
    const rule=defensiveMoves[input.moveId],kind=input.moveId as 'harden'|'defense-curl'|'iron-defense'|'autotomize'|'rock-polish';

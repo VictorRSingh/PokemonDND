@@ -3,7 +3,7 @@ import {getMoveStats} from '../../move-power';
 import {effectiveScores,saveBoost} from '../../advanced-modifiers';
 import {getAbilityModifier} from '../../ability-scores';
 import {getProficiencyBonus} from '../../progression';
-import {concentrating,concentrationAdvantage,concentrationRollDice} from '../../concentration';
+import {linkedSaveAdvantage,concentrating,concentrationAdvantage,concentrationRollDice} from '../../concentration';
 import {statusDisadvantages} from '../../status-rules';
 import {recordManualD20,rollD20} from '../../d20';
 import {diceOwner} from '../../random';
@@ -15,7 +15,7 @@ export const miracleEye: CustomSupportDefinition = {
  resolve({context:{s,actor,target,definition,species,defender,input,rng,penaltySources},next,caster,recipient}){
    const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'psychic',input.movePower);
    const bonus=getAbilityModifier(effectiveScores(target).wis)+(defender.savingThrows.includes('wis')?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
-   const sources={advantage:[...concentrationAdvantage(target,'save'),...penaltySources],disadvantage:[...statusDisadvantages(target,'save','wis'),...(concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
+   const sources={advantage:[...concentrationAdvantage(target,'save'),...linkedSaveAdvantage(target,actor),...penaltySources],disadvantage:[...statusDisadvantages(target,'save','wis'),...(concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
    const roll=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,'Miracle Eye WIS saving throw',()=>rollD20(bonus,rng,sources,'digital'));
    const success=roll.total>=stats.saveDC;
    if(!success){recipient=resetArmorChanges(recipient,false);recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!=='miracle-eye'),{kind:'miracle-eye',expiresRound:s.turn!.round+10,expiresOnTurn:true}]};}

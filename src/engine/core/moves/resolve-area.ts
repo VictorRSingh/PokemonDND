@@ -1,5 +1,7 @@
+import {applyAreaRider} from './mechanics/area-riders';
+import {grantTimed} from './mechanics/timed-effects';
 import { moveEffectiveness } from "../immunity-effects";
-import { concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
+import { linkedSaveAdvantage, concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
 import { effectiveScores, saveBoost, recordActivity } from "../advanced-modifiers";
 import { statDamageBonus } from "../special-moves";
 import { moveDamageAfterDefense, sportEffectiveness } from "../defensive-effects";
@@ -87,20 +89,20 @@ export function resolveAreaMove(context: MoveContext) {
     return {...c,nonvolatile:undefined,volatile:[],paralysisBlocked:false};
    })};
   }else{
-   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower),ability=rule.ability!;
+   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower),ability=rule.ability??'dex';
    const saves=targets.map(p=>{
     const targetSpecies=registry.getSpecies(p.pokemon.speciesId);if(!targetSpecies)throw Error('Unknown species');
     const origin=directionalArea(rule)?used.position:input.areaPoint??used.position;
     const cover=origin&&p.position?tacticalCover(state,origin,p.position):'none';
     const bonus=getAbilityModifier(effectiveScores(p)[ability])+(targetSpecies.savingThrows.includes(ability)?getProficiencyBonus(p.level)*(concentrating(p,'meditate')?2:1):0)+saveBoost(p)+(ability==='dex'?coverBonus(cover):0);
-    const save=diceOwner(p.name,definition.name+' '+ability.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:[...concentrationAdvantage(p,'save'),...penaltySources],disadvantage:[...statusDisadvantages(p,'save',ability),...(ability==='wis'&&concentrating(used,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(p,'save',state)},'digital'));
-    return {p,targetSpecies,save,success:save.total>=stats.saveDC};
+    const save=rule.automatic?undefined:diceOwner(p.name,definition.name+' '+ability.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:[...concentrationAdvantage(p,'save'),...linkedSaveAdvantage(p,used),...penaltySources],disadvantage:[...statusDisadvantages(p,'save',ability),...(ability==='wis'&&concentrating(used,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(p,'save',state)},'digital'));
+    return {p,targetSpecies,save,success:save!==undefined&&save.total>=stats.saveDC};
    });
    let subtotal=rule.fixed??0;
    if(rule.dice&&saves.some(x=>!x.success||rule.half)){
     const [count,sides]=rule.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
     const boost=evaluateAbility({hook:'before-attack',state,owner:used,moveId:input.moveId,damageType:rule.type},registry).some(e=>e.kind==='double-stab');
-    const stab=stats.stab+(boost||concentrating(used,'calm-mind')||concentrating(used,'tail-glow')||chargeReady(used,state)?stats.stab:0);
+    const stab=stats.stab+(boost||rule.doubleStabFull&&used.currentHP===used.maximumHP||concentrating(used,'calm-mind')||concentrating(used,'tail-glow')||chargeReady(used,state)?stats.stab:0);
     const sharedDamage=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(used)+rageDamageBonus(used),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true}));
     subtotal=Math.min(...sharedDamage.rolls.map(roll=>roll.total));
    }
@@ -109,10 +111,10 @@ export function resolveAreaMove(context: MoveContext) {
     let amount=0,updated=p;
     if(!rule.statusOnly&&(!success||rule.half)){
      const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,p,rule.type,targetSpecies,registry,useForesight));
-     const extraMove=rule.doubleMoveMargin!==undefined&&stats.saveDC-save.total>=rule.doubleMoveMargin?stats.modifier:0;
-     const perTargetSubtotal=Math.max(0,subtotal+extraMove);
+     const extraMove=rule.doubleMoveMargin!==undefined&&stats.saveDC-(save?.total??stats.saveDC)>=rule.doubleMoveMargin?stats.modifier:0;
+     const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
      amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
-     for(const effect of evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
+     for(const effect of rule.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
      amount=moveDamageAfterDefense(p,amount,rule.type,mult);
      updated=concentrationDamage(applyDamage(p,amount,true,state,used.id),amount,rng,registry,state);
      if(amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
@@ -120,20 +122,24 @@ export function resolveAreaMove(context: MoveContext) {
     if(rule.cureBurn&&updated.nonvolatile?.kind==='burned')updated=recover(updated,'burned');
     damageDealt+=p.currentHP-updated.currentHP+p.temporaryHP-updated.temporaryHP;
     if(rule.push&&!success&&updated.currentHP>0)updated=pushAway(state,used.position,updated,rule.push);
-    if(rule.status&&!success&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0){
+    if(rule.status&&!success&&stats.saveDC-(save?.total??stats.saveDC)>=(rule.margin??0)&&updated.currentHP>0){
      const previousStatus=updated.nonvolatile;
      updated=rule.status==='prone'?knockProne(updated):rule.status==='next-attack-disadvantage'?grantTargetNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
      if(rule.doublePoison&&!previousStatus&&updated.nonvolatile?.kind==='poisoned')updated={...updated,nonvolatile:{...updated.nonvolatile,poisonDamageMultiplier:2}};
     }
-    messages.push(p.name+' '+ability.toUpperCase()+' '+save.total+' vs '+stats.saveDC+(success?' success':' failed')+', '+amount+' damage');
+    if(rule.rider&&!success&&save&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0)updated=applyAreaRider(updated,used,state,rule,rng,registry);
+    messages.push(p.name+(save?' '+ability.toUpperCase()+' '+save.total+' vs '+stats.saveDC+(success?' success':' failed'):' automatic hit')+', '+amount+' damage');
     state={...state,combatants:state.combatants.map(c=>c.id===p.id?updated:c)};
    }
+   if(rule.recoilShared&&subtotal>0){const recoil=Math.floor(subtotal*rule.recoilShared);const owner=pokemon(state,used.id);state={...state,combatants:state.combatants.map(c=>c.id===owner.id?concentrationDamage(applyDamage(owner,recoil,true,state),recoil,rng,registry,state):c)};messages.push(used.name+' took '+recoil+' recoil damage');}
    if(rule.drain){
     const healed=Math.min(Math.floor(damageDealt/2),used.level*5,used.maximumHP-used.currentHP);
     state={...state,combatants:state.combatants.map(c=>c.id===used.id?{...c,currentHP:used.currentHP+healed}:c)};
     messages.push(used.name+' restored '+healed+' HP');
    }
   }
+  if(rule.selfDestruct){state={...state,combatants:state.combatants.map(c=>c.id===caster.id?{...c,currentHP:0,temporaryHP:0}:c)};messages.push(caster.name+' fainted after Self-Destruct');}
+  if(rule.halfNextAttack){state={...state,combatants:state.combatants.map(c=>c.kind==='pokemon'&&c.id===caster.id?grantTimed(c,{kind:'leaf-storm',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}):c)};}
   if(rule.nextOffensePenalty){
    state={...state,combatants:state.combatants.map(c=>c.kind==='pokemon'&&c.id===caster.id&&c.currentHP>0?grantNextRoll(c,nextOffensePenalty):c)};
    messages.push(caster.name+' has a penalty on its next offensive move');

@@ -131,7 +131,7 @@ function payAction(state: V2Encounter,actor: V2Pokemon) {
 }
 
 function activate(state: V2Encounter,incoming: V2Pokemon,position: Position,entries: EntryEvent[]) {
-  const actor: V2Pokemon = {...incoming,deployment:'active',position:{...position}};
+  const actor: V2Pokemon = {...incoming,deployment:'active',position:{...position},enteredTurn:(state.turnNumber??0)+1};
   return rollEntry({...state,reactionAvailable:{...state.reactionAvailable,[actor.id]:false}},actor,state.round+1,entries);
 }
 
