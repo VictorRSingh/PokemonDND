@@ -65,7 +65,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   const [count,sides]=fixedHP?[0,0]:handler.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
   const stab=stats.stab+(boosted||concentrating(updatedActor,'calm-mind')||concentrating(updatedActor,'tail-glow')||chargeReady(updatedActor,s)?stats.stab:0);
   const damage=fixedHP?resolveFixedDamage(Math.floor(actor.currentHP*(save.success?0.5:1)),sportEffectiveness(target,handler.type,moveEffectiveness(s,updatedActor,target,handler.type,defender,registry,useForesight)),false):diceOwner(actor.name,'Damage roll',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(updatedActor)+rageDamageBonus(updatedActor)+attackDamageBonus(s,updatedActor,registry),sportEffectiveness(target,handler.type,moveEffectiveness(s,updatedActor,target,handler.type,defender,registry,useForesight)),false,rng,{burned:updatedActor.nonvolatile?.kind==='burned',half:save.success,digital:s.rules.rollMode==='digital'}));
-  let amount=handler.saveNoHalf&&save.success?0:Math.floor(damage.amount*environmentMultiplier(s,updatedActor,target,handler.type));
+  let amount=handler.saveNoHalf&&save.success?0:Math.floor(damage.amount*environmentMultiplier(s,updatedActor,target,handler.type,registry));
   for(const effect of evaluateAbility({hook:'before-damage',state:s,owner:target,counterpart:updatedActor,moveId:input.moveId,damageType:handler.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
   const beforeDefense=amount;amount=moveDamageAfterDefense(target,amount,handler.type,damage.multiplier,s);
   updatedTarget=concentrationDamage(applyDamage(target,amount,true,s,actor.id),amount,rng,registry,s);
@@ -180,7 +180,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
     damage=diceOwner(actor.name,multi?'Strike '+(i+1)+' damage roll':'Damage roll',()=>resolveDamage({count:(count+Math.min(count,punchHits)+bonusDice)*conditional.dice*echoMultiplier,sides,modifier:0},bonusContinuation?0:moveBonus*conditional.move+loyaltyBonus+extraPP+fellBonus+sizeBonus+stab+abilityBonus+(handler.highHpProficiency&&before.currentHP*2>before.maximumHP?stats.proficiency:0)+statDamageBonus(updatedActor)+(rageUsed?0:rageDamageBonus(updatedActor))+(input.moveId==='charge-beam'&&attack.roll.natural>=10?stats.proficiency:0),sportEffectiveness(updatedTarget,handler.type,handler.freezeDry&&defender.types.includes('water')?(defender.types.some(t=>t!=='water'&&registry.species.find(p=>p.types.length===1&&p.types[0]===t)?.resistances.includes('ice'))?1:2):moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),critical,rng,{preTypeMultiplier:conditional.total,burned:updatedActor.nonvolatile?.kind==='burned',manual:s.rules.rollMode==='manual'?input.manualDamage??[]:undefined,digital:s.rules.rollMode==='digital'}));
     rageUsed=true;
     }
-    afterType=damage.amount;amount=Math.floor(damage.amount*environmentMultiplier(currentState,updatedActor,updatedTarget,handler.type));
+    afterType=damage.amount;amount=Math.floor(damage.amount*environmentMultiplier(currentState,updatedActor,updatedTarget,handler.type,registry));
     for(const effect of handler.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state:currentState,owner:updatedTarget,counterpart:updatedActor,moveId:input.moveId,damageType:handler.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
     if(handler.stormThrow&&criticalImmune)amount=Math.floor(amount/2);
     if(amount!==damage.amount)damage=Object.freeze({...damage,amount});
@@ -202,7 +202,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
       updatedActor=poisoned;
      }else{
       const multiplier=moveEffectiveness(shieldState,updatedTarget,updatedActor,'grass',species,registry,false);
-      let retaliation=Math.floor(getProficiencyBonus(updatedTarget.level)*multiplier*environmentMultiplier(shieldState,updatedTarget,updatedActor,'grass'));
+      let retaliation=Math.floor(getProficiencyBonus(updatedTarget.level)*multiplier*environmentMultiplier(shieldState,updatedTarget,updatedActor,'grass',registry));
       for(const effect of evaluateAbility({hook:'before-damage',state:shieldState,owner:updatedActor,counterpart:updatedTarget,moveId:shield,damageType:'grass',amount:retaliation},registry))if(effect.kind==='damage-multiplier')retaliation=Math.floor(retaliation*effect.multiplier);
       retaliation=moveDamageAfterDefense(updatedActor,retaliation,'grass',multiplier,shieldState);
       updatedActor=concentrationDamage(applyDamage(updatedActor,retaliation,true,shieldState,updatedTarget.id),retaliation,rng,registry,shieldState);

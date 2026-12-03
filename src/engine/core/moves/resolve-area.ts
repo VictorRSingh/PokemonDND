@@ -132,7 +132,7 @@ export function resolveAreaMove(context: MoveContext) {
      const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,p,rule.type,targetSpecies,registry,useForesight));
      const extraMove=rule.doubleMoveMargin!==undefined&&stats.saveDC-(save?.total??stats.saveDC)>=rule.doubleMoveMargin?stats.modifier:0;
      const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
-     amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
+     amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type,registry));
      for(const effect of rule.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
      amount=moveDamageAfterDefense(p,amount,rule.type,mult,state);
      updated=concentrationDamage(applyDamage(p,amount,true,state,used.id),amount,rng,registry,state);
