@@ -127,6 +127,12 @@ Darkest Lariat is executable through the reviewed direct-move compiler and exist
 
 Manual acceptance: attack a target with an active positive AC change and verify Darkest Lariat ignores that AC bonus for the roll; repeat with a negative AC change and confirm the penalty remains, then confirm all target effects remain after resolution. Next, continue the reset/sound/save capability group. Haze, Amnesia, Wonder Room, Telekinesis and Destiny Bond remain deferred pending their shared reset, validated choice, save remapping, raised-state or lethal provenance support.
 
+### Clear Smog continuation checkpoint - 2026-12-03
+
+Clear Smog is executable as a source-pinned direct attack. On a hit, it removes the modeled stat-stage modifiers from the target; on a miss, it changes nothing. Restraint and unrelated volatile conditions remain. The shared `clearStatChanges` helper enumerates modifier kinds that alter stat-derived combat values. Focused hit/miss tests pass. Consolidated verification passed: 55/55 move automation checks, 1,892 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and `git diff --check`. Deterministic parity preserved all 5,721 prior hashes and the prior 488-ID order; the expanded capture contains 5,733 cases across 489 moves. Coverage: 489/673 executable (72.7%), 184 pending, 127 individually reviewed, 362 executable awaiting individual review. Haze remains deferred because it also removes conditions, shields and other outside effects beyond stat changes. Browser/database acceptance remains unverified.
+
+Manual acceptance: use Clear Smog against a target with positive and negative stat modifiers, then verify both clear on a hit while restraint, volatile status and shield effects remain; repeat with a miss and verify no modifiers clear.
+
 
 ## Codex continuation - 2026-12-03
 

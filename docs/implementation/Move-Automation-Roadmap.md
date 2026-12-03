@@ -394,3 +394,7 @@ Manual acceptance: Mat Block allies move in/out of aura and status riders, Rage 
 ### Darkest Lariat continuation
 
 Darkest Lariat uses the existing `ignoreACBoosts` attack path, preserving negative AC changes and the target's effects. The move and registry addition order are covered by focused regression and parity against the 487-move checkpoint. All move automation and engine gates passed. Coverage is 488/673 (72.5%), with 185 pending; Haze, Amnesia, Wonder Room, Telekinesis and Destiny Bond remain deferred for the shared capabilities listed in the current handoff.
+
+### Clear Smog continuation
+
+Clear Smog clears modeled stat-stage modifiers only after a successful hit. Focused regression preserves unrelated restraint and volatile state and confirms a miss does not clear modifiers. Full verification passed: 55/55 move automation checks, 1,892 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and deterministic parity for all 5,721 preexisting cases and 488 prior IDs. Coverage is 489/673 (72.7%), with 184 pending.

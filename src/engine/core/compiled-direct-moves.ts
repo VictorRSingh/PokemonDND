@@ -2451,5 +2451,15 @@ export const compiledDirectMoves = {
       "6d6"
     ],
     "ignoreACBoosts": true
+  },
+  "clear-smog": {
+    "range": 20,
+    "type": "poison",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ]
   }
 } as const;

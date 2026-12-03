@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 488,
-    "pending": 185,
+    "automatedExecution": 489,
+    "pending": 184,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 126,
+    "handbookVerifiedPokemonOnly": 127,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -304,7 +304,7 @@
     {"id":"circle-throw","name":"Circle Throw","path":"pending","starterPriority":false,"sourceHash":"e537f000cb92cfd3decf3478804377ff7f25d17528c9846595bff88a634fed91","components":["damage","damage-roll","attack-roll","persistent-zone","flee-or-force-switch","recall-lifecycle","level-scaling"],"candidateDependencies":["persistent-zone","flee-or-force-switch"],"review":"whole-description-required"},
     {"id":"clamp","name":"Clamp","path":"compiled-direct","starterPriority":false,"sourceHash":"c4e447f33d9e868a334a66381c03a064fbd3386076b47ba03ca0c46e39704192","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","level-scaling"],"verification":"automated-execution"},
     {"id":"clanging-scales","name":"Clanging Scales","path":"compiled-area","starterPriority":false,"sourceHash":"993b0e3e5a32966dcd0ded5a16c79c0d73133af94ee5ee7847267b4f66f9b266","components":["damage","damage-roll","save","save-half","save-margin","stat-modifiers","area-armor-penalty","cone-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"clear-smog","name":"Clear Smog","path":"pending","starterPriority":false,"sourceHash":"07f0157277dd57b7beec415088c06950c6fe855f50a80ecc7c8f0a4c17189d1d","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"clear-smog","name":"Clear Smog","path":"compiled-direct","starterPriority":false,"sourceHash":"07f0157277dd57b7beec415088c06950c6fe855f50a80ecc7c8f0a4c17189d1d","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"close-combat","name":"Close Combat","path":"compiled-direct","starterPriority":false,"sourceHash":"6ac4dab7233d7564aea0b98a4c8b698730fd64c70746267df4fa6a8592d387f6","components":["damage","damage-roll","attack-roll","advantage","turn-boundary","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"coil","name":"Coil","path":"shared-or-custom","starterPriority":false,"sourceHash":"29cc6df96d6eb8d0d819b549dfcb43c536277e0174608366d3fc368569037049","components":["damage","attack-roll","concentration"],"verification":"automated-execution"},
     {"id":"comet-punch","name":"Comet Punch","path":"shared-or-custom","starterPriority":false,"sourceHash":"d218ab366bf8aa5bb335ed1a583bdc0964173c4e2350cff9264dc4001450acbf","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},

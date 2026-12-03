@@ -4,7 +4,7 @@ import { moveEffectiveness } from "../immunity-effects";
 import { alliedPledgeLanded, recordAttackResult } from "../attack-history";
 import { damageHistoryApplies } from "../damage-history";
 import { gearUpActive, linkedSaveAdvantage, linkedConcentration, concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, withinField, protectedBy, concentration, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
-import { effectiveScores, saveBoost, criticalBoost, recordActivity } from "../advanced-modifiers";
+import { effectiveScores, saveBoost, criticalBoost, recordActivity, clearStatChanges } from "../advanced-modifiers";
 import { statAttackBonus, statDamageBonus, boostDamageDice } from "../special-moves";
 import { effectiveAC, effectiveSpeed, damageAfterDefense, moveDamageAfterDefense, kingsShieldActive, matBlockActive, sportEffectiveness } from "../defensive-effects";
 import { pushAway } from "../forced-movement";
@@ -321,6 +321,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
    next={...next,combatants:next.combatants.map(reset)};
   }
  }
+ if(input.moveId==='clear-smog'&&attack.hit)updatedTarget=clearStatChanges(updatedTarget);
  if(input.moveId==='fire-spin'){updatedActor=stopConcentration(updatedActor);if(attack.hit&&updatedTarget.currentHP>0)updatedActor={...updatedActor,modifiers:[...(updatedActor.modifiers??[]),{kind:'fire-spin',targetId:target.id,amount:3,expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]};}
  if(handler?.selfEffect){const kind=handler.selfEffect;updatedActor={...updatedActor,modifiers:[...(updatedActor.modifiers??[]).filter(m=>m.kind!==kind),{kind,...(kind==='close-combat'?{targetId:target.id}:{}),expiresRound:kind==='superpower'?Number.MAX_SAFE_INTEGER:s.turn!.round+1,expiresOnTurn:true}]};}
  if(strikes.length)updatedActor=recordAttackResult(updatedActor,input.moveId,s.turn!.round,strikes.some(strike=>strike.attack.hit));

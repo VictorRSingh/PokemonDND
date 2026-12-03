@@ -7,6 +7,10 @@
       "name": "Clanging Scales"
     },
     {
+      "id": "clear-smog",
+      "name": "Clear Smog"
+    },
+    {
       "id": "crush-grip",
       "name": "Crush Grip"
     },
@@ -195,11 +199,11 @@
       "name": "Tri Attack"
     }
   ],
-  "remaining": 185,
+  "remaining": 184,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
-    "ready-follow-up": 7,
+    "ready-follow-up": 6,
     "reaction-extension": 30,
     "charge-release": 23,
     "inventory-consent": 11,
@@ -540,24 +544,6 @@
       ],
       "category": "turn-switch-delegation",
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "clear-smog",
-      "name": "Clear Smog",
-      "starterPriority": false,
-      "sourceHash": "07f0157277dd57b7beec415088c06950c6fe855f50a80ecc7c8f0a4c17189d1d",
-      "moveTime": "1 action",
-      "range": "20ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "stat-modifiers",
-        "level-scaling"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "conversion",

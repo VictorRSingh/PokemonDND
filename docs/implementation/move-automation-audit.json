@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 488,
+    "automated": 489,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -168,14 +168,6 @@
       "name": "Circle Throw",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "clear-smog",
-      "name": "Clear Smog",
-      "timing": "1 action",
-      "range": "20ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

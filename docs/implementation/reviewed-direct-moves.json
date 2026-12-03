@@ -1017,5 +1017,8 @@
   "Darkest Lariat": {
     "sourceHash": "a9a5a8864b1e55709e74538a0ff0bc6b14711266f91fbd6bd96c13963b5bc501",
     "ignoreACBoosts": true
+  },
+  "Clear Smog": {
+    "sourceHash": "07f98f69cb38eca4267aaaca7449df2c141e3dae770e168044879d1120df4ca0"
   }
 }
