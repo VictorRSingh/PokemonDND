@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(module,file)=>module._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {captureDifficulty,basicBallRules}=require('../src/engine/core/handbook-capture.ts');
+const {centerHealth}=require('../src/engine/core/handbook-recovery.ts');
+assert.equal(captureDifficulty({speciesRating:.5,level:3,hp:15,trainerLevel:5}),14);
+assert.equal(captureDifficulty({speciesRating:2,level:4,hp:29,trainerLevel:4}),18);
+assert.equal(captureDifficulty({speciesRating:.5,level:3,hp:0,trainerLevel:5}),null);
+assert.equal(captureDifficulty({speciesRating:.5,level:6,hp:1,trainerLevel:5}),null);
+assert.throws(()=>captureDifficulty({speciesRating:1,level:1,hp:-1,trainerLevel:1}));
+assert.equal(basicBallRules.greatball.modifier,5);
+assert.deepEqual(centerHealth(20,0),{hp:20,restored:20});
+assert.deepEqual(centerHealth(20,8),{hp:20,restored:12});
+assert.deepEqual(centerHealth(20,null),{hp:20,restored:0});
+assert.throws(()=>centerHealth(20,21));
+console.log('Handbook capture DC, ineligibility, basic ball rules and HP recovery PASS');

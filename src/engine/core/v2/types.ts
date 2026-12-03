@@ -54,11 +54,16 @@ export type PublicV2Encounter = Omit<V2Encounter, 'rngState'>;
 export type V2Command =
   | Exclude<CombatAction, { action: 'trainer' | 'register' }>
   | { action: 'register'; side: 0 | 1; selection: Selection; reserve?: boolean }
+  | {action:'use-potion';actorId:string;targetId:string;item?:import('../shop-items').MedicineId}
+  | {action:'capture';actorId:string;targetId:string;ball:import('../handbook-capture').BallId}
   | { action: 'encounter-policy'; policies: Partial<V2Policies> }
   | { action: 'replace-fainted'; outgoingId: string; incomingId: string; position?: Position }
   | { action: 'decline-replacement'; outgoingId: string }
   | { action: 'deploy'; actorId: string; incomingId: string; position: Position };
 
 export interface V2Events {
+  readonly attackBreakdown?:import('../attack-breakdown').AttackBreakdown;
+  readonly item?:{item:import('../shop-items').MedicineId;targetId:string;healed:number};
+  readonly capture?:{targetId:string;ball:import('../handbook-capture').BallId;dc:number;total:number;success:boolean;advantage?:boolean};
   readonly entries: readonly {actorId: string; initiative: number; eligibleRound: number; rolled: boolean; position: Position}[];
 }

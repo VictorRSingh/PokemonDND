@@ -400,3 +400,27 @@ The owner completed Checkpoint B manual acceptance, including RF.3B.1 and the fi
 Run `node tests/rf3c-adventure.integration.cjs` under the same disposable `rf3b` and `RF3B_VERIFY_DISPOSABLE_DB=true` setup described above, with the accepted RF.3B migration chain. It exercises the same real route handlers and NextAuth test sessions through the loopback harness. The generation stage and authenticated solo and multiplayer stages cover the new persistence contract. Keep each suite on a fresh disposable database. Closeout covers defeat, simultaneous-faint draw, live termination, saved results, refresh, revisiting the originating scene and exactly-once settlement. The draw seeds HP and Aftermath in disposable preparation and resolves through the actual combat API.
 
 Run `node tests/combat-hud.browser.cjs` for fixture-based contrast of model 1 and model 2 campaign Pokémon pickers and keyboard access to individual dice replay and the overflowing results summary. Run `node tests/battle-results.browser.cjs` for saved outcomes and read-only refresh. The owner demonstrated the integrated loop and confirmed all RF.3 manual acceptance tests passed, including the closeout. Full Discord OAuth remains open. [Commands, results and manual steps](implementation/RF3C-Integrated-Adventure-Checkpoint.md)
+
+## Internal move testing sandbox (assistant/developer use)
+
+The local command-line combat lab is intended for automated development, not player acceptance. It creates synthetic V2 encounters in memory, using the same engine and serialized command path as live combat. No web server, database, campaign, credentials or deployment is involved. Synthetic move assignments deliberately bypass normal species learnsets so isolated mechanics can be exercised; they do not alter the game catalog.
+
+Commands (repository root):
+
+- `node tests/move-sandbox.test.cjs` ? sandbox self-tests.
+- `node scripts/move-sandbox.cjs --move brine 5 hit` ? one move, selected level and dice policy.
+- `node scripts/move-sandbox.cjs --smoke 1,5,10,17` ? all supported non-Struggle handlers at the four level bands.
+- `node scripts/move-sandbox.cjs --stdin` ? JSON scenario or array (up to 500 scenarios), supplied by the development agent.
+- `node scripts/move-sandbox.cjs --file path/to/scenario.json` ? repeat a local scenario.
+
+The module exports create, command, summary, run and batch. Fixture fields: a/b (species, level, maxHP, hp, ac, tempHP, scores, speed, position, moves, ability, volatile, nonvolatile, modifiers), seed, terrain, rules and initiative. Each step accepts an actual V2 command, explicit faces or a bounded dice policy (strict, seeded, min, max, mid, hit, miss), optional expected error and dotted-path assertions against the resulting record. The 'hit'/'miss' policies bias attack-roll prompts only; they are not guarantees of a successful/failed attack under all rules. All successful commands assert immutable input, one revision increment and exact serialized replay. Pending/failed commands assert no input mutation. Errors are reported individually in batch mode. For authoritative rule acceptance, supply explicit independent expectations from the handbook rather than treating smoke success as correctness. Use this lab first when implementing a move, then run the focused coverage tests and relevant integration/regression tests. Multi-target geometry beyond two Pok?mon, browser interaction and DB persistence still require their dedicated suites.
+
+Initial verification: sandbox self-tests passed; 207 non-Struggle executable handlers x levels 1, 5, 10 and 17 = 828 smoke executions with zero failures. Coverage remains 208/673; this checkpoint adds tooling, not move handlers. No production or save changes.
+
+### Consolidated move automation regression
+
+Run `node scripts/test-move-automation.cjs` from the repository root for compiler consistency, all discovered `tests/move-*.test.cjs` suites and the four-level in-memory smoke sweep. This runner does not touch databases or production; the move audit, TypeScript, engine/V2 and authenticated integration gates remain separate. New family tests matching the filename pattern are picked up automatically.
+
+### Multi-combatant internal sandbox
+
+The internal move-sandbox scenario accepts optional `extra: [{id,side,spec}]` fixtures in addition to `a` and `b`. Supply distinct positions and initiative faces for the extra combatants. The area-family suite covers friendly fire, independent saves, shared damage rolls, exact margins, radius and walls, cures, multi-faint and replay; it runs through the consolidated move regression runner.

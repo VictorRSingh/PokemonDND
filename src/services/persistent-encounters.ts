@@ -1,7 +1,7 @@
 import {recordCompletion} from './persistent-history';
-import {createProgressionContext, encounterProgressionContext, releaseProgressionRoster} from './encounter-progression';
+import {createProgressionContext, encounterProgressionContext, releaseProgressionRoster, finishProgressionHealth} from './encounter-progression';
 import { randomUUID, randomBytes } from 'node:crypto';
-import { and, count, desc, eq, inArray, isNull, isNotNull } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNull, isNotNull,sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { campaigns, campaignCharacters, campaignMembers, campaignEncounters as encounters, campaignEncounterEvents as events } from '@/db/schema/campaigns';
 import { createV2Encounter } from '@/engine/core/v2/snapshot';
@@ -21,7 +21,8 @@ export async function createPersistentEncounter(user:string,campaignId:string,ki
  return db.transaction(async tx=>{
   await tx.select({id:campaigns.id}).from(campaigns).where(eq(campaigns.id,campaignId)).for('update');
   const access=await requireCampaignMember(user,campaignId,tx);
-  if(!campaignPermissions(access).createEncounter) throw new ApiError(403,'Encounter creation permission required');
+  if(access.campaign.settings.storyVersion)throw new ApiError(403,'Story encounters are discovered in the world. Use standalone encounters for custom battles.');
+   if(!campaignPermissions(access).createEncounter) throw new ApiError(403,'Encounter creation permission required');
   return visible(await insertPersistentEncounter(tx,access,user,kind));
  });
 }
@@ -31,6 +32,7 @@ export async function insertPersistentEncounter(tx:AdventureTx,access:CampaignAc
   seed=randomBytes(4).readUInt32LE(),configure?:(base:V2Encounter)=>V2Encounter,adventure?:AdventureBattleOrigin){
  const {campaign}=access;
  if(campaign.status!=='active')throw new ApiError(409,'Campaign must be active');
+ if(campaign.playMode==='solo'){const {rows}=await tx.execute(sql`select 1 from campaign_progress p join adventure_runs r on r.id=p.run_id and r.campaign_id=p.campaign_id where p.campaign_id=${campaign.id} and r.status in ('completed','ended')`);if(rows.length)throw new ApiError(409,'This adventure has ended. Review the battle journal.');}
  const id=randomUUID();
  const base=createV2Encounter(campaign.id,id,kind,seed,resolveCampaignRules(campaign.settings));
  const state=configure?configure(base):base;
@@ -72,8 +74,8 @@ export async function changePersistentEncounter(user:string,campaignId:string,id
   if(!updated) throw new ApiError(409,'Stale encounter version');
   await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:action});
   await recordCompletion(tx,updated,isV2Combat(state)?Math.max(1,state.round):previous.turn?.round??1,user);
-  if (state.status==='completed' && isV2Combat(state) && access.campaign.settings.progressionRevision
-    && await encounterProgressionContext(tx,updated)) await releaseProgressionRoster(tx,updated);
+  if (previous.status!=='completed' && state.status==='completed' && isV2Combat(state) && access.campaign.settings.progressionRevision
+    && await encounterProgressionContext(tx,updated)) {await finishProgressionHealth(tx,state);await releaseProgressionRoster(tx,updated);}
   return visible(updated);
  });
 }

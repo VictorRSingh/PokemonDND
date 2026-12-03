@@ -32,11 +32,16 @@ export type VolatileStatus = 'asleep' | 'confused' | 'flinched';
 export interface StatusEffect<T extends string> {
   readonly kind: T;
   readonly sourceId?: CombatantId;
+  /** Frozen recovery DC evidence retained across capture. */
+  readonly sourceLevel?: number;
   readonly appliedRound: number;
   readonly remainingRounds?: number;
+  readonly attackBonus?: number;
+  readonly poisonDamageMultiplier?: number;
 }
 interface CombatantBase {
-  readonly modifiers?: readonly {kind: "growl" | "leer" | "tail-whip"; expiresRound: number}[];
+  readonly modifiers?: readonly {kind: "growl" | "leer" | "tail-whip" | "howl" | "focus-energy" | "sand-attack" | "charm" | "harden" | "defense-curl" | "iron-defense" | "autotomize" | "rock-polish" | "bulk-up-attack" | "bulk-up-ac" | "hone-claws" | "shell-smash" | "string-shot" | "acupressure" | "power-trick" | "work-up" | "uproar" | "agility" | "aqua-ring" | "cotton-guard" | "calm-mind" | "barrier" | "safeguard" | "mist" | "tailwind" | "meditate" | "growth" | "sharpen" | "nasty-plot" | "minimize" | "coil" | "defend-order" | "dragon-dance" | "quiver-dance" | "shift-gear" | "tail-glow" | "charge" | "rage" | "acid-armor" | "cosmic-power" | "disable" | "feather-dance" | "imprison" | "taunt" | "yawn" | "exposed-next-attack" | "next-attack-bonus" | "next-attack-advantage" | "next-attack-disadvantage" | "fake-tears" | "metal-sound" | "sweet-scent" | "persistent-ac-penalty" | "persistent-attack-penalty" | "all-score-boost" | "glare-immunity" | "v-create" | "superpower" | "damage-chain" | "ingrain" | "fire-spin" | "stockpile" | "aurora-veil" | "kinesis" | "geomancy" | "grapple" | "restrain" | "anchor" | "switch-lock" | "prone" | "mean-look" | "spider-web" | "mud-slap"; expiresRound: number; expiresOnTurn?:boolean; sourceId?:string; targetId?:string; amount?:number; ability?:AbilityKey; expiresAtEnd?:boolean; grantedTemp?:boolean; dc?:number; moveId?:string; appliedRound?:number; reach?:number; lastUseRound?:number}[];
+  readonly workUpActivity?:boolean;
   readonly dodging?: boolean;
   readonly helped?: boolean;
   readonly id: CombatantId;
@@ -75,6 +80,8 @@ export interface TurnState {
   readonly releasedIds?: readonly CombatantId[];
   readonly disengagedIds?: readonly CombatantId[];
   readonly movementRemaining: Readonly<Record<CombatantId, number>>;
+  readonly movementDebt?: Readonly<Record<CombatantId, number>>;
+  readonly dashCount?: Readonly<Record<CombatantId, number>>;
 }
 export type BattleResult = { readonly kind: "victory"; readonly winner: string } | { readonly kind: "draw" | "terminated"; readonly winner: null };
 export interface EncounterState {
@@ -82,6 +89,7 @@ export interface EncounterState {
   readonly hybridDice?: boolean;
   readonly environment?: import('./environment').Environment;
   readonly environmentEvents?: readonly string[];
+  readonly concentrationEvents?: readonly string[];
   readonly battlefieldTerrain?: Readonly<Record<string, string>>;
   readonly campaignId?: string;
   readonly result?: BattleResult;

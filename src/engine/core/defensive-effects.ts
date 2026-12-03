@@ -1,0 +1,23 @@
+import {acupuncture,powerSwap,stringPenalty} from './advanced-modifiers';
+import {barrierBonus,tailwindActive} from './concentration';
+import type {Combatant,EncounterState} from './types';
+import type {DamageType} from '../data/types';
+export const defensiveMoves:Readonly<Record<string,{ac:number;speed:number;rounds:number;stacks:number;bonus?:boolean;dice?:readonly number[]}>>=Object.freeze({
+ harden:{ac:0,speed:0,rounds:1,stacks:1,bonus:true,dice:[4,6,10,12]},
+ 'defense-curl':{ac:4,speed:0,rounds:1,stacks:1},
+ 'iron-defense':{ac:6,speed:0,rounds:1,stacks:1},
+ autotomize:{ac:0,speed:10,rounds:10,stacks:3},
+ 'rock-polish':{ac:2,speed:20,rounds:3,stacks:1}
+});
+export function effectiveAC(p:Combatant,s?:EncounterState,ignoreBoosts=false){const swap=powerSwap(p);const base=swap?p.abilityScores[swap]:p.armorClass;return (ignoreBoosts?Math.min(base,p.armorClass):base)+(ignoreBoosts?0:acupuncture(p,6)+barrierBonus(p,s))+(p.modifiers??[]).reduce((n,m)=>{const change=(m.kind==='cotton-guard'||m.kind==='minimize'||m.kind==='acid-armor'||m.kind==='charge'&&m.amount!==1?2:m.kind==='coil'?1:m.kind==='quiver-dance'?(p.level>=10?2:1):m.kind==='defend-order'?(p.level>=17?4:p.level>=10?3:p.level>=5?2:1):m.kind==='bulk-up-ac'?1:m.kind==='stockpile'?1:m.kind==='v-create'?-2:m.kind==='shell-smash'?-1:m.kind==='persistent-ac-penalty'?-(m.amount??1):defensiveMoves[m.kind]?.ac??0);return n+(ignoreBoosts?Math.min(0,change):change)},0)}
+export function effectiveSpeed(p:Combatant,mode:keyof Combatant['speed']='walking',s?:EncounterState){const base=p.speed[mode];return !base||p.modifiers?.some(m=>['ingrain','grapple','restrain','anchor','spider-web'].includes(m.kind))?0:Math.max(0,base+(p.modifiers??[]).reduce((n,m)=>n+(m.kind==='geomancy'?10:m.kind==='kinesis'&&['walking','flying','swimming'].includes(mode)?20:m.kind==='agility'?20:m.kind==='shift-gear'?10:defensiveMoves[m.kind]?.speed??0),0)-stringPenalty(p))*(tailwindActive(p,s)?2:1)}
+/** Input has already been adjusted for native type effectiveness. Apply temporary defenses once. */
+export function damageAfterDefense(p:Combatant,amount:number,type:DamageType='typeless',nativeMultiplier=1){
+ if(!Number.isSafeInteger(amount)||amount<0)throw Error('Invalid damage');
+ const mods=p.modifiers??[];
+ const hardened=Math.max(0,amount-(mods.find(m=>m.kind==='harden')?.amount??0));
+ const reduced=mods.some(m=>m.kind==='iron-defense')?(nativeMultiplier===0.5?0:Math.floor(hardened/2)):type==='normal'&&nativeMultiplier>0.5&&mods.some(m=>m.kind==='defense-curl'||m.kind==='rage')?Math.floor(hardened/2):hardened;
+ return mods.some(m=>m.kind==='aurora-veil')?Math.floor(reduced/2):reduced;
+}
+export function moveResource(timing:string|undefined):'action'|'bonus-action'{return timing?.trim().toLowerCase()==='1 bonus action'?'bonus-action':'action'}
+export function moveResourceAvailable(resources:{actionAvailable:boolean;bonusActionAvailable:boolean}|undefined,timing:string|undefined){return !!resources&&(moveResource(timing)==='bonus-action'?resources.bonusActionAvailable:resources.actionAvailable)}

@@ -25,15 +25,15 @@ export default function CampaignCard({ entry, selected, onSelect }: { entry: Cam
     return () => { active = false; };
   }, [campaign.id, membership.isPlayer]);
 
-  const status = { active: 'Ongoing', paused: 'Paused', completed: 'Completed', archived: 'Archived' }[campaign.status];
+  const status = campaign.status==='archived'?'Archived':campaign.settings.storyVersion&&campaign.status==='active'&&entry.adventureStatus==='completed'?'Chapter complete':entry.adventureStatus==='completed'||entry.adventureStatus==='ended'?'Completed':{ active: entry.adventureStatus==='running'?'Ongoing':'Ready', paused: 'Paused', completed: 'Completed', archived: 'Archived' }[campaign.status];
   return <button className="adventure-card" type="button" onClick={onSelect} aria-pressed={selected} aria-label={`Select ${campaign.name}`} data-mode={campaign.playMode}>
     <span className="adventure-card-art">
-      <GameBadge tone={campaign.status === 'active' ? 'green' : 'neutral'}>{status}</GameBadge>
+      <GameBadge tone={status === 'Ongoing' ? 'green' : 'neutral'}>{status}</GameBadge>
       {selected && <span className="adventure-check" aria-hidden="true"><FaCheck /></span>}
     </span>
     <span className="adventure-card-content">
       <strong className="adventure-name">{campaign.name}</strong>
-      {campaign.description && <span className="adventure-description">{campaign.description}</span>}
+      {campaign.settings.storyVersion&&<span className="adventure-role">Story Mode</span>}{campaign.description && <span className="adventure-description">{campaign.description}</span>}
       <span className="adventure-role">{roles(membership, campaign.ownerId)} · {campaign.playMode === 'solo' ? 'Solo' : 'Multiplayer'}</span>
       {team.length > 0 && <span className="adventure-team">{team.map(pokemon => <PokemonSprite key={pokemon.id} number={pokemon.number} name={pokemon.name} />)}</span>}
       {members && <span className="adventure-party">

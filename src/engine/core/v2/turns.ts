@@ -1,3 +1,4 @@
+import {effectiveSpeed} from '../defensive-effects';
 import type { GameDataRegistry } from '../../data/registry';
 import { getAbilityModifier } from '../ability-scores';
 import { resolveBattleTurnEnd, resolveBattleTurnStart } from '../battle';
@@ -18,7 +19,7 @@ export function resolvedState(state: V2Encounter, effect: EncounterState): V2Enc
   // Shared effects spread each Pokémon's existing metadata and cannot add or remove actors.
   return {...state,combatants:effect.combatants as readonly V2Pokemon[],turn:effect.turn,
     reactionAvailable:effect.reactionAvailable,rngState:effect.rngState,
-    environment:effect.environment,environmentEvents:effect.environmentEvents};
+    environment:effect.environment,environmentEvents:effect.environmentEvents,...(effect.concentrationEvents?{concentrationEvents:effect.concentrationEvents}:{})};
 }
 
 export function compareIds(a: string,b: string) { return a < b ? -1 : a > b ? 1 : 0; }
@@ -44,8 +45,8 @@ function beginRound(state: V2Encounter, round: number): V2Encounter {
     ? [{id:actor.id,combatantIds:[actor.id],initiative:actor.entry.initiative}] : []);
   initiative.sort((a,b) => b.initiative - a.initiative || compareIds(a.id,b.id));
   return {...state,round,nextIndex:0,initiative,turn:undefined,combatants:state.combatants.map(actor =>
-    actor.modifiers?.some(effect => effect.expiresRound <= round)
-      ? {...actor,modifiers:actor.modifiers.filter(effect => effect.expiresRound > round)} : actor)};
+    actor.modifiers?.some(effect => !effect.expiresOnTurn && effect.expiresRound <= round)
+      ? {...actor,modifiers:actor.modifiers.filter(effect => effect.expiresOnTurn || effect.expiresRound > round)} : actor)};
 }
 
 export function finishTurn(state: V2Encounter, actorId: string, registry: GameDataRegistry) {
@@ -70,7 +71,7 @@ function terminal(state: V2Encounter): V2Encounter {
 }
 
 /** Runs only bounded turn entry and advances past a cursor at most once per actor per round. */
-export function settleTurn(input: V2Encounter): V2Encounter {
+export function settleTurn(input: V2Encounter,registry?:GameDataRegistry): V2Encounter {
   let state = terminal(refreshPending(input));
   while (state.status === 'active') {
     const currentId = state.turn && state.initiative[state.turn.slotIndex]?.id;
@@ -96,11 +97,11 @@ export function settleTurn(input: V2Encounter): V2Encounter {
     }
     const actorId = candidate.id;
     const turn = {round:state.round,slotIndex:cursor-1,resources:{actionAvailable:true,bonusActionAvailable:true},
-      movementRemaining:{[actorId]:candidate.speed.walking ?? 0}};
+      movementRemaining:{[actorId]:effectiveSpeed(candidate,'walking',battleView(state))}};
     const entered = {...state,nextIndex:cursor,turn,reactionAvailable:{...state.reactionAvailable,[actorId]:state.rules.reactions},
       combatants:state.combatants.map(actor => actor.id === actorId
         ? {...actor,dodging:false,entry:{...actor.entry!,lastTurnRound:state.round}} : actor)};
-    state = resolvedState(entered,resolveBattleTurnStart(battleView(entered),[actorId]));
+    state = resolvedState(entered,resolveBattleTurnStart(battleView(entered),[actorId],{},registry));
     state = terminal(refreshPending(state));
   }
   return state;

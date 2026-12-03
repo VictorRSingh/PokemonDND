@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
-import { FaChevronRight, FaCompass, FaDoorOpen, FaPlay, FaPlus } from 'react-icons/fa';
+import { FaUsers as FaUsersIcon, FaChevronRight, FaCompass, FaDoorOpen, FaPlay, FaPlus, FaCrosshairs, FaPaw, FaMap } from 'react-icons/fa';
 import { requireSession } from '@/lib/require-session';
 import { listCampaigns, type CampaignEntry } from '@/lib/campaign-client';
 import CampaignCard from '@/components/campaign/CampaignCard';
@@ -34,12 +34,26 @@ export default function CampaignsPage() {
     setMode('all');
   }
 
-  return <div className="game-container adventure-menu">
+  return <div className="game-container adventure-menu rpg-home">
     <Head><title>Your Adventures | Pokémon DND</title></Head>
-    <header className="adventure-title">
-      <h1><span className="game-ball" aria-hidden="true" /> Your Adventures</h1>
-      <p>Continue your Pokémon tabletop campaigns.</p>
+    <header className="rpg-hero">
+      <div className="rpg-hero-copy"><small>THE WORLD IS YOUR ADVENTURE</small><h1>Pokemon <em>DND</em></h1><p>Choose your party. Explore the world. Make your story.</p></div>
     </header>
+    <section className="rpg-mode-menu" aria-label="Choose game mode">
+      <GameLink href="/campaigns/story" className="rpg-solo-mode"><FaCompass/><span><strong>Solo Campaign</strong><small>Start with a Pokemon and follow the story</small></span><FaChevronRight/></GameLink>
+      <GameLink href="/campaigns/create?mode=adventure&play=multiplayer" className="rpg-coop-mode"><FaUsersIcon/><span><strong>Multiplayer Campaign</strong><small>Shared custom adventures; story co-op planned</small></span><FaChevronRight/></GameLink>
+      <GameLink href="/campaigns/create?mode=encounter&play=solo" className="rpg-solo-encounter"><FaCrosshairs/><span><strong>Solo Encounters</strong><small>Standalone battles against AI</small></span><FaChevronRight/></GameLink>
+      <GameLink href="/campaigns/create?mode=encounter&play=multiplayer" className="rpg-multi-encounter"><FaUsersIcon/><span><strong>Multiplayer Encounters</strong><small>Co-op, PvP and DM-controlled battles</small></span><FaChevronRight/></GameLink>
+    </section>
+<section className="rpg-menu" aria-label="Main menu">
+      {selected&&<GameLink href={'/campaigns/'+selected.campaign.id+(selected.campaign.settings.storyVersion&&selected.campaign.status==='active'?(selected.adventureStatus==='running'?'/world':'/story'):selected.adventureStatus==='completed'||selected.adventureStatus==='ended'||['completed','archived'].includes(selected.campaign.status)?'/history':selected.adventureStatus==='running'?'/adventure':'/setup')} className="rpg-menu-play"><FaPlay/><span><strong>{selected.campaign.settings.storyVersion&&selected.campaign.status==='active'?'Continue Story':selected.adventureStatus==='completed'||selected.adventureStatus==='ended'||['completed','archived'].includes(selected.campaign.status)?'View Battle Journal':selected.adventureStatus==='running'?'Continue Adventure':'Open Adventure'}</strong><small>{selected.campaign.name}</small></span><FaChevronRight/></GameLink>}
+
+      <GameLink href="/campaigns/create?mode=adventure&play=solo" variant="secondary" className="rpg-menu-item"><FaMap/><span><strong>Custom Adventure</strong><small>Create a separate sandbox campaign</small></span><FaChevronRight/></GameLink>
+      <GameLink href='/app' variant="secondary" className="rpg-menu-item"><FaPaw/><span><strong>My Pokemon</strong><small>View your personal collection</small></span><FaChevronRight/></GameLink>
+      <GameLink href={selected&&(selected.membership.userId===selected.campaign.ownerId||selected.membership.isDm&&selected.campaign.dmMode!=='automated')?'/campaigns/'+selected.campaign.id+'/studio':'/campaigns/create?mode=adventure'} variant="secondary" className="rpg-menu-item"><FaMap/><span><strong>DM Studio</strong><small>{selected&&(selected.membership.userId===selected.campaign.ownerId||selected.membership.isDm&&selected.campaign.dmMode!=='automated')?'Manage quests and worlds':'Create your own adventure'}</small></span><FaChevronRight/></GameLink>
+      <GameLink href="/campaigns/join" variant="secondary" className="rpg-menu-item"><FaDoorOpen/><span><strong>Join Adventure</strong><small>Use an invitation</small></span><FaChevronRight/></GameLink>
+    </section>
+    <div className="rpg-section-head"><h2>Your Adventures</h2><span>{entries?.length??0} saved</span></div>
     {error ? <GameEmptyState title="Adventures unavailable"><p role="alert">{error}</p><GameButton onClick={() => { setError(''); setRetry(value => value + 1); }}>Try again</GameButton></GameEmptyState>
       : !entries ? <GameLoadingState>Loading adventures…</GameLoadingState>
       : <>
@@ -52,15 +66,14 @@ export default function CampaignsPage() {
         {entries.length > 0 && !visible.length && <GameEmptyState title="No matching adventures"><GameButton variant="secondary" onClick={clearFilters}>Clear filters</GameButton></GameEmptyState>}
         <div className="adventure-grid">
           {visible.map(entry => <CampaignCard key={entry.campaign.id} entry={entry} selected={selected?.campaign.id === entry.campaign.id} onSelect={() => setSelectedId(entry.campaign.id)} />)}
-          <GameLink href="/campaigns/create" variant="secondary" className="adventure-create">
-            <FaPlus aria-hidden="true" /><strong>Create Adventure</strong>
-          </GameLink>
+
         </div>
       </>}
     <footer className="adventure-actions">
-      {selected && <GameLink href={`/campaigns/${selected.campaign.id}/adventure`} className="adventure-continue"><FaPlay aria-hidden="true" /> Continue Adventure <FaChevronRight aria-hidden="true" /></GameLink>}
+
+
       {(!entries || error) && <GameLink href="/campaigns/create" variant="secondary"><FaCompass aria-hidden="true" /> Create Adventure</GameLink>}
-      <GameLink href="/campaigns/join" variant="secondary"><FaDoorOpen aria-hidden="true" /> Join Adventure</GameLink>
+
     </footer>
   </div>;
 }

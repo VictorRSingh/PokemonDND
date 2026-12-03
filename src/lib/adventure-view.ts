@@ -14,7 +14,7 @@ export interface ContinueAdventure {
   state:ContinueState;
   context?:{title:string;location:string};
   encounter?:{id:string;title:string;trigger:AdventureEncounterTrigger;encounterId?:string;version?:number;
-    canPrepare?:boolean;canDecline?:boolean;canSettle?:boolean};
+    canPrepare?:boolean;canDecline?:boolean;canSettle?:boolean;opponents?:{name:string;number:number;level:number}[]};
   target?:{kind:'adventure'|'battle'|'results'|'encounters';href:string};
   battles?:{id:string;status:string;href:string}[];
   recovery?:string;
@@ -23,12 +23,12 @@ export interface ContinueAdventure {
 
 export interface AdventureView {
   next:ContinueAdventure;
-  campaign:{name:string;status:string;startedAt:string|null;startState:CampaignStartState;dmMode:string;playMode:string};
+  campaign:{name:string;status:string;startedAt:string|null;startState:CampaignStartState;dmMode:string;playMode:string;storyVersion?:'bellwater-v1'};
   trainer:boolean;
   trainerProfiles?:{id:string;name:string;profile:TrainerSkillProfile|null}[];
   definitions:{id:string;title:string;mode:'structured'|'open-ended';chapter:string|null;chapter_id:string|null}[];
   world:null|{
-    runId:string; visitId:string; title:string; region:string; location:string;
+    runId:string; visitId:string; title:string; region:string; location:string; mapProfile?:'bellwater-v1';
     mode:'structured'|'open-ended'; status:'running'|'completed'|'ended'; scene:string; narrative:string;
     actions:{key:string;label:string;kind:'choice'|'skill';skill?:string;dc?:number;check?:TrainerSkillModifier;
       attempt?:'pending'|'accepted'}[];

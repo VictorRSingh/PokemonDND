@@ -11,10 +11,10 @@ export function resolveSave(roll:D20Result,dc:number){if(!Number.isSafeInteger(d
 export function typeMultiplier(type:DamageType,species:Pick<PokemonSpeciesDefinition,'immunities'|'resistances'|'vulnerabilities'>):number {
  if(type==='typeless')return 1; if(species.immunities.includes(type))return 0; return (species.resistances.includes(type)?0.5:1)*(species.vulnerabilities.includes(type)?2:1);
 }
-export function resolveDamage(expression:DiceExpression, bonus:number, multiplier:number, critical:boolean, random:Pick<RandomSource,'nextInt'>, options:{burned?:boolean;half?:boolean;manual?:readonly (readonly number[])[];digital?:boolean}={}) {
+export function resolveDamage(expression:DiceExpression, bonus:number, multiplier:number, critical:boolean, random:Pick<RandomSource,'nextInt'>, options:{preTypeMultiplier?:number;burned?:boolean;half?:boolean;manual?:readonly (readonly number[])[];digital?:boolean}={}) {
  if(!Number.isSafeInteger(bonus)||![0,0.5,1,2].includes(multiplier))throw new Error('Invalid damage parameters');
  const expr={...expression,count:expression.count*(critical?2:1),modifier:expression.modifier+bonus};
  const count=options.burned?2:1;if(options.manual&&options.manual.length!==count)throw new Error('Incorrect manual damage rolls');
  const rolls=Array.from({length:count},(_,i)=>options.manual?recordManualRoll(expr,options.manual[i]):diceLabel(`Damage ${expr.count}d${expr.sides} (${expr.modifier>=0?'+':''}${expr.modifier})${critical?' · critical':''}`,()=>rollDice(expr,random,options.digital?'digital':'automatic')));
- const subtotal=Math.max(0,Math.min(...rolls.map(r=>r.total)));return Object.freeze({rolls:Object.freeze(rolls),subtotal,multiplier,amount:Math.floor(Math.floor(subtotal*(options.half?0.5:1))*multiplier)});
+ const subtotal=Math.max(0,Math.min(...rolls.map(r=>r.total))),preTypeMultiplier=options.preTypeMultiplier??1;if(![0.5,1,2,3].includes(preTypeMultiplier))throw Error('Invalid pre-type multiplier');return Object.freeze({rolls:Object.freeze(rolls),subtotal,multiplier,...(preTypeMultiplier!==1?{preTypeMultiplier}:{}),amount:Math.floor(Math.floor(subtotal*(options.half?0.5:1)*preTypeMultiplier)*multiplier)});
 }

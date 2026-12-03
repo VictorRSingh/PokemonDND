@@ -59,7 +59,7 @@ export async function awardPokemonXp(tx:AdventureTx,policy:PolicySnapshot,campai
   const unlocked=levelAfterAward(anchor,earned,before,rules.pokemon.thresholds);
   const seed=createHash('sha256').update(JSON.stringify([campaignId,encounterId,id,policy.revision])).digest().readUInt32LE(0);
   const growth=growthAcrossLevels(species,Number(row.data.stats.con?.value),before,unlocked,policy.settings.hpGrowth,seed);
-  const after=growth===null?before:unlocked;
+  const after=growth===null||faintedInBattle||(row.data.current_hit_points??row.data.hit_points)===0?before:unlocked;
   await tx.execute(sql`insert into campaign_pokemon_progression(campaign_id,pokemon_id,anchor_level,earned_xp,table_version)
     values (${campaignId},${id},${anchor},${earned},${rules.version})
     on conflict (campaign_id,pokemon_id) do update set earned_xp=excluded.earned_xp,revision=campaign_pokemon_progression.revision+1`);
@@ -219,6 +219,6 @@ function applyEvolution(row:PokemonRow,saved:StoredOffer,targetId:string,points:
   const hp=row.data.current_hit_points??row.data.hit_points;
   const evolved=speciesData(targetId);
   return {...evolved,data:{...evolved.data,given_name:row.data.given_name,selected_ability:selectedAbility,
-    selected_moves:row.data.selected_moves,current_level:level,stats,hit_points:newMax,
+    selected_moves:row.data.selected_moves,captured_conditions:row.data.captured_conditions,current_level:level,stats,hit_points:newMax,
     current_hit_points:hp===0?0:Math.max(1,Math.min(newMax,hp+hpChange))}};
 }

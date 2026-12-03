@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {eligibleWorldPokemon,selectWorldParty}=require('../src/lib/world-roster.ts');
+const p=(id,name,hp)=>({id,name,number:133,data:{level:2,current_level:4,hit_points:20,current_hit_points:hp,given_name:name+' Jr'}});
+const roster={character:{id:'owner',name:'Container'},pokemon:[p('a','Eevee',12),p('b','Pikachu',0),p('c','Bulbasaur',20)]};
+const all=eligibleWorldPokemon(roster);
+assert.deepEqual(all.map(x=>x.id),['a','c']);
+assert.equal(all[0].name,'Eevee Jr');assert.equal(all[0].hp,12);assert.equal(all[0].level,4);
+assert.deepEqual(eligibleWorldPokemon(roster,['c','b','foreign']).map(x=>x.id),['c']);
+assert.deepEqual(eligibleWorldPokemon(roster,[]),[]);
+assert.deepEqual(eligibleWorldPokemon(roster,['b','foreign'],true).map(p=>[p.id,p.hp]),[['b',0]]);
+assert.deepEqual(selectWorldParty(all,['a','c'],'c').map(x=>x.id),['c','a']);
+assert.throws(()=>selectWorldParty(all,['a','foreign'],'a'),/eligible/);
+assert.throws(()=>selectWorldParty(all,['a','a'],'a'),/unique/);
+assert.throws(()=>selectWorldParty(all,['a'],'c'),/leader/);
+assert.equal(roster.pokemon[0].data.current_hit_points,12);
+console.log('Read-only party projection, healthy filtering, travelling slots, leader ordering, and ownership selection PASS.');

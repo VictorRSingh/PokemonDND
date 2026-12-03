@@ -16,6 +16,7 @@ const encounterStatusText:Partial<Record<AdventureView['next']['state'],string>>
   paused:'The campaign is paused. Battle progress is saved.',recovery:'An authorized manager can review the saved preparation.',
 };
 
+import CaptureBag from './CaptureBag';
 type View = 'adventure'|'studio'|'bag';
 type Pending = {segment:string;body:Record<string,unknown>};
 export default function AdventureScreen({screen='adventure'}:{screen?:View}){
@@ -100,6 +101,7 @@ function AdventureSession({id,screen}:{id:string;screen:View}){
     <header className="campaign-heading"><div><p className="campaign-kicker">{campaign.name}</p>
       <h1>{screen==='studio'?'GM Studio':screen==='bag'?'Bag':world?.title??'Adventure'}</h1></div>
       <div className="adventure-actions">{campaign.status==='paused'&&<GameBadge>Paused</GameBadge>}
+
         <GameLink href={base} variant="secondary">Headquarters</GameLink></div>
     </header>
     {error&&<section className="campaign-panel" role="alert"><p>{error}</p>
@@ -107,7 +109,7 @@ function AdventureSession({id,screen}:{id:string;screen:View}){
       <GameButton variant="secondary" onClick={()=>{setError('');setRetry(value=>value+1);}}>Refresh</GameButton>
     </section>}
     {screen==='studio'&&manager&&<ProgressionPolicyPanel id={id}/>}
-    {screen==='bag'?<section className="campaign-panel"><h2>Campaign items</h2><p>Campaign inventory is not available yet.</p></section>
+    {screen==='bag'?<CaptureBag id={view.next.campaignId}/>
     :screen==='studio'?(manager?<AdventureStudio view={view} base={base} busy={pending}
       publish={payload=>mutate('/adventure/definitions',payload)} lifecycle={command=>mutate('/lifecycle',{command})}
       play={command=>mutate('/adventure/commands',{command})}/>

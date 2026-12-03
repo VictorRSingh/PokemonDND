@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { FaArchive, FaBookOpen, FaCompass, FaCrosshairs, FaEllipsisH, FaInfoCircle, FaTools, FaUser, FaUsers } from 'react-icons/fa';
 
 export type CampaignPanel = 'more' | 'trainer' | 'inventory' | 'info' | 'tools' | 'invites';
-type View = 'headquarters'|'adventure'|'trainer'|'pokemon'|'encounters'|'gm'|'studio'|'bag'|'history';
+type View = 'headquarters'|'adventure'|'trainer'|'pokemon'|'encounters'|'gm'|'studio'|'bag'|'history'|'encounter-history';
 
 export default function CampaignLayout({ base, view = 'headquarters', isPlayer, hasTools, onOpen, children }: {
   base: string; view?: View; isPlayer:boolean; hasTools:boolean;
@@ -24,7 +24,8 @@ export default function CampaignLayout({ base, view = 'headquarters', isPlayer, 
       <Link className="campaign-back" href="/campaigns">← Your Adventures</Link>
       <nav aria-label="Campaign navigation">
         {primary()}
-        <Link href={base+'/encounters'} aria-current={view==='encounters'?'page':undefined}><FaCrosshairs aria-hidden="true"/>Battle encounters</Link>
+        <Link href={base+'/history?view=encounters'} aria-current={view==='encounter-history'?'page':undefined}><FaCrosshairs aria-hidden="true"/>Battle encounters</Link>
+        {view==='encounters'&&<Link href={base+'/encounters'} aria-current="page"><FaCrosshairs aria-hidden="true"/>Manage encounters</Link>}
         {hasTools&&<Link href={base+'/studio'} aria-current={view==='studio'||view==='gm'?'page':undefined}><FaTools aria-hidden="true"/>GM Studio</Link>}
         <button type="button" aria-haspopup="dialog" onClick={()=>onOpen('info')}><FaInfoCircle aria-hidden="true"/>Campaign information</button>
       </nav>

@@ -9,7 +9,7 @@ import { GameButton, GameLink } from '@/components/game/GameUI';
 type Definition = Omit<Extract<DefinitionInput,{definition:unknown}>,'expectedRevision'|'commandId'>;
 export default function AdventureStudio({view,base,busy,publish,lifecycle,play}:{
   view:AdventureView;base:string;busy:boolean;
-  publish:(input:Definition|{template:'bellwater'|'bellwater-tower';mode:'structured'|'open-ended'})=>Promise<boolean>;
+  publish:(input:Definition|{template:'bellwater'|'bellwater-tower'|'bellwater-world';mode:'structured'|'open-ended'})=>Promise<boolean>;
   lifecycle:(command:LifecycleInput['command'])=>Promise<boolean>;
   play:(command:AdventureCommand['command'])=>Promise<boolean>;
 }){
@@ -66,6 +66,7 @@ export default function AdventureStudio({view,base,busy,publish,lifecycle,play}:
       </select></label>
         <GameButton disabled={!active||busy} onClick={()=>void publish({template:'bellwater',mode})}>Publish The Lamps of Bellwater</GameButton>
         <GameButton disabled={!active||busy} onClick={()=>void publish({template:'bellwater-tower',mode})}>Publish The Bellwater Tower Encounter</GameButton>
+        <GameButton disabled={!active||busy} onClick={()=>void publish({template:'bellwater-world',mode})}>Publish Bellwater: Marsh Expedition (2D)</GameButton>
       </div>
       <details><summary>Import a custom region and adventure</summary>
         <form className="adventure-form" onSubmit={async event=>{

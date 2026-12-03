@@ -64,7 +64,8 @@ export function ProgressionPolicyPanel({id}:{id:string}) {
   const parseIds=(text:string)=>text.split(',').map(key=>key.trim().toLowerCase()).filter(Boolean);
   return <details className="campaign-panel" onToggle={event=>setOpen(event.currentTarget.open)}><summary>Ownership and progression</summary>
     {open&&<>
-      {view?.canManagePolicy&&<form className="game-form" onSubmit={event=>{
+      {view&&!view.schemaReady&&<p role="status">Progression database migration is required before enabling persistent health and travelling teams.</p>}
+      {view?.canManagePolicy&&view.schemaReady&&<form className="game-form" onSubmit={event=>{
         event.preventDefault();
         const restrictedImport=view.importPolicy==='restricted'||draft.restrictedImport
           ?{...(draft.restrictedImport??{maximumLevel:20,maximumPokemon:6}),allowedSpecies:parseIds(allowed)}:null;
@@ -84,11 +85,14 @@ export function ProgressionPolicyPanel({id}:{id:string}) {
           const growth=progressionPolicyInput.shape.hpGrowth.safeParse(event.target.value);
           if (growth.success) setDraft({...draft,hpGrowth:growth.data});
         }}><option value="average">Fixed average</option><option value="roll">Digital roll</option><option value="maximum">Maximum</option></select></label>
+        <label><input type="checkbox" checked={draft.persistentResources.hp} onChange={event=>setDraft({...draft,persistentResources:{...draft.persistentResources,hp:event.target.checked}})}/> Carry battle HP and fainting into later encounters</label>
+        <p>HP persistence is optional. Enable only if you are ready to manage injured Pokemon; Bellwater centre recovery is available in automated solo adventures at Reed Landing. Capture is available separately. Automated solo battle XP uses the verified handbook table. Full PP/status persistence and trainer XP are pending.</p>
         <label>Reserve XP percent<input className="game-field" type="number" min={0} max={100} step=".01" value={draft.reserveXpBasisPoints/100}
           onChange={event=>setDraft({...draft,reserveXpBasisPoints:Math.round(Number(event.target.value)*100)})}/></label>
+        <label>Capture XP percent<input className="game-field" type="number" min={0} max={100} step=".01" value={draft.captureXpBasisPoints/100} onChange={event=>setDraft({...draft,captureXpBasisPoints:Math.round(Number(event.target.value)*100)})}/></label>
         <label><input type="checkbox" checked={draft.repeatAdventureRewards}
           onChange={event=>setDraft({...draft,repeatAdventureRewards:event.target.checked})}/> Allow explicitly authored repeat adventure rewards</label>
-        <GameButton type="submit" disabled={busy||!view.active}>{view.policy?'Save progression policy':'Enable travelling teams'}</GameButton>
+        <GameButton type="submit" disabled={busy||!view.active}>{view.policy?'Save progression policy':'Enable progression and travelling teams'}</GameButton>
         {saved&&<p role="status">Progression policy saved.</p>}
       </form>}
       {error&&<p role="alert">{error}</p>}

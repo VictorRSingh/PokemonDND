@@ -2,7 +2,7 @@ import type { campaigns, campaignMembers } from '@/db/schema/campaigns';
 import type { CampaignStartState } from './campaign-invite-policy';
 import { request } from './game-client';
 type Serialized<T> = { [K in keyof T]: T[K] extends Date | null ? string | Extract<T[K], null> : T[K] };
-export type CampaignEntry = { campaign: Serialized<typeof campaigns.$inferSelect> & { startState?: CampaignStartState; managed?: boolean }; membership: Serialized<typeof campaignMembers.$inferSelect> };
+export type CampaignEntry = { adventureStatus?:'running'|'completed'|'ended'|null; campaign: Serialized<typeof campaigns.$inferSelect> & { startState?: CampaignStartState; managed?: boolean }; membership: Serialized<typeof campaignMembers.$inferSelect> };
 export type Member = { id: string; userId: string; name: string | null; image: string | null; trainerName?: string | null; isDm: boolean; isPlayer: boolean; status: string; joinedAt: string };
 export const listCampaigns = () => request<CampaignEntry[]>('/api/campaigns');
 export const getCampaign = (id: string) => request<CampaignEntry>(`/api/campaigns/${encodeURIComponent(id)}`);

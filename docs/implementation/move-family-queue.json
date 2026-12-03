@@ -1,0 +1,2900 @@
+{
+  "other": [
+    {
+      "name": "Accelerock",
+      "id": "accelerock",
+      "range": "Melee",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "After You",
+      "id": "after-you",
+      "range": "50ft",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Ally Switch",
+      "id": "ally-switch",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Aqua Jet",
+      "id": "aqua-jet",
+      "range": "Melee",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Assist",
+      "id": "assist",
+      "range": "Varies",
+      "timing": "1 bonus action",
+      "duration": "Varies",
+      "starter": false
+    },
+    {
+      "name": "Baton Pass",
+      "id": "baton-pass",
+      "range": "Self",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Bestow",
+      "id": "bestow",
+      "range": "30ft",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Bide",
+      "id": "bide",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "2-3 rounds",
+      "starter": true
+    },
+    {
+      "name": "Bullet Punch",
+      "id": "bullet-punch",
+      "range": "Melee",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Confuse Ray",
+      "id": "confuse-ray",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Conversion",
+      "id": "conversion",
+      "range": "Self",
+      "timing": "1 bonus action",
+      "duration": "1 round",
+      "starter": false
+    },
+    {
+      "name": "Conversion 2",
+      "id": "conversion-2",
+      "range": "Self",
+      "timing": "1 bonus action",
+      "duration": "1 round",
+      "starter": false
+    },
+    {
+      "name": "Extreme Speed",
+      "id": "extreme-speed",
+      "range": "Melee",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Flatter",
+      "id": "flatter",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fling",
+      "id": "fling",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Follow Me",
+      "id": "follow-me",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "1 round",
+      "starter": false
+    },
+    {
+      "name": "Foresight",
+      "id": "foresight",
+      "range": "Self",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Gastro Acid",
+      "id": "gastro-acid",
+      "range": "20ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Guillotine",
+      "id": "guillotine",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Happy Hour",
+      "id": "happy-hour",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Horn Drill",
+      "id": "horn-drill",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hyperspace Fury",
+      "id": "hyperspace-fury",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Ice Shard",
+      "id": "ice-shard",
+      "range": "50ft",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Instruct",
+      "id": "instruct",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Lock-On",
+      "id": "lock-on",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mach Punch",
+      "id": "mach-punch",
+      "range": "Melee",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Memento",
+      "id": "memento",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "2 rounds",
+      "starter": false
+    },
+    {
+      "name": "Metronome",
+      "id": "metronome",
+      "range": "Varies",
+      "timing": "1 action",
+      "duration": "Varies",
+      "starter": false
+    },
+    {
+      "name": "Mind Reader",
+      "id": "mind-reader",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mirror Move",
+      "id": "mirror-move",
+      "range": "50ft, Move varies",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Nature Power",
+      "id": "nature-power",
+      "range": "Varies",
+      "timing": "1 action",
+      "duration": "Varies",
+      "starter": false
+    },
+    {
+      "name": "Night Shade",
+      "id": "night-shade",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Psych Up",
+      "id": "psych-up",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Recycle",
+      "id": "recycle",
+      "range": "Self",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Seismic Toss",
+      "id": "seismic-toss",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Shadow Sneak",
+      "id": "shadow-sneak",
+      "range": "15ft",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sheer Cold",
+      "id": "sheer-cold",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sing",
+      "id": "sing",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Sleep Talk",
+      "id": "sleep-talk",
+      "range": "Varies",
+      "timing": "1 action",
+      "duration": "Varies",
+      "starter": false
+    },
+    {
+      "name": "Splash",
+      "id": "splash",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Swift",
+      "id": "swift",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Trick",
+      "id": "trick",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Trick Room",
+      "id": "trick-room",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Vacuum Wave",
+      "id": "vacuum-wave",
+      "range": "25ft",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Will-O-Wisp",
+      "id": "will-o-wisp",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    }
+  ],
+  "area/geometry": [
+    {
+      "name": "Acid",
+      "id": "acid",
+      "range": "Self (30ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Aeroblast",
+      "id": "aeroblast",
+      "range": "Self (50ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Blizzard",
+      "id": "blizzard",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Blue Flare",
+      "id": "blue-flare",
+      "range": "Self (50ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Bolt Strike",
+      "id": "bolt-strike",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Burn Up",
+      "id": "burn-up",
+      "range": "Self (15ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Clanging Scales",
+      "id": "clanging-scales",
+      "range": "Self (30ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Defog",
+      "id": "defog",
+      "range": "Self (50ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Diamond Storm",
+      "id": "diamond-storm",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "3 rounds, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Disarming Voice",
+      "id": "disarming-voice",
+      "range": "Self (20ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Draco Meteor",
+      "id": "draco-meteor",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Dragon Breath",
+      "id": "dragon-breath",
+      "range": "Self (40ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Dragon Hammer",
+      "id": "dragon-hammer",
+      "range": "Self (25ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Dragon Rage",
+      "id": "dragon-rage",
+      "range": "Self (100ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Earthquake",
+      "id": "earthquake",
+      "range": "Self (20ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Eerie Impulse",
+      "id": "eerie-impulse",
+      "range": "Self (30ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Electric Terrain",
+      "id": "electric-terrain",
+      "range": "Self (40ft circle)",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Eruption",
+      "id": "eruption",
+      "range": "Self (15ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Explosion",
+      "id": "explosion",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fairy Lock",
+      "id": "fairy-lock",
+      "range": "Self (40ft circle)",
+      "timing": "1 bonus action",
+      "duration": "1 round",
+      "starter": false
+    },
+    {
+      "name": "Fiery Dance",
+      "id": "fiery-dance",
+      "range": "Self (15ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fissure",
+      "id": "fissure",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Flame Wheel",
+      "id": "flame-wheel",
+      "range": "Self (10ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Flamethrower",
+      "id": "flamethrower",
+      "range": "Self (40ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Flash",
+      "id": "flash",
+      "range": "Self (20ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fleur Cannon",
+      "id": "fleur-cannon",
+      "range": "Self (80ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Flower Shield",
+      "id": "flower-shield",
+      "range": "Self (15ft circle)",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Fusion Bolt",
+      "id": "fusion-bolt",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fusion Flare",
+      "id": "fusion-flare",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Grassy Terrain",
+      "id": "grassy-terrain",
+      "range": "Self (40ft circle)",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Gravity",
+      "id": "gravity",
+      "range": "40 foot sphere",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Hail",
+      "id": "hail",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "5 rounds, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Haze",
+      "id": "haze",
+      "range": "Self (30ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Heat Wave",
+      "id": "heat-wave",
+      "range": "Self (15ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hydro Pump",
+      "id": "hydro-pump",
+      "range": "Self (80ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Ice Beam",
+      "id": "ice-beam",
+      "range": "Self (80ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Ice Burn",
+      "id": "ice-burn",
+      "range": "Self (30ft circle)",
+      "timing": "1 action",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Ion Deluge",
+      "id": "ion-deluge",
+      "range": "Self (50ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Judgment",
+      "id": "judgment",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Land's Wrath",
+      "id": "land-s-wrath",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Lava Plume",
+      "id": "lava-plume",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Leaf Storm",
+      "id": "leaf-storm",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Light of Ruin",
+      "id": "light-of-ruin",
+      "range": "Self (80ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Luster Purge",
+      "id": "luster-purge",
+      "range": "Self (30ft circle)",
+      "timing": "1 action",
+      "duration": "1 round",
+      "starter": false
+    },
+    {
+      "name": "Magic Room",
+      "id": "magic-room",
+      "range": "Self (50ft circle)",
+      "timing": "1 action",
+      "duration": "5 rounds, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Magma Storm",
+      "id": "magma-storm",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Magnitude",
+      "id": "magnitude",
+      "range": "Self (30ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mat Block",
+      "id": "mat-block",
+      "range": "Self (15ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Misty Terrain",
+      "id": "misty-terrain",
+      "range": "Self (60ft circle)",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Moongeist Beam",
+      "id": "moongeist-beam",
+      "range": "Self (100ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mud Sport",
+      "id": "mud-sport",
+      "range": "Self (5ft circle)",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": true
+    },
+    {
+      "name": "Nightmare",
+      "id": "nightmare",
+      "range": "Self (60ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Overheat",
+      "id": "overheat",
+      "range": "Self (15ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Parabolic Charge",
+      "id": "parabolic-charge",
+      "range": "Self (30ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Perish Song",
+      "id": "perish-song",
+      "range": "Self (80ft line)",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Photon Geyser",
+      "id": "photon-geyser",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Poison Gas",
+      "id": "poison-gas",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "1 minute, concentration",
+      "starter": true
+    },
+    {
+      "name": "Psychic Terrain",
+      "id": "psychic-terrain",
+      "range": "Self (40ft circle)",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Psycho Boost",
+      "id": "psycho-boost",
+      "range": "Self (60ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Psywave",
+      "id": "psywave",
+      "range": "Self (40ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Rage Powder",
+      "id": "rage-powder",
+      "range": "Self (15ft cone)",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Roar",
+      "id": "roar",
+      "range": "Self (15ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Rototiller",
+      "id": "rototiller",
+      "range": "Self (50ft circle)",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Sandstorm",
+      "id": "sandstorm",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "5 rounds, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Screech",
+      "id": "screech",
+      "range": "Self (20ft circle)",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Seed Flare",
+      "id": "seed-flare",
+      "range": "Self (20ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Self-Destruct",
+      "id": "self-destruct",
+      "range": "Self (30ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Shadow Ball",
+      "id": "shadow-ball",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Shadow Force",
+      "id": "shadow-force",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Shell Trap",
+      "id": "shell-trap",
+      "range": "Self (5ft circle)",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Shock Wave",
+      "id": "shock-wave",
+      "range": "Self (15ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Signal Beam",
+      "id": "signal-beam",
+      "range": "Self (80ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sludge Bomb",
+      "id": "sludge-bomb",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Smog",
+      "id": "smog",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 round",
+      "starter": true
+    },
+    {
+      "name": "Smokescreen",
+      "id": "smokescreen",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": true
+    },
+    {
+      "name": "Spacial Rend",
+      "id": "spacial-rend",
+      "range": "Self (30ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sparkling Aria",
+      "id": "sparkling-aria",
+      "range": "Self (10ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Steam Eruption",
+      "id": "steam-eruption",
+      "range": "Self (20ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Stone Edge",
+      "id": "stone-edge",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Surf",
+      "id": "surf",
+      "range": "Self (30ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Synchronoise",
+      "id": "synchronoise",
+      "range": "Self (20ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Techno Blast",
+      "id": "techno-blast",
+      "range": "Self (80ft line)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Teleport",
+      "id": "teleport",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Thousand Arrows",
+      "id": "thousand-arrows",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instataneouus",
+      "starter": false
+    },
+    {
+      "name": "Thousand Waves",
+      "id": "thousand-waves",
+      "range": "Self (60ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Toxic",
+      "id": "toxic",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Tri Attack",
+      "id": "tri-attack",
+      "range": "Self (30ft cone)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Water Sport",
+      "id": "water-sport",
+      "range": "Self (5ft circle)",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": true
+    },
+    {
+      "name": "Waterfall",
+      "id": "waterfall",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Whirlwind",
+      "id": "whirlwind",
+      "range": "Self (5ft circle)",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Wonder Room",
+      "id": "wonder-room",
+      "range": "Self (50ft circle)",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    }
+  ],
+  "saving throw": [
+    {
+      "name": "Acid Spray",
+      "id": "acid-spray",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Amnesia",
+      "id": "amnesia",
+      "range": "Self",
+      "timing": "1 bonus action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Aromatic Mist",
+      "id": "aromatic-mist",
+      "range": "5ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Belch",
+      "id": "belch",
+      "range": "15ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Copycat",
+      "id": "copycat",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Core Enforcer",
+      "id": "core-enforcer",
+      "range": "45ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Destiny Bond",
+      "id": "destiny-bond",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Rest of encounter",
+      "starter": false
+    },
+    {
+      "name": "Dragon Ascent",
+      "id": "dragon-ascent",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Dragon Tail",
+      "id": "dragon-tail",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Embargo",
+      "id": "embargo",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Endeavor",
+      "id": "endeavor",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Entrainment",
+      "id": "entrainment",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Final Gambit",
+      "id": "final-gambit",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fire Blast",
+      "id": "fire-blast",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fire Lash",
+      "id": "fire-lash",
+      "range": "10ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Flame Burst",
+      "id": "flame-burst",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Forest's Curse",
+      "id": "forest-s-curse",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Heart Swap",
+      "id": "heart-swap",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Helping Hand",
+      "id": "helping-hand",
+      "range": "60ft",
+      "timing": "1 bonus action",
+      "duration": "10 minutes",
+      "starter": true
+    },
+    {
+      "name": "Horn Attack",
+      "id": "horn-attack",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Infestation",
+      "id": "infestation",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1d4 rounds",
+      "starter": false
+    },
+    {
+      "name": "Leaf Tornado",
+      "id": "leaf-tornado",
+      "range": "40 feet",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Magnetic Flux",
+      "id": "magnetic-flux",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "1 round",
+      "starter": false
+    },
+    {
+      "name": "Megahorn",
+      "id": "megahorn",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Miracle Eye",
+      "id": "miracle-eye",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Mud Bomb",
+      "id": "mud-bomb",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Nature's Madness",
+      "id": "nature-s-madness",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Night Daze",
+      "id": "night-daze",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Pain Split",
+      "id": "pain-split",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Parting Shot",
+      "id": "parting-shot",
+      "range": "50ft",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Play Nice",
+      "id": "play-nice",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Poison Fang",
+      "id": "poison-fang",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Power Swap",
+      "id": "power-swap",
+      "range": "40ft",
+      "timing": "1 bonus action",
+      "duration": "1 round",
+      "starter": false
+    },
+    {
+      "name": "Psycho Shift",
+      "id": "psycho-shift",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Quash",
+      "id": "quash",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Role Play",
+      "id": "role-play",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Round",
+      "id": "round",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Simple Beam",
+      "id": "simple-beam",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Skill Swap",
+      "id": "skill-swap",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Snarl",
+      "id": "snarl",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Soak",
+      "id": "soak",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Switcheroo",
+      "id": "switcheroo",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Tearful Look",
+      "id": "tearful-look",
+      "range": "35ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Thief",
+      "id": "thief",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Tickle",
+      "id": "tickle",
+      "range": "Melee",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Topsy-Turvy",
+      "id": "topsy-turvy",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Trick-or-Treat",
+      "id": "trick-or-treat",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "3 rounds",
+      "starter": false
+    },
+    {
+      "name": "Worry Seed",
+      "id": "worry-seed",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    }
+  ],
+  "direct damage / conditional": [
+    {
+      "name": "Assurance",
+      "id": "assurance",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Avalanche",
+      "id": "avalanche",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Beak Blast",
+      "id": "beak-blast",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Beat Up",
+      "id": "beat-up",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Bounce",
+      "id": "bounce",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Bug Bite",
+      "id": "bug-bite",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Circle Throw",
+      "id": "circle-throw",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Clear Smog",
+      "id": "clear-smog",
+      "range": "20ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Close Combat",
+      "id": "close-combat",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Covet",
+      "id": "covet",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Crush Claw",
+      "id": "crush-claw",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Crush Grip",
+      "id": "crush-grip",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Darkest Lariat",
+      "id": "darkest-lariat",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Dig",
+      "id": "dig",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Dive",
+      "id": "dive",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Dream Eater",
+      "id": "dream-eater",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Dual Chop",
+      "id": "dual-chop",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Echoed Voice",
+      "id": "echoed-voice",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Feint",
+      "id": "feint",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fell Stinger",
+      "id": "fell-stinger",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fire Pledge",
+      "id": "fire-pledge",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "First Impression",
+      "id": "first-impression",
+      "range": "Melee",
+      "timing": "1 bonus action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Flame Charge",
+      "id": "flame-charge",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Flare Blitz",
+      "id": "flare-blitz",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Fly",
+      "id": "fly",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Flying Press",
+      "id": "flying-press",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Foul Play",
+      "id": "foul-play",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Freeze-Dry",
+      "id": "freeze-dry",
+      "range": "20ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Frustration",
+      "id": "frustration",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Gear Grind",
+      "id": "gear-grind",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Glaciate",
+      "id": "glaciate",
+      "range": "20ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Grass Pledge",
+      "id": "grass-pledge",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hammer Arm",
+      "id": "hammer-arm",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hidden Power",
+      "id": "hidden-power",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "High Horsepower",
+      "id": "high-horsepower",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hyperspace Hole",
+      "id": "hyperspace-hole",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Ice Hammer",
+      "id": "ice-hammer",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Incinerate",
+      "id": "incinerate",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Knock Off",
+      "id": "knock-off",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Last Resort",
+      "id": "last-resort",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Lunge",
+      "id": "lunge",
+      "range": "15ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mist Ball",
+      "id": "mist-ball",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mud Shot",
+      "id": "mud-shot",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Multi-Attack",
+      "id": "multi-attack",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mystical Fire",
+      "id": "mystical-fire",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Natural Gift",
+      "id": "natural-gift",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Ominous Wind",
+      "id": "ominous-wind",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Origin Pulse",
+      "id": "origin-pulse",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Pay Day",
+      "id": "pay-day",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Payback",
+      "id": "payback",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Petal Dance",
+      "id": "petal-dance",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Phantom Force",
+      "id": "phantom-force",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Pluck",
+      "id": "pluck",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Pollen Puff",
+      "id": "pollen-puff",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Power Trip",
+      "id": "power-trip",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Power-Up Punch",
+      "id": "power-up-punch",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Precipice Blades",
+      "id": "precipice-blades",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Present",
+      "id": "present",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Psychic Fangs",
+      "id": "psychic-fangs",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Punishment",
+      "id": "punishment",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Return",
+      "id": "return",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Revelation Dance",
+      "id": "revelation-dance",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Roost",
+      "id": "roost",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "1 round",
+      "starter": false
+    },
+    {
+      "name": "Sky Uppercut",
+      "id": "sky-uppercut",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Smack Down",
+      "id": "smack-down",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Snore",
+      "id": "snore",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Spectral Thief",
+      "id": "spectral-thief",
+      "range": "100ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Stomping Tantrum",
+      "id": "stomping-tantrum",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Stored Power",
+      "id": "stored-power",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Storm Throw",
+      "id": "storm-throw",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Strength",
+      "id": "strength",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sunsteel Strike",
+      "id": "sunsteel-strike",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Super Fang",
+      "id": "super-fang",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Thrash",
+      "id": "thrash",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Throat Chop",
+      "id": "throat-chop",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Trump Card",
+      "id": "trump-card",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Twineedle",
+      "id": "twineedle",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "U-Turn",
+      "id": "u-turn",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Vital Throw",
+      "id": "vital-throw",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Volt Switch",
+      "id": "volt-switch",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Volt Tackle",
+      "id": "volt-tackle",
+      "range": "15ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Water Pledge",
+      "id": "water-pledge",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Weather Ball",
+      "id": "weather-ball",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Zing Zap",
+      "id": "zing-zap",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    }
+  ],
+  "reaction": [
+    {
+      "name": "Attract",
+      "id": "attract",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Baby-Doll Eyes",
+      "id": "baby-doll-eyes",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Baneful Bunker",
+      "id": "baneful-bunker",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Block",
+      "id": "block",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Captivate",
+      "id": "captivate",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Counter",
+      "id": "counter",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Crafty Shield",
+      "id": "crafty-shield",
+      "range": "5ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Detect",
+      "id": "detect",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Electrify",
+      "id": "electrify",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Encore",
+      "id": "encore",
+      "range": "100ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Endure",
+      "id": "endure",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Grudge",
+      "id": "grudge",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Heal Block",
+      "id": "heal-block",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hold Hands",
+      "id": "hold-hands",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "King's Shield",
+      "id": "king-s-shield",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Light Screen",
+      "id": "light-screen",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Lucky Chant",
+      "id": "lucky-chant",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Magic Coat",
+      "id": "magic-coat",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Me First",
+      "id": "me-first",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Metal Burst",
+      "id": "metal-burst",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mirror Coat",
+      "id": "mirror-coat",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Noble Roar",
+      "id": "noble-roar",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Powder",
+      "id": "powder",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Protect",
+      "id": "protect",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Pursuit",
+      "id": "pursuit",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Quick Guard",
+      "id": "quick-guard",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Reflect",
+      "id": "reflect",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Retaliate",
+      "id": "retaliate",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Revenge",
+      "id": "revenge",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sketch",
+      "id": "sketch",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Snatch",
+      "id": "snatch",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Spikes",
+      "id": "spikes",
+      "range": "80ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Spiky Shield",
+      "id": "spiky-shield",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Spite",
+      "id": "spite",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Spore",
+      "id": "spore",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Stealth Rock",
+      "id": "stealth-rock",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sticky Web",
+      "id": "sticky-web",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Strength Sap",
+      "id": "strength-sap",
+      "range": "15ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Struggle Bug",
+      "id": "struggle-bug",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Stun Spore",
+      "id": "stun-spore",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sucker Punch",
+      "id": "sucker-punch",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Torment",
+      "id": "torment",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Toxic Spikes",
+      "id": "toxic-spikes",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Wide Guard",
+      "id": "wide-guard",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Withdraw",
+      "id": "withdraw",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    }
+  ],
+  "healing": [
+    {
+      "name": "Belly Drum",
+      "id": "belly-drum",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "While in battle",
+      "starter": false
+    },
+    {
+      "name": "Healing Wish",
+      "id": "healing-wish",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Leech Seed",
+      "id": "leech-seed",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Lunar Dance",
+      "id": "lunar-dance",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Slack Off",
+      "id": "slack-off",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "2 rounds",
+      "starter": false
+    }
+  ],
+  "charge/recharge": [
+    {
+      "name": "Blast Burn",
+      "id": "blast-burn",
+      "range": "50ft",
+      "timing": "1 action, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Freeze Shock",
+      "id": "freeze-shock",
+      "range": "50ft",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Frenzy Plant",
+      "id": "frenzy-plant",
+      "range": "Self (15ft circle)",
+      "timing": "1 action, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Giga Impact",
+      "id": "giga-impact",
+      "range": "Melee",
+      "timing": "1 action, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hydro Cannon",
+      "id": "hydro-cannon",
+      "range": "Self (80ft line)",
+      "timing": "1 action, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hyper Beam",
+      "id": "hyper-beam",
+      "range": "Self (80ft line)",
+      "timing": "1 action, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Prismatic Laser",
+      "id": "prismatic-laser",
+      "range": "Self (60ft line)",
+      "timing": "1 action, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Razor Wind",
+      "id": "razor-wind",
+      "range": "Self (20ft circle)",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Roar of Time",
+      "id": "roar-of-time",
+      "range": "Self (20ft circle)",
+      "timing": "1+1d4 actions, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Rock Wrecker",
+      "id": "rock-wrecker",
+      "range": "40ft",
+      "timing": "1 action, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Skull Bash",
+      "id": "skull-bash",
+      "range": "50ft",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Sky Attack",
+      "id": "sky-attack",
+      "range": "80ft",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Solar Beam",
+      "id": "solar-beam",
+      "range": "Self (80ft line)",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Solar Blade",
+      "id": "solar-blade",
+      "range": "Melee",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Wish",
+      "id": "wish",
+      "range": "50ft",
+      "timing": "1 action, charge",
+      "duration": "1 round",
+      "starter": false
+    }
+  ],
+  "concentration": [
+    {
+      "name": "Camouflage",
+      "id": "camouflage",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Curse",
+      "id": "curse",
+      "range": "10ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": true
+    },
+    {
+      "name": "Doom Desire",
+      "id": "doom-desire",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "2 turns, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Double Team",
+      "id": "double-team",
+      "range": "Self",
+      "timing": "1 bonus action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Focus Punch",
+      "id": "focus-punch",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Future Sight",
+      "id": "future-sight",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "3 rounds, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Gear Up",
+      "id": "gear-up",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Guard Split",
+      "id": "guard-split",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Guard Swap",
+      "id": "guard-swap",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Laser Focus",
+      "id": "laser-focus",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Magnet Rise",
+      "id": "magnet-rise",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Mimic",
+      "id": "mimic",
+      "range": "120ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Odor Sleuth",
+      "id": "odor-sleuth",
+      "range": "30ft, Self",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": true
+    },
+    {
+      "name": "Outrage",
+      "id": "outrage",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "3 rounds, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Power Split",
+      "id": "power-split",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Reflect Type",
+      "id": "reflect-type",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Sky Drop",
+      "id": "sky-drop",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Speed Swap",
+      "id": "speed-swap",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Spotlight",
+      "id": "spotlight",
+      "range": "80ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Substitute",
+      "id": "substitute",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Swords Dance",
+      "id": "swords-dance",
+      "range": "Self",
+      "timing": "1 action",
+      "duration": "1 minute, concentration",
+      "starter": false
+    },
+    {
+      "name": "Telekinesis",
+      "id": "telekinesis",
+      "range": "20ft",
+      "timing": "1 action",
+      "duration": "3 rounds, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Transform",
+      "id": "transform",
+      "range": "50ft",
+      "timing": "1 action",
+      "duration": "1 minute, Concentration",
+      "starter": false
+    }
+  ],
+  "grapple/restrain": [
+    {
+      "name": "Cotton Spore",
+      "id": "cotton-spore",
+      "range": "30ft",
+      "timing": "1 action",
+      "duration": "1 minute",
+      "starter": false
+    },
+    {
+      "name": "Electroweb",
+      "id": "electroweb",
+      "range": "40ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Rapid Spin",
+      "id": "rapid-spin",
+      "range": "Melee",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Toxic Thread",
+      "id": "toxic-thread",
+      "range": "60ft",
+      "timing": "1 action",
+      "duration": "Instantaneous",
+      "starter": false
+    }
+  ]
+}

@@ -14,7 +14,7 @@ type CreateInput = z.output<typeof createCampaignInput>;
 type UpdateInput = z.output<typeof updateCampaignInput>;
 
 export async function listCampaigns(userId: string) {
-  return db.select({ campaign: campaigns, membership: campaignMembers })
+  return db.select({ campaign: campaigns, membership: campaignMembers, adventureStatus:sql<'running'|'completed'|'ended'|null>`(select r.status from campaign_progress p join adventure_runs r on r.campaign_id=p.campaign_id and r.id=p.run_id where p.campaign_id=${campaigns.id})` })
     .from(campaignMembers)
     .innerJoin(campaigns, eq(campaignMembers.campaignId, campaigns.id))
     .where(and(eq(campaignMembers.userId, userId), eq(campaignMembers.status, "active")))
@@ -59,6 +59,7 @@ export async function updateCampaign(userId: string, id: string, input: UpdateIn
     const {campaign, membership} = access;
     const {ownerIsPlayer, settings: changes, ...fields} = input;
     const settings = {...campaign.settings, ...changes};
+    if(campaign.settings.storyVersion&&(settings.characterImportPolicy!=="fresh_start"||fields.dmMode&&fields.dmMode!=="automated"||ownerIsPlayer===false))throw new ApiError(403,"Official story saves require a fresh starter and automated play.");
     const dmMode = fields.dmMode ?? campaign.dmMode;
     if(dmMode!==campaign.dmMode){
       const pending=await tx.execute(sql`select 1 from adventure_requests req join adventure_runs run on run.id=req.run_id

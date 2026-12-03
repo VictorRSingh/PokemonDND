@@ -9,7 +9,7 @@ const envelope = { commandId: uuid, expectedRevision: z.number().int().min(0).ma
 export const lifecycleInput = z.object({
   ...envelope,
   command: z.union([
-    z.object({ kind: z.literal('begin'), definitionId: uuid }).strict(),
+    z.object({ kind: z.literal('begin'), definitionId: uuid, lobby:z.literal(true).optional() }).strict(),
     z.object({ kind:z.literal('trainer-profile'), trainerId:uuid, profile:trainerSkillProfileInput }).strict(),
     z.object({ kind: z.enum(['pause','resume','complete','archive']) }).strict(),
     z.object({ kind: z.literal('reconcile-legacy-start'), disposition: z.enum(['prior-play','pre-game']),
@@ -18,13 +18,17 @@ export const lifecycleInput = z.object({
 }).strict();
 
 export const definitionInput = z.union([
-  z.object({ ...envelope, template: z.enum(['bellwater','bellwater-tower']), mode: z.enum(['structured','open-ended']).optional() }).strict(),
+  z.object({ ...envelope, template: z.enum(['bellwater','bellwater-tower','bellwater-world']), mode: z.enum(['structured','open-ended']).optional() }).strict(),
   z.object({ ...envelope, definition: adventureInput }).strict(),
 ]);
 
 export const commandInput = z.object({
   ...envelope,
   command: z.discriminatedUnion('kind',[
+    z.object({kind:z.literal('heal-party'),visitId:uuid}).strict(),
+    z.object({kind:z.literal('medicine-use'),visitId:uuid,item:z.enum(['potion','superpotion','hyperpotion']),pokemonId:uuid}).strict(),
+    z.object({kind:z.literal('shop-sell'),visitId:uuid,item:z.enum(['pokeball','greatball','ultraball','hyperball','potion','superpotion','hyperpotion']),quantity:z.number().int().min(1).max(20)}).strict(),
+    z.object({kind:z.literal('shop-buy'),visitId:uuid,item:z.enum(['pokeball','greatball','ultraball','hyperball','potion','superpotion','hyperpotion']),quantity:z.number().int().min(1).max(20)}).strict(),
     z.object({ kind: z.literal('travel'), visitId: uuid, connectionId: worldKey }).strict(),
     z.object({kind:z.literal('discover-encounter'),visitId:uuid,choiceId:worldKey}).strict(),
     z.object({kind:z.literal('gm-encounter'),visitId:uuid,template:encounterTemplateInput}).strict(),

@@ -1,3 +1,4 @@
+import {effectiveSpeed} from './defensive-effects';
 import type { Combatant, EncounterState, EncounterKind, InitiativeSlot, RulesetSnapshot, TurnState } from './types';
 import { createRandom, restoreRandom, diceOwner } from './random';
 import { rollD20, recordManualD20, type D20Result } from './d20';
@@ -32,7 +33,7 @@ export function registerCombatant(state:EncounterState,combatant:Combatant,versi
 function eligible(c:Combatant,state:EncounterState){return c.currentHP>0&&(c.kind==='pokemon'?c.deployment==='active':state.rules.trainerParticipation);}
 function makeTurn(state:EncounterState,index:number,round:number):TurnState {
   const slot=state.initiative[index]; const members=state.combatants.filter(c=>slot.combatantIds.includes(c.id)&&eligible(c,state));
-  return {round,slotIndex:index,resources:{actionAvailable:true,bonusActionAvailable:true},movementRemaining:Object.fromEntries(members.map(c=>[c.id,c.speed.walking??0]))};
+  return {round,slotIndex:index,resources:{actionAvailable:true,bonusActionAvailable:true},movementRemaining:Object.fromEntries(members.map(c=>[c.id,effectiveSpeed(c,'walking',state)]))};
 }
 export function eligiblePokemonSides(state:EncounterState){
  return new Set(state.combatants.filter(actor=>actor.kind==='pokemon'&&eligible(actor,state)).map(actor=>actor.sideId));

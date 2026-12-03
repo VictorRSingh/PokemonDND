@@ -36,7 +36,10 @@ const rows=[
  {id:defeat,kind:'trainer',source:'authoritative',result:{kind:'victory',winner:'side-1'}},
  {id:ended,kind:null,source:'legacy',result:{kind:'terminated',winner:null}}
 ].map(row=>({...row,createdAt,summary:{result:row.result,round:3,participants:actors.map(({id,name,sideId,currentHP,maximumHP})=>({id,name,sideId,currentHP,maximumHP})),log:['Fixture turn','Fixture resolved']}}));
-const events=[{version:4,kind:'attack',details:{message:'Ember resolved a move',rolls:[{label:'Attack roll',max:20,value:14}],command:{actorId:'one'}}},{version:2,kind:'move',details:{message:'Ember moved',command:{actorId:'one'}}}];
+const events=[{version:4,kind:'attack',details:{message:'Ember resolved a move',attackBreakdown:{actor:'Ember',target:'Bulbasaur',move:'Ember',accuracy:{rolls:[20],selectedIndex:0,modifier:4,total:24,ac:13,hit:true,critical:true,condition:'normal'},damage:{rolls:[{faces:[5,6],sides:6,modifier:2,total:13}],selectedIndex:0,subtotal:13,typeMultiplier:2,afterType:26,final:26},hpLost:17,temporaryHpLost:0},rolls:[{label:'Attack roll',max:20,value:20,roller:'Ember'},{label:'Damage roll',max:6,value:5,roller:'Ember'},{label:'Damage roll',max:6,value:6,roller:'Ember'}],command:{actorId:'one'}}},{version:2,kind:'move',details:{message:'Ember moved',command:{actorId:'one'}}}];
+const accuracy={rolls:[19],selectedIndex:0,modifier:2,total:21,ac:13,hit:true,critical:false,condition:'normal'};
+const strikes=[2,3,4].map((n,i)=>({actor:'Exeggcute',target:'Squirtle',move:'Barrage',accuracy,...(i?{automaticHit:true}:{}),damage:{rolls:[{faces:[n],sides:4,modifier:0,total:n}],selectedIndex:0,subtotal:n,typeMultiplier:1,afterType:n,final:n},hpLost:n,temporaryHpLost:0}));
+const multiEvents=[{version:5,kind:'attack',details:{message:'Exeggcute used Barrage: 3/3 strikes hit, 9 total damage',attackBreakdown:{actor:'Exeggcute',target:'Squirtle',move:'Barrage',accuracy,hpLost:9,temporaryHpLost:0,multiHit:{strikes,controlRolls:[{kind:'count',value:3,beforeStrike:1}],total:9}},rolls:[],command:{actorId:'two'}}}];
 const real=fetch;
 window.requests=[];
 window.fetch=async (input,options)=>{
@@ -48,12 +51,13 @@ window.fetch=async (input,options)=>{
  if(id){
   if(id===active)return Response.json({}, {status:409});
   const row=rows.find(row=>row.id===id);
-  return row?Response.json({campaignName:long,entry:row,state:row.source==='legacy'?null:{kind:row.kind,status:'completed',result:row.result,initiative:[{combatantIds:['one','two']}],combatants:actors},events:row.source==='legacy'?[]:events,completedAt:createdAt}):Response.json({}, {status:404});
+  return row?Response.json({campaignName:long,entry:row,state:row.source==='legacy'?null:{kind:row.kind,status:'completed',result:row.result,initiative:[{combatantIds:['one','two']}],combatants:actors},events:row.source==='legacy'?[]:row.id===defeat?multiEvents:events,completedAt:createdAt}):Response.json({}, {status:404});
  }
+ if(url.pathname.endsWith('/adventure'))return Response.json({campaign:{name:long},next:{campaignId:'fixture',capabilities:{player:true,manager:false},state:'completed'},journal:[{revision:1,kind:'travel',message:'Party travelled to Reed Landing',createdAt},{revision:2,kind:'encounter-settled',message:'Party won the encounter',createdAt}]});
  const q=url.searchParams.get('q')?.toLowerCase();
  const filter=url.searchParams.get('filter');
  const results=rows.filter(row=>(!q||[row.kind,row.id].some(value=>value?.includes(q)))&&(!filter||filter==='all'||filter===(row.result.kind==='victory'?(row.result.winner==='side-0'?'victory':'defeat'):row.result.kind)));
- return Response.json({campaignName:long,rows:results,hasMore:false,active:[{id:active,kind:'raid',status:'active'}]});
+ return Response.json({campaignName:long,totals:{completed:3,victory:1,defeat:1,terminated:1,draw:0,unknown:0,captures:1,xp:80},rows:results.map(row=>({...row,title:row.id===victory?'Wild Pok?mon in the reeds':undefined,xp:row.id===victory?80:0,captures:row.id===victory?1:0,portraits:{one:4,two:1}})),hasMore:false,active:[{id:active,kind:'raid',status:'active'}]});
 };
 createRoot(document.querySelector('#root')).render(location.pathname.endsWith('/results')?React.createElement(Results):React.createElement(AdventureJournal));
 `);
@@ -96,13 +100,16 @@ async function run(){
    await visit(results(ids[0]),width,height);
    assert.equal(await js("document.querySelector('h1').textContent"),'Victory');
    assert.equal(await js(noOverflow),true,width+'x'+height+' results');
-   await visit('/campaigns/fixture/history',width,height);
+   await visit('/campaigns/fixture/history?view=encounters',width,height);
    await waitFor("document.querySelectorAll('.journal-list article').length===3");
    assert.equal(await js(noOverflow),true,width+'x'+height+' journal');
   }
   console.log(width+'px results and journal at requested heights passed');
  }
  await visit(results(ids[0]),1440,900);
+ assert(await js("document.querySelector('.results-highlights .attack-breakdown').textContent.includes('5 + 6 + 2 = 13')&&document.querySelector('.results-highlights .attack-breakdown').textContent.includes('9 excess damage')"));
+ assert.deepEqual(await js("Array.from(document.querySelectorAll('.results-highlights .attack-die')).map(e=>e.textContent)"),['20','5','6']);
+ assert.equal(await js("document.querySelector('.attack-die[data-natural=\"20\"]').textContent"),'20');
  const scenery=()=>js("(()=>{const style=getComputedStyle(document.querySelector('.archive-page'),'::before');return [style.position,style.width,style.height,style.backgroundPosition,style.backgroundSize,style.pointerEvents]})()");
  async function sceneryPixels(){
   const {data}=await cdp('Page.captureScreenshot',{format:'png'});
@@ -115,7 +122,7 @@ async function run(){
  assert.equal(initialScenery[5],'none');
  const widthOfArchive=()=>js("document.querySelector('.archive-page').getBoundingClientRect().width");
  assert.equal(await js("document.querySelector('.archive-portrait').getBoundingClientRect().width"),80);
- assert.ok(await js("document.querySelector('.archive-party:last-child button').getBoundingClientRect().width<document.querySelector('.archive-party:last-child').clientWidth/2"));
+ assert.ok(await js("document.querySelector('.results-overview').getBoundingClientRect().width>document.querySelector('.archive-party-section').getBoundingClientRect().width"));
  for(const label of ['Performance','Battle Timeline','Progression']){
   await click(button(label));
   assert.deepEqual(await scenery(),initialScenery);
@@ -168,6 +175,14 @@ async function run(){
  assert.equal(await js("window.requests.every(request=>request.method==='GET')"),true);
  await visit(results(ids[1]),1440,900);
  assert.equal(await js("document.querySelector('h1').textContent"),'Defeat');
+ for(const [w,h] of [[1440,900],[390,768]]){
+  await cdp('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
+  await waitFor("!!document.querySelector('[aria-label=\"Multi-hit calculation\"]')");
+  assert.deepEqual(await js("Array.from(document.querySelectorAll('.results-highlights .attack-die')).map(e=>e.textContent)"),['3','19','2','3','4']);
+  assert(await js("document.querySelector('[aria-label=\"Multi-hit calculation\"]').textContent.includes('3/3 strikes hit')&&document.querySelector('[aria-label=\"Multi-hit calculation\"]').textContent.includes('Total calculated damage9')"));
+  assert(await js("document.documentElement.scrollWidth<=innerWidth"));
+ }
+ console.log('Multi-hit archived dice and summary desktop/mobile PASS');
  await visit(results(ids[2]),390,768);
  assert.equal(await js("document.querySelector('h1').textContent"),'GM-ended');
  await click(button('Battle Timeline'));
@@ -176,6 +191,12 @@ async function run(){
  assert.equal(await js("document.querySelector('[role=alert]').textContent.includes('still in progress')"),true);
  await visit(results(ids[0],'blocked'),390,768);
  assert.equal(await js("document.querySelector('[role=alert]').textContent.includes('unavailable')"),true);
+ await visit('/campaigns/fixture/history',1440,900);
+ await waitFor("document.querySelectorAll('.story-timeline li').length===2&&document.querySelector('.journal-metrics').textContent.includes('+80')");
+ await click(button('Exploration'));await waitFor("document.querySelectorAll('.story-timeline li').length===1");
+ assert(await js("document.querySelector('.story-timeline').textContent.includes('Reed Landing')"));
+ await click(button('View All Encounters'));await waitFor("document.querySelectorAll('.journal-list article').length===3");
+ assert(await js("document.querySelector('.journal-preview').textContent.includes('+80 XP')"));
  await visit('/campaigns/fixture/history?filter=defeat',390,768);
  await waitFor("document.querySelectorAll('.journal-list article').length===1");
  assert.equal(await js("document.querySelector('.journal-list article').dataset.outcome"),'defeat');

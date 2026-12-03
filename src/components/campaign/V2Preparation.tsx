@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GameButton } from '@/components/game/GameUI';
+import { GameButton, PokemonSprite } from '@/components/game/GameUI';
 import { mapAxis } from '@/lib/battle-preparation';
 import { authorizeV2, type SavedCombatCommand } from '@/engine/core/v2/access';
 import { activeCapacity, deployed, legalPlacement, samePosition, setupPosition } from '@/engine/core/v2/placement';
@@ -15,11 +15,12 @@ import PreparationMap from './PreparationMap';
 const cells = mapAxis.flatMap(x => mapAxis.map(y => ({ x, y, elevation: 0 })));
 const key = (cell: Position) => [cell.x, cell.y, cell.elevation].join(', ');
 
-export default function V2Preparation({ model, view, lobby, principal, registry, roster, busy, send, automaticSetup=false }: {
+export default function V2Preparation({ model, view, lobby, principal, registry, roster, busy, send, automaticSetup=false, embedded=false }: {
   model: PublicV2Encounter; view: EncounterState; lobby: Lobby | null; principal: Principal;
   registry: GameDataRegistry; roster: RosterEntry[]; busy: boolean;
   send: (command: SavedCombatCommand) => Promise<boolean>;
   automaticSetup?:boolean;
+  embedded?:boolean;
 }) {
   const configure=principal.manager&&!automaticSetup;
   const [chosenId, setChosenId] = useState('');
@@ -65,6 +66,23 @@ export default function V2Preparation({ model, view, lobby, principal, registry,
     </li>;
   }
 
+  if(embedded&&automaticSetup)return <section className="world-battle-prep" aria-label="Pokemon-only battle preparation">
+    <div className="world-prep-heading"><h3>Prepare for battle</h3><p>Choose which travelling Pokemon will enter combat.</p></div>
+    <div className="world-prep-columns">
+      <fieldset disabled={busy} className="world-prep-side">
+        <legend>Your party</legend>
+        {readiness.teams.map(team=><div key={team.teamId} className="world-prep-team"><strong>{team.trainerName} <small>{team.active} active / {team.selected} selected</small></strong><ul>{model.combatants.filter(a=>a.teamId===team.teamId).map(actorRow)}</ul></div>)}
+        {selected&&principal.player?<><label className="world-prep-selector">Choose Pokemon<select aria-label="Campaign Pokemon" value={selected.id} onChange={e=>setChosenId(e.target.value)}>{available.map(row=><option key={row.id} value={row.id}>{row.data.given_name||row.name}</option>)}</select></label>
+          <div className="world-prep-card" data-side="ally"><PokemonSprite number={selected.number} name={selected.name}/><div><strong>{selected.data.given_name||selected.name}</strong><small>Lv. {selected.data.current_level??selected.data.level} · {selected.data.current_hit_points??selected.data.hit_points}/{selected.data.hit_points} HP</small></div></div>
+          <div className="world-prep-actions"><GameButton disabled={!hasCell||selectedTeamAtLimit||allyLimitReached} onClick={()=>void send({action:'register',side:0,selection:{kind:'roster',pokemonId:selected.id}})}>Add active Pokemon</GameButton><GameButton disabled={(mine?.selected??0)>=6} onClick={()=>void send({action:'register',side:0,selection:{kind:'roster',pokemonId:selected.id},reserve:true})}>Add reserve</GameButton></div>
+        </>:<p>No more travelling Pokemon to add.</p>}
+      </fieldset>
+      <section className="world-prep-side"><h4>Opponents</h4>{opponents.map(a=><div className="world-prep-card" data-side="enemy" key={a.id}>{registry.getSpecies(a.pokemon.speciesId)&&<PokemonSprite number={registry.getSpecies(a.pokemon.speciesId)!.number} name={a.name}/>}<div><strong>{a.name}</strong><small>Lv. {a.level} · {deployed(a)?'Active':'Reserve'}</small></div></div>)}
+        <details className="world-prep-map"><summary>Preview battlefield</summary><PreparationMap state={view} registry={registry} edit={false} busy={busy}/></details>
+      </section>
+    </div>
+    <footer className="world-prep-launch">{startBlocker&&<p role="status">{startBlocker}</p>}<GameButton disabled={busy||!!startBlocker} onClick={()=>void send(start)}>Begin Battle</GameButton></footer>
+  </section>;
   return <section className="prep-page space-y-5" aria-label="Pokémon-only battle preparation">
     <header><h2>Prepare for battle</h2><p>Pokémon-only combat · Each deployed Pokémon rolls its own initiative.</p></header>
     <fieldset className="space-y-3" disabled={busy}>

@@ -9,6 +9,8 @@ import type { AdventureCommand } from '@/lib/adventure-input';
 import { ApiError } from '@/lib/game-api';
 import { writeAdventure, type AdventureTx } from './adventure-store';
 import { campaignPermissions } from './campaign-permissions';
+import {buyShopItem,useWorldMedicine} from './capture-inventory';
+import {healAtBellwater} from './world-recovery';
 
 type Visit = { campaign_id:string; run_id:string; visit_id:string; definition_id:string; region_id:string; location_key:string;
   ordinal:number; scene_key:string; choices:SceneEntry[]; mode:'structured'|'open-ended'; seed:string };
@@ -125,6 +127,9 @@ export function playAdventure(id:string,user:string,input:AdventureCommand){
     const action=input.command;
     const linkedCommand=action.kind==='prepare-encounter'||action.kind==='decline-encounter'||action.kind==='settle-encounter';
     const visit=await currentVisit(tx,id,action.visitId,linkedCommand);
+    if(action.kind==='shop-buy'||action.kind==='shop-sell')return buyShopItem(tx,access,visit.region_id,visit.location_key,action.item,action.quantity,action.kind==='shop-sell');
+    if(action.kind==='medicine-use'){await requireNoPending(tx,visit,null);return useWorldMedicine(tx,access,action.item,action.pokemonId);}
+    if(action.kind==='heal-party')return healAtBellwater(tx,access,visit.region_id,visit.location_key);
     if(action.kind==='prepare-encounter'){
       const ongoing=await tx.select({id:campaignEncounters.id}).from(campaignEncounters)
         .where(and(eq(campaignEncounters.campaignId,id),inArray(campaignEncounters.status,['active','paused']))).limit(1);

@@ -47,7 +47,7 @@ export default function Join() {
       }
       const result = await request<{ campaignId: string }>('/api/campaigns/join', 'POST', { code: normalized });
       try { sessionStorage.removeItem('campaign-invite'); } catch {}
-      await router.replace(`/campaigns/${result.campaignId}`);
+      await router.replace(`/campaigns/${result.campaignId}/setup`);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Unable to join the adventure.');
     } finally {

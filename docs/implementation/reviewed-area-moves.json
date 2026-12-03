@@ -1,0 +1,85 @@
+{
+  "Boomburst": {
+    "ability": "con",
+    "half": true,
+    "sourceHash": "242f705c75033ff2c7b47d9e1093f8dedd3e324a9707565c7b2dd28d8128986e"
+  },
+  "Brutal Swing": {
+    "ability": "dex",
+    "half": true,
+    "sourceHash": "77d15ebf7436e8565b3b99cb31d40761cd9ca66221043372d9a50f8a0e2f82b1"
+  },
+  "Bug Buzz": {
+    "ability": "con",
+    "status": "next-attack-disadvantage",
+    "margin": 5,
+    "sourceHash": "0461495ff779427310fb808014284e86dfda7b00873854ae6907084b6e45bb28"
+  },
+  "Bulldoze": {
+    "ability": "dex",
+    "sourceHash": "bfeec4cdb94090259dbccfd8f7229a542a4cdbaf1fc4c74f92e612b82dfd47a8"
+  },
+  "Dark Void": {
+    "ability": "wis",
+    "half": true,
+    "status": "asleep",
+    "sourceHash": "209c7f3a0c1c33b03edff0eb201bc07a1d49f48045b22aaccd994186cc5e0171"
+  },
+  "Dazzling Gleam": {
+    "ability": "con",
+    "half": true,
+    "sourceHash": "50d97e62bacc8de9947cef0155eb0d014d66dcd1b9e05357fc1f6a7314c5883f"
+  },
+  "Discharge": {
+    "ability": "dex",
+    "status": "paralyzed",
+    "margin": 5,
+    "sourceHash": "5070a7751063910656d83feaa09e8124a2e94a5f2ad4d50bd93c7b7b62795ae0"
+  },
+  "Petal Blizzard": {
+    "ability": "dex",
+    "half": true,
+    "sourceHash": "1073f41701956588d09f7348622b7be0a0123bc87efa3346fccb8da3247c9f33"
+  },
+  "Relic Song": {
+    "ability": "con",
+    "half": true,
+    "status": "asleep",
+    "margin": 5,
+    "sourceHash": "b6657dcbc5e27bb5c522a2b5a6aecf93e59e8074ba59889f55151ffbf7f373a9"
+  },
+  "Searing Shot": {
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5,
+    "sourceHash": "68d81b47db6da41a494e5d3b36f1b2afbe1bef7ce1b4e069fe590ccaf2590630"
+  },
+  "Thunder": {
+    "ability": "dex",
+    "half": true,
+    "status": "paralyzed",
+    "margin": 5,
+    "sourceHash": "6075fcbafe693e1a351f47fd2177aa5a9f6e0f6701e3fa71e8d5c2e0458a0ea6"
+  },
+  "Sonic Boom": {
+    "ability": "con",
+    "half": true,
+    "fixed": 20,
+    "sourceHash": "3e301672a58aef538f73604c9403974be03e8c972af943ba16eb4b6f54e5156b"
+  },
+  "Teeter Dance": {
+    "ability": "wis",
+    "status": "confused",
+    "statusOnly": true,
+    "sourceHash": "1b5b491b1d411f1ec77b751e8a95ccb039e8893dd8647378fc2b70c6d4e83b06"
+  },
+  "Aromatherapy": {
+    "cure": true,
+    "sourceHash": "06835d27830a9d39ae990395d02a753595d5ee7afea8ef970e2941a2fb24ce05"
+  },
+  "Heal Bell": {
+    "cure": true,
+    "sourceHash": "0fd930305af38f45e362496d2c26fef2f69c1b1aed3cb1a9e9c3d970cf393ba2"
+  }
+}

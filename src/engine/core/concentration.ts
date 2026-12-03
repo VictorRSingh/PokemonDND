@@ -1,0 +1,77 @@
+import {effectiveSpeed} from './defensive-effects';
+import type {Combatant,EncounterState} from './types';
+export const concentrationMoves=['uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy'] as const;
+export type ConcentrationMove=typeof concentrationMoves[number];
+export function concentration(p:Combatant){return p.modifiers?.find(m=>concentrationMoves.some(k=>k===m.kind))}
+export function concentrating(p:Combatant,kind:ConcentrationMove){return concentration(p)?.kind===kind}
+export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>!concentrationMoves.some(k=>k===m.kind))}:p}
+export function withinField(s:EncounterState,owner:Combatant,target:Combatant,radius:number){return s.rules.battlefield!=='grid'||!!owner.position&&!!target.position&&Math.max(Math.abs(owner.position.x-target.position.x),Math.abs(owner.position.y-target.position.y),Math.abs(owner.position.elevation-target.position.elevation))<=radius}
+export function barrierBonus(p:Combatant,s?:EncounterState){
+ if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0)return 0;
+ const eligible=(c:Combatant)=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,'barrier')&&c.sideId===p.sideId;
+ return eligible(p)||s?.combatants.some(c=>eligible(c)&&withinField(s,c,p,5))?2:0;
+}
+export function tailwindActive(p:Combatant,s?:EncounterState){
+ if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0)return false;
+ return concentrating(p,'tailwind')||!!s?.combatants.some(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId===p.sideId&&concentrating(c,'tailwind')&&withinField(s,c,p,30));
+}
+export function growthSides(p:Combatant,s?:EncounterState){
+ if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0)return 0;
+ const owners=s?.combatants??[p];
+ return Math.max(0,...owners.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,'growth')&&(concentration(c)?.targetId??c.id)===p.id).map(c=>c.level>=10?6:4));
+}
+export function concentrationRollDice(p:Combatant,kind:'attack'|'save',s?:EncounterState){
+ const growth=growthSides(p,s);
+ return [...(growth?[{label:'Growth',sides:growth}]:[]),...(kind==='attack'&&concentrating(p,'sharpen')?[{label:'Sharpen',sides:p.level>=10?6:4}]:[])];
+}
+export function concentrationAdvantage(p:Combatant,kind:'save'|'ability',ability?:string):readonly string[]{return kind==='save'&&concentrating(p,'geomancy')?['Geomancy']:kind==='save'&&concentrating(p,'cosmic-power')?['Cosmic Power']:kind==='ability'&&ability==='str'&&concentrating(p,'rage')?['Rage']:[]}
+export function rageDamageBonus(p:Combatant){return concentrating(p,'rage')?(p.level>=17?6:p.level>=10?4:p.level>=5?2:1):0}
+export function chargeReady(p:Combatant,s:EncounterState){return concentrating(p,'charge')&&concentration(p)?.amount===1&&!!s.turn&&s.initiative[s.turn.slotIndex]?.combatantIds.includes(p.id)}
+export function linkedConcentration(s:EncounterState,targetId:string,kind:ConcentrationMove){
+ return s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,kind)&&concentration(c)?.targetId===targetId);
+}
+export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,targetId?:string,damaging=true):string|undefined{
+ if(['spit-up','swallow'].includes(moveId)&&!actor.modifiers?.some(m=>m.kind==='stockpile'))return 'Stockpile required';
+ if(moveId==='aurora-veil'&&(!s.rules.weather||s.environment?.weather!=='hail'||s.environment.weatherUntil<=(s.turn?.round??0)))return 'Aurora Veil requires hail';
+ if(['sunny-day','rain-dance'].includes(moveId)&&!s.rules.weather)return 'Weather disabled by campaign rules';
+ if(moveId==='fake-out'&&s.turn?.round!==1)return 'Fake Out is only usable in round one';
+ if(linkedConcentration(s,actor.id,'disable').some(c=>concentration(c)?.moveId===moveId))return 'Disabled by Disable';
+ if(linkedConcentration(s,actor.id,'imprison').some(c=>c.kind==='pokemon'&&c.pokemon.learnedMoves.some(m=>m.moveId===moveId)))return 'Blocked by Imprison';
+ if(linkedConcentration(s,actor.id,'taunt').some(c=>!damaging||targetId!==undefined&&targetId!==c.id))return 'Taunt requires a damaging attack against its caster';
+ return undefined;
+}
+export function reconcileMovement(s:EncounterState,before:EncounterState):EncounterState{
+ if(!s.turn)return s;
+ const movement={...s.turn.movementRemaining},debt={...s.turn.movementDebt};
+ for(const c of s.combatants){
+  const old=before.combatants.find(x=>x.id===c.id);
+  if(!old||movement[c.id]===undefined)continue;
+  const delta=(effectiveSpeed(c,'walking',s)-effectiveSpeed(old,'walking',before))*(1+(s.turn.dashCount?.[c.id]??0));
+  if(!delta)continue;
+  const net=movement[c.id]-(debt[c.id]??0)+delta;
+  movement[c.id]=Math.max(0,net);
+  if(net<0)debt[c.id]=-net;else delete debt[c.id];
+ }
+ return {...s,turn:{...s.turn,movementRemaining:movement,...(Object.keys(debt).length||s.turn.movementDebt?{movementDebt:debt}:{})}};
+}
+export function protectedBy(p:Combatant,kind:'safeguard'|'mist'){return (p.modifiers??[]).some(m=>m.kind===kind)}
+export function cancelConcentration(s:EncounterState,id:string){
+ const actor=s.combatants.find(c=>c.id===id);
+ if(s.status!=='active'||!s.turn||!s.initiative[s.turn.slotIndex]?.combatantIds.includes(id)||actor?.kind!=='pokemon'||actor.deployment!=='active'||actor.currentHP<=0)throw Error('Concentration cancellation requires the current actor');
+ const effect=concentration(actor);if(!effect)throw Error('No active concentration');
+ const next=normalizeConcentration({...s,version:s.version+1,combatants:s.combatants.map(c=>c.id===id?stopConcentration(c):c)},s);
+ return {state:next,message:actor.name+' voluntarily ended '+effect.kind+' concentration'};
+}
+export function withinUproar(s:EncounterState,owner:Combatant,target:Combatant){return owner.kind==='pokemon'&&owner.deployment==='active'&&owner.currentHP>0&&concentrating(owner,'uproar')&&(s.rules.battlefield!=='grid'||!!owner.position&&!!target.position&&Math.max(Math.abs(owner.position.x-target.position.x),Math.abs(owner.position.y-target.position.y),Math.abs(owner.position.elevation-target.position.elevation))<=30)}
+export function uproarPreventsSleep(s:EncounterState,p:Combatant){return s.combatants.some(c=>withinUproar(s,c,p))}
+export function wakeUproar(s:EncounterState):EncounterState{return {...s,combatants:s.combatants.map(c=>c.kind==='pokemon'&&c.volatile.some(x=>x.kind==='asleep')&&uproarPreventsSleep(s,c)?{...c,volatile:c.volatile.filter(x=>x.kind!=='asleep')}:c)}}
+export function normalizeConcentration(s:EncounterState,before:EncounterState=s):EncounterState{
+ const combatants=s.combatants.map(c=>c.kind==='pokemon'&&concentration(c)&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||s.status==='completed'||concentrating(c,'fire-spin')&&!s.combatants.some(t=>t.id===concentration(c)?.targetId&&t.kind==='pokemon'&&t.deployment==='active'&&t.currentHP>0))?stopConcentration(c):c);
+ const cleaned=combatants.map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>m.kind==='damage-chain')&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||c.modifiers?.some(m=>m.kind==='damage-chain'&&m.moveId==='rollout')&&effectiveSpeed(c,'walking',s)===0)?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='damage-chain')}:c);
+ const linked=cleaned.map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>['grapple','restrain','anchor','switch-lock'].includes(m.kind))?{...c,modifiers:c.modifiers.filter(m=>{
+ if(!['grapple','restrain','anchor','switch-lock'].includes(m.kind))return true;
+ const owner=cleaned.find(p=>p.id===m.sourceId);
+ return c.currentHP>0&&c.deployment==='active'&&owner?.kind==='pokemon'&&owner.currentHP>0&&owner.deployment==='active'&&(m.kind!=='grapple'||!owner.paralysisBlocked&&owner.nonvolatile?.kind!=='frozen'&&!owner.volatile.some(x=>x.kind==='asleep')&&withinField(s,owner,c,m.reach??5));
+ })}:c);
+ return wakeUproar(reconcileMovement({...s,combatants:linked},before));
+}

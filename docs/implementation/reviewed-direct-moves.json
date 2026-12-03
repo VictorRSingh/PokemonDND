@@ -1,0 +1,646 @@
+{
+  "Attack Order": {
+    "crit": 19,
+    "sourceHash": "98ce022ce0b7a435dbd6b7b656d03bfb8fd449aaef5b54fbc3b1f45e393fb222"
+  },
+  "Blaze Kick": {
+    "crit": 19,
+    "status": "burned",
+    "threshold": 18,
+    "sourceHash": "cc9a1cb9c21dfa6f93fffe00ba156cbea61687b4d85ded7d10f8295104bd63cf"
+  },
+  "Bone Club": {
+    "status": "flinched",
+    "threshold": 18,
+    "sourceHash": "2147ba55c83ed8a3fd26385547ad5718ca26e7285de7b3b711194f868d06b678"
+  },
+  "Crabhammer": {
+    "crit": 19,
+    "sourceHash": "5de54d9a049faedc334fe86d52ae8cf350e87ce80061896e8ce5a4f564e49386"
+  },
+  "Cross Chop": {
+    "crit": 19,
+    "sourceHash": "b87dd770ca8dde37cdb55e9abb52d49b8bf099d454b4b3397e4fd8ae26b699ec"
+  },
+  "Dragon Rush": {
+    "status": "flinched",
+    "threshold": 17,
+    "sourceHash": "b0ef89b17b0c03994777afcbd299eb810375cba03afb71ab071a512cd7d3e50a"
+  },
+  "Drill Peck": {
+    "crit": 19,
+    "sourceHash": "d539f6dbcbf6ea69fd754905ff73191c099388d86a2defffe865b03ffcea8baa"
+  },
+  "Drill Run": {
+    "crit": 19,
+    "sourceHash": "4341c58614e1493bddf2994f9591dde4a0d072d3952e60e3002dd3951e7abd52"
+  },
+  "Extrasensory": {
+    "status": "flinched",
+    "threshold": 19,
+    "sourceHash": "360ca2e4930d5fcc440cabff3bcf195e708c253cd690f702f376dbcedf7daa38"
+  },
+  "Fire Punch": {
+    "status": "burned",
+    "threshold": 19,
+    "sourceHash": "06d54a0f8cda124f6beed0702f9ba5f979ac6c7d2f1e00f98a11949cedfcc45e"
+  },
+  "Force Palm": {
+    "status": "paralyzed",
+    "threshold": 16,
+    "sourceHash": "f43c09b639d837b7973d0ade15e2286cf68ff8fa2bf93d0f541a044a6408a16e"
+  },
+  "Frost Breath": {
+    "crit": 16,
+    "sourceHash": "61f82eae81d0d7f2e5d8dc12c021af0daba7f1e30d4c296d9e9029a83e4b00a8"
+  },
+  "Gunk Shot": {
+    "status": "poisoned",
+    "threshold": 16,
+    "sourceHash": "6cd5d19084110fbadbaf8dc1380e00fd88b71f222762bf2f139cd597d3bb9148"
+  },
+  "Hyper Fang": {
+    "crit": 19,
+    "status": "flinched",
+    "threshold": 18,
+    "sourceHash": "b695bded184d95acd8698815ffcd649c57dad126cd66718e709d3bd12dcd79d1"
+  },
+  "Ice Punch": {
+    "status": "frozen",
+    "threshold": 19,
+    "sourceHash": "841ebcb3ec00f580aa0195b77622b92707dfadb58281e632e8df3ef53c2abb72"
+  },
+  "Icicle Crash": {
+    "status": "flinched",
+    "threshold": 15,
+    "sourceHash": "6bc7fbdc2f5f1ba6ebc5e902c7eab78664be0177fb2a5e4442d0f8b863b9e662"
+  },
+  "Leaf Blade": {
+    "crit": 19,
+    "sourceHash": "c4164ccfa5f51f2f11ca8cc24a387a169cd53d2f48c2240ac1cafc79da9bc7a5"
+  },
+  "Needle Arm": {
+    "status": "flinched",
+    "threshold": 15,
+    "sourceHash": "e0c56c88d3c54b6774d29120143f0cc7639051f4006b356ec7ecc56ea33c9c61"
+  },
+  "Poison Tail": {
+    "crit": 19,
+    "status": "poisoned",
+    "threshold": 19,
+    "sourceHash": "f89891255e0ffb62cce3b7c20c993b20bd44a8b0d66405ed53ae7edea40b336d"
+  },
+  "Psychic": {
+    "status": "confused",
+    "threshold": 18,
+    "sourceHash": "ca0ad465e4a090255eb24227a1fbcbaaf9cd5a02adba2735121bb8bf4c8d6d29"
+  },
+  "Rock Climb": {
+    "status": "confused",
+    "threshold": 17,
+    "sourceHash": "ca7dbbc710b1825171d6411d5f2b5f026a3495017a9f1a09cf2367f5e0b4d80f"
+  },
+  "Rolling Kick": {
+    "status": "flinched",
+    "threshold": 18,
+    "sourceHash": "2ca0cdf9cb7441e1e5b1254e6510eeb3c6f9845d7eca7b006d0ccda2c7487044"
+  },
+  "Sacred Fire": {
+    "status": "burned",
+    "threshold": 10,
+    "sourceHash": "5998cf51b5152c2fd0240b648782e9bc3629e71f39b2102fcc6326e995110201"
+  },
+  "Scald": {
+    "status": "burned",
+    "threshold": 16,
+    "sourceHash": "3129c727e997c91e4dedcf923fa974410649f54c31b7dd1051f293dfa4423dee"
+  },
+  "Shadow Claw": {
+    "crit": 19,
+    "sourceHash": "9ee1c7d58e5440973eb53e6174e51f736c6e2bb2390a5d0e65fa02360efd7670"
+  },
+  "Sludge Wave": {
+    "status": "poisoned",
+    "threshold": 19,
+    "sourceHash": "4459eaad7a4e8cd13caeb5d6b968fc2a4fb96692ca49b2f4f2d80b1e380ed4bd"
+  },
+  "Steamroller": {
+    "status": "flinched",
+    "threshold": 15,
+    "sourceHash": "eea7671c02ecde7862ca7df17c964cfa479560f156e7e83f30639afc5e06163a"
+  },
+  "Stomp": {
+    "status": "flinched",
+    "threshold": 18,
+    "sourceHash": "0a0174543119e142e2ebb829c29a71ea302d439c61dd1bdeea14ddabcc328dca"
+  },
+  "Thunder Punch": {
+    "status": "paralyzed",
+    "threshold": 19,
+    "sourceHash": "bb046e5d9488f9f96dc3b64ed4320f7b966e0f3c5da5b95dc7c4ddc6b81f09c5"
+  },
+  "Twister": {
+    "status": "flinched",
+    "threshold": 16,
+    "sourceHash": "35cac82dfba0f7b850669b7ce39f4f89a5b8759dd7864ca6995bd7627ee91af7"
+  },
+  "Zap Cannon": {
+    "status": "paralyzed",
+    "threshold": 15,
+    "sourceHash": "b812bbbbfa7c4cfd2736e00d9bc5fc91c69fb2048f714bed2010bfdaeca162ac"
+  },
+  "Zen Headbutt": {
+    "status": "flinched",
+    "threshold": 17,
+    "sourceHash": "758ada2b3710fe668f067ed3153fb734f54398e35d55ca2319cfbc675e9a5649"
+  },
+  "Chatter": {
+    "status": "confused",
+    "threshold": 1,
+    "sourceHash": "451a6b4d99b1152518f817b99d88653f461ddbafd1f49922c63d5bc6f4244140"
+  },
+  "Dizzy Punch": {
+    "status": "confused",
+    "threshold": 18,
+    "threshold17": 17,
+    "sourceHash": "cadd31b0367a313d93f44f59820d07de505fe24f7dac16549cbbdaf2ae8624d7"
+  },
+  "Fire Fang": {
+    "status": "burned",
+    "threshold": 19,
+    "secondary": "flinched",
+    "sourceHash": "4db4e188ad18b3352aeda4f67a5d751ec23433e8b25b04e5bb16af12f8c1ceab"
+  },
+  "Ice Fang": {
+    "status": "frozen",
+    "threshold": 19,
+    "secondary": "flinched",
+    "sourceHash": "fce3bde51f1b5341437119bee8787c34c89999577681f125ccb9e2d83171639c"
+  },
+  "Thunder Fang": {
+    "status": "paralyzed",
+    "threshold": 19,
+    "secondary": "flinched",
+    "sourceHash": "296ded2d68596a95b755da82c6d5d33129d0a42bbec6858169352858d7796190"
+  },
+  "Brine": {
+    "conditional": "target-low-hp",
+    "sourceHash": "a25fcf7dcf9964c1af5e8dbc733e33e4f69d38b81ce17470de11357c3b743c26"
+  },
+  "Facade": {
+    "conditional": "actor-ailment-dice",
+    "sourceHash": "77825c83d712f899a0a45a0e339d8b624e6f98eb257bcba11c0a7aff83e7ca35"
+  },
+  "Flail": {
+    "conditional": "actor-low-hp-tier",
+    "sourceHash": "28aec74d69089385edcd99665d5c6a5d3185484a3d7f8b2aca4b3261bd7addd7"
+  },
+  "Reversal": {
+    "conditional": "actor-low-hp-tier",
+    "sourceHash": "1d18d4d6c3ab319441eb2b41e73a597074773cc884820a7c5e23f87a1b3fc654"
+  },
+  "Gyro Ball": {
+    "conditional": "lower-dex-dice",
+    "sourceHash": "378995fd565d2ce41ab914e6d573f65706a12e6574f4b434ef8a15b9d4c02c59"
+  },
+  "Hex": {
+    "conditional": "target-status-modifier",
+    "sourceHash": "a7e84cb5826aa39ee1d504e763207c408d411b04d933e5f3bb0645201e2d941e"
+  },
+  "Smelling Salts": {
+    "conditional": "target-paralyzed-dice",
+    "sourceHash": "b8d34e1a0473b5e6fc712053f5dfe4c34c87b84cb69d03bd1e60a689e6ba7d75"
+  },
+  "Venoshock": {
+    "conditional": "target-poisoned-dice",
+    "sourceHash": "27c30d6193d5ec1f2c75e917724ee9823f6b725076f0e17d023a26d0ba229791"
+  },
+  "Water Spout": {
+    "conditional": "actor-low-hp-half",
+    "sourceHash": "9b77e8d0e340e8dffe0acc5d60ffcb9ceff5b4b03c1fca69b88b66d6188a4ce2"
+  },
+  "Wring Out": {
+    "conditional": "target-high-hp-modifier",
+    "sourceHash": "71f2a4f320ed62e8a3f6fc9869f0e7a28bcb632840121db6795bec6a87f1affd"
+  },
+  "Brave Bird": {
+    "recoil": 0.25,
+    "sourceHash": "9fb8db430f0efe40f845a9aaa8a93b4aa89a48240456d7fd4492a555fbd2de04"
+  },
+  "Double-Edge": {
+    "recoil": 0.25,
+    "sourceHash": "cdbe7b9abe46869b6a1fe333dca0697977968f0f194716722a9ad3af58457b35"
+  },
+  "Head Charge": {
+    "recoil": 0.25,
+    "sourceHash": "dc58c735fc444b17267076541bccc8c389993afe39ddbf28b1e51d7e50ad80ae"
+  },
+  "Take Down": {
+    "recoil": 0.25,
+    "sourceHash": "7136a4d93a087b09af93f1eea3effecaa96e634722b409c9f259d7e043c3cc8e"
+  },
+  "Wild Charge": {
+    "recoil": 0.25,
+    "sourceHash": "ae6286170d7f34a549e391c464a81586c32c4c3326a56fc333f19a902ba0408c"
+  },
+  "Wood Hammer": {
+    "recoil": 0.25,
+    "sourceHash": "764bc6cd21bfe3aba9ea0f6c45d2b59c15426e459f6369ec3ea877d8eb6eefcd"
+  },
+  "Earth Power": {
+    "nextRoll": "exposed-next-attack",
+    "nextThreshold": 19,
+    "sourceHash": "dfe28992fd6fd274f894202f35124110006244f6511547e502f275738d553581"
+  },
+  "Energy Ball": {
+    "nextRoll": "exposed-next-attack",
+    "nextThreshold": 19,
+    "sourceHash": "1baa9852085eaa127a6ef01ae5a9ab53d03f59292bef41a4e1ee6253402c46d1"
+  },
+  "Flash Cannon": {
+    "nextRoll": "exposed-next-attack",
+    "nextThreshold": 19,
+    "sourceHash": "d9493b9a5ef3bf7461d7c17619ed4ca34fd9b9e7a244ec70a1126c50e42dce8d"
+  },
+  "Focus Blast": {
+    "nextRoll": "exposed-next-attack",
+    "nextThreshold": 19,
+    "sourceHash": "35112c87fe67081820fb7672b02071b1f66df73725024a4b31b4b46b868ee9ab"
+  },
+  "Metal Claw": {
+    "nextRoll": "next-attack-bonus",
+    "nextThreshold": 19,
+    "sourceHash": "c6bb1f7ae4d0c98273358d6896e1f4911a3d041a687096e2f56f98e21c24eff3"
+  },
+  "Meteor Mash": {
+    "nextRoll": "next-attack-advantage",
+    "nextThreshold": 18,
+    "sourceHash": "2ecb9041d3ddd8e21c6d9f4d2121641d8d2a887133e3de7d446383ccdde7a9e6"
+  },
+  "Moonblast": {
+    "nextRoll": "next-attack-disadvantage",
+    "nextThreshold": 15,
+    "sourceHash": "cc14d0500fbec32aa7ee9a3182ae019735a0224b08c6712f05f0f41ff128f048"
+  },
+  "Muddy Water": {
+    "nextRoll": "next-attack-disadvantage",
+    "nextThreshold": 15,
+    "sourceHash": "55e65d0a43d9b9175e21b943412e50eff9f6405c0e0d8f7a7e4f48da44f5786f"
+  },
+  "Psybeam": {
+    "save": {
+      "ability": "wis",
+      "kind": "confused",
+      "mode": "damage"
+    },
+    "sourceHash": "11e04240ac2487a8b61cc021c73dc1c691c24fb2c5f0cc54cad722b5ef2c85f6"
+  },
+  "Aurora Beam": {
+    "save": {
+      "ability": "con",
+      "kind": "frozen",
+      "mode": "on-hit"
+    },
+    "sourceHash": "599b0c76799d1d7173a4f5c70059df61bf39ebb2cbdb0b06168e7c6556693877"
+  },
+  "Nuzzle": {
+    "save": {
+      "ability": "con",
+      "kind": "paralyzed",
+      "mode": "on-hit"
+    },
+    "sourceHash": "27a8cdbced7484fd83bac8edacc21f650e484f549c2b5f098072e8a57873c660"
+  },
+  "Sludge": {
+    "save": {
+      "ability": "con",
+      "kind": "poisoned",
+      "mode": "on-hit"
+    },
+    "sourceHash": "0c88a0b75353ad0b1da1d099a3f609629e7f21140b4c46bedf23b9c3d0a7d79f"
+  },
+  "Mirror Shot": {
+    "save": {
+      "ability": "con",
+      "kind": "next-attack-disadvantage",
+      "mode": "on-hit"
+    },
+    "sourceHash": "fef06d9cc7fbbea779df22fcc58ef713da418f3f641873731b983e566d6c5660"
+  },
+  "Crunch": {
+    "permanentPenalty": {
+      "kind": "ac",
+      "threshold": 18
+    },
+    "sourceHash": "ffa2fc0ea439b470340e33053b8ee94e4ee4e132566aaff2c2302bbb9cc46e06"
+  },
+  "Liquidation": {
+    "permanentPenalty": {
+      "kind": "ac",
+      "threshold": 18
+    },
+    "sourceHash": "3fe2d7bdac7fe9107b5e75d0f8b6212a518433b64717a909324ca0f1a6cc60de"
+  },
+  "Razor Shell": {
+    "permanentPenalty": {
+      "kind": "ac",
+      "threshold": 18
+    },
+    "sourceHash": "9447f0980f9100e34bdd1f80ee502773c44820115ffb844a7ac5c22ea677ff46"
+  },
+  "Shadow Bone": {
+    "permanentPenalty": {
+      "kind": "ac",
+      "threshold": 18
+    },
+    "sourceHash": "4b9d1511bd12ddde1cdd7403372ab46b66d12665237dd336228500b32e776f8c"
+  },
+  "Play Rough": {
+    "permanentPenalty": {
+      "kind": "attack",
+      "threshold": 19
+    },
+    "sourceHash": "ac98501439b59cd5f44cec589c9c2f9831e4f1ccd5e16d4cb78e7d1f9744321e"
+  },
+  "Trop Kick": {
+    "permanentPenalty": {
+      "kind": "attack",
+      "threshold": 16
+    },
+    "sourceHash": "f0aede7538cb9e80bbee06527c0d401a3ac08f7f239735db0647203f18cdca8d"
+  },
+  "False Swipe": {
+    "nonlethal": true,
+    "sourceHash": "081e01f4df672701a0a4e84b8f98131e3c83d945c23f55f83ce6a1659e9ad267"
+  },
+  "Hold Back": {
+    "nonlethal": true,
+    "sourceHash": "517023fd4d014c3441c8488d517791ae1c3fd431117d5143c86df2bdb0de6d20"
+  },
+  "High Jump Kick": {
+    "missDamage": 1,
+    "sourceHash": "4648eb371b6d9dcbf5419191af746551a856a6c45790cd519278dcc6d357c36c"
+  },
+  "Jump Kick": {
+    "missDamage": 1,
+    "sourceHash": "eafa2e48c4d50a542a5848c09666f43b60511c0cba675d22eb258608e34d8f18"
+  },
+  "Dynamic Punch": {
+    "status": "confused",
+    "threshold": 1,
+    "sourceHash": "daeac3f847f1f077a6f4e90e7b6569127ea07cf06e796e4534b2b74d85bef076"
+  },
+  "Inferno": {
+    "status": "burned",
+    "threshold": 1,
+    "sourceHash": "aac7d309c4f6c01a035e299cf11427577243ec11a318b0f33a7d8351858c7cdb"
+  },
+  "Egg Bomb": {
+    "sourceHash": "6b8173e1bf9446468ff1d1d9b63284e39124439f05b6f65298fbf1ef5e5d7c09"
+  },
+  "Oblivion Wing": {
+    "drain": 1,
+    "sourceHash": "632f482890c1c9e2a958a5a4ee4c359646a422f9ac6cabcd7f079964823ae277"
+  },
+  "Aerial Ace": {
+    "guaranteed": true,
+    "sourceHash": "04f606062575d1e97759b913ae471201d0c270ae3ee3cf2668a544138d9b04eb"
+  },
+  "Aura Sphere": {
+    "guaranteed": true,
+    "sourceHash": "e75dc6d2e9f1c7905d9298bbce1946a148c7c7c84cf7f6ae53bef66c0fefd569"
+  },
+  "Magical Leaf": {
+    "guaranteed": true,
+    "sourceHash": "dac4307f3a4e340634169f45e5ca67a4aa0f28d11cf27ea3a339971a8e8ca27f"
+  },
+  "Magnet Bomb": {
+    "guaranteed": true,
+    "sourceHash": "b8d0d3db30bcd3f000cbd1be2ac7cbd55b5a25074e4eeabda4eb10e944f27740"
+  },
+  "Shadow Punch": {
+    "guaranteed": true,
+    "sourceHash": "5b2dea6432625e8602eda39fc3ef8edc4d847a851cd3f1b6cc910208352fb701"
+  },
+  "Smart Strike": {
+    "guaranteed": true,
+    "sourceHash": "8c181fc499835fc1469005a951c19058f933b0c942d47262e0c471a3883bf08a"
+  },
+  "Chip Away": {
+    "ignoreACBoosts": true,
+    "sourceHash": "ef3f9c642cfa68afea7638c28311855c26aa7e442fed9d359d72466dc8075225"
+  },
+  "Sacred Sword": {
+    "ignoreACBoosts": true,
+    "sourceHash": "abd57752b8c6cdf9b7332d1e08fe872bd476d06340ef2249f802de53bca5b710"
+  },
+  "Secret Sword": {
+    "ignoreACBoosts": true,
+    "sourceHash": "16876d7d6cb237f4ddf4474f67b3f72ce8f8dad8d7d40a438b7fe4cc1fc6ecd9"
+  },
+  "Ancient Power": {
+    "allScoreBoost": true,
+    "sourceHash": "df71dd82f5edb66112372534cbcd9809b6dc8619ae257e3900ae3b302c425d3d"
+  },
+  "Silver Wind": {
+    "allScoreBoost": true,
+    "sourceHash": "1a2533b2545ece01f6bceb14045529d95d1e7b0b91187a6de701a57e8b14d01a"
+  },
+  "Iron Tail": {
+    "permanentPenalty": {
+      "kind": "ac",
+      "threshold": 19
+    },
+    "sourceHash": "6c1301c36532e644d04d216b4ef15bcdda2bd5dbb01aaf8fd5547e0c1133eac5"
+  },
+  "Rock Smash": {
+    "permanentPenalty": {
+      "kind": "ac",
+      "threshold": 19
+    },
+    "sourceHash": "a10d079de98c5ae7d78a6070e76955851621901011827468508c6d457c3185d8"
+  },
+  "Octazooka": {
+    "permanentPenalty": {
+      "kind": "attack",
+      "threshold": 18
+    },
+    "sourceHash": "df9bc175a3d6714dd1d19b887352c4e0c7037ba7553402bc3689bb2a86469263"
+  },
+  "Acrobatics": {
+    "conditional": "held-item-half",
+    "sourceHash": "fad7f0a1c7a13f2564138e3fc18eebfe4410ccbd8f244e0269fb9d798ac63f5a"
+  },
+  "Brick Break": {
+    "ignoreDefense": true,
+    "sourceHash": "83bee683df24154a260d30cb9a60b0560c3249106eaaf36b890e134b02189370"
+  },
+  "Electro Ball": {
+    "speedTier": true,
+    "sourceHash": "8a4bf93552c70db5575631de97c0b365fd69a5dffe0b6872e84fbb98ad855f92"
+  },
+  "V-Create": {
+    "selfEffect": "v-create",
+    "sourceHash": "38b65c2ffb8f1c89b9714505e76d2083030a996ddcbd4c045bb705d2937b2237"
+  },
+  "Superpower": {
+    "selfEffect": "superpower",
+    "sourceHash": "5b290b7fb3042cc0cc4d15097418c98be03512e7ab37d75eac702117ca14c99c"
+  },
+  "Secret Power": {
+    "randomStatus": true,
+    "sourceHash": "7503cf2933e7895bf7fa7a38f69cfc56ce89873d06726f4677701679e3ab07ee"
+  },
+  "Wake-Up Slap": {
+    "conditional": "asleep-move-double",
+    "wakeTarget": true,
+    "sourceHash": "fcacb6c41b4f560587e2c941fb78d317b0d1684394e5ba3d7f5d38901bf1c1da"
+  },
+  "Head Smash": {
+    "recoil": 0.5,
+    "sourceHash": "eda19f7fc5dfb6db524aea5badba8583fb0a0b33016db22476f9c7c8d620168c"
+  },
+  "Hurricane": {
+    "weatherRoll": true,
+    "status": "confused",
+    "threshold": 15,
+    "sourceHash": "b1b65f72e5ce87192d7d1133acf0d14c292f6ec5e5b7a30bedcd73eb47c2fe7e"
+  },
+  "Heat Crash": {
+    "sizeBonus": true,
+    "sourceHash": "e35294e13cced175d48e0e2ecf91896d2b1a81481dc54f7ee4a87577fde0c209"
+  },
+  "Heavy Slam": {
+    "sizeBonus": true,
+    "sourceHash": "68b164b737e5c95413260b7c95bc60b080c160ff98d566e16534146e4d8033ad"
+  },
+  "Fury Cutter": {
+    "chain": 8,
+    "sourceHash": "da8c8afe2ffebe6e1af21421f6ddd14af632287e988a855b2076f9b7677e1072"
+  },
+  "Ice Ball": {
+    "chain": 8,
+    "sourceHash": "e84224d792735bb5ba21bbb6add83c8aec6eeb4b33d153c226f2d6c097421cb3"
+  },
+  "Rollout": {
+    "chain": 16,
+    "scaling": "single-die-tier",
+    "sourceHash": "f44bca2a18705ad1d72944175d0d153b636145ecca9b63e023a424391ab6930f"
+  },
+  "Spit Up": {
+    "stockpile": true,
+    "sourceHash": "739522d3cca0c5fd79d47fb84d789748fb9cf6ce8501128fe74921c4ee82c9f7"
+  },
+  "Bind": {
+    "trap": "grapple",
+    "repeat": "1d4",
+    "sourceHash": "cb16f20b89b4565a5136c98cd60b539705543981d1d716f47b62176835ea74cf"
+  },
+  "Constrict": {
+    "trap": "grapple",
+    "repeat": "1d4",
+    "sourceHash": "60cc7ea4eb1de45775372a24288ed6d12043ba66fa16f5133cefde838ffb22f4"
+  },
+  "Wrap": {
+    "trap": "grapple",
+    "repeat": "1d4",
+    "sourceHash": "1d1f6119f8e586ce7414d56a45fce0ae7724a6de65849df8e36271ded7c298c5"
+  },
+  "Clamp": {
+    "trap": "grapple",
+    "repeat": "1d6",
+    "rounds": 10,
+    "sourceHash": "e6cc561f8251816a141870ad7c7161f330a0d9580aa1f6637639da87ee7997b5"
+  },
+  "Submission": {
+    "trap": "grapple",
+    "repeat": "2d6",
+    "recoil": 0.25,
+    "sourceHash": "f7ff1d91d240051a519298e99aff2cedceffacaaa7c18e11af331a9644e84294"
+  },
+  "Vice Grip": {
+    "trap": "grapple",
+    "repeat": "scaled",
+    "sourceHash": "c8215a6d3fa8138011ccf50ec48ccd43fcda1e7b14f18d3b8529f751f9b93aca"
+  },
+  "Whirlpool": {
+    "trap": "restrain",
+    "repeat": "scaled",
+    "sourceHash": "9feba317ccddf542bc8e1e654d29a20a19ab3fbc9e03b907dd3bd805b9f92f3f"
+  },
+  "Anchor Shot": {
+    "trap": "anchor",
+    "sourceHash": "1249146581c0e743bc07df72dc3d60e843b3616066d0761a5d223e6199d80fb9"
+  },
+  "Spirit Shackle": {
+    "trap": "switch-lock",
+    "sourceHash": "5d5bd79e8943e4b8f14a77ed4fca54c6de1e14e98514b058e06f98fc92d643b5"
+  },
+  "Rock Tomb": {
+    "trap": "restrain",
+    "repeat": "scaled",
+    "save": {
+      "ability": "str",
+      "kind": "restrain",
+      "mode": "damage"
+    },
+    "sourceHash": "73d15fa7a4d4ea0d22bee5c75518b05bd55209380866110a11f72430f22433a7"
+  },
+  "Sand Tomb": {
+    "trap": "restrain",
+    "repeat": "scaled",
+    "save": {
+      "ability": "str",
+      "kind": "restrain",
+      "mode": "damage"
+    },
+    "sourceHash": "6205de452fe4bdfd647f7910ef0c70453b75c9e81b46c366213fea5146fa2d56"
+  },
+  "Body Slam": {
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-hit"
+    },
+    "sourceHash": "1cb0bcd8cc8d4353a2451fe226e45150c95ad77e210f35c348db2546e2d978ba"
+  },
+  "Low Sweep": {
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-hit"
+    },
+    "sourceHash": "9c3e00c3797f2cac4b87e0ccca34757f4544905941cef2e517e96eb0703518fd"
+  },
+  "Headbutt": {
+    "proneThreshold": 18,
+    "sourceHash": "6e7927ec6b89aaacdf4b1e035338ad32765da5f33fbc3fa11e209a109b843866"
+  },
+  "Icy Wind": {
+    "proneThreshold": 18,
+    "sourceHash": "dc3cff4cabf7d554b695c2d1490cfac1bfe13c0d3779466505a0d8718d0016ac"
+  },
+  "Grass Knot": {
+    "proneThreshold": 19,
+    "largeTargetDice": true,
+    "sourceHash": "03a5a72155dd9307b5dff2a1202ec627c0c5438cc697a4b6a84f9297e1365afe"
+  },
+  "Rock Slide": {
+    "save": {
+      "ability": "dex",
+      "kind": "prone",
+      "mode": "damage"
+    },
+    "sourceHash": "22eea25c61feddb7b33bd459df914bc2a44af2cb6b023ac92e7c1a82664aeabc"
+  },
+  "Air Slash": {
+    "status": "flinched",
+    "threshold": 15,
+    "beforeTurnOnly": true,
+    "sourceHash": "517e4ca7328aeb16c893e8cc6015214a9cf24fe33ef5b715c5e365281b5c0b00"
+  },
+  "Mud-Slap": {
+    "mudPenalty": true,
+    "sourceHash": "22ba9fa9875c33b8675cc441b9466c7e16b8d475cbd04d08b12f038893aefbd1"
+  }
+}

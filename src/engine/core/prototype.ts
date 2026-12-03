@@ -1,3 +1,5 @@
+import type {AttackBreakdown} from './attack-breakdown';
+import {battleMoveTargetEligible} from './support-moves';
 import { registerCombatant,startEncounter } from './encounter';
 import { supportedBattleMoves,useBattleMove,advanceBattleTurn } from './battle';
 import type { EncounterState } from './types';
@@ -14,10 +16,26 @@ export function startPrototype(state:EncounterState,registry:GameDataRegistry,id
  }
  state=configure?configure(state):state;return startEncounter(state,state.version);
 }
-export function prototypeAction(state:EncounterState,registry:GameDataRegistry,moveId?:string,selectedActor?:string,selectedTarget?:string,completeOnOutcome=true){
+export function prototypeAction(state:EncounterState,registry:GameDataRegistry,moveId?:string,selectedActor?:string,selectedTarget?:string,completeOnOutcome=true,buffChoice?:import('./special-moves').BuffChoice):{state:EncounterState;message:string;attackBreakdown?:AttackBreakdown}{
  if(state.status!=='active'||!state.turn)throw new Error('Battle is not active');
  const slot=state.initiative[state.turn.slotIndex];const actorId=selectedActor??slot.combatantIds[0];if(!slot.combatantIds.includes(actorId))throw new Error('Wrong turn');const actor=state.combatants.find(c=>c.id===actorId)!;
  if(!moveId){const next=advanceBattleTurn(state,state.version,actorId,{},registry);return {state:next,message: (slot.combatantIds.length>1?`${actor.name} ended the shared turn (${slot.combatantIds.map(id=>state.combatants.find(c=>c.id===id)?.name??id).join(' / ')})`:`${actor.name} ended its turn`)+ (next.environmentEvents?.length?` | ${next.environmentEvents.join(" | ")}`:"")};}
- const target=state.combatants.find(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.sideId!==actor.sideId&&c.currentHP>0&&(!selectedTarget||c.id===selectedTarget));if(!target)throw new Error('No opposing target');
- const r=useBattleMove(state,state.version,registry,{actorId,targetId:target.id,moveId},completeOnOutcome);return {state:r.state,message:`${state.combatants.find(c=>c.id===actorId)?.name} used ${registry.getMove(moveId)?.name??moveId}: ${'save' in r&&r.save?`WIS save ${r.save.roll.total} vs DC ${r.save.dc}: ${r.save.success?'success':'failed'}`:r.attack?`roll ${r.attack.roll.rolls.length>1?`[${r.attack.roll.rolls.join(", ")}] (${r.attack.roll.condition}, selected ${r.attack.roll.natural})`:r.attack.roll.natural} + (${r.attack.roll.modifier}) = ${r.attack.roll.total} vs AC ${r.attack.ac}, ${r.attack.hit?`${r.amount} damage${r.damage?` (subtotal ${r.damage.subtotal}, type ×${r.damage.multiplier})`:''}`:'miss'}`:'action forfeited'}`};
+ const target=state.combatants.find(c=>battleMoveTargetEligible(actor,c,moveId)&&(!selectedTarget||c.id===selectedTarget));if(!target)throw new Error('No eligible target');
+ const r=useBattleMove(state,state.version,registry,{actorId,targetId:target.id,moveId,buffChoice},completeOnOutcome);const a=r.attack,d=r.damage,after=r.state.combatants.find(c=>c.id===target.id)!;
+ const evidence=(a:NonNullable<typeof r.attack>,d:typeof r.damage,amount:number,afterType:number,hpLost:number,temporaryHpLost:number,automaticHit=false,critical=a.critical,defenseReduction=0):AttackBreakdown=>({actor:actor.name,target:target.name,move:registry.getMove(moveId)?.name??moveId,accuracy:{rolls:a.roll.rolls,selectedIndex:a.roll.selectedIndex,modifier:a.roll.modifier,...(a.roll.bonusDice?{bonusDice:a.roll.bonusDice}:{}),total:a.roll.total,ac:a.ac,hit:a.hit,critical,condition:a.roll.condition},...(automaticHit?{automaticHit:true}:{}),...(defenseReduction?{defenseReduction}:{}),...(d?{damage:{rolls:d.rolls.map(roll=>({faces:roll.rolls,sides:roll.expression.sides,modifier:roll.expression.modifier,total:roll.total})),selectedIndex:d.rolls.findIndex(roll=>roll.total===Math.min(...d.rolls.map(x=>x.total))),subtotal:d.subtotal,...(d.preTypeMultiplier?{preTypeMultiplier:d.preTypeMultiplier}:{}),typeMultiplier:d.multiplier,afterType,final:amount}}:a.hit?{fixedDamage:amount}:{}),hpLost,temporaryHpLost});
+ if('supportMessage' in r&&r.supportMessage)return {state:r.state,message:actor.name+' used '+(registry.getMove(moveId)?.name??moveId)+': '+r.supportMessage};
+ const attackBreakdown=a?evidence(a,d,r.amount,'afterType' in r?r.afterType??0:d?.amount??0,target.currentHP-after.currentHP,target.temporaryHP-after.temporaryHP,'automaticHit' in r&&r.automaticHit===true):undefined;
+ if(attackBreakdown&&'quickMovement' in r&&r.quickMovement)attackBreakdown.quickMovement=r.quickMovement;
+ if(moveId==='string-shot'&&a?.hit){const effect='effectPrevented' in r&&r.effectPrevented?r.effectPrevented:'Speed reduced by 10 ft (stackable)';if(attackBreakdown)attackBreakdown.effectText=effect;return {state:r.state,attackBreakdown,message:actor.name+' used String Shot: hit, '+target.name+' - '+effect};}
+ const restored=r.state.combatants.find(c=>c.id===actor.id)!.currentHP-actor.currentHP;if(attackBreakdown&&restored>0)attackBreakdown.hpRestored=restored;if(attackBreakdown&&'recoilDamage' in r&&r.recoilDamage)attackBreakdown.recoilDamage=r.recoilDamage;
+ if(attackBreakdown&&'defenseReduction' in r&&r.defenseReduction)attackBreakdown.defenseReduction=r.defenseReduction;
+ const multiHit='multiHit' in r?r.multiHit:undefined;
+ if(attackBreakdown?.automaticHit)return {state:r.state,attackBreakdown,message:actor.name+' used '+(registry.getMove(moveId)?.name??moveId)+': automatic hit, '+r.amount+' damage'};
+ if(attackBreakdown&&multiHit){
+  attackBreakdown.multiHit={strikes:multiHit.strikes.map(h=>evidence(h.attack,h.damage,h.amount,h.afterType,h.hpLost,h.temporaryHpLost,h.automatic,h.critical,h.defenseReduction)),controlRolls:multiHit.controlRolls,total:r.amount};
+  delete attackBreakdown.damage;delete attackBreakdown.fixedDamage;
+  const hits=multiHit.strikes.filter(h=>h.attack.hit).length;
+  return {state:r.state,attackBreakdown,message:actor.name+' used '+(registry.getMove(moveId)?.name??moveId)+': '+hits+'/'+multiHit.strikes.length+' strikes hit, '+r.amount+' total damage'};
+ }
+ return {state:r.state,attackBreakdown,message:`${state.combatants.find(c=>c.id===actorId)?.name} used ${registry.getMove(moveId)?.name??moveId}: ${'save' in r&&r.save?`${r.save.ability.toUpperCase()} save ${r.save.roll.total} vs DC ${r.save.dc}: ${r.save.success?'success':'failed'}${r.amount?', '+r.amount+' damage':''}`:r.attack?`roll ${r.attack.roll.rolls.length>1?`[${r.attack.roll.rolls.join(", ")}] (${r.attack.roll.condition}, selected ${r.attack.roll.natural})`:r.attack.roll.natural} + (${r.attack.roll.modifier})${r.attack.roll.bonusDice?.map(b=>' + '+b.value+' ('+b.label+')').join('')??''} = ${r.attack.roll.total} vs AC ${r.attack.ac}, ${r.attack.hit?`${r.amount} damage${restored>0?', restored '+restored+' HP':''}${'secondarySave' in r&&r.secondarySave?`, ${r.secondarySave.ability.toUpperCase()} save ${r.secondarySave.roll.total} vs DC ${r.secondarySave.dc}: ${r.secondarySave.success?'success':'failed'}`:''}${r.damage?` (subtotal ${r.damage.subtotal}, type ×${r.damage.multiplier})`:''}`:'miss'}`:'action forfeited'}`};
 }

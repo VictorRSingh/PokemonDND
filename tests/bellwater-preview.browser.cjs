@@ -1,0 +1,74 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{spawn}=require('node:child_process');
+const {setTimeout:sleep}=require('node:timers/promises');
+const esbuild=require('esbuild');
+const root=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'pokemondnd-world-preview-'));
+const chromePath=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
+async function main(){
+ let server,chrome,ws;try{
+  const entry=path.join(temp,'entry.jsx');
+  const assetRoot=path.resolve(root,'../PokemonDND-2D-Resources/spritecollab-sample/sprite');
+  const specs=[['0133',[40,48,[4,4,4,4,6,2,2]],[24,32,[16,16]]],['0007',[32,32,[12,8,12,8]],[32,32,[30,2,2,4,4,4,2,2]]],['0001',[40,40,[4,4,4,4,4,4]],[32,40,[40,6,6]]]];
+  const load=(id,name,[width,height,durations])=>{const file=path.join(assetRoot,id,name+'-Anim.png');if(!fs.existsSync(file))return null;const b=fs.readFileSync(file);assert.equal(b.readUInt32BE(16),width*durations.length);assert.equal(b.readUInt32BE(20),height*8);return {src:'data:image/png;base64,'+b.toString('base64'),width,height,durations}};
+  const sprites=specs.map(([id,walk,idle])=>({walk:load(id,'Walk',walk),idle:load(id,'Idle',idle)}));
+  fs.writeFileSync(entry,`import React from 'react';import {createRoot} from 'react-dom/client';import Preview from '@/components/campaign/BellwaterPreview';const sprites=${JSON.stringify(sprites)};const draw=CanvasRenderingContext2D.prototype.drawImage;window.frames=[];CanvasRenderingContext2D.prototype.drawImage=function(...args){if(args.length===9&&args[0] instanceof HTMLImageElement){window.frames.push([args[0].naturalWidth,args[0].naturalHeight,args[1],args[2],args[5],args[6]]);if(window.frames.length>3000)window.frames.shift();}return draw.apply(this,args)};createRoot(document.getElementById('root')).render(<Preview sprites={sprites}/>);`);
+  await esbuild.build({absWorkingDir:root,entryPoints:[entry],bundle:true,outdir:temp,entryNames:'preview',jsx:'automatic',loader:{'.css':'local-css'},tsconfig:path.join(root,'tsconfig.json'),nodePaths:[path.join(root,'node_modules')],plugins:[{name:'next-stubs',setup(b){b.onResolve({filter:/^next\/(head|link)$/},a=>({path:a.path,namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path.endsWith('head')?'export default function Head(){return null}':'import React from "react";export default function Link(p){return React.createElement("a",p)}',loader:'js',resolveDir:root}));}}]});
+  server=http.createServer((req,res)=>{const name=req.url==='/preview.js'?'preview.js':req.url==='/preview.css'?'preview.css':null;if(name){res.setHeader('Content-Type',name.endsWith('js')?'application/javascript':'text/css');return res.end(fs.readFileSync(path.join(temp,name)))}res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;background:#101925;font-family:system-ui,sans-serif}button{font:inherit}</style><link rel="stylesheet" href="/preview.css"><div id="root"></div><script src="/preview.js"></script>')});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const profile=path.join(temp,'profile');
+  chrome=spawn(chromePath,['--headless=new','--remote-debugging-port=0','--user-data-dir='+profile,'--disable-background-networking','--host-resolver-rules=MAP raw.githubusercontent.com ~NOTFOUND','--no-first-run','about:blank'],{stdio:'ignore',windowsHide:true});
+  chrome.on('error',()=>{});
+  const flag=path.join(profile,'DevToolsActivePort');for(let i=0;i<100&&!fs.existsSync(flag);i++)await sleep(100);
+  const port=fs.readFileSync(flag,'utf8').split(/\r?\n/)[0];
+  const pages=await fetch('http://127.0.0.1:'+port+'/json/list').then(r=>r.json());
+  ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
+  await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});
+  let seq=0;const pending=new Map(),errors=[];ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);if(pending.has(m.id)){const {r,j}=pending.get(m.id);pending.delete(m.id);m.error?j(Error(m.error.message)):r(m.result)}});
+  const call=(method,params={})=>new Promise((r,j)=>{const id=++seq;pending.set(id,{r,j});ws.send(JSON.stringify({id,method,params}))});
+  const js=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value};
+  const wait=async expression=>{for(let i=0;i<80;i++){if(await js(expression))return;await sleep(100)}throw Error('Condition not met: '+expression)};
+  await call('Runtime.enable');await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port});await wait("!!document.querySelector('canvas')");
+  for(const [width,height] of [[1440,900],[390,844],[360,800]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await sleep(150);assert(await js('document.documentElement.scrollWidth<=document.documentElement.clientWidth'));assert(await js("document.querySelector('canvas').getBoundingClientRect().width>250"));console.log('Layout PASS '+width+'x'+height);}
+  assert(await js("Array.from(document.querySelectorAll('span')).some(e=>e.textContent==='Healing Centre'&&e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)>=10)"));
+  assert(await js("Array.from(document.querySelectorAll('span')).some(e=>e.textContent==='Market'&&e.getBoundingClientRect().width>0&&parseFloat(getComputedStyle(e).fontSize)>=10)"));
+  const click=async selector=>{await js('document.querySelector('+JSON.stringify(selector)+').click()');await sleep(60)};
+  for(let i=0;i<3;i++)await click('button[aria-label="Move up"]');
+  await wait("document.body.innerText.includes('3 steps')");await js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Talk to the ferrymaster')).click()");await wait("document.body.innerText.includes('spare wick')");
+  assert(await js("document.querySelector('pre').textContent.includes('expectedRevision')"));
+  await wait("!!document.querySelector('[aria-label=\\\"Pokemon dialogue\\\"]')");
+  await js("document.querySelector('[aria-label=\\\"Pokemon dialogue\\\"] button').click()");
+  await js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Journal').click()");await wait("document.body.innerText.includes('Local journal')");
+  await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown'}))");await sleep(650);
+  await js("window.dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowDown'}))");await sleep(250);
+  const steps=()=>js("Number(document.body.innerText.match(/(\\d+) steps/)[1])");
+  const afterHold=await steps();assert(afterHold>=6,'Hold must walk repeatedly without OS key repeat');
+  await sleep(350);assert.equal(await steps(),afterHold,'Release must stop after the current tile');
+  const button=await js("(()=>{const b=document.querySelector('button[aria-label=\\\"Move up\\\"]');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',...button,button:'left',clickCount:1});await sleep(510);
+  await call('Input.dispatchMouseEvent',{type:'mouseReleased',...button,button:'left',clickCount:1});await sleep(230);
+  const afterPointer=await steps();assert(afterPointer>=afterHold+2,'Holding a movement button must repeat');
+  await sleep(350);assert.equal(await steps(),afterPointer,'Pointer release must stop movement');
+  if(sprites.every(s=>s.walk&&s.idle)){
+   for(const {walk,idle} of sprites){const walkW=walk.width*walk.durations.length,idleW=idle.width*idle.durations.length;
+    const frames=await js('window.frames.filter(f=>f[0]==='+walkW+'&&f[1]==='+walk.height*8+')');
+    assert(frames.length>1);assert(new Set(frames.map(f=>f[2])).size>1,'Walking frames must animate');
+    assert(await js('window.frames.some(f=>f[0]==='+idleW+'&&f[1]==='+idle.height*8+')'),'Idle frames must draw');
+   }console.log('All three real SpriteCollab walk/idle sheets rendered and walk frames advanced.');
+  }else console.log('Local animation assets absent: fallback-only browser run.');
+  await js(`(()=>{const real=window.fetch;window.fixtureRequests=[];window.fetch=(input,options)=>{const p=String(input);if(!p.startsWith('/api/'))return real(input,options);window.fixtureRequests.push({path:p,method:options?.method??'GET'});if(p==='/api/campaigns')return Promise.resolve(Response.json([{campaign:{id:'owned-campaign',name:'Fixture Adventure',status:'active',settings:{}},membership:{isPlayer:true,status:'active'}},{campaign:{id:'dm-only',name:'DM only',status:'active',settings:{}},membership:{isPlayer:false,status:'active'}}]));if(p==='/api/campaigns/owned-campaign/character')return Promise.resolve(Response.json({character:{id:'fixture-trainer',name:'Container'},pokemon:[{id:'one',name:'Eevee',number:133,data:{level:3,hit_points:21,current_hit_points:12,given_name:'Saved Eevee'}},{id:'two',name:'Squirtle',number:7,data:{level:4,hit_points:25,current_hit_points:25}},{id:'fainted',name:'Bulbasaur',number:1,data:{level:2,hit_points:15,current_hit_points:0}}]}));return Promise.resolve(new Response(null,{status:403}));};})()`);
+  await js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Party').click()");
+  await js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Choose campaign party').click()");
+  await wait("Array.from(document.querySelectorAll('select option')).some(o=>o.textContent==='Fixture Adventure')");
+  assert(!(await js("Array.from(document.querySelectorAll('select option')).some(o=>o.textContent==='DM only')")));
+  await js("(()=>{const s=document.querySelector('select');s.value='owned-campaign';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await wait("document.body.innerText.includes('Saved Eevee')");
+  await js("(()=>{const s=Array.from(document.querySelectorAll('select')).at(-1);s.value='two';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Explore with party').click()");
+  await wait("document.body.innerText.includes('Fixture Adventure - read-only preview')");
+  assert(await js("Array.from(document.querySelectorAll('article'))[0].textContent.includes('Squirtle')"));
+  assert(!(await js("Array.from(document.querySelectorAll('article')).some(a=>a.textContent.includes('Bulbasaur'))")));
+  assert((await js("window.fixtureRequests")).every(r=>r.method==='GET'));
+  console.log('Owned campaign roster picker, healthy filtering, leader choice and GET-only requests PASS.');
+  assert.deepEqual(errors,[]);console.log('Browser controls, interaction, journal, held keyboard, held pointer, release and command envelope PASS.');
+ }finally{ws?.close();if(chrome){chrome.kill();await Promise.race([new Promise(r=>chrome.once('exit',r)),sleep(1000)])}if(server)server.close();try{fs.rmSync(temp,{recursive:true,force:true,maxRetries:4,retryDelay:150})}catch{}}
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

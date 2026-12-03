@@ -8,7 +8,7 @@ export type SavedCombatCommand = V2Command | { action: 'ready'; ready: boolean }
 };
 
 export function v2OnlyCommand(command: SavedCombatCommand) {
-  return command.action === 'deploy' || command.action === 'replace-fainted'
+  return command.action === 'use-potion' || command.action === 'capture' || command.action === 'deploy' || command.action === 'replace-fainted'
     || command.action === 'decline-replacement' || command.action === 'encounter-policy';
 }
 
@@ -25,6 +25,8 @@ export function authorizeV2(state: PublicV2Encounter, lobby: Lobby | null, princ
   };
 
   switch (command.action) {
+    case 'use-potion': return !player||override||!automated?'Automated player item use only':controls(command.actorId);
+    case 'capture': return !player||override||!automated?'Automated player capture only':controls(command.actorId);
     case 'trainer':
       return 'Trainer tactical actions are unavailable in v2';
     case 'register':

@@ -47,6 +47,7 @@ function selectBuilder() {
   return {
     from() { return this; },
     where(sql) { predicates.push(dialect.sqlToQuery(sql)); return this; },
+    orderBy() { return this; },
     for() { return this; },
     then(callback) { return Promise.resolve(reads.shift() ?? []).then(callback); },
   };

@@ -1,9 +1,11 @@
 import {registeredTrainersEligible,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
 import {recordCompletion} from './persistent-history';
-import {encounterProgressionContext,recordProgressionCombat,releaseProgressionRoster,verifyProgressionLaunch} from './encounter-progression';
+import {encounterProgressionContext,recordProgressionCombat,releaseProgressionRoster,verifyProgressionLaunch,finishProgressionHealth} from './encounter-progression';
 import {assertPokemonFree} from './travelling-team';
+import {captureContext,commitCapture,potionContext,commitPotion,finishBattleMoney} from './capture-inventory';
 import { recordDirectBattleStart } from './campaign-start';
 import { gameData } from './game-data';
+import {finishBattleXp} from './battle-xp';
 import { and,eq } from 'drizzle-orm';
 import { adventureEncounterLinks, campaignProgress } from '@/db/schema/adventures';
 import { db } from '@/db';
@@ -44,6 +46,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   let message:string;
   let rolls:readonly DicePrompt[]=[];
   let entryEvents:V2Events|undefined;
+  let caughtPokemonId:string|null=null;
 
   if(v2){
    const reason=authorizeV2(previous,lobby,principal,command,roster[0]?.memberId);
@@ -86,13 +89,20 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
     message='Readiness updated';
    }else if(v2){
     if(command.action==='trainer')throw new ApiError(403,'Trainer tactical actions are unavailable in v2');
-    const {result,rolls:resolvedRolls}=applyV2Combat(previous,version,command,{
-     registry:gameData(),roster,difficulty:effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),automated:principal.automated,
+    const capture=command.action==='capture'?await captureContext(tx,access,previous,command.actorId,command.targetId,command.ball):undefined;
+    const potion=command.action==='use-potion'?await potionContext(tx,access,previous,command.actorId,command.item):undefined;
+     const {result,rolls:resolvedRolls}=applyV2Combat(previous,version,command,{
+     registry:gameData(),roster,capture,potion,difficulty:effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),automated:principal.automated,
     },faces);
     state=result.state;
     message=result.message;
     rolls=resolvedRolls;
     entryEvents=result.events;
+     if(command.action==='use-potion'&&potion&&entryEvents.item)await commitPotion(tx,potion.trainerId,command.item);
+    if(command.action==='capture'&&capture&&entryEvents.capture){
+      const target=previous.combatants.find(a=>a.id===command.targetId)!;
+      caughtPokemonId=await commitCapture(tx,capture.trainerId,command.ball,target,entryEvents.capture.success,previous.combatants);
+    }
     if(lobby)lobby=updateV2Readiness(previous,state,lobby,command,roster[0]?.memberId);
    }else{
     const legacy=command as CombatAction;
@@ -125,14 +135,15 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   }
   const [updated]=await tx.update(encounters).set({state,lobby,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId),eq(encounters.version,version))).returning();
   if(!updated)throw new ApiError(409,'Stale encounter version');
-  const details=command.action==='ready'?{ready:command.ready}:{message,rolls,command,override,...entryEvents};
+  const moneyReward=isV2Combat(state)&&previous.status!=='completed'&&state.status==='completed'?await finishBattleMoney(tx,access,state):0;
+  const details=command.action==='ready'?{ready:command.ready}:{message,rolls,command,override,...entryEvents,...(moneyReward?{moneyReward}:{}),...(caughtPokemonId?{caughtPokemonId}:{})};
   await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:command.action,details});
   await recordCompletion(tx,updated,isV2Combat(state)?Math.max(1,state.round):previous.turn?.round??1,user);
   if (progression && policyRevision && isV2Combat(previous) && isV2Combat(state) && command.action!=='ready' && command.action!=='trainer') {
    await recordProgressionCombat(tx,previous,state,command,entryEvents,policyRevision);
-   if (state.status==='completed') await releaseProgressionRoster(tx,updated);
+   if (previous.status!=='completed'&&state.status==='completed') {await finishProgressionHealth(tx,state);const rewards=await finishBattleXp(tx,state,access.campaign.playMode==='solo'&&access.campaign.dmMode==='automated');if(rewards.length)await tx.update(events).set({details:{...details,rewards}}).where(and(eq(events.encounterId,id),eq(events.version,state.version)));await releaseProgressionRoster(tx,updated);}
   }
-  return {...visibleEncounter(updated),message,rolls};
+  return {...visibleEncounter(updated),message,rolls,attackBreakdown:entryEvents?.attackBreakdown,...(entryEvents?.capture?{capture:entryEvents.capture,caughtPokemonId}:{})};
  });
 }
 

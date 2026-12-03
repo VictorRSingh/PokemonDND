@@ -128,7 +128,9 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
       || state.nextIndex !== state.turn.slotIndex + 1 || !state.turn.resources
       || typeof state.turn.resources.actionAvailable !== 'boolean' || typeof state.turn.resources.bonusActionAvailable !== 'boolean'
       || !state.turn.movementRemaining || !nonnegativeInteger(state.turn.movementRemaining[actor.id])
-      || Object.keys(state.turn.movementRemaining).length !== 1) throw Error('Invalid current turn');
+      || Object.keys(state.turn.movementRemaining).length !== 1
+        || [state.turn.movementDebt,state.turn.dashCount].some(map=>map!==undefined&&(typeof map!=='object'||map===null||Object.entries(map).some(([id,n])=>id!==actor.id||!nonnegativeInteger(n))))
+        || ((state.turn.movementDebt?.[actor.id]??0)>0&&state.turn.movementRemaining[actor.id]>0)) throw Error('Invalid current turn');
   }
   if (state.status === 'setup' && (state.round !== 0 || state.turn || state.initiative.length || pending.size)
     || (state.status === 'active' || state.status === 'paused') && (!positiveInteger(state.round) || (!state.turn && !pending.size))

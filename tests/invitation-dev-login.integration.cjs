@@ -70,6 +70,7 @@ async function browser(origin) {
       close,
       evaluate,
       viewport(width,height) { return call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false}); },
+      mouse(type,x,y) {return call('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:type==='mouseMoved'?0:1});},
       motion(reduce) { return call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduce?'reduce':'no-preference'}]}); },
       async navigate(route) { await call('Page.navigate',{url:origin+route}); },
       async waitFor(expression) {
@@ -141,6 +142,7 @@ async function main(checkpointC, suite = 'rf2c') {
       process.env.NODE_ENV = 'development';
       const routes = {
         campaign:require('../src/pages/api/campaigns/index.ts').default,
+        story:require('../src/pages/api/campaigns/story.ts').default,
         invite:require('../src/pages/api/campaigns/[id]/invitations/index.ts').default,
         revoke:require('../src/pages/api/campaigns/[id]/invitations/[inviteId].ts').default,
         join:require('../src/pages/api/campaigns/join.ts').default,
@@ -149,6 +151,7 @@ async function main(checkpointC, suite = 'rf2c') {
         encounter:require('../src/pages/api/campaigns/[id]/encounters/[encounterId].ts').default,
         dev:require('../src/pages/api/auth/dev-login.ts').default,
         ...(checkpointC && {history:require('../src/pages/api/campaigns/[id]/history.ts').default}),
+        ...(['rf3b','rf4b'].includes(suite)&&{captureBag:require('../src/pages/api/campaigns/[id]/capture-bag.ts').default}),
         ...(suite === 'rf4b' && {progression:require('../src/pages/api/campaigns/[id]/progression.ts').default,
           leave:require('../src/pages/api/campaigns/[id]/leave.ts').default}),
         ...(['rf3b','rf4b'].includes(suite) && {
@@ -160,6 +163,7 @@ async function main(checkpointC, suite = 'rf2c') {
           continue:require('../src/pages/api/campaigns/[id]/adventure/continue.ts').default,
           commands:require('../src/pages/api/campaigns/[id]/adventure/commands.ts').default,
           definitions:require('../src/pages/api/campaigns/[id]/adventure/definitions.ts').default,
+            lobby:require('../src/pages/api/campaigns/[id]/lobby.ts').default,
         }),
       };
       const { authOptions } = require('../src/lib/auth.ts');
@@ -169,12 +173,16 @@ async function main(checkpointC, suite = 'rf2c') {
       const ownerToken = randomUUID();
       await authOptions.adapter.createSession({sessionToken:ownerToken,userId:owner,expires:new Date(Date.now()+600000)});
       const adventureUi = ['rf3b','rf4b'].includes(suite) ? await require('./adventure-browser-bundle.cjs')(root) : undefined;
+        const worldUi=process.env.RF3B_WORLD_BROWSER==='true'?await require('./world-browser-bundle.cjs')(root):undefined;
       const server = http.createServer(async (req,res) => {
         try {
           const url = new URL(req.url, 'http://127.0.0.1');
           const { pathname } = url;
           const parts = pathname.split('/');
-          if(adventureUi&&pathname==='/fixture-adventure.js'){
+          if(worldUi&&pathname==='/fixture-world.js'){res.setHeader('Content-Type','text/javascript');res.end(worldUi.script);return;}
+            if(worldUi&&parts[1]==='campaigns'&&parts[3]==='fixture-world'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(worldUi.html);return;}
+            if(worldUi&&/^\/data\/(pokemon_master_list|move_list|nature_list)\.json$/.test(pathname)){res.setHeader('Content-Type','application/json');res.end(fs.readFileSync(path.join(root,'public',pathname)));return;}
+            if(adventureUi&&pathname==='/fixture-adventure.js'){
             res.setHeader('Content-Type','text/javascript');res.end(adventureUi.script);return;
           }
           if(adventureUi&&parts[1]==='campaigns'&&['adventure','studio'].includes(parts[3])){
@@ -203,15 +211,18 @@ async function main(checkpointC, suite = 'rf2c') {
             res.end('<!doctype html>'+renderToStaticMarkup(createElement(DevLogin)));return;
           }
           const selected = pathname === '/api/auth/dev-login' ? routes.dev
+            : pathname === '/api/campaigns/story' ? routes.story
             : pathname === '/api/campaigns' ? routes.campaign
             : pathname === '/api/campaigns/join' ? routes.join
             : parts[4] === 'invitations' ? (parts[5] ? routes.revoke : routes.invite)
             : parts[4] === 'history' ? routes.history
             : parts[4] === 'leave' ? routes.leave
-            : parts[4] === 'progression' ? routes.progression
+            : parts[4] === 'capture-bag' ? routes.captureBag
+              : parts[4] === 'progression' ? routes.progression
             : parts[4] === 'lifecycle' ? routes.lifecycle
             : parts[4] === 'members' ? (parts[5] ? routes.member : routes.members)
-            : parts[4] === 'adventure' ? routes[parts[5] ?? 'adventure']
+            : parts[4] === 'lobby' ? routes.lobby
+              : parts[4] === 'adventure' ? routes[parts[5] ?? 'adventure']
             : parts[4] === 'character' ? routes.character
             : parts[4] === 'encounters' ? (parts[5] ? routes.encounter : routes.encounters)
             : parts[3] && !parts[4] ? routes.campaignDetail : undefined;

@@ -4,6 +4,7 @@ import { progressionCommandInput } from '@/lib/progression-input';
 import { decideCampaignImport,selectCampaignStarter } from '@/services/campaign-onboarding';
 import { saveProgressionPolicy } from '@/services/progression-policy';
 import { getProgressionView } from '@/services/progression-view';
+import {resolveAdvancement} from '@/services/campaign-advancement';
 import { updateTravellingTeam } from '@/services/travelling-team';
 
 export default gameApi(['GET','POST'],async(req,res,user)=>{
@@ -16,6 +17,6 @@ export default gameApi(['GET','POST'],async(req,res,user)=>{
     case 'starter': res.status(201).json(await selectCampaignStarter(user,campaignId,command.speciesId));return;
     case 'approve-import':case 'decline-import':case 'withdraw-import':
       res.status(200).json(await decideCampaignImport(user,campaignId,command.requestId,command.kind));return;
-    case 'advancement':res.status(409).json({error:'No verified advancement writer is enabled.'});return;
+    case 'advancement':res.status(200).json(await resolveAdvancement(user,campaignId,command));return;
   }
 });

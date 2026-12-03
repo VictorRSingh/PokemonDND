@@ -1,0 +1,64 @@
+const assert=require('node:assert/strict'),{eq,sql}=require('drizzle-orm');
+const {main}=require('./invitation-dev-login.integration.cjs');
+main(async({host,guest,database})=>{
+ const {campaignPokemon,campaignEncounters}=require('../src/db/schema/campaigns.ts');
+ const {speciesData}=require('../src/services/campaign-onboarding.ts');
+ const {allocateXp,handbookBattleXp}=require('../src/engine/core/handbook-xp.ts');
+ assert.equal(handbookBattleXp(1,.5),80);assert.equal(handbookBattleXp(20,6),19900);assert.equal(handbookBattleXp(1,9),undefined);
+ assert.deepEqual(allocateXp(80,[true,false],5000),[53,26]);
+ const expect=async(p,status)=>{const r=await p;assert.equal(r.status,status,JSON.stringify(r.data));return r.data};
+ const post=(url,body)=>host.request(url,'POST',body);
+ const {campaign}=await expect(post('/api/campaigns',{name:'XP fixture',playMode:'solo',dmMode:'automated',settings:{}}),201);
+ const base='/api/campaigns/'+campaign.id;
+ const policy=await expect(post(base+'/progression',{kind:'policy',expectedRevision:0,settings:{persistentResources:{hp:true,pp:false,status:false}}}),200);
+ assert(policy.ruleTableVersion);
+ const {character}=await expect(post(base+'/character',{mode:'new',name:'Fixture'}),201);
+ const starter=speciesData('charmander');
+ const [lead,reserve,stored]=await database.insert(campaignPokemon).values([{characterId:character.id,...starter,data:{...starter.data,current_level:5,hit_points:40,current_hit_points:35}},...['squirtle','bulbasaur'].map(s=>({characterId:character.id,...speciesData(s)}))]).returning();
+ await expect(post(base+'/progression',{kind:'team',expectedRevision:0,slots:[lead.id,reserve.id,null,null,null,null]}),200);
+ // Set a near-threshold anchor in the disposable DB to exercise real growth/evolution on a real victory.
+ await database.execute(sql`insert into campaign_pokemon_progression(campaign_id,pokemon_id,anchor_level,earned_xp,table_version) values (${campaign.id},${lead.id},5,5960,${policy.ruleTableVersion})`);
+ async function battle(){
+  let snap=await expect(post(base+'/encounters',{kind:'wild'}),201);
+  const path=base+'/encounters/'+snap.id;
+  const cmd=async(command,faces,status=200)=>{const r=await expect(post(path,{expectedVersion:snap.version,command,...(faces?{faces}:{})}),status);if(status===200)snap=r;return r};
+  await cmd({action:'register',side:0,selection:{kind:'roster',pokemonId:lead.id}});
+  await cmd({action:'register',side:0,selection:{kind:'roster',pokemonId:reserve.id},reserve:true});
+  await cmd({action:'register',side:1,selection:{kind:'species',speciesId:'bulbasaur'}});
+  await cmd({action:'configure',dice:'physical'});await cmd({action:'start'},[20,1]);
+  assert.equal(snap.state.initiative[snap.state.turn.slotIndex].id,lead.id);
+  const foe=snap.state.combatants.find(a=>a.sideId==='side-1');
+  const [row]=await database.select().from(campaignEncounters).where(eq(campaignEncounters.id,snap.id));
+  // Controlled test-only damage and adjacency; actual attack, dice, completion and XP use server paths.
+  const actor=row.state.combatants.find(a=>a.id===lead.id);
+  await database.update(campaignEncounters).set({state:{...row.state,combatants:row.state.combatants.map(a=>a.id===foe.id?{...a,currentHP:1,position:{...actor.position,x:actor.position.x+5}}:a)}}).where(eq(campaignEncounters.id,snap.id));
+  const version=snap.version,command={action:'attack',actorId:lead.id,targetId:foe.id,moveId:'scratch'};
+  const strike=await cmd(command,[20,4,4]);const evidence=strike.attackBreakdown;assert.equal(evidence.accuracy.critical,true);assert.deepEqual(evidence.accuracy.rolls,[20]);assert.deepEqual(evidence.damage.rolls[0].faces,[4,4]);assert.equal(evidence.damage.typeMultiplier,1);assert.equal(evidence.hpLost,1);assert(evidence.damage.final>evidence.hpLost);
+  assert.equal(snap.state.status,'completed');
+  await expect(post(path,{expectedVersion:version,command,faces:[20,4,4]}),409);
+  return snap;
+ }
+ const done=await battle();
+ const archive=await expect(host.request(base+'/history?entry='+done.id),200);
+ const evidence=archive.events.find(e=>e.kind==="attack").details.attackBreakdown;assert.deepEqual(evidence,done.attackBreakdown);console.log("Attack calculation API and archive PASS");
+ const rewards=archive.events.flatMap(e=>e.details.rewards??[]);assert.deepEqual(rewards.map(r=>r.xp).sort((a,b)=>a-b),[26,53]);assert.equal(rewards.find(r=>r.pokemonId===lead.id).after,6);
+ await expect(guest.request(base+'/history?entry='+done.id),404);console.log('History API XP projection PASS');
+ const journal=await expect(host.request(base+'/history?page=0'),200);assert.equal(journal.totals.completed,1);assert.equal(journal.totals.xp,79);assert.equal(journal.rows[0].xp,79);assert(journal.rows[0].portraits[lead.id]);
+ const search=await expect(host.request(base+'/history?page=0&q=bulbasaur'),200);assert.equal(search.rows.length,1);console.log('Journal aggregate and participant search PASS');
+ const progress=await expect(host.request(base+'/progression'),200);
+ const a=progress.xp.find(p=>p.pokemon_id===lead.id),b=progress.xp.find(p=>p.pokemon_id===reserve.id),c=progress.xp.find(p=>p.pokemon_id===stored.id);
+ assert.equal(a.level,6);assert.equal(Number(a.earned_xp),6013);assert.equal(Number(b.earned_xp),26);assert.equal(Number(c.earned_xp),0);
+ const {rows:lines}=await database.execute(sql`select l.xp,l.allocation,l.level_before,l.level_after from progression_reward_lines l join progression_reward_batches b on b.id=l.batch_id where b.encounter_id=${done.id} order by l.xp desc`);
+ assert.deepEqual(lines.map(l=>l.xp),[53,26]);assert.equal(lines[0].level_after,6);
+ const roster=await expect(host.request(base+'/character'),200);
+ const grown=roster.pokemon.find(p=>p.id===lead.id);assert(grown.data.hit_points>40);assert.equal(grown.data.hit_points-grown.data.current_hit_points,5);
+ const evolution=progress.offers.find(o=>o.kind==='evolution'&&o.pokemon_id===lead.id);assert(evolution&&evolution.options.includes('charmeleon'));
+ const decision={kind:'advancement',offerId:evolution.id,expectedRevision:evolution.revision,option:'charmeleon',points:{str:2,dex:2,con:2}};
+ await expect(guest.request(base+'/progression','POST',decision),404);
+ await expect(post(base+'/progression',{...decision,points:{str:1}}),400);
+ await expect(post(base+'/progression',decision),200);
+ await expect(post(base+'/progression',decision),409);
+ const evolved=(await expect(host.request(base+'/character'),200)).pokemon.find(p=>p.id===lead.id);
+ assert.equal(evolved.name,'Charmeleon');assert.equal(evolved.data.current_level,6);assert(evolved.data.hit_points>grown.data.hit_points);
+ console.log('Battle XP PASS: exact table, reserve weighting, stored exclusion, single reward transaction, level growth, ownership-preserving evolution, invalid points and replay rejection.');
+},'rf4b').catch(e=>{console.error(e);process.exitCode=1});

@@ -7,6 +7,7 @@ import { request } from '@/lib/game-client';
 import { GameBadge, GameButton, GameEmptyState, GameLink, GameLoadingState, PokemonSprite } from '@/components/game/GameUI';
 import { TrainerAvatar } from '@/components/game/GameLayout';
 import PokemonCollection from '@/components/pokemon/PokemonSheet';
+import AdvancementPanel from './AdvancementPanel';
 import {TravellingTeamPanel} from './CampaignProgression';
 import CampaignCharacter from './CampaignCharacter';
 import CampaignLayout from './CampaignLayout';
@@ -63,6 +64,7 @@ function Collection({ id, view }: { id: string; view: 'trainer' | 'pokemon' }) {
       {isPlayer && campaign.status === 'active' && <GameLink href={`${base}/encounters`} variant="secondary">Prepare for Battle</GameLink>}
     </div>
     {isPlayer&&campaign.settings.progressionRevision&&view==='pokemon'&&<TravellingTeamPanel id={id} onCollectionChanged={()=>setRetry(value=>value+1)}/>}
+    {isPlayer&&campaign.settings.progressionRevision&&view==='pokemon'&&<AdvancementPanel id={id} onChanged={()=>setRetry(value=>value+1)}/> }
     {!isPlayer ? <GameEmptyState title="Trainer access required"><p>Your current campaign role does not have a trainer roster.</p></GameEmptyState>
       : view === 'pokemon' ? state === 'team' && roster
         ? <PokemonCollection team={roster.pokemon} preferredId={selectedId} onSelect={pokemonId => {

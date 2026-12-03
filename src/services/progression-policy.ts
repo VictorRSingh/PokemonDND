@@ -9,6 +9,11 @@ import { generatedPokemon } from '@/engine/core/persistent-combat';
 import { gameData } from './game-data';
 import { availableProgressionRules } from '@/engine/core/progression-rewards';
 
+export async function progressionSchemaReady(tx:AdventureTx){
+ const {rows:[row]}=await tx.execute<{ready:boolean}>(sql`select to_regclass('public.campaign_progression_policies') is not null and to_regclass('public.encounter_progression_roster') is not null as ready`);
+ return !!row?.ready;
+}
+
 export async function lockedProgressionAccess(tx: AdventureTx, campaignId: string, user: string) {
   await tx.execute(sql`select id from campaigns where id=${campaignId} for update`);
   const access = await requireCampaignMember(user,campaignId,tx);
@@ -29,6 +34,8 @@ export function saveProgressionPolicy(user: string, campaignId: string, expected
   return db.transaction(async tx => {
     const access = await lockedProgressionAccess(tx,campaignId,user);
     requireCampaignOwner(access);
+    if(access.campaign.settings.storyVersion)throw new ApiError(403,"Official story progression is defined by the game.");
+    if(!await progressionSchemaReady(tx))throw new ApiError(409,'Apply the RF4 progression migration before enabling this policy.');
     const current = access.campaign.settings.progressionRevision ?? 0;
     if (current !== expectedRevision || current === 2147483647) throw new ApiError(409,'Refresh the campaign progression policy.');
     if (!current) {

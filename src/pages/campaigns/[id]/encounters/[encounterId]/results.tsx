@@ -1,3 +1,4 @@
+import CampaignLayout from '@/components/campaign/CampaignLayout';
 import {listMembers} from '@/lib/campaign-client';
 import {useEffect,useState} from 'react';
 import {useRouter} from 'next/router';
@@ -8,7 +9,7 @@ import type {BattleArchive} from '@/lib/battle-results';
 import {isEncounterId} from '@/lib/campaign-adventure';
 
 export default function Results(){
- const {query,asPath}=useRouter();
+ const router=useRouter();const {query,asPath}=router;
  const {id,encounterId}=query;
  const [archive,setArchive]=useState<{key:string;data:BattleArchive}>();
  const [registry,setRegistry]=useState<GameDataRegistry>();
@@ -47,5 +48,7 @@ export default function Results(){
   return()=>{live=false;};
  },[id,key,archive]);
  const base='/campaigns/'+encodeURIComponent(String(id??''));
- return <main className="archive-page">{error?<section className="archive-empty"><h1>Battle results unavailable</h1><p role="alert">{error}</p><button onClick={()=>setAttempt(value=>value+1)}>Try again</button> <Link href={base+'/history'}>Adventure Journal</Link>{error.includes('in progress')&&<> · <Link href={base+'/battle?encounter='+encodeURIComponent(String(encounterId))}>Open encounter</Link></>}</section>:archive?.key===key?<BattleResults key={key} archive={archive.data} campaignId={String(id)} encounterId={String(encounterId)} registry={registry} trainerImages={trainerImages} search={asPath.split('?')[1]}/>:<p role="status">Opening battle results…</p>}</main>;
+ const content=<main className="archive-page">{error?<section className="archive-empty"><h1>Battle results unavailable</h1><p role="alert">{error}</p><button onClick={()=>setAttempt(value=>value+1)}>Try again</button> <Link href={base+'/history'}>Adventure Journal</Link>{error.includes('in progress')&&<> · <Link href={base+'/battle?encounter='+encodeURIComponent(String(encounterId))}>Open encounter</Link></>}</section>:archive?.key===key?<BattleResults key={key} archive={archive.data} campaignId={String(id)} encounterId={String(encounterId)} registry={registry} trainerImages={trainerImages} search={asPath.split('?')[1]}/>:<p role="status">Opening battle results…</p>}</main>;
+ const capabilities=archive?.key===key?archive.data.capabilities:undefined;
+ return capabilities?<CampaignLayout base={base} view="history" isPlayer={capabilities.player} hasTools={capabilities.owner||capabilities.dm} onOpen={panel=>void router.push(base+'?panel='+panel)}>{content}</CampaignLayout>:content;
 }

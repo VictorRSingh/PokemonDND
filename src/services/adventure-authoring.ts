@@ -4,7 +4,7 @@ import { gameData } from './game-data';
 import { adventureInput, adventureTemplates } from '@/engine/core/adventure';
 import type { DefinitionInput } from '@/lib/adventure-input';
 import { ApiError } from '@/lib/game-api';
-import { writeAdventure } from './adventure-store';
+import { writeAdventure,type AdventureTx } from './adventure-store';
 import { campaignPermissions } from './campaign-permissions';
 
 export function publishAdventure(id: string,user: string,input: DefinitionInput) {
@@ -15,6 +15,14 @@ export function publishAdventure(id: string,user: string,input: DefinitionInput)
     const template='template' in input;
     const definition=template?adventureInput.parse({...adventureTemplates[input.template],
       mode:input.mode??adventureTemplates[input.template].mode}):input.definition;
+    if(access.campaign.settings.storyVersion)throw new ApiError(403,'Official story chapters are published by the game.');
+    const published=await storeAdventureDefinition(tx,id,definition,template);
+    return {kind:'adventure-published',detail:{definitionId:published.id,title:definition.title},result:{definitionId:published.id}};
+  });
+}
+
+/** Caller holds the campaign lock and has authorized the definition. */
+export async function storeAdventureDefinition(tx:AdventureTx,id:string,definition:ReturnType<typeof adventureInput.parse>,template:boolean){
     for(const scene of definition.scenes){
       for(const choice of scene.choices){
         if(choice.kind!=='encounter')continue;
@@ -56,6 +64,5 @@ export function publishAdventure(id: string,user: string,input: DefinitionInput)
       await tx.execute(sql`insert into adventure_objectives(definition_id,key,title,required)
         values (${published.id},${objective.key},${objective.title},${objective.required})`);
     }
-    return {kind:'adventure-published',detail:{definitionId:published.id,title:definition.title},result:{definitionId:published.id}};
-  });
+    return published;
 }

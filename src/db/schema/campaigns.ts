@@ -14,6 +14,8 @@ export const membershipStatus = pgEnum("campaign_membership_status", ["active", 
 export interface CampaignSettings {
   battleRules?: RulesetSnapshot;
   progressionRevision?: number;
+  /** Server-assigned identity of an official story save. */
+  storyVersion?: 'bellwater-v1';
   maxPlayers: number;
   allowLateJoin: boolean;
   allowPlayerInvites: boolean;
@@ -97,7 +99,7 @@ export const campaignPokemon = pgTable("campaign_pokemon", {
   characterId: uuid("character_id").notNull().references(() => campaignCharacters.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   number: integer("number").notNull(),
-  data: jsonb("data").$type<PokemonData>().notNull(),
+  data: jsonb("data").$type<PokemonData & {captured_conditions?:import('@/engine/core/capture-status').CapturedConditions}>().notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [index("campaign_pokemon_character_idx").on(t.characterId)]);

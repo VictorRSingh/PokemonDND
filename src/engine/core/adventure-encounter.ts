@@ -33,9 +33,13 @@ export function validateEncounterPool(template:AdventureEncounterTemplate,regist
   }
 }
 
+export function encounterSpecies(template:AdventureEncounterTemplate,seed:number){
+  const random=createRandom(seed);
+  return Array.from({length:template.count},()=>template.pool[random.nextInt(0,template.pool.length-1)]);
+}
+
 export function generateAdventureBattle(base:V2Encounter,template:AdventureEncounterTemplate,registry:GameDataRegistry,seed:number,automated:boolean) {
   validateEncounterPool(template,registry);
-  const random=createRandom(seed);
   const terrain:Record<string,'difficult'>={};
   if(template.map==='trail'){
     for(const x of [-10,-5,10,15]){
@@ -45,8 +49,7 @@ export function generateAdventureBattle(base:V2Encounter,template:AdventureEncou
   let state=applyV2Combat(base,base.version,{action:'map',terrain},{registry}).result.state;
   state=applyV2Combat(state,state.version,{action:'configure',difficulty:template.difficulty,
     ...(automated&&state.rules.rollMode==='manual'?{dice:'digital' as const}:{})},{registry}).result.state;
-  for(let i=0;i<template.count;i++){
-    const speciesId=template.pool[random.nextInt(0,template.pool.length-1)];
+  for(const speciesId of encounterSpecies(template,seed)){
     state=applyV2Combat(state,state.version,{action:'register',side:1,selection:{kind:'species',speciesId}},{registry}).result.state;
   }
   return {...state,version:base.version};

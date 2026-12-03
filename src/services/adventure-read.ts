@@ -2,6 +2,8 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { campaignEncounters } from '@/db/schema/campaigns';
 import { encounteredChoices, readOccurrence } from './adventure-encounters';
+import {encounterSpecies} from '@/engine/core/adventure-encounter';
+import {gameData} from './game-data';
 import type { SceneEntry } from '@/engine/core/adventure';
 import { defaultTrainerSkillProfile, trainerSkillModifier, trainerSkillProfileInput, type TrainerSkillModifier } from '@/engine/core/trainer-skill';
 import { projectRegionMap } from '@/engine/core/region-map';
@@ -17,7 +19,7 @@ import { readProgress, type AdventureProgress, type AdventureTx } from './advent
 
 type World = NonNullable<AdventureView['world']>;
 type Cursor = Pick<World,'title'|'region'|'location'|'mode'|'status'|'scene'|'narrative'> & {
-  runId:string;visitId:string;regionId:string;locationName:string;definitionId:string;sceneKey:string;entryLocation:string;choices:SceneEntry[];
+  runId:string;visitId:string;regionId:string;locationName:string;definitionId:string;sceneKey:string;entryLocation:string;choices:SceneEntry[];regionSource:string;
 };
 type Start = Awaited<ReturnType<typeof campaignStartState>>;
 
@@ -25,7 +27,7 @@ async function readCursor(tx:AdventureTx,id:string,progress:AdventureProgress){
   if(!progress.run_id)return null;
   const {rows:[cursor]}=await tx.execute<Cursor>(sql`
     select run.id as "runId",visit.id as "visitId",def.id as "definitionId",def.title,def.mode,run.status,
-      region.id as "regionId",region.title as region,scene.location_key as location,point.name as "locationName",
+      region.id as "regionId",region.title as region,region.source as "regionSource",scene.location_key as location,point.name as "locationName",
       scene.title as scene,scene.narrative,scene.choices,scene.key as "sceneKey",entry.location_key as "entryLocation"
     from adventure_runs run join adventure_definitions def on def.id=run.definition_id and def.campaign_id=run.campaign_id
     join adventure_regions region on region.id=def.region_id and region.campaign_id=run.campaign_id
@@ -46,7 +48,8 @@ async function resolveContinue(tx:AdventureTx,access:CampaignAccess,progress:Adv
   const link=cursor?await readOccurrence(tx,{campaign_id:id,run_id:cursor.runId,visit_id:cursor.visitId}):undefined;
   const allowed=manager||permissions.player;
   const encounter=link?.discovery&&allowed?{id:link.id,title:link.discovery.template.title,trigger:link.discovery.trigger,
-    encounterId:link.encounter_id??undefined}:undefined;
+    encounterId:link.encounter_id??undefined,
+    ...(link.status==='discovered'&&link.discovery.trigger==='wild'&&access.campaign.dmMode==='automated'?{opponents:encounterSpecies(link.discovery.template,link.discovery.seed).flatMap(key=>{const species=gameData().getSpecies(key);return species?[{name:species.name,number:species.number,level:species.baseLevel}]:[]})}:{})}:undefined;
   const response={campaignId:id,revision:progress.revision,encounter,
     ...(cursor&&{context:{title:cursor.title,location:cursor.locationName}}),capabilities:{manager,owner:permissions.owner,player:permissions.player}};
   const base='/campaigns/'+encodeURIComponent(id);
@@ -134,7 +137,7 @@ async function readWorld(tx:AdventureTx,cursor:Cursor,access:CampaignAccess,prof
     order by (req.status='pending') desc, (req.member_id=${access.membership.id}) desc,
       (req.kind in ('skill','choice') and req.status='accepted') desc, req.id limit 120
   `);
-  const {choices,definitionId:_,regionId:__,locationName:___,entryLocation:____,sceneKey:_____,...visible}=cursor;
+  const {choices,definitionId:_,regionId:__,locationName:___,entryLocation:____,sceneKey:_____,regionSource,...visible}=cursor;
   const stats=profile==null?defaultTrainerSkillProfile:trainerSkillProfileInput.safeParse(profile).data;
   const ending=cursor.status==='running'?undefined:(await tx.execute<{message:string}>(sql`
     select detail->>'message' as message from adventure_events where campaign_id=${access.campaign.id}
@@ -155,7 +158,7 @@ async function readWorld(tx:AdventureTx,cursor:Cursor,access:CampaignAccess,prof
       and detail->>'sceneKey'=${cursor.sceneKey} and detail->>'sceneNarrative' is not null
       order by revision desc limit 1
   `);
-  return {...visible,narrative:aftermath?.narrative??visible.narrative,map,conclusion:ending,lastEncounter,
+  return {...visible,...(regionSource==='bellwater'&&['The Lamps of Bellwater','The Bellwater Tower Encounter','Bellwater: Marsh Expedition'].includes(cursor.title)?{mapProfile:'bellwater-v1' as const}:{}),narrative:aftermath?.narrative??visible.narrative,map,conclusion:ending,lastEncounter,
     encounterChoices:choices.flatMap(choice=>choice.kind==='encounter'&&choice.trigger!=='random'
       && !spent.has(choice.key) && (manager||permissions.player) && (choice.trigger!=='wild'||permissions.createEncounter)
       ?[{key:choice.key,label:choice.label}]:[]),
@@ -203,6 +206,8 @@ type JournalDetail = {title?:string;discovery?:{template:{title:string}};message
   die?:number;modifier?:number;total?:number;dc?:number;success?:boolean;hideDC?:boolean};
 
 function journalMessage(kind:string,detail:JournalDetail,manager:boolean){
+  if(kind==='shop-purchase'||kind==='shop-sale'||kind==='medicine-used')return detail.message??'Purchased supplies.';
+  if(kind==='party-healed')return detail.message??'The party visited the healing centre.';
   if(kind==='adventure-begun'&&detail.title)return 'The party began '+detail.title+'.';
   if(kind==='party-travelled'&&detail.title)return 'The party travelled to '+detail.title+'.'+
     (detail.discovery?' The party discovered '+detail.discovery.template.title+'.':'');
@@ -239,12 +244,12 @@ export function getAdventure(id:string,user:string,afterEvent?:number):Promise<A
     const {rows:journal}=await tx.execute<Omit<AdventureView['journal'][number],'message'>&{detail:JournalDetail}>(sql`
       select revision,kind,created_at as "createdAt",detail
       from adventure_events where campaign_id=${id}
-        and kind not in ('adventure-published','trainer-profile-recorded','legacy-start-reconciled','narrative-requested','travel-requested','skill-requested','choice-requested','request-rejected','request-withdrawn')
+        and kind not in ('lobby-configured','lobby-ready','lobby-unready','adventure-published','trainer-profile-recorded','legacy-start-reconciled','narrative-requested','travel-requested','skill-requested','choice-requested','request-rejected','request-withdrawn')
         and (${afterEvent??null}::integer is null or revision>${afterEvent??null})
       order by revision ${afterEvent===undefined?sql`desc`:sql`asc`},ordinal limit 100
     `);
     return {next,campaign:{name:campaign.name,status:campaign.status,startedAt:campaign.startedAt?.toISOString()??null,
-      startState,dmMode:campaign.dmMode,playMode:campaign.playMode},trainer:Boolean(trainer),trainerProfiles,
+      startState,dmMode:campaign.dmMode,playMode:campaign.playMode,...(campaign.settings.storyVersion?{storyVersion:campaign.settings.storyVersion}:{})},trainer:Boolean(trainer),trainerProfiles,
       definitions,world:cursor?await readWorld(tx,cursor,access,trainer?.skill_profile):null,
       journal:journal.map(({detail,...event})=>({...event,message:journalMessage(event.kind,detail,next.capabilities.manager)}))};
   },{isolationLevel:'repeatable read',accessMode:'read only'});

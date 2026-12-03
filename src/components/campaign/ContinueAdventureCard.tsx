@@ -5,8 +5,8 @@ import { GameButton, GameLink } from '@/components/game/GameUI';
 
 const actions: Partial<Record<ContinueAdventure['state'],string>>={
   draft:'Begin Adventure',battle:'Resume battle','battle-paused':'View paused battle',readiness:'Check readiness',
-  preparation:'Open preparation',results:'View battle results',paused:'View paused adventure',closed:'View adventure',
-  completed:'View adventure summary','choose-battle':'Choose a saved battle',recovery:'Review saved progress',
+  preparation:'Open preparation',results:'View battle results',paused:'View paused adventure',closed:'View Battle Journal',
+  completed:'View Battle Journal','choose-battle':'Choose a saved battle',recovery:'Review saved progress',
 };
 
 export default function ContinueAdventureCard({ id, base }: {id:string;base:string}) {
@@ -32,7 +32,7 @@ export default function ContinueAdventureCard({ id, base }: {id:string;base:stri
       {failed&&<p role="alert">Saved adventure progress could not be loaded.</p>}
     </div>
     <div className="adventure-actions">
-      <GameLink href={next?.target?.href??base+'/adventure'}>{next?.state==='draft'&&!next.capabilities.manager?'View adventure':next?actions[next.state]??'Continue Adventure':'Open Adventure'}</GameLink>
+      <GameLink href={next?.state==='completed'||next?.state==='closed'?base+'/history':next?.state==='draft'?base+'/setup':next?.context?base+'/adventure':next?.target?.href??base+'/adventure'}>{next?.state==='draft'&&!next.capabilities.manager?'View adventure':next?actions[next.state]??'Continue Adventure':'Open Adventure'}</GameLink>
       {failed&&<GameButton variant="secondary" onClick={()=>setRetry(val=>val+1)}>Refresh progress</GameButton>}
     </div>
   </section>;

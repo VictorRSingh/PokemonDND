@@ -136,4 +136,12 @@ export const bellwaterTower:AdventureDefinition={
   }:scene),
 };
 
-export const adventureTemplates={bellwater,'bellwater-tower':bellwaterTower} as const;
+// New immutable template; existing saved adventure definitions are unchanged.
+export const bellwaterWorld:AdventureDefinition={
+ ...bellwaterTower,title:'Bellwater: Marsh Expedition',
+ scenes:bellwaterTower.scenes.map(scene=>scene.key==='causeway'?{...scene,choices:[...scene.choices,{
+  kind:'encounter',key:'reed-wild',trigger:'wild',label:'Explore the wild reeds',
+  template:{title:'Wild Pokemon in the reeds',pool:['squirtle','bulbasaur'],count:1,map:'trail',difficulty:'campaign'}
+ }]}:scene)
+};
+export const adventureTemplates={bellwater,'bellwater-tower':bellwaterTower,'bellwater-world':bellwaterWorld} as const;

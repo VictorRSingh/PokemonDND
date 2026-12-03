@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { campaignCharacters, campaignPokemon, campaignMembers } from '@/db/schema/campaigns';
 import { characters, pokemon, type PokemonData } from '@/db/schema/game';
 import { ApiError } from '@/lib/game-api';
-import { generatedPokemon } from '@/engine/core/persistent-combat';
+import { supportedBattleMoves } from '@/engine/core/battle';
 import { canonicalId } from '@/engine/data/normalize/pokemon';
 import { campaignPermissions, type CampaignAccess } from './campaign-permissions';
 import { gameData } from './game-data';
@@ -116,7 +116,11 @@ export function speciesData(speciesId:string) {
   const registry = gameData();
   const species = registry.getSpecies(speciesId);
   if (!species || species.id !== speciesId) throw new ApiError(400,'Select a canonical Pokémon species.');
-  const battle = generatedPokemon(registry,speciesId,'campaign-acquisition','side-0',{x:0,y:0,elevation:0});
+  // Ownership is independent of the automated combat subset. Retain defined starting moves,
+  // prioritizing automated moves when equipping up to four. Struggle is already a battle fallback.
+  const starting=registry.getLearnableMoves(species.id,species.baseLevel).flatMap(m=>m.kind==='defined'?[m.move]:[]);
+  const automated=new Set(supportedBattleMoves());
+  const equipped=[...starting.filter(m=>automated.has(m.id)),...starting.filter(m=>!automated.has(m.id))].slice(0,4);
   const moveName = (id:string) => registry.getMove(id)?.name ?? id;
   const moves: Record<string,string[]> = {};
   for (const move of species.learnset) if (registry.getMove(move.moveId))
@@ -131,7 +135,7 @@ export function speciesData(speciesId:string) {
     moves,proficient_skills:[...species.proficientSkills],resistances:[...species.resistances],
     vulnerabilities:[...species.vulnerabilities],immunities:[...species.immunities],saving_throws:[...species.savingThrows],
     tm:[...species.tmIds],sr:String(species.speciesRating),starting_moves:moves[species.baseLevel] ?? [],
-    selected_moves:battle.pokemon.learnedMoves.slice(0,4).map(move=>moveName(move.moveId)),
+    selected_moves:equipped.map(move=>move.name),
     image:'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+species.number+'.png',
   };
   return {name:species.name,number:species.number,data};

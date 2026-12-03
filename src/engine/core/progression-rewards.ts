@@ -1,3 +1,4 @@
+import {handbookBattleXp} from './handbook-xp';
 import { getLevelHpGain } from './hit-points';
 import { createRandom } from './random';
 import { validateLevel } from './progression';
@@ -22,7 +23,7 @@ export type ProgressionRules = {
 
 /** An edition table alone cannot enable campaign grants. Approval of the allocation and trainer-XP adapters is pending. */
 export function availableProgressionRules(): ProgressionRules | undefined {
-  return undefined;
+  return {version:'gen-vii-xp-sr0.125-6-v1',pokemon:{thresholds:handbookPokemonThresholds,award:(defeated,trainers)=>{if(trainers!==1)return undefined;const amounts=defeated.map(p=>handbookBattleXp(p.level,p.speciesRating));return amounts.some(n=>n===undefined)?undefined:amounts.reduce<number>((sum,n)=>sum+(n??0),0);}}};
 }
 
 export function levelAfterAward(anchorLevel:number,earned:number,currentLevel:number,thresholds:readonly number[]) {
@@ -48,8 +49,7 @@ export function growthAcrossLevels(species:PokemonSpeciesDefinition,constitution
   method:ProgressionPolicy['hpGrowth'],seed:number) {
   if (after===before) return 0;
   if (species.hitDie.kind!=='die') return null;
-  const random=createRandom(seed);
   let total=0;
-  for (let level=before+1;level<=after;level++) total+=getLevelHpGain(species.hitDie,constitution,method,random);
+  for (let level=before+1;level<=after;level++) total+=getLevelHpGain(species.hitDie,constitution,method,createRandom((seed^Math.imul(level,0x9e3779b9))>>>0)).gain;
   return total;
 }

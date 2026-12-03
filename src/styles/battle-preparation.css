@@ -186,3 +186,25 @@
   .prep-tool-rail section > div, .prep-tool-rail details > div { display: grid; }
   .prep-editor-tools .prep-tool-rail { overflow: visible; }
 }
+
+/* Compact preparation inside the overworld encounter dialog only. */
+.world-battle-prep{display:flex;flex-direction:column;gap:12px;color:#f4eddd;min-width:0}
+.world-prep-heading h3{font-size:20px;font-weight:900}.world-prep-heading p{font-size:13px;color:#b8cdd5}
+.world-prep-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.world-prep-side{display:flex;flex-direction:column;gap:9px;min-width:0;border:1px solid #567584;border-radius:12px;background:#173344;padding:12px;margin:0}
+.world-prep-side legend,.world-prep-side h4{font-weight:850;font-size:14px;color:#efcf87}.world-prep-side legend{padding:0 5px}
+.world-prep-team{padding:8px;background:#122638;border-radius:8px;overflow-wrap:anywhere}.world-prep-team small,.world-prep-card small{display:block;color:#c3d6dd;font-size:11px}
+.world-prep-team li{margin:5px 0}.world-prep-team li .game-button{min-height:34px;padding:5px 8px;font-size:11px}
+.world-prep-selector{display:grid;gap:4px;font-size:12px;color:#d1e0e5}.world-prep-selector select{width:100%;min-width:0;background:#102738;border:1px solid #7195a3;border-radius:7px;color:#f2eee5;padding:8px}
+.world-prep-card{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border-radius:10px;background:#264c48;border:1px solid #72998b;overflow-wrap:anywhere}
+.world-prep-card[data-side=enemy]{background:#493139;border-color:#a77278}.world-prep-card .game-sprite{width:66px;height:66px;flex:none;image-rendering:pixelated}
+.world-prep-card strong{font-size:14px}.world-prep-actions{display:flex;flex-wrap:wrap;gap:6px}.world-prep-actions .game-button{flex:1;min-height:42px;padding:7px 9px;font-size:12px}
+.world-prep-map{color:#c5dce4;font-size:12px}.world-prep-map summary{cursor:pointer;padding:6px 0}.world-prep-map .prep-map{max-width:270px;margin:auto}
+.world-prep-launch{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:10px 0 0;border-top:1px solid #547180}.world-prep-launch p{font-size:12px;color:#d6c6a4;flex:1}.world-prep-launch .game-button{min-width:140px;min-height:44px}
+@media(max-width:600px){.world-prep-columns{grid-template-columns:1fr}.world-prep-card .game-sprite{width:54px;height:54px}.world-prep-side{padding:9px}.world-prep-launch{position:sticky;bottom:0;background:#132839;padding:8px 0;flex-wrap:wrap}.world-prep-launch .game-button{width:100%}.world-prep-launch p{flex-basis:100%}.world-prep-heading h3{font-size:17px}}
+
+.capture-stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.capture-stock article{display:flex;align-items:center;gap:10px;background:#1a3747;border:1px solid #64838e;border-radius:10px;padding:12px}.capture-stock article div{flex:1;min-width:0;display:grid}.capture-stock small{font-size:11px;color:#c2d1da}.capture-ball-icon{width:28px;height:28px;border:2px solid #1a2430;border-radius:50%;background:linear-gradient(#ef7472 0 43%,#172c38 43% 57%,#f4eee1 57%);position:relative;flex:none}.capture-ball-icon:after{content:'';position:absolute;inset:9px;border:2px solid #142938;border-radius:50%;background:white}.capture-controls{display:grid;gap:10px;padding:8px}.capture-controls label{display:grid;gap:4px}.capture-controls select,.capture-controls button{min-height:44px;padding:7px;background:#254554;color:#f4eee3;border:1px solid #79959e;border-radius:8px}.capture-controls button:disabled{opacity:.45}.capture-controls small{font-size:12px;color:#d1dce0}
+
+.shop-wallet{display:flex;justify-content:space-between;padding:12px;background:#244b48;border:1px solid #7fb49e;border-radius:10px;margin:8px 0;color:#f6dda3}.shop-list{display:grid;gap:8px;margin:10px 0}.shop-list article{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;align-items:center;gap:8px;padding:10px;border:1px solid #577d86;border-radius:10px;background:#183849}.shop-list article small,.shop-list article strong{display:block}.shop-list article small{font-size:12px;color:#c7dce3}.shop-list label{font-size:11px}.shop-list input{width:100%;min-height:36px;background:#152c3a;color:#f5f1df;border:1px solid #79959e;border-radius:6px;padding:4px}@media(max-width:450px){.shop-list article{grid-template-columns:minmax(0,1fr) 65px}.shop-list article button{grid-column:1/-1}}
+
+.shop-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.shop-mode .game-button{min-height:44px;justify-content:center;font-weight:800}.shop-mode .game-button[aria-pressed=true]{outline:2px solid #ffe1a0;outline-offset:-2px}.shop-mode .game-button:focus-visible{outline:2px solid white;outline-offset:2px}
