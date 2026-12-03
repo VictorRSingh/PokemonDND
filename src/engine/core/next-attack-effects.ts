@@ -1,5 +1,6 @@
 import type {PokemonCombatant} from './types';
-export type NextRollKind='exposed-next-attack'|'next-attack-bonus'|'next-attack-advantage'|'next-attack-disadvantage';
+export const nextOffensePenalty='next-offense-penalty';
+export type NextRollKind='exposed-next-attack'|'next-attack-bonus'|'next-attack-advantage'|'next-attack-disadvantage'|typeof nextOffensePenalty;
 export function nextAttackSources(actor:PokemonCombatant,target:PokemonCombatant){
  const a=actor.modifiers??[],t=target.modifiers??[];
  return {bonus:a.some(m=>m.kind==='next-attack-bonus')?1:0,

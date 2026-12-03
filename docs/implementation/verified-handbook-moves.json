@@ -9,7 +9,8 @@
     "tests/move-avoidance-reaction-family.test.cjs",
     "tests/move-endure-reaction.test.cjs",
     "tests/move-attack-result-reactions.test.cjs",
-    "tests/move-retaliatory-shields.test.cjs"
+    "tests/move-retaliatory-shields.test.cjs",
+    "tests/move-next-offense-family.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -28,6 +29,10 @@
     "lucky-chant": "fccd222289cdd4d3b38c3c467b124aa46edd14179b5834e173e585e91a5c6710",
     "withdraw": "7d56dd0a2364244b9d33557e00e3151db28be50e82ba99b1dc09a63c3a74864b",
     "baneful-bunker": "da0c7ecf45d65f5eef2da27b62cf3ebe5ec8f5611424a6eba72c78b34229d075",
-    "spiky-shield": "928cb73412f6e1bbb5aacf4207cb617d8267fbcb1aa46d0f98f28b535fff9bd4"
+    "spiky-shield": "928cb73412f6e1bbb5aacf4207cb617d8267fbcb1aa46d0f98f28b535fff9bd4",
+    "draco-meteor": "db6b8d1f7cef6bcf91dd8c13e7086f5c88aee7436de4a086499ec940f3e41ed5",
+    "fleur-cannon": "ca9d5ed518f40f1a905613ca35a73a201054a7facd86bf03fb8aa3be7b8618fa",
+    "overheat": "2c5c39d362d9d0a93bd2764102e5d7d70dec89d22c4e9817700a544e949c432a",
+    "psycho-boost": "2572732a8191e2f586a73db39f8890f7b2ae593250836fcd01de1c8990200427"
   }
 }

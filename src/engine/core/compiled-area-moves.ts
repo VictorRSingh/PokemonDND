@@ -550,6 +550,63 @@ export const compiledAreaMoves = {
       "6d12"
     ]
   },
+  "draco-meteor": {
+    "radius": 10,
+    "type": "dragon",
+    "pointRange": 40,
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true,
+    "dice": [
+      "5d4",
+      "3d10",
+      "5d8",
+      "8d8"
+    ]
+  },
+  "fleur-cannon": {
+    "radius": 80,
+    "type": "fairy",
+    "pointRange": 80,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true,
+    "dice": [
+      "5d4",
+      "3d10",
+      "5d8",
+      "8d8"
+    ]
+  },
+  "overheat": {
+    "radius": 15,
+    "type": "fire",
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true,
+    "dice": [
+      "5d4",
+      "3d10",
+      "5d8",
+      "8d8"
+    ]
+  },
+  "psycho-boost": {
+    "radius": 60,
+    "type": "psychic",
+    "pointRange": 60,
+    "cone": true,
+    "ability": "wis",
+    "half": true,
+    "nextOffensePenalty": true,
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ]
+  },
   "acid": {
     "radius": 30,
     "type": "poison",

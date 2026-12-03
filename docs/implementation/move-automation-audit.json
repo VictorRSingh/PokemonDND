@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 381,
+    "automated": 385,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
     "starterMoves": 75
@@ -388,14 +388,6 @@
       "starterMove": false
     },
     {
-      "id": "draco-meteor",
-      "name": "Draco Meteor",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "dragon-ascent",
       "name": "Dragon Ascent",
       "timing": "1 action",
@@ -632,14 +624,6 @@
       "name": "Flatter",
       "timing": "1 action",
       "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "fleur-cannon",
-      "name": "Fleur Cannon",
-      "timing": "1 action",
-      "range": "Self (80ft line)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1388,14 +1372,6 @@
       "starterMove": false
     },
     {
-      "id": "overheat",
-      "name": "Overheat",
-      "timing": "1 action",
-      "range": "Self (15ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "pain-split",
       "name": "Pain Split",
       "timing": "1 action",
@@ -1545,14 +1521,6 @@
       "timing": "1 action",
       "range": "Self (40ft circle)",
       "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
-      "id": "psycho-boost",
-      "name": "Psycho Boost",
-      "timing": "1 action",
-      "range": "Self (60ft cone)",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

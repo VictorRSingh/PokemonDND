@@ -17,7 +17,9 @@ The original handoff recorded `530fb79` on `feat/2d-rpg-overhaul`. That mileston
 
 ## Current reaction milestones
 
-Lucky Chant and Withdraw use a shared window after the attack roll and before damage. Baneful Bunker and Spiky Shield use the existing targeting and confirmed-hit windows for damage prevention and retaliation. The latest audit reports 381 executable moves, 292 pending and 17 individually verified. King's Shield needs ongoing protection through turn start and across damage paths. The next-roll capability also identifies the stat-penalty attacks Draco Meteor, Fleur Cannon, Overheat and Psycho Boost as candidates for a shared self-penalty rule.
+Lucky Chant and Withdraw use a shared window after the attack roll and before damage. Baneful Bunker and Spiky Shield use the existing targeting and confirmed-hit windows for damage prevention and retaliation. King's Shield needs ongoing protection through turn start and across damage paths.
+
+Draco Meteor, Fleur Cannon, Overheat and Psycho Boost share a one-use penalty on the caster's next offensive move. Continue with Leaf Tornado, Mud Bomb and Night Daze, which apply that penalty to the target. Review their distinct natural-roll and saving-throw triggers. The latest audit reports 385 executable moves, 288 pending and 21 individually verified.
 
 Reflect and Light Screen add a before-damage stage using the existing pending command envelope. Their focused suite checks hit, miss, immunity, critical hits, multi-hit, save-based areas, PP, authorization, temporary HP and physical dice replay. The latest audit reports 374 executable moves, 299 pending, 73 of 84 starter moves and 10 individually verified moves.
 

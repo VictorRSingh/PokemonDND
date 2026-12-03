@@ -278,5 +278,32 @@
     "ability": "dex",
     "half": true,
     "recharge": "same-move"
+  },
+  "Draco Meteor": {
+    "sourceHash": "3d158377072854898c2d30b256b4c717b2a5854927ff2811f9afa998d3993f54",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true
+  },
+  "Fleur Cannon": {
+    "sourceHash": "dd406e1c41173e2fe1f01fe4cd6c87819b2d383c709e9cc6b1d52a7040e606db",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true
+  },
+  "Overheat": {
+    "sourceHash": "d28fe66a263e15492a900b35bd1e12d3e9cd8289bc4ef458bb618e5cc5ab9175",
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true
+  },
+  "Psycho Boost": {
+    "sourceHash": "210a21a497f2fe19edddb1e1b9e6b78008e3d040bc065f1171e71f47e607f06d",
+    "cone": true,
+    "ability": "wis",
+    "half": true,
+    "nextOffensePenalty": true
   }
 }

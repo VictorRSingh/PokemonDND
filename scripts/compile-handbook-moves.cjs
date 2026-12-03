@@ -35,9 +35,10 @@ const areaOut={};
 for(const [name,review] of Object.entries(areaManifest)){
  const x=raw.find(x=>x.name===name);if(!x||digest(x)!==review.sourceHash)throw Error('Area source changed: '+name);
  const line=review.line?normalize(x.range).match(/^Self\s*\((\d+)\s*ft line\)$/i):undefined;
- const pointRange=review.line?line:review.point?normalize(x.range).match(/^(\d+)\s*ft$/i):undefined;
+ const cone=review.cone?normalize(x.range).match(/^Self\s*\((\d+)\s*ft cone\)$/i):undefined;
+ const pointRange=review.line?line:review.cone?cone:review.point?normalize(x.range).match(/^(\d+)\s*ft$/i):undefined;
  const pointRadius=review.point?normalize(x.description).match(/(\d+)\s*(?:foot|ft) (?:radius|circle)|([0-9]+) feet of that point/i):undefined;
- const range=review.line?line:review.point?(pointRange&&pointRadius?pointRadius:null):normalize(x.range).match(review.sleepPool?/^(\d+)\s*ft$/i:/^Self\s*\((\d+)\s*ft circle\)$/i);
+ const range=review.line?line:review.cone?cone:review.point?(pointRange&&pointRadius?pointRadius:null):normalize(x.range).match(review.sleepPool?/^(\d+)\s*ft$/i:/^Self\s*\((\d+)\s*ft circle\)$/i);
  if(!range||normalize(x.move_time)!==(review.recharge?'1 action, recharge':'1 action')||normalize(x.duration).toLowerCase()!==(review.cloud==='poison-gas'?'1 minute, concentration':review.cloud==='smog'?'1 round':review.sport?'1 minute':'instantaneous'))throw Error('Unsupported circle shape: '+name);
  const type=normalize(x.type).toLowerCase(),{sourceHash,point,line:directional,...rule}=review;
  const width=directional?normalize(x.description).match(/(\d+)\s*(?:feet|ft) wide/i):undefined;

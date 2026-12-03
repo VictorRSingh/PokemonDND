@@ -1611,14 +1611,6 @@
       "starter": false
     },
     {
-      "name": "Draco Meteor",
-      "id": "draco-meteor",
-      "range": "40ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Dragon Hammer",
       "id": "dragon-hammer",
       "range": "Self (25ft line)",
@@ -1694,14 +1686,6 @@
       "name": "Flash",
       "id": "flash",
       "range": "Self (20ft circle)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Fleur Cannon",
-      "id": "fleur-cannon",
-      "range": "Self (80ft line)",
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
@@ -1867,14 +1851,6 @@
       "starter": false
     },
     {
-      "name": "Overheat",
-      "id": "overheat",
-      "range": "Self (15ft circle)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Perish Song",
       "id": "perish-song",
       "range": "Self (80ft line)",
@@ -1888,14 +1864,6 @@
       "range": "Self (40ft circle)",
       "timing": "1 action",
       "duration": "3 rounds",
-      "starter": false
-    },
-    {
-      "name": "Psycho Boost",
-      "id": "psycho-boost",
-      "range": "Self (60ft cone)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
       "starter": false
     },
     {

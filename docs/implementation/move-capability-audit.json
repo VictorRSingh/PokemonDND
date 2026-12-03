@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 381,
-    "pending": 292,
+    "automatedExecution": 385,
+    "pending": 288,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 17,
+    "handbookVerifiedPokemonOnly": 21,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -30,13 +30,6 @@
       "affectedMoves": 17,
       "possibleSingleDependencyMoves": 8,
       "pendingStarters": 1
-    },
-    {
-      "capability": "save-or-attack-next-roll",
-      "state": "partial",
-      "affectedMoves": 8,
-      "possibleSingleDependencyMoves": 8,
-      "pendingStarters": 0
     },
     {
       "capability": "move-history",
@@ -97,6 +90,13 @@
     {
       "capability": "ability-interaction",
       "state": "missing",
+      "affectedMoves": 4,
+      "possibleSingleDependencyMoves": 4,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "save-or-attack-next-roll",
+      "state": "partial",
       "affectedMoves": 4,
       "possibleSingleDependencyMoves": 4,
       "pendingStarters": 0
@@ -402,7 +402,7 @@
     {"id":"double-slap","name":"Double Slap","path":"shared-or-custom","starterPriority":false,"sourceHash":"6f9e197c6c11f8a1a957891efd5b78e71198460b59c9a13cd7a1d067ea5f0873","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"double-team","name":"Double Team","path":"pending","starterPriority":false,"sourceHash":"3349f76d8a6111bf62f56477fabee2a6db793fc41093ea04651cce238093cde4","components":["damage","concentration"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"double-edge","name":"Double-Edge","path":"compiled-direct","starterPriority":false,"sourceHash":"6febbed23adffb3b40dc2f94ebad7af4e2da3aa7cf9512cf9e54662e02e658cb","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"automated-execution"},
-    {"id":"draco-meteor","name":"Draco Meteor","path":"pending","starterPriority":false,"sourceHash":"db6b8d1f7cef6bcf91dd8c13e7086f5c88aee7436de4a086499ec940f3e41ed5","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":["save-or-attack-next-roll"],"review":"whole-description-required"},
+    {"id":"draco-meteor","name":"Draco Meteor","path":"compiled-area","starterPriority":false,"sourceHash":"db6b8d1f7cef6bcf91dd8c13e7086f5c88aee7436de4a086499ec940f3e41ed5","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","point-targeting","circle-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"dragon-ascent","name":"Dragon Ascent","path":"pending","starterPriority":false,"sourceHash":"de80cdf004a3233e001b2ce69e31fb1d26d7cadc46bd587f0f4b59b52064112b","components":["damage","damage-roll","save","attack-roll","advantage","turn-boundary","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"dragon-breath","name":"Dragon Breath","path":"compiled-area","starterPriority":false,"sourceHash":"bb0dc500ae9b747113c1c29675b89d150e0ba2d4364e35a8cb40d95d875b7978","components":["damage","damage-roll","save","save-half","save-margin","conditions","cone-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"dragon-claw","name":"Dragon Claw","path":"shared-or-custom","starterPriority":false,"sourceHash":"acdbfb37b58c8cf8dc077848793d014d03763844c16a09acf3e478970a994f1c","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
@@ -468,7 +468,7 @@
     {"id":"flash","name":"Flash","path":"pending","starterPriority":false,"sourceHash":"dd0761f8bc55c21abac6c9b2f3073fb4e182cbd785ffdcf9699dfbcf60b8d6bc","components":["save","blinded-or-deafened","turn-boundary","circle-targeting"],"candidateDependencies":["blinded-or-deafened"],"review":"whole-description-required"},
     {"id":"flash-cannon","name":"Flash Cannon","path":"compiled-direct","starterPriority":false,"sourceHash":"2b05ecf78ecaf0db28c4d3ded54b45be0451b80eb7456040d751e0eea4931706","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
     {"id":"flatter","name":"Flatter","path":"pending","starterPriority":false,"sourceHash":"36f918897fe9efd1a5deb6715c338d99902b002245b60f8c0940ea024e2d8af0","components":["attack-roll","conditions","stat-modifiers"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"fleur-cannon","name":"Fleur Cannon","path":"pending","starterPriority":false,"sourceHash":"ca9d5ed518f40f1a905613ca35a73a201054a7facd86bf03fb8aa3be7b8618fa","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","line-targeting","level-scaling"],"candidateDependencies":["save-or-attack-next-roll"],"review":"whole-description-required"},
+    {"id":"fleur-cannon","name":"Fleur Cannon","path":"compiled-area","starterPriority":false,"sourceHash":"ca9d5ed518f40f1a905613ca35a73a201054a7facd86bf03fb8aa3be7b8618fa","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","line-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"fling","name":"Fling","path":"pending","starterPriority":false,"sourceHash":"a591776ba5011f67e814d7b05f1e986420984706161c071e24394d54c78f23a6","components":["damage","damage-formula","attack-roll","inventory-interaction"],"candidateDependencies":["damage-formula","inventory-interaction"],"review":"whole-description-required"},
     {"id":"floral-healing","name":"Floral Healing","path":"shared-or-custom","starterPriority":false,"sourceHash":"a3b21dc838ddfa361b0491b2b67cd57393140459832d1b41b8df7d86f4f9c765","components":["damage","healing","persistent-zone","level-scaling"],"verification":"automated-execution"},
     {"id":"flower-shield","name":"Flower Shield","path":"pending","starterPriority":false,"sourceHash":"387a818e40874d0999f7eb1cbb747f413c1cc78b3d9cf9d199a74c21b42c63a8","components":["concentration","circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
@@ -665,7 +665,7 @@
     {"id":"ominous-wind","name":"Ominous Wind","path":"pending","starterPriority":false,"sourceHash":"ddb43096dc69848c5fdd6a6302bb9ef2412f399818a17810500b875771928df9","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"origin-pulse","name":"Origin Pulse","path":"pending","starterPriority":false,"sourceHash":"99729440f42198a79706c21a232cd9a2f259c55e838b5a20c03730300f46ed75","components":["damage","damage-roll","attack-roll","multi-hit","select-multiple-targets","level-scaling"],"candidateDependencies":["multi-hit","select-multiple-targets"],"review":"whole-description-required"},
     {"id":"outrage","name":"Outrage","path":"pending","starterPriority":false,"sourceHash":"1dcb82dd6e184aa4910d50c116602e3a72bd12c61f44d9f4d2668962b2147a1e","components":["damage","damage-roll","conditions","concentration","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"overheat","name":"Overheat","path":"pending","starterPriority":false,"sourceHash":"2c5c39d362d9d0a93bd2764102e5d7d70dec89d22c4e9817700a544e949c432a","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","circle-targeting","level-scaling"],"candidateDependencies":["save-or-attack-next-roll"],"review":"whole-description-required"},
+    {"id":"overheat","name":"Overheat","path":"compiled-area","starterPriority":false,"sourceHash":"2c5c39d362d9d0a93bd2764102e5d7d70dec89d22c4e9817700a544e949c432a","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","circle-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"pain-split","name":"Pain Split","path":"pending","starterPriority":false,"sourceHash":"e7ca77007841a5cf06d98e5c2834c012ec210017e09c09a521f0779183ee6e4b","components":["healing","hp-assignment","save"],"candidateDependencies":["hp-assignment"],"review":"whole-description-required"},
     {"id":"parabolic-charge","name":"Parabolic Charge","path":"compiled-area","starterPriority":false,"sourceHash":"ee39c50a4ecdc62c583f23cc41f1720995afbbd24a04f6dbeedf315032be564a","components":["damage","damage-roll","healing","save","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"parting-shot","name":"Parting Shot","path":"pending","starterPriority":false,"sourceHash":"0954c60257ded8103dc15cd1e7181ffc39b9c12c9f0debfb7882e958c291eede","components":["damage","save","recall-lifecycle"],"candidateDependencies":[],"review":"whole-description-required"},
@@ -707,7 +707,7 @@
     {"id":"psychic","name":"Psychic","path":"compiled-direct","starterPriority":false,"sourceHash":"793eb26e4fa4322490a264d88d5fa8fea8b8340201004617ad1263a29eae22cc","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"psychic-fangs","name":"Psychic Fangs","path":"pending","starterPriority":false,"sourceHash":"d5a12c4c0e3649688b23a81c1781ebe39ca259fd8e7177edd869bc7b98f6c308","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"psychic-terrain","name":"Psychic Terrain","path":"pending","starterPriority":false,"sourceHash":"6fb30af482b39760af89d03511694322319ea7c3ec32282df0647050315ef724","components":["damage","turn-boundary","circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"psycho-boost","name":"Psycho Boost","path":"pending","starterPriority":false,"sourceHash":"2572732a8191e2f586a73db39f8890f7b2ae593250836fcd01de1c8990200427","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","cone-targeting","level-scaling"],"candidateDependencies":["save-or-attack-next-roll"],"review":"whole-description-required"},
+    {"id":"psycho-boost","name":"Psycho Boost","path":"compiled-area","starterPriority":false,"sourceHash":"2572732a8191e2f586a73db39f8890f7b2ae593250836fcd01de1c8990200427","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","cone-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"psycho-cut","name":"Psycho Cut","path":"shared-or-custom","starterPriority":false,"sourceHash":"61a915001bed9a926ad6ef2ef46de6f1e26423b33a9552a37d4ec9f02064fbd6","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"psycho-shift","name":"Psycho Shift","path":"pending","starterPriority":false,"sourceHash":"518cd583596e2dc76ed0d855f59529e0f7dd4889dd5cc520594ae3c94b19c15f","components":["save","condition-transfer"],"candidateDependencies":["condition-transfer"],"review":"whole-description-required"},
     {"id":"psyshock","name":"Psyshock","path":"shared-or-custom","starterPriority":false,"sourceHash":"2899dcda391d72d58798a6f6d5f71272f0b6b623ca499f21f0f51d52aab79fbe","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
