@@ -36,7 +36,7 @@ for(const [name,review] of Object.entries(areaManifest)){
  const pointRange=review.line?line:review.point?normalize(x.range).match(/^(\d+)\s*ft$/i):undefined;
  const pointRadius=review.point?normalize(x.description).match(/(\d+)\s*(?:foot|ft) (?:radius|circle)|([0-9]+) feet of that point/i):undefined;
  const range=review.line?line:review.point?(pointRange&&pointRadius?pointRadius:null):normalize(x.range).match(review.sleepPool?/^(\d+)\s*ft$/i:/^Self\s*\((\d+)\s*ft circle\)$/i);
- if(!range||normalize(x.move_time)!=='1 action'||normalize(x.duration)!==(review.sport?'1 minute':'Instantaneous'))throw Error('Unsupported circle shape: '+name);
+ if(!range||normalize(x.move_time)!=='1 action'||normalize(x.duration).toLowerCase()!==(review.cloud==='poison-gas'?'1 minute, concentration':review.cloud==='smog'?'1 round':review.sport?'1 minute':'instantaneous'))throw Error('Unsupported circle shape: '+name);
  const type=normalize(x.type).toLowerCase(),{sourceHash,point,line:directional,...rule}=review;
  const width=directional?normalize(x.description).match(/(\d+)\s*(?:feet|ft) wide/i):undefined;
  if(directional&&!width)throw Error('Missing line width: '+name);

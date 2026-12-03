@@ -4,7 +4,7 @@ import type {AbilityKey,DamageType} from '../data/types';
 import type {EncounterState,PokemonCombatant,Position,NonvolatileStatus,VolatileStatus} from './types';
 import {boardPosition} from './v2/placement';
 import {areaPreview,tacticalCover} from './targeting';
-export type AreaRule={radius:number;pointRange?:number;height?:number;lineWidth?:number;type:DamageType;ability?:AbilityKey;dice?:readonly string[];fixed?:number;half?:boolean;cure?:boolean;sleepPool?:boolean;sport?:'mud-sport'|'water-sport';statusOnly?:boolean;status?:NonvolatileStatus|VolatileStatus|'next-attack-disadvantage'|'prone';margin?:number;doubleMoveMargin?:number;cureBurn?:boolean;sharedType?:boolean;drain?:boolean;doublePoison?:boolean};
+export type AreaRule={radius:number;pointRange?:number;height?:number;lineWidth?:number;type:DamageType;ability?:AbilityKey;dice?:readonly string[];fixed?:number;half?:boolean;cure?:boolean;sleepPool?:boolean;cloud?:'poison-gas'|'smog';sport?:'mud-sport'|'water-sport';statusOnly?:boolean;status?:NonvolatileStatus|VolatileStatus|'next-attack-disadvantage'|'prone';margin?:number;doubleMoveMargin?:number;cureBurn?:boolean;sharedType?:boolean;drain?:boolean;doublePoison?:boolean};
 export const areaMoves:Readonly<Record<string,AreaRule>>=compiledAreaMoves;
 export function validAreaPoint(s:EncounterState,from:Position,point:Position,range:number,directional=false){
  return (!directional||from.x!==point.x||from.y!==point.y||from.elevation!==point.elevation)&&boardPosition(point,100)&&Math.max(Math.abs(from.x-point.x),Math.abs(from.y-point.y),Math.abs(from.elevation-point.elevation))<=range
@@ -31,4 +31,32 @@ export function areaTargets(s:EncounterState,actor:PokemonCombatant,rule:AreaRul
  (rule.cure||rule.sport?p.sideId===actor.sideId:rule.pointRange!==undefined&&!rule.lineWidth||p.id!==actor.id)&&
  (!rule.sharedType||registry.getSpecies(p.pokemon.speciesId)?.types.some(type=>types?.includes(type))===true)&&
  (s.rules.battlefield!=='grid'||!!actor.position&&!!origin&&!!p.position&&areaContains(actor.position,point,p.position,rule)&&tacticalCover(s,origin,p.position)!=='full')).sort((a,b)=>a.id.localeCompare(b.id));
+}
+
+export type PoisonCloud={
+ readonly moveId:'poison-gas'|'smog';
+ readonly ownerId:string;
+ readonly point?:Position;
+ readonly expiresRound:number;
+ readonly dice:string;
+ readonly dc:number;
+ readonly damageBonus:number;
+};
+
+export function activePoisonClouds(s:EncounterState){
+ const round=s.turn?.round??0;
+ return (s.poisonClouds??[]).filter(cloud=>{
+  const owner=s.combatants.find(p=>p.id===cloud.ownerId);
+  const active=owner?.kind==='pokemon'&&owner.currentHP>0&&owner.deployment==='active';
+  if(cloud.moveId==='poison-gas')return active&&round<=cloud.expiresRound&&owner.modifiers?.some(effect=>effect.kind==='poison-gas');
+  return active?round<=cloud.expiresRound:round<cloud.expiresRound;
+ });
+}
+
+export function insidePoisonCloud(s:EncounterState,cloud:PoisonCloud,position:Position|undefined){
+ return s.rules.battlefield!=='grid'||!!cloud.point&&!!position&&areaPreview(cloud.point,position,areaMoves[cloud.moveId].radius)&&tacticalCover(s,cloud.point,position)!=='full';
+}
+
+export function insideSmog(s:EncounterState,position:Position|undefined){
+ return activePoisonClouds(s).some(cloud=>cloud.moveId==='smog'&&insidePoisonCloud(s,cloud,position));
 }

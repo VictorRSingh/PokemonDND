@@ -1,3 +1,4 @@
+import {insideSmog} from './area-moves';
 import {effectiveAC,damageAfterDefense} from './defensive-effects';
 import { tacticalCover, coverBonus } from './targeting';
 import {getAbilityModifier} from './ability-scores';
@@ -31,7 +32,7 @@ export function trainerAction(s:EncounterState,id:string,targetId:string,action:
  if((action==='attack')===(a.sideId===t.sideId))throw new Error('Invalid target side');
  const next=spendTurnResource(s,s.version,id,'action'),rng=restoreRandom(s.rngState);
  if(action==='attack'){
- const mod=getAbilityModifier(a.abilityScores.str);const roll=diceOwner(a.name,'Trainer attack',()=>rollD20(mod+getProficiencyBonus(a.level),rng,{disadvantage:t.dodging&&!statusRestrictions(t).incapacitated?['Dodge']:[]},(s.rules.rollMode==='digital'?'digital':'automatic')));const hit=resolveAttack(roll,effectiveAC(t,s)+(a.position&&t.position?coverBonus(tacticalCover(s,a.position,t.position)):0));const amount=hit.hit?damageAfterDefense(t,Math.max(0,1+mod)):0;
+ const mod=getAbilityModifier(a.abilityScores.str);const roll=diceOwner(a.name,'Trainer attack',()=>rollD20(mod+getProficiencyBonus(a.level),rng,{disadvantage:[...(t.dodging&&!statusRestrictions(t).incapacitated?['Dodge']:[]),...(insideSmog(s,a.position)?['Smog']:[])]},(s.rules.rollMode==='digital'?'digital':'automatic')));const hit=resolveAttack(roll,effectiveAC(t,s)+(a.position&&t.position?coverBonus(tacticalCover(s,a.position,t.position)):0));const amount=hit.hit?damageAfterDefense(t,Math.max(0,1+mod)):0;
  const result=resolveManualDamage({...next,rngState:rng.snapshot()},next.version,t.id,amount,'Prototype unarmed attack',id);
  return {state:{...result.state,version:s.version+1},message:`${a.name} unarmed attack: ${roll.total} vs AC ${hit.ac}, ${hit.hit?amount+' damage':'miss'}`};
  }

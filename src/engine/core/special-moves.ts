@@ -1,3 +1,4 @@
+import {insideSmog} from './area-moves';
 import {compiledDirectMoves} from './compiled-direct-moves';
 import type {Combatant,EncounterState,Position,PokemonCombatant} from './types';
 import {tacticalCover} from './targeting';
@@ -65,7 +66,7 @@ export function attackApproachPath(s:EncounterState,actor:PokemonCombatant,targe
    const swimming=tile==='water'&&effectiveSpeed(actor,'swimming')>0;
    if(!airborne&&!swimming&&!effectiveSpeed(actor,'walking'))continue;
    if(s.combatants.some(c=>c.id!==actor.id&&c.currentHP>0&&c.position&&distance(c.position,n)===0&&(c.kind==='pokemon'?c.deployment==='active':s.rules.trainerParticipation)))continue;
-   const next=cost+Math.ceil(5*(airborne||swimming?1:tile==='difficult'||tile==='water'?2:1)/multiplier),key=n.x+','+n.y;
+   const next=cost+Math.ceil(5*Math.max(airborne||swimming?1:tile==='difficult'||tile==='water'?2:1,insideSmog(s,n)?2:1)/multiplier),key=n.x+','+n.y;
    if(next>approach.distance||next>=(seen.get(key)??Infinity))continue;
    seen.set(key,next);queue.push({p:n,path:[...path,n],cost:next});
   }

@@ -14,6 +14,8 @@ Use the local checkout as the source of truth, including any existing working-tr
 
 ## Permanent handoff
 
+During Pokémon move implementation, post a brief progress update as soon as the new moves pass their automated tests. For each move, report its name, implemented mechanic, and test result. Consolidate moves verified together and include the updated total out of 673, remaining move count, and completion percentage. Continue development immediately without waiting for acknowledgment.
+
 Read [project state](docs/PROJECT_STATE.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [testing](docs/TESTING.md), [changelog](docs/CHANGELOG.md), [game rules](docs/GAME_RULES.md), and [roadmap](docs/ROADMAP.md) as relevant to the assignment.
 
 For implementation, read the relevant docs and inspect the current code first. Preserve existing functionality and implement the approved scope. Run relevant tests, update the docs, report actual results, and include a manual acceptance checklist. Wait for approval before starting another milestone.

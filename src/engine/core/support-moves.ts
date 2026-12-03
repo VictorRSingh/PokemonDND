@@ -24,7 +24,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  safeguard:{range:0,target:'self',effect:'field'},mist:{range:30,target:'any',effect:'field'},
  refresh:{range:0,target:'self',effect:'refresh'},
  purify:{range:15,target:'other',effect:'purify'},
- ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin').map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
+ ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
  ingrain:{range:0,target:'self',effect:'ingrain'},
  yawn:{range:30,target:'other',effect:'delayed'}, 
  ...Object.fromEntries(Object.keys(defensiveMoves).map(id=>[id,{range:0,target:'self',effect:'defense' as const}]))

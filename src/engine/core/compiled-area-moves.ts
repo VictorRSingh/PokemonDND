@@ -438,5 +438,35 @@ export const compiledAreaMoves = {
     "ability": "wis",
     "statusOnly": true,
     "status": "confused"
+  },
+  "poison-gas": {
+    "radius": 10,
+    "type": "poison",
+    "pointRange": 40,
+    "ability": "con",
+    "status": "poisoned",
+    "cloud": "poison-gas",
+    "half": true,
+    "margin": 5,
+    "dice": [
+      "1d6",
+      "2d4",
+      "1d12",
+      "4d4"
+    ]
+  },
+  "smog": {
+    "radius": 15,
+    "type": "poison",
+    "pointRange": 30,
+    "ability": "con",
+    "status": "poisoned",
+    "cloud": "smog",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d8",
+      "2d6"
+    ]
   }
 } as const;

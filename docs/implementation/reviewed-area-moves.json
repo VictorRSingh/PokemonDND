@@ -220,5 +220,21 @@
     "ability": "wis",
     "statusOnly": true,
     "status": "confused"
+  },
+  "Poison Gas": {
+    "sourceHash": "aee9ae22f7b32347254333c32df76a34fcf560aa4d68d0c48972000fd69a7781",
+    "point": true,
+    "ability": "con",
+    "status": "poisoned",
+    "cloud": "poison-gas",
+    "half": true,
+    "margin": 5
+  },
+  "Smog": {
+    "sourceHash": "d42f4eddeac775f5024ce2187ccf24f8862b2ac7e5e68903de5baa314f882af0",
+    "point": true,
+    "ability": "con",
+    "status": "poisoned",
+    "cloud": "smog"
   }
 }

@@ -345,14 +345,6 @@
       "starter": false
     },
     {
-      "name": "Poison Gas",
-      "id": "poison-gas",
-      "range": "40ft",
-      "timing": "1 action",
-      "duration": "1 minute, concentration",
-      "starter": true
-    },
-    {
       "name": "Psychic Terrain",
       "id": "psychic-terrain",
       "range": "Self (40ft circle)",
@@ -471,14 +463,6 @@
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
-    },
-    {
-      "name": "Smog",
-      "id": "smog",
-      "range": "30ft",
-      "timing": "1 action",
-      "duration": "1 round",
-      "starter": true
     },
     {
       "name": "Smokescreen",
