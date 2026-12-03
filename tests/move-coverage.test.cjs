@@ -704,7 +704,7 @@ const {compiledDirectMoves}=require('../src/engine/core/compiled-direct-moves.ts
 const reviewedDirectMoves=require('../docs/implementation/reviewed-direct-moves.json');
 const sourceMoves=require('../public/data/move_list.json');
 for(const [name,review] of Object.entries(reviewedDirectMoves)){
- if(review.save||review.guaranteed||review.randomStatus||review.chain||review.stockpile||review.trap)continue;
+ if(review.itemEffect&&!["steal","remove"].includes(review.itemEffect)||review.save||review.guaranteed||review.randomStatus||review.chain||review.stockpile||review.trap)continue;
  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),rule=compiledDirectMoves[id],source=sourceMoves.find(m=>m.name===name);
  assert(supported.has(id));assert(rule);assert.equal(rule.type,source.type.toLowerCase());assert.equal(rule.criticalThreshold,review.crit);
  const baseDice=review.noMoveBonus?/\d+d\d+(?=\s+\w+\s+damage)/i:/\d+d\d+(?=\s*\+\s*MOVE)/i;
@@ -732,7 +732,7 @@ for(const [name,review] of Object.entries(reviewedDirectMoves)){
   if(review.crit){const normal=useBattleMove(s,s.version,registry,{actorId:'a',targetId:'b',moveId:id,manualAttack:[review.crit-1],manualDamage:[Array(count).fill(2)]});assert(!normal.attack.critical);}
  }
 }
-console.log('Handbook compiler: '+Object.keys(compiledDirectMoves).length+' reviewed attacks x four level bands PASS');
+console.log('Handbook compiler: '+Object.values(compiledDirectMoves).filter(rule=>rule.dice.length).length+' reviewed attacks x four level bands PASS');
 // Conditional damage and recoil families: independent boundary expectations.
 const conditionalCases=[
  ['brine','b',{currentHP:99},1,1,2],

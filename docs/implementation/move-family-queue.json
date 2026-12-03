@@ -1011,27 +1011,11 @@
       "starter": false
     },
     {
-      "name": "Switcheroo",
-      "id": "switcheroo",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Tearful Look",
       "id": "tearful-look",
       "range": "35ft",
       "timing": "1 action",
       "duration": "1 minute",
-      "starter": false
-    },
-    {
-      "name": "Thief",
-      "id": "thief",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
       "starter": false
     },
     {
@@ -1333,14 +1317,6 @@
       "starter": false
     },
     {
-      "name": "Trick",
-      "id": "trick",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Trick Room",
       "id": "trick-room",
       "range": "Self",
@@ -1429,14 +1405,6 @@
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
-    },
-    {
-      "name": "Covet",
-      "id": "covet",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": true
     },
     {
       "name": "Crush Claw",
@@ -1658,14 +1626,6 @@
       "name": "Incinerate",
       "id": "incinerate",
       "range": "50ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Knock Off",
-      "id": "knock-off",
-      "range": "Melee",
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false

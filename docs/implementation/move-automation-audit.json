@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 328,
+    "automated": 333,
     "starterWithNativeMove": 154,
-    "starterFullyAutomated": 123,
-    "starterMoves": 64
+    "starterFullyAutomated": 124,
+    "starterMoves": 65
   },
   "pending": [
     {
@@ -346,14 +346,6 @@
       "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "covet",
-      "name": "Covet",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "crafty-shield",
@@ -1216,14 +1208,6 @@
       "name": "King's Shield",
       "timing": "1 reaction",
       "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "knock-off",
-      "name": "Knock Off",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -2468,14 +2452,6 @@
       "starterMove": false
     },
     {
-      "id": "switcheroo",
-      "name": "Switcheroo",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "swords-dance",
       "name": "Swords Dance",
       "timing": "1 action",
@@ -2514,14 +2490,6 @@
       "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": true
-    },
-    {
-      "id": "thief",
-      "name": "Thief",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
     },
     {
       "id": "thousand-arrows",
@@ -2616,14 +2584,6 @@
       "name": "Tri Attack",
       "timing": "1 action",
       "range": "Self (30ft cone)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "trick",
-      "name": "Trick",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

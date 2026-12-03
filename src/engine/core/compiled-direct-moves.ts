@@ -1710,5 +1710,50 @@ export const compiledDirectMoves = {
       "1d12"
     ],
     "noMoveBonus": true
+  },
+  "covet": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "itemEffect": "steal"
+  },
+  "thief": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "itemEffect": "steal-on-failed-save"
+  },
+  "knock-off": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "itemEffect": "remove"
+  },
+  "trick": {
+    "range": 5,
+    "type": "psychic",
+    "dice": [],
+    "itemEffect": "swap-on-hit"
+  },
+  "switcheroo": {
+    "range": 5,
+    "type": "dark",
+    "dice": [],
+    "itemEffect": "swap-on-failed-save"
   }
 } as const;

@@ -38,7 +38,11 @@ export function disengageBattlePokemon(s:EncounterState,v:number,id:string):Enco
  return freeze({...next,turn:{...next.turn!,disengagedIds:[...(next.turn!.disengagedIds??[]),id]}});
 }
 export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&statusRestrictions(c).incapacitated)throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?{...x,position:{...destination}}:x)});}
-const handlers:Readonly<Record<string,{range:number;dice:readonly string[];type:DamageType;noMoveBonus?:boolean;drain?:boolean|number;proneThreshold?:number;largeTargetDice?:boolean;beforeTurnOnly?:boolean;mudPenalty?:boolean;trap?:'grapple'|'restrain'|'anchor'|'switch-lock';repeat?:string;rounds?:number;stockpile?:boolean;chain?:number;ignoreDefense?:boolean;speedTier?:boolean;selfEffect?:'v-create'|'superpower';randomStatus?:boolean;wakeTarget?:boolean;weatherRoll?:boolean;sizeBonus?:boolean;guaranteed?:boolean;ignoreACBoosts?:boolean;allScoreBoost?:boolean;nonlethal?:boolean;missDamage?:number;permanentPenalty?:{kind:'ac'|'attack';threshold:number};save?:{ability:AbilityKey;kind:NonvolatileStatus|import('./types').VolatileStatus|'next-attack-disadvantage'|'restrain'|'prone';mode:'damage'|'on-hit'};conditional?:ConditionalDamage;recoil?:number;nextRoll?:NextRollKind;nextThreshold?:number;criticalThreshold?:number;multi?:MultiHitRule;status?:{kind:NonvolatileStatus|import('./types').VolatileStatus;threshold:number;threshold17?:number;secondary?:NonvolatileStatus|import('./types').VolatileStatus;onMiss?:boolean}}>>=Object.freeze({pound:{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal'},peck:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'flying'},'wing-attack':{range:5,dice:['1d10','2d8','5d4','4d8'],type:'flying'},cut:{range:5,dice:['1d8','2d6','4d4','3d10'],type:'normal'},scratch:{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal'},tackle:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'normal'},'vine-whip':{range:15,dice:['1d6','1d12','2d8','4d6'],type:'grass'},'water-gun':{range:40,dice:['1d6','1d12','2d8','4d6'],type:'water'},ember:{range:60,dice:['1d6','1d12','2d8','4d6'],type:'fire',status:{kind:'burned',threshold:19}},
+function withHeldItem(p:PokemonCombatant,itemId:string|undefined):PokemonCombatant{
+ const {heldItemId,...pokemon}=p.pokemon;
+ return {...p,pokemon:itemId===undefined?pokemon:{...pokemon,heldItemId:itemId}};
+}
+const handlers:Readonly<Record<string,{range:number;dice:readonly string[];type:DamageType;itemEffect?:'steal'|'steal-on-failed-save'|'remove'|'swap-on-hit'|'swap-on-failed-save';noMoveBonus?:boolean;drain?:boolean|number;proneThreshold?:number;largeTargetDice?:boolean;beforeTurnOnly?:boolean;mudPenalty?:boolean;trap?:'grapple'|'restrain'|'anchor'|'switch-lock';repeat?:string;rounds?:number;stockpile?:boolean;chain?:number;ignoreDefense?:boolean;speedTier?:boolean;selfEffect?:'v-create'|'superpower';randomStatus?:boolean;wakeTarget?:boolean;weatherRoll?:boolean;sizeBonus?:boolean;guaranteed?:boolean;ignoreACBoosts?:boolean;allScoreBoost?:boolean;nonlethal?:boolean;missDamage?:number;permanentPenalty?:{kind:'ac'|'attack';threshold:number};save?:{ability:AbilityKey;kind:NonvolatileStatus|import('./types').VolatileStatus|'next-attack-disadvantage'|'restrain'|'prone';mode:'damage'|'on-hit'};conditional?:ConditionalDamage;recoil?:number;nextRoll?:NextRollKind;nextThreshold?:number;criticalThreshold?:number;multi?:MultiHitRule;status?:{kind:NonvolatileStatus|import('./types').VolatileStatus;threshold:number;threshold17?:number;secondary?:NonvolatileStatus|import('./types').VolatileStatus;onMiss?:boolean}}>>=Object.freeze({pound:{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal'},peck:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'flying'},'wing-attack':{range:5,dice:['1d10','2d8','5d4','4d8'],type:'flying'},cut:{range:5,dice:['1d8','2d6','4d4','3d10'],type:'normal'},scratch:{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal'},tackle:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'normal'},'vine-whip':{range:15,dice:['1d6','1d12','2d8','4d6'],type:'grass'},'water-gun':{range:40,dice:['1d6','1d12','2d8','4d6'],type:'water'},ember:{range:60,dice:['1d6','1d12','2d8','4d6'],type:'fire',status:{kind:'burned',threshold:19}},
  'thunder-shock':{range:20,dice:['1d6','1d12','2d8','4d6'],type:'electric'},gust:{range:40,dice:['1d6','1d12','2d8','4d6'],type:'flying'},'fairy-wind':{range:30,dice:['1d6','1d12','2d8','4d6'],type:'fairy'},
  bite:{range:5,dice:['1d10','2d8','5d4','4d8'],type:'dark',status:{kind:'flinched',threshold:19}},astonish:{range:20,dice:['1d6','1d10','2d8','5d4'],type:'ghost',status:{kind:'flinched',threshold:15}},'poison-sting':{range:5,dice:['1d4','1d6','1d8','2d6'],type:'poison',status:{kind:'poisoned',threshold:18}},confusion:{range:50,dice:['1d8','2d6','4d4','3d10'],type:'psychic',status:{kind:'confused',threshold:15}},'powder-snow':{range:40,dice:['1d6','1d12','2d8','4d6'],type:'ice',status:{kind:'frozen',threshold:18}},lick:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'ghost',status:{kind:'paralyzed',threshold:18}},'low-kick':{range:5,dice:['1d8','1d10','2d8','5d4'],type:'fighting',status:{kind:'flinched',threshold:19}},spark:{range:5,dice:['1d10','2d8','5d4','4d8'],type:'electric',status:{kind:'paralyzed',threshold:18}},
 ...multiHitMoves,
@@ -71,9 +75,9 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  active(s,v);const actor=pokemon(s,input.actorId),target=pokemon(s,input.targetId);if(!battleMoveTargetEligible(actor,target,input.moveId))throw new Error('Invalid move target');
  if(concentrating(actor,'uproar'))throw Error('Uproar prevents using other moves');
  const definition=registry.getMove(input.moveId),handler=handlers[input.moveId],struggle=input.moveId==='struggle';if(!definition||(!handler&&!struggle&&!debuffs[input.moveId]&&!statusSaves[input.moveId]&&!supportMoves[input.moveId]))throw new Error('Manual resolution required: unsupported move');
- const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&!['string-shot','spider-web'].includes(input.moveId)||struggle);if(restriction)throw Error(restriction);
+ const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&handler.dice.length>0&&!['string-shot','spider-web'].includes(input.moveId)||struggle);if(restriction)throw Error(restriction);
  for(const [owner,counterpart] of [[actor,target],[target,actor]]){const effects=evaluateAbility({hook:'before-attack',state:s,owner,counterpart,moveId:input.moveId},registry);const manual=effects.find(effect=>effect.kind==='manual');if(manual?.kind==='manual')throw new Error(`Manual resolution required: ${manual.reason}`);}
- if(statusRestrictions(actor).incapacitated||(!input.reaction&&actor.actionForfeited))throw new Error('Incapacitated');if(input.reaction&&(!statusRestrictions(actor).reactions||definition.timing.trim().toLowerCase()!=='1 action'||(!struggle&&(!handler||handler.save?.mode==='damage'||definition.range.trim().toLowerCase()!=='melee'))))throw new Error('Invalid reaction move');
+ if(statusRestrictions(actor).incapacitated||(!input.reaction&&actor.actionForfeited))throw new Error('Incapacitated');if(input.reaction&&(!statusRestrictions(actor).reactions||definition.timing.trim().toLowerCase()!=='1 action'||(!struggle&&(!handler||handler.itemEffect==='swap-on-failed-save'||handler.save?.mode==='damage'||definition.range.trim().toLowerCase()!=='melee'))))throw new Error('Invalid reaction move');
  const species=registry.getSpecies(actor.pokemon.speciesId),defender=registry.getSpecies(target.pokemon.speciesId);if(!species||!defender)throw new Error('Unknown species');
  if(input.moveId==='bulk-up'&&(input.buffChoice!=='attack'&&input.buffChoice!=='ac'))throw new Error('Choose Bulk Up attack or AC');
  if(input.moveId==='power-trick'&&!powerChoices.some(k=>k===input.buffChoice))throw new Error('Choose a non-Constitution ability score');
@@ -276,6 +280,15 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const multi=handler?.multi;
  let updatedActor:PokemonCombatant={...recordActivity(acting),helped:false,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!struggle&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
  let updatedTarget=target;
+ if(handler?.itemEffect==='swap-on-failed-save'){
+  const save=rollMoveSave(updatedTarget,updatedActor,s,'dex');
+  if(!save.success){
+   updatedActor=withHeldItem(updatedActor,target.pokemon.heldItemId);
+   updatedTarget=withHeldItem(target,actor.pokemon.heldItemId);
+  }
+  const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?updatedActor:c.id===target.id?updatedTarget:c)},s));
+  return freeze({state,save,attack:undefined,damage:undefined,amount:0,supportMessage:save.success?'Held item swap resisted':'Held items exchanged',outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
+ }
  if(saveRule?.mode==='damage'&&!continuation){
   const save=rollMoveSave(target,updatedActor,s,saveRule.ability);
   const [count,sides]=handler.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
@@ -312,7 +325,11 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   let damage:ReturnType<typeof resolveDamage>|undefined,afterType=0,amount=0,defenseReduction=0;
   if(attack.hit){
    if(multi?.kind==='barrage'&&i===0){planned=diceOwner(actor.name,'Projectile count',()=>diceLabel('Barrage d4',()=>rng.nextInt(1,4)));controlRolls.push({kind:'count',value:planned,beforeStrike:1});}
-   if(input.moveId==='spider-web'){
+   if(handler?.itemEffect==='swap-on-hit'){
+    const item=updatedActor.pokemon.heldItemId;
+    updatedActor=withHeldItem(updatedActor,updatedTarget.pokemon.heldItemId);
+    updatedTarget=withHeldItem(updatedTarget,item);
+   }else if(input.moveId==='spider-web'){
     updatedTarget={...updatedTarget,modifiers:[...(updatedTarget.modifiers??[]).filter(m=>m.kind!=='spider-web'||m.sourceId!==actor.id),{kind:'spider-web',sourceId:actor.id,dc:stats.saveDC,expiresRound:s.turn!.round+10}]};
    }else if(input.moveId==='string-shot'){
     if(!protectedBy(updatedTarget,'mist'))updatedTarget={...updatedTarget,modifiers:[...(updatedTarget.modifiers??[]),{kind:'string-shot',sourceId:actor.id,amount:stats.saveDC,expiresRound:s.turn!.round+10,expiresOnTurn:true}]};
@@ -336,6 +353,17 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    if(handler?.recoil){const recoil=Math.floor(amount*handler.recoil);recoilDamage+=recoil;updatedActor=concentrationDamage(applyDamage(updatedActor,recoil,true),recoil,rng,registry,{...currentState,combatants:currentState.combatants.map(c=>c.id===updatedTarget.id?updatedTarget:c)});}
    if(handler?.drain){const dealt=before.currentHP-updatedTarget.currentHP+before.temporaryHP-updatedTarget.temporaryHP;updatedActor={...updatedActor,currentHP:Math.min(updatedActor.maximumHP,updatedActor.currentHP+Math.floor(dealt*(typeof handler.drain==='number'?handler.drain:0.5)))};}
   }
+  if(attack.hit&&updatedTarget.pokemon.heldItemId){
+   const item=updatedTarget.pokemon.heldItemId;
+   if(handler?.itemEffect==='remove')updatedTarget=withHeldItem(updatedTarget,undefined);
+   if(!updatedActor.pokemon.heldItemId&&(handler?.itemEffect==='steal'||handler?.itemEffect==='steal-on-failed-save')){
+    if(handler.itemEffect==='steal-on-failed-save')secondarySave=rollMoveSave(updatedTarget,updatedActor,currentState,'dex');
+    if(!secondarySave?.success){
+     updatedActor=withHeldItem(updatedActor,item);
+     updatedTarget=withHeldItem(updatedTarget,undefined);
+    }
+   }
+  }
   if(!attack.hit&&handler?.missDamage){recoilDamage+=handler.missDamage;updatedActor=concentrationDamage(applyDamage(updatedActor,handler.missDamage,true),handler.missDamage,rng,registry,currentState);}
   if(handler?.trap&&attack.hit&&!continuation&&updatedTarget.currentHP>0){const kind=handler.trap;updatedTarget={...updatedTarget,modifiers:[...(updatedTarget.modifiers??[]).filter(m=>!(m.kind===kind&&m.sourceId===actor.id&&m.moveId===input.moveId)),{kind,sourceId:actor.id,moveId:input.moveId,dc:stats.saveDC,appliedRound:s.turn!.round,lastUseRound:s.turn!.round,...(kind==='grapple'?{reach:meleeReach}:{}),expiresRound:handler.rounds?s.turn!.round+handler.rounds:Number.MAX_SAFE_INTEGER}]};}
   if(continuation&&repeatEffect)updatedTarget={...updatedTarget,modifiers:updatedTarget.modifiers?.map(m=>m===repeatEffect||m.kind===repeatEffect.kind&&m.sourceId===actor.id&&m.moveId===input.moveId?{...m,lastUseRound:s.turn!.round}:m)};
@@ -348,7 +376,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   if(handler?.nextRoll&&!automatic&&attack.hit&&attack.roll.natural>=(handler.nextThreshold??20)){if(handler.nextRoll==='next-attack-bonus'||handler.nextRoll==='next-attack-advantage')updatedActor=grantNextRoll(updatedActor,handler.nextRoll);else if(updatedTarget.currentHP>0&&(handler.nextRoll!=='next-attack-disadvantage'||!protectedBy(updatedTarget,'mist')))updatedTarget=grantNextRoll(updatedTarget,handler.nextRoll);}
   if(handler?.status&&!automatic&&(!handler.beforeTurnOnly||s.initiative.findIndex(slot=>slot.combatantIds.includes(target.id))>s.turn!.slotIndex)&&(attack.hit||handler.status.onMiss)&&attack.roll.natural>=(actor.level>=17?handler.status.threshold17??handler.status.threshold:handler.status.threshold)&&updatedTarget.currentHP>0){updatedTarget=inflictStatus(updatedTarget,handler.status.kind,actor.id,currentState,registry);if(handler.status.secondary)updatedTarget=inflictStatus(updatedTarget,handler.status.secondary,actor.id,currentState,registry);}
   if(handler?.wakeTarget&&attack.hit&&before.volatile.some(x=>x.kind==='asleep'))updatedTarget=recover(updatedTarget,'asleep');
-  if(!['string-shot','spider-web'].includes(input.moveId)&&(!handler?.randomStatus||before.volatile.some(x=>x.kind==='asleep'))&&(!multi||attack.hit&&amount>0)&&updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
+  if(handler?.itemEffect!=='swap-on-hit'&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler?.randomStatus||before.volatile.some(x=>x.kind==='asleep'))&&(!multi||attack.hit&&amount>0)&&updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
   if(attack.hit&&!['string-shot','spider-web'].includes(input.moveId)){
    // Acid Armor triggers from the shield present at the instant of a melee hit.
    if(concentrating(before,'acid-armor')&&definition.range.trim().toLowerCase()==='melee'&&updatedActor.currentHP>0){
@@ -396,7 +424,7 @@ function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,i
   const {result}=withDice(manualSequence,true,()=>executeBattleMoveCore({...s,rules:{...s.rules,rollMode:'digital'}},v,registry,rest,completeOnOutcome));
   return freeze({...result,state:{...result.state,rules:s.rules}});
  }
- if(s.rules.rollMode==='manual'&&handlers[input.moveId]?.save)throw Error('Saving throw damage move requires ordered manualSequence');
+ if(s.rules.rollMode==='manual'&&(handlers[input.moveId]?.save||handlers[input.moveId]?.itemEffect==='steal-on-failed-save'||handlers[input.moveId]?.itemEffect==='swap-on-failed-save'))throw Error('Saving throw damage move requires ordered manualSequence');
  if(s.rules.rollMode==='manual'&&handlers[input.moveId]?.multi)throw new Error('Multi-hit move requires ordered manualSequence');
  return executeBattleMoveCore(s,v,registry,input,completeOnOutcome);
 }

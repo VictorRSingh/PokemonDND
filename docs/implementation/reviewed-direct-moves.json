@@ -700,5 +700,25 @@
     "sourceHash": "46fd2ac61e2cb700b8f8402181a1d177f166e93c2022f76a192046f024bd301e",
     "bonusAction": true,
     "noMoveBonus": true
+  },
+  "Covet": {
+    "sourceHash": "0b245c3454dc1749443034d1fdabeab907c9537ba9e2e1bd6abd99dd28b299cd",
+    "itemEffect": "steal"
+  },
+  "Thief": {
+    "sourceHash": "e2f82cf45f12d2c3f5ba30f271aae7f1829da85d32475fd599cebab78a6acacd",
+    "itemEffect": "steal-on-failed-save"
+  },
+  "Knock Off": {
+    "sourceHash": "82792a6059a878e8f8670caf9992cb6ebc357308f34640a7ba093a200f8af634",
+    "itemEffect": "remove"
+  },
+  "Trick": {
+    "sourceHash": "8e4712035faa56127d080b383076626adb0dcb1c9d57326734ceb2f33dbef7f3",
+    "itemEffect": "swap-on-hit"
+  },
+  "Switcheroo": {
+    "sourceHash": "0c8a1a43823108b86573a52f9f24af7d1f86ea7559a99f83981fd1ef3ff4e96a",
+    "itemEffect": "swap-on-failed-save"
   }
 }

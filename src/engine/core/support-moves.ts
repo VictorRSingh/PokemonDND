@@ -29,7 +29,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  yawn:{range:30,target:'other',effect:'delayed'}, 
  ...Object.fromEntries(Object.keys(defensiveMoves).map(id=>[id,{range:0,target:'self',effect:'defense' as const}]))
 });
-export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??'enemy'}
+export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['switcheroo','trick'].includes(moveId)?'other':'enemy')}
 export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0)return false;
  switch(battleTargetMode(moveId)){
@@ -40,4 +40,4 @@ export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId
  default:return target.sideId!==actor.sideId;
  }
 }
-export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string){return s.combatants.filter(t=>battleMoveTargetEligible(actor,t,moveId)&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web'].includes(moveId)))}
+export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string){return s.combatants.filter(t=>battleMoveTargetEligible(actor,t,moveId)&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}
