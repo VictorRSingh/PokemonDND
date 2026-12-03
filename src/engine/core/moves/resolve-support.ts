@@ -1,0 +1,113 @@
+import type { SupportEffectResult } from './definitions/custom-support-types';
+import { customSupportDefinition } from './definitions/custom-support';
+import { concentrationAdvantage, concentrationRollDice, withinField, protectedBy, concentrating, stopConcentration, normalizeConcentration, type ConcentrationMove } from "../concentration";
+import { effectiveScores, saveBoost, recordActivity, clearAcupressure } from "../advanced-modifiers";
+import { defensiveMoves, effectiveAC, effectiveSpeed } from "../defensive-effects";
+import { rollDice, recordManualRoll } from "../dice";
+import { environmentAt, setEnvironment } from "../environment";
+import { getAbilityModifier } from "../ability-scores";
+import type { AbilityKey } from "../../data/types";
+import type { PokemonCombatant } from "../types";
+import { diceOwner, diceLabel } from "../random";
+import { rollD20, recordManualD20 } from "../d20";
+import { getMoveStats } from "../move-power";
+import { getProficiencyBonus } from "../progression";
+import { statusDisadvantages } from "../status-rules";
+import { freeze, battleOutcome, statusFace, applyVolatile } from "./mechanics";
+import type { MoveContext } from './context';
+import type { SupportRule } from '../support-moves';
+
+export function resolveSupportMove(context: MoveContext, support: SupportRule) {
+ let { s, next, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight } = context;
+
+  const used={...acting,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
+  let recipient:PokemonCombatant=actor.id===target.id?used:target, caster:PokemonCombatant=used, message='';
+  const before=recipient.currentHP;
+  const custom=customSupportDefinition(input.moveId);
+  let customSave: SupportEffectResult['save'];
+  if(custom){
+   ({next,caster,recipient,message,save:customSave}=custom.resolve({context,next,caster,recipient}));
+  }else if(support.effect==='concentration'){
+   const kind=input.moveId as ConcentrationMove;
+   if(['disable','feather-dance','imprison','taunt'].includes(kind)){
+    const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
+    const ability='wis' as const,bonus=getAbilityModifier(effectiveScores(target).wis)+(defender.savingThrows.includes(ability)?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
+    const sources={advantage:[...concentrationAdvantage(target,'save'),...penaltySources],disadvantage:[...statusDisadvantages(target,'save',ability),...(concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
+    const save=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,'WIS saving throw',()=>rollD20(bonus,rng,sources,'digital'));
+    const success=save.total>=stats.saveDC;let disabled:string|undefined;
+    caster=stopConcentration(recordActivity(caster));
+    if(!success&&!(kind==='feather-dance'&&protectedBy(target,'mist'))){
+     if(kind==='disable'){const moves=[...target.pokemon.learnedMoves].sort((a,b)=>(registry.getMove(a.moveId)?.name??a.moveId).localeCompare(registry.getMove(b.moveId)?.name??b.moveId));if(moves.length>0){const sides=moves.length>4?6:4;let face:number,attempt=0;do{if(++attempt>1000)throw Error('Disable reroll limit');face=diceOwner(actor.name,'Disable move selection',()=>diceLabel('Disable d'+sides,()=>rng.nextInt(1,sides)));}while(face>Math.min(moves.length,5));disabled=moves[face-1].moveId;}}
+     if(kind!=='disable'||disabled)caster={...caster,modifiers:[...(caster.modifiers??[]),{kind,targetId:target.id,expiresRound:s.turn!.round+10,expiresOnTurn:true,...(disabled?{moveId:disabled}:{})}]};
+    }
+    const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===caster.id?caster:c)},s));
+    return freeze({state,save:{roll:save,dc:stats.saveDC,success,ability},attack:undefined,damage:undefined,amount:0,supportMessage:target.name+' WIS '+save.total+' vs DC '+stats.saveDC+(success?' resisted':disabled?' - disabled '+disabled:kind==='disable'?' - no learned moves':kind==='feather-dance'&&protectedBy(target,'mist')?' - Mist prevented penalty':' - '+definition.name+' applied'),outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
+   }
+   caster=stopConcentration(caster);
+   const effect=kind==='uproar'||kind==='acid-armor'?getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,kind==='acid-armor'?'poison':'normal',input.movePower):undefined;
+   const rounds=kind==='charge'?1:kind==='uproar'||kind==='geomancy'?3:10;
+   caster={...caster,modifiers:[...(caster.modifiers??[]),{kind,expiresRound:s.turn!.round+rounds,expiresOnTurn:true,...(kind==='charge'?{expiresAtEnd:true,amount:0}:{}),...(kind==='growth'?{targetId:recipient.id}:{}),...(kind==='uproar'&&useForesight?{ignoreTypeImmunity:true}:{}),...(effect?{dc:effect.saveDC,...(kind==='uproar'?{amount:effect.damageBonus}:{})}:{})}]};
+   if(actor.id===target.id)recipient=caster;
+   message=definition.name+' concentration started ('+rounds+' rounds)'+(kind==='growth'?' on '+recipient.name:'');
+  }else if(support.effect==='weather'){
+   const weather=input.moveId==='rain-dance'?'rain':'sun';next={...setEnvironment(next,next.version,'weather',weather,5),version:next.version};message=definition.name+' changed weather for five rounds';
+  }else if(support.effect==='timed-buff'){
+   const kind=input.moveId as 'kinesis'|'aurora-veil';recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!==kind),{kind,expiresRound:s.turn!.round+(kind==='kinesis'?10:3),expiresOnTurn:true}]};message=definition.name+' active';
+  }else if(support.effect==='field'){
+   const kind=input.moveId as 'safeguard'|'mist';
+   const protect=(p:PokemonCombatant):PokemonCombatant=>({...p,modifiers:[...(p.modifiers??[]).filter(m=>m.kind!==kind),{kind,sourceId:actor.id,expiresRound:s.turn!.round+(kind==='safeguard'?3:10)}]});
+   if(kind==='mist'){recipient=protect(recipient);message=recipient.name+' protected from new negative stat modifiers for 1 minute';}
+   else{
+    const affected=s.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId===actor.sideId&&withinField(s,actor,c,50));
+    const ids=new Set(affected.map(c=>c.id));recipient=protect(recipient);
+    next={...next,combatants:next.combatants.map(c=>c.kind==='pokemon'&&ids.has(c.id)?protect(c):c)};
+    message='Safeguard protects '+affected.map(c=>c.name).join(', ')+' from new negative conditions for 3 rounds';
+   }
+  }else if(support.heal){
+   const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
+   const [baseCount,sides]=support.heal[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);const count=baseCount*(input.moveId==='swallow'?recipient.modifiers?.filter(m=>m.kind==='stockpile').length??0:1);
+   const expr={count,sides,modifier:stats.modifier*(support.grassy&&environmentAt(s).terrain==='grassy'||input.moveId==='shore-up'&&environmentAt(s).weather==='sandstorm'?2:1)};
+   const heal=s.rules.rollMode==='manual'?recordManualRoll(expr,input.manualDamage?.[0]??[]):diceOwner(actor.name,'Healing roll',()=>diceLabel('Healing '+count+'d'+sides+' ('+expr.modifier+')',()=>rollDice(expr,rng,s.rules.rollMode==='digital'?'digital':'automatic')));
+   recipient={...recipient,currentHP:Math.min(recipient.maximumHP,recipient.currentHP+Math.max(0,heal.total))};if(input.moveId==='swallow')recipient={...recipient,modifiers:recipient.modifiers?.filter(m=>m.kind!=='stockpile')};if(input.moveId==='rest')recipient=applyVolatile(recipient,'asleep',actor.id,s.turn!.round,s,registry);
+   message=recipient.name+' restored '+(recipient.currentHP-before)+' HP (rolled '+heal.rolls.join(' + ')+'; MOVE '+expr.modifier+'; total '+heal.total+')';
+  }else if(support.effect==='defense'){
+   const rule=defensiveMoves[input.moveId],kind=input.moveId as 'harden'|'defense-curl'|'iron-defense'|'autotomize'|'rock-polish';
+   const effects=recipient.modifiers??[];let amount=0;
+   if(rule.dice){const sides=rule.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0],expr={count:1,sides,modifier:getAbilityModifier(actor.abilityScores.con)};const roll=s.rules.rollMode==='manual'?recordManualRoll(expr,input.manualDamage?.[0]??[]):diceOwner(actor.name,'Harden reduction',()=>diceLabel('Harden 1d'+sides,()=>rollDice(expr,rng,s.rules.rollMode==='digital'?'digital':'automatic')));amount=Math.max(0,roll.total);}
+   const existing=effects.filter(m=>m.kind===kind);const kept=rule.stacks===1?effects.filter(m=>m.kind!==kind):effects;
+   recipient={...recipient,modifiers:rule.stacks>1&&existing.length>=rule.stacks?effects:[...kept,{kind,expiresRound:s.turn!.round+rule.rounds,expiresOnTurn:true,...(rule.dice?{amount}:{})}]};
+   message=kind==='harden'?'Reduce incoming damage by '+amount+' until next turn':kind==='iron-defense'?'AC +6; all damage resistance (native resistance becomes immunity) until next turn':kind==='defense-curl'?'AC +4 and normal resistance until next turn':'Speed +'+(effectiveSpeed(recipient)-(recipient.speed.walking??0))+' ft from active effects; AC '+effectiveAC(recipient);
+
+  }else if(support.effect==='advanced'){
+   const kind=input.moveId as 'acupressure'|'power-trick'|'work-up';
+   if(kind==='acupressure'){
+    const face=diceOwner(actor.name,'Acupressure boost',()=>statusFace(s,rng,6,input.manualDamage?.[0]?.[0]));recipient=clearAcupressure(recipient);
+    const grantedTemp=face===3&&recipient.temporaryHP<10;
+    recipient={...recipient,temporaryHP:grantedTemp?10:recipient.temporaryHP,modifiers:[...(recipient.modifiers??[]),{kind,amount:face,expiresRound:s.turn!.round+10,expiresOnTurn:true,...(grantedTemp?{grantedTemp:true}:{})}]};
+    message='Acupressure rolled '+face+': '+['','+1 attack rolls','+2 damage rolls','10 temporary HP','+1 saving throws','+1 critical range','+1 AC'][face];
+   }else if(kind==='power-trick'){
+    const ability=input.buffChoice as AbilityKey;recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!==kind),{kind,ability,expiresRound:s.turn!.round+1,expiresOnTurn:true,expiresAtEnd:true}]};
+    message='Swapped base AC and '+ability.toUpperCase()+' score until end of next turn (AC '+effectiveAC(recipient)+')';
+   }else{
+    recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!==kind),{kind,expiresRound:s.turn!.round+10,expiresOnTurn:true}]};message='Work Up: +2 attack rolls while frenzy is maintained';
+   }
+  }else if(support.effect==='stat-buff'){
+   const kind=input.moveId==='bulk-up'?(input.buffChoice==='attack'?'bulk-up-attack':'bulk-up-ac'):input.moveId as 'hone-claws'|'shell-smash';
+   const effects=recipient.modifiers??[],count=effects.filter(m=>m.kind===kind).length,cap=input.moveId==='bulk-up'?5:kind==='hone-claws'?3:1;
+   recipient={...recipient,modifiers:kind==='shell-smash'?[...effects.filter(m=>m.kind!==kind),{kind,expiresRound:s.turn!.round+10,expiresOnTurn:true}]:count>=cap?effects:[...effects,{kind,expiresRound:s.turn!.round+10,expiresOnTurn:true}]};
+   message=kind==='shell-smash'?'Attack and damage +1; AC -1 for 1 minute':kind==='hone-claws'?'Attack and damage +'+Math.min(cap,count+1)+' from Hone Claws':(kind==='bulk-up-attack'?'Attack':'AC')+' +'+Math.min(cap,count+1)+' from Bulk Up';
+  }else if(support.effect==='howl'||support.effect==='focus-energy'){
+   const kind=support.effect,effects=recipient.modifiers??[],stacks=effects.filter(x=>x.kind===kind).length;
+   recipient={...recipient,modifiers:stacks>=5?effects:[...effects,{kind,expiresRound:s.turn!.round+10}]};
+   message=recipient.name+(kind==='howl'?' attack bonus +':' critical range bonus +')+Math.min(5,stacks+1)+' (1 minute per stack)';
+  }else if(support.effect==='refresh'||support.effect==='purify'){
+   const all=support.effect==='purify',removed=[...recipient.volatile.filter(()=>all).map(x=>x.kind),...(recipient.nonvolatile&&(all||['poisoned','paralyzed','burned'].includes(recipient.nonvolatile.kind))?[recipient.nonvolatile.kind]:[])];
+   const {nonvolatile,...rest}=recipient;
+   recipient={...rest,...(nonvolatile&&!removed.includes(nonvolatile.kind)?{nonvolatile}:{}),volatile:recipient.volatile.filter(x=>!removed.includes(x.kind))};
+   if(all&&removed.length)caster={...caster,currentHP:Math.min(caster.maximumHP,caster.currentHP+2*caster.level)};
+   message=removed.length?recipient.name+' cured '+removed.join(', ')+(all?'; '+caster.name+' restored '+(caster.currentHP-used.currentHP)+' HP':''):'No applicable condition to cure';
+  }
+  const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===recipient.id?recipient:c.id===caster.id?caster:c)},s));
+  return freeze({state,save:customSave,attack:undefined,damage:undefined,amount:0,supportMessage:message,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
+
+}

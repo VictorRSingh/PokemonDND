@@ -1,0 +1,18 @@
+import { foresight } from './foresight';
+import { odorSleuth } from './odor-sleuth';
+import { miracleEye } from './miracle-eye';
+import { stockpile } from './stockpile';
+import { ingrain } from './ingrain';
+import { yawn } from './yawn';
+import { lockOn } from './lock-on';
+import { mindReader } from './mind-reader';
+import { aromaticMist } from './aromatic-mist';
+import type { CustomSupportDefinition } from './custom-support-types';
+import type { SupportRule } from '../../support-moves';
+
+/** Register one move-specific module here; shared effects remain in mechanics/. */
+const definitions: readonly CustomSupportDefinition[] = [lockOn,mindReader,aromaticMist,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn];
+const byId = new Map(definitions.map(definition=>[definition.id,definition]));
+if(byId.size!==definitions.length)throw Error('Duplicate custom support move');
+export const customSupportRules: Readonly<Record<string,SupportRule>> = Object.freeze(Object.fromEntries(definitions.map(d=>[d.id,d.rule])));
+export function customSupportDefinition(id:string){return byId.get(id)}

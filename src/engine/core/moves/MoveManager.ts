@@ -1,0 +1,64 @@
+import { resolveAreaMove } from './resolve-area';
+import { resolveSupportMove } from './resolve-support';
+import { resolveDirectMove } from './resolve-direct';
+import { resolveStatusMove } from './resolve-status';
+import type { DirectMoveContext } from './context';
+import { moveApproach } from "../special-moves";
+import { supportMoves } from "../support-moves";
+import { reactionMoveIds } from "../move-reactions";
+import type { GameDataRegistry } from "../../data/registry";
+import { areaMoves } from "../area-moves";
+import type { Combatant, EncounterState, PokemonCombatant } from "../types";
+import { handlers, statusSaves, debuffs } from './definitions';
+
+export function battleMoveRange(registry:GameDataRegistry,actor:PokemonCombatant,moveId:string):number|undefined {
+ const plan=getMovePlan(moveId),definition=registry.getMove(moveId),species=registry.getSpecies(actor.pokemon.speciesId);if(!definition||!species||plan.kind==='unsupported'||plan.kind==='reaction')return undefined;
+ const approach=moveApproach(moveId);
+ if(approach)return approach.targetRange??((species.size==='huge'||species.size==='gargantuan'?10:5)+approach.distance);
+ return definition.range.trim().toLowerCase()==='melee'?(species.size==='huge'||species.size==='gargantuan'?10:5):plan.handler?.range??plan.debuff??plan.status?.range??plan.support?.range??60;
+}
+
+export function battleMoveTiming(s:EncounterState,actor:Combatant,moveId:string,timing:string|undefined,targetId?:string){const rule=getMovePlan(moveId).handler;if(rule?.repeat&&rule.repeat!=='scaled'&&s.combatants.some(c=>(targetId===undefined||c.id===targetId)&&c.modifiers?.some(m=>m.kind===rule.trap&&m.sourceId===actor.id&&m.moveId===moveId&&m.lastUseRound!==s.turn?.round)))return '1 bonus action';return timing;}
+
+export function moveBlockedByRecharge(actor:Combatant,moveId:string){
+ if(actor.modifiers?.some(m=>m.kind==='move-recharge'&&m.moveId===moveId))return true;
+ if(!actor.modifiers?.some(m=>m.kind==='attack-recharge'))return false;
+ const {handler,area}=getMovePlan(moveId);
+ return moveId==='struggle'||!!handler&&handler.itemEffect!=='swap-on-failed-save'||!!area?.dice&&!area.sleepPool;
+}
+
+export function supportedBattleMoves(){return moveRegistry().ids;}
+
+/** Single registry for metadata and resolver routing. Existing priority is preserved. */
+function buildMovePlan(moveId:string){
+ const handler=handlers[moveId],support=supportMoves[moveId],area=areaMoves[moveId],status=statusSaves[moveId],debuff=debuffs[moveId],struggle=moveId==='struggle';
+ const kind=support&&area?'area':support?'support':status||debuff?'status':handler||struggle?'direct':reactionMoveIds.some(id=>id===moveId)?'reaction':'unsupported';
+ return Object.freeze({kind,handler,support,area,status,debuff,struggle} as const);
+}
+
+export type MovePlan = ReturnType<typeof buildMovePlan>;
+let registered: {ids:readonly string[];plans:ReadonlyMap<string,MovePlan>;unsupported:MovePlan}|undefined;
+// Lazily initialize after the engine's legacy imports have completed.
+function moveRegistry(){
+ if(!registered){
+  const ids=Object.freeze([...Object.keys(handlers),...Object.keys(debuffs),...Object.keys(statusSaves),...Object.keys(supportMoves),...reactionMoveIds,'struggle']);
+  const plans=new Map(ids.map(id=>[id,buildMovePlan(id)]));
+  if(plans.size!==ids.length)throw Error('Duplicate registered move ID');
+  registered={ids,plans,unsupported:buildMovePlan('')};
+ }
+ return registered;
+}
+/** Stable registry entry; unregistered IDs never resolve inherited object properties. */
+export function getMovePlan(moveId:string):MovePlan{const {plans,unsupported}=moveRegistry();return plans.get(moveId)??unsupported;}
+
+/** Called only after common command validation, resource reservation and applicable target reactions. */
+export function resolveMove(plan:MovePlan,context:DirectMoveContext){
+ if(plan!==getMovePlan(context.input.moveId))throw Error('Move plan does not match the validated command');
+ switch(plan.kind){
+  case 'area': return resolveAreaMove(context);
+  case 'support': return resolveSupportMove(context,plan.support);
+  case 'status': return resolveStatusMove(context);
+  case 'direct': return resolveDirectMove(context);
+  default: throw Error('Manual resolution required: unsupported move');
+ }
+}

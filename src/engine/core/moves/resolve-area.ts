@@ -1,0 +1,145 @@
+import { moveEffectiveness } from "../immunity-effects";
+import { concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
+import { effectiveScores, saveBoost, recordActivity } from "../advanced-modifiers";
+import { statDamageBonus } from "../special-moves";
+import { moveDamageAfterDefense, sportEffectiveness } from "../defensive-effects";
+import { pushAway } from "../forced-movement";
+import { beforeMoveEffect } from "../move-reactions";
+import { rollDice, recordManualRoll } from "../dice";
+import { environmentMultiplier } from "../environment";
+import { tacticalCover, coverBonus } from "../targeting";
+import { getAbilityModifier } from "../ability-scores";
+import { evaluateAbility } from "../ability-effects";
+import { activePoisonClouds, areaMoves, areaTargets, directionalArea } from "../area-moves";
+import { grantNextRoll, nextOffensePenalty } from "../next-attack-effects";
+import type { EncounterState, PokemonCombatant } from "../types";
+import { completeEncounter } from "../encounter";
+import { diceOwner } from "../random";
+import { rollD20 } from "../d20";
+import { getMoveStats } from "../move-power";
+import { getProficiencyBonus } from "../progression";
+import { resolveDamage } from "../resolution";
+import { statusDisadvantages, sleepRecovery } from "../status-rules";
+import { freeze, pokemon, inflictStatus, grantTargetNextRoll, startRecharge, applyDamage, battleOutcome, knockProne, concentrationDamage, statusFace, recover } from "./mechanics";
+import type { MoveContext } from './context';
+
+export function resolveAreaMove(context: MoveContext) {
+ let { s, next, v, registry, input, actor, acting, target, definition, species, rng, penaltySources, useForesight, completeOnOutcome } = context;
+
+  const rule=areaMoves[input.moveId];
+  const used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
+  const caster:PokemonCombatant=rule.recharge?startRecharge(used,rule.recharge,input.moveId,s.turn!.round):used;
+  let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)};
+  let targets=areaTargets(state,used,rule,registry,input.areaPoint);
+  const messages:string[]=[],select=input.selectMoveReaction;
+  const avoidEffect=(p:PokemonCombatant)=>{
+   if(!select||(p.id===caster.id&&!rule.ability))return false;
+   const reaction=beforeMoveEffect(state,caster,p,select,definition.name,rng,'area');
+   state=reaction.state;
+   return reaction.avoided;
+  };
+  if(select&&!rule.cloud&&!rule.sleepPool&&!rule.cure&&!rule.sport){
+   targets=targets.flatMap(p=>avoidEffect(p)?[]:[pokemon(state,p.id)]);
+  }
+  if(rule.cloud){
+   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower);
+   const expiresRound=s.turn!.round+(rule.cloud==='smog'?1:10);
+   if(rule.cloud==='poison-gas'){
+    const owner=stopConcentration(used);
+    state={...state,combatants:state.combatants.map(c=>c.id===owner.id?{...owner,modifiers:[...(owner.modifiers??[]),{kind:'poison-gas',expiresRound,expiresOnTurn:true}]}:c)};
+   }
+   const tier=actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0;
+   const clouds=activePoisonClouds(state).filter(cloud=>cloud.moveId!==rule.cloud||cloud.ownerId!==actor.id);
+   state={...state,poisonClouds:[...clouds,{moveId:rule.cloud,ownerId:actor.id,point:input.areaPoint,expiresRound,dice:rule.dice![tier],dc:stats.saveDC,damageBonus:stats.damageBonus}]};
+   messages.push(input.areaPoint?'Cloud formed at '+input.areaPoint.x+', '+input.areaPoint.y+' ft':'Cloud formed');
+  }else if(rule.sport){
+   const kind=rule.sport;
+   const affected=new Set(targets.map(p=>p.id));
+   state={...state,combatants:state.combatants.map(c=>{
+    if(c.kind!=='pokemon'||!affected.has(c.id))return c;
+    messages.push(c.name+' gained '+definition.name+' protection');
+    return {...c,modifiers:[...(c.modifiers??[]).filter(effect=>effect.kind!==kind),{kind,expiresRound:s.turn!.round+10}]};
+   })};
+  }else if(rule.sleepPool){
+   const [count,sides]=rule.dice![actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
+   const expr={count,sides,modifier:0};
+   const roll=input.manualDamage?.[0]
+    ?recordManualRoll(expr,input.manualDamage[0])
+    :diceOwner(used.name,definition.name+' HP pool',()=>rollDice(expr,rng,'digital'));
+   let remaining=roll.total;
+   messages.push(definition.name+' rolled '+remaining+' HP');
+   for(const candidate of targets.sort((a,b)=>a.currentHP-b.currentHP||a.id.localeCompare(b.id))){
+    let p=candidate;
+    if(p.volatile.some(effect=>effect.kind==='asleep'))continue;
+    if(p.currentHP>remaining)break;
+    if(avoidEffect(p))continue;
+    p=pokemon(state,p.id);
+    const updated=inflictStatus(p,'asleep',used.id,state,registry);
+    if(updated===p)continue;
+    remaining-=p.currentHP;
+    messages.push(p.name+' fell asleep');
+    state={...state,combatants:state.combatants.map(c=>c.id===p.id?updated:c)};
+   }
+  }else if(rule.cure){
+   state={...state,combatants:state.combatants.map(c=>{
+    if(c.kind!=='pokemon'||!targets.some(t=>t.id===c.id))return c;
+    messages.push(c.name+': cured '+[...(c.nonvolatile?[c.nonvolatile.kind]:[]),...c.volatile.map(m=>m.kind)].join(', '));
+    return {...c,nonvolatile:undefined,volatile:[],paralysisBlocked:false};
+   })};
+  }else{
+   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower),ability=rule.ability!;
+   const saves=targets.map(p=>{
+    const targetSpecies=registry.getSpecies(p.pokemon.speciesId);if(!targetSpecies)throw Error('Unknown species');
+    const origin=directionalArea(rule)?used.position:input.areaPoint??used.position;
+    const cover=origin&&p.position?tacticalCover(state,origin,p.position):'none';
+    const bonus=getAbilityModifier(effectiveScores(p)[ability])+(targetSpecies.savingThrows.includes(ability)?getProficiencyBonus(p.level)*(concentrating(p,'meditate')?2:1):0)+saveBoost(p)+(ability==='dex'?coverBonus(cover):0);
+    const save=diceOwner(p.name,definition.name+' '+ability.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:[...concentrationAdvantage(p,'save'),...penaltySources],disadvantage:[...statusDisadvantages(p,'save',ability),...(ability==='wis'&&concentrating(used,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(p,'save',state)},'digital'));
+    return {p,targetSpecies,save,success:save.total>=stats.saveDC};
+   });
+   let subtotal=rule.fixed??0;
+   if(rule.dice&&saves.some(x=>!x.success||rule.half)){
+    const [count,sides]=rule.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
+    const boost=evaluateAbility({hook:'before-attack',state,owner:used,moveId:input.moveId,damageType:rule.type},registry).some(e=>e.kind==='double-stab');
+    const stab=stats.stab+(boost||concentrating(used,'calm-mind')||concentrating(used,'tail-glow')||chargeReady(used,state)?stats.stab:0);
+    const sharedDamage=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(used)+rageDamageBonus(used),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true}));
+    subtotal=Math.min(...sharedDamage.rolls.map(roll=>roll.total));
+   }
+   let damageDealt=0;
+   for(const {p,targetSpecies,save,success} of saves){
+    let amount=0,updated=p;
+    if(!rule.statusOnly&&(!success||rule.half)){
+     const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,p,rule.type,targetSpecies,registry,useForesight));
+     const extraMove=rule.doubleMoveMargin!==undefined&&stats.saveDC-save.total>=rule.doubleMoveMargin?stats.modifier:0;
+     const perTargetSubtotal=Math.max(0,subtotal+extraMove);
+     amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
+     for(const effect of evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
+     amount=moveDamageAfterDefense(p,amount,rule.type,mult);
+     updated=concentrationDamage(applyDamage(p,amount,true,state,used.id),amount,rng,registry,state);
+     if(amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
+    }
+    if(rule.cureBurn&&updated.nonvolatile?.kind==='burned')updated=recover(updated,'burned');
+    damageDealt+=p.currentHP-updated.currentHP+p.temporaryHP-updated.temporaryHP;
+    if(rule.push&&!success&&updated.currentHP>0)updated=pushAway(state,used.position,updated,rule.push);
+    if(rule.status&&!success&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0){
+     const previousStatus=updated.nonvolatile;
+     updated=rule.status==='prone'?knockProne(updated):rule.status==='next-attack-disadvantage'?grantTargetNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
+     if(rule.doublePoison&&!previousStatus&&updated.nonvolatile?.kind==='poisoned')updated={...updated,nonvolatile:{...updated.nonvolatile,poisonDamageMultiplier:2}};
+    }
+    messages.push(p.name+' '+ability.toUpperCase()+' '+save.total+' vs '+stats.saveDC+(success?' success':' failed')+', '+amount+' damage');
+    state={...state,combatants:state.combatants.map(c=>c.id===p.id?updated:c)};
+   }
+   if(rule.drain){
+    const healed=Math.min(Math.floor(damageDealt/2),used.level*5,used.maximumHP-used.currentHP);
+    state={...state,combatants:state.combatants.map(c=>c.id===used.id?{...c,currentHP:used.currentHP+healed}:c)};
+    messages.push(used.name+' restored '+healed+' HP');
+   }
+  }
+  if(rule.nextOffensePenalty){
+   state={...state,combatants:state.combatants.map(c=>c.kind==='pokemon'&&c.id===caster.id&&c.currentHP>0?grantNextRoll(c,nextOffensePenalty):c)};
+   messages.push(caster.name+' has a penalty on its next offensive move');
+  }
+  state=freeze(normalizeConcentration({...state,rngState:rng.snapshot()},s));const outcome=battleOutcome(state);
+  if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
+  return freeze({state,attack:undefined,damage:undefined,save:undefined,amount:0,supportMessage:messages.length?messages.join(' | '):'No creatures in area',outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
+
+}
