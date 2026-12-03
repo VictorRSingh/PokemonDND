@@ -165,13 +165,37 @@
     {
       "id": "infestation",
       "name": "Infestation"
+    },
+    {
+      "id": "mat-block",
+      "name": "Mat Block"
+    },
+    {
+      "id": "rage-powder",
+      "name": "Rage Powder"
+    },
+    {
+      "id": "storm-throw",
+      "name": "Storm Throw"
+    },
+    {
+      "id": "gear-up",
+      "name": "Gear Up"
+    },
+    {
+      "id": "magnetic-flux",
+      "name": "Magnetic Flux"
+    },
+    {
+      "id": "perish-song",
+      "name": "Perish Song"
     }
   ],
-  "remaining": 192,
+  "remaining": 186,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
-    "ready-follow-up": 14,
+    "ready-follow-up": 8,
     "reaction-extension": 30,
     "charge-release": 23,
     "inventory-consent": 11,
@@ -1227,22 +1251,6 @@
       "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
     },
     {
-      "id": "gear-up",
-      "name": "Gear Up",
-      "starterPriority": false,
-      "sourceHash": "48398b3f759e5743dcdada156adceb3762e2c2547c0e368ac96bf8b71f5f11d0",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "1 minute, Concentration",
-      "components": [
-        "attack-roll",
-        "advantage",
-        "concentration"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
       "id": "grassy-terrain",
       "name": "Grassy Terrain",
       "starterPriority": false,
@@ -1730,23 +1738,6 @@
       "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
     },
     {
-      "id": "magnetic-flux",
-      "name": "Magnetic Flux",
-      "starterPriority": false,
-      "sourceHash": "0e38949d17bfa09d9d7bf22228e09ea6aa54cea9c8ebd22d4b411b34ae1bbbca",
-      "moveTime": "1 action",
-      "range": "40ft",
-      "duration": "1 round",
-      "components": [
-        "advantage",
-        "stat-modifiers",
-        "turn-boundary",
-        "persistent-zone"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
       "id": "magnitude",
       "name": "Magnitude",
       "starterPriority": false,
@@ -1765,22 +1756,6 @@
       ],
       "category": "persistent-area",
       "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
-      "id": "mat-block",
-      "name": "Mat Block",
-      "starterPriority": false,
-      "sourceHash": "cacdb77637e693542d1afa4d48318065542b8facaed6ba3f21ee87a2c7dfd084",
-      "moveTime": "1 action",
-      "range": "Self (15ft circle)",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "turn-boundary",
-        "circle-targeting"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "me-first",
@@ -2070,22 +2045,6 @@
       "reason": "Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement."
     },
     {
-      "id": "perish-song",
-      "name": "Perish Song",
-      "starterPriority": false,
-      "sourceHash": "e28cb4c253abd8c210b9dd79aa8fdcc09a8274a30ea6f713f319f16d8ad8476c",
-      "moveTime": "1 action",
-      "range": "Self (80ft line)",
-      "duration": "3 rounds",
-      "components": [
-        "save",
-        "line-targeting",
-        "recall-lifecycle"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
       "id": "phantom-force",
       "name": "Phantom Force",
       "starterPriority": false,
@@ -2291,25 +2250,6 @@
       ],
       "category": "turn-switch-delegation",
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "rage-powder",
-      "name": "Rage Powder",
-      "starterPriority": false,
-      "sourceHash": "1a7476dd14199254230c6b803a1419d743fb7f3256e8b4513a4ff3761fab31c7",
-      "moveTime": "1 action",
-      "range": "Self (15ft cone)",
-      "duration": "1 minute",
-      "components": [
-        "save",
-        "turn-boundary",
-        "persistent-zone",
-        "cone-targeting",
-        "action-selection-or-denial",
-        "repeat-save"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "razor-wind",
@@ -3007,23 +2947,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "storm-throw",
-      "name": "Storm Throw",
-      "starterPriority": false,
-      "sourceHash": "0e0add97f9efac04b37710a8f588452d8495b1c97ad31e4fefdd66c943c62912",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "strength-sap",

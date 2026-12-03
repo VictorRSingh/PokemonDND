@@ -821,6 +821,26 @@ export const compiledAreaMoves = {
       "4d4"
     ]
   },
+  "rage-powder": {
+    "radius": 15,
+    "type": "bug",
+    "pointRange": 15,
+    "cone": true,
+    "ability": "wis",
+    "statusOnly": true,
+    "timedDuration": "1 minute",
+    "ragePowder": true
+  },
+  "perish-song": {
+    "radius": 80,
+    "type": "normal",
+    "pointRange": 80,
+    "lineWidth": 5,
+    "ability": "con",
+    "statusOnly": true,
+    "timedDuration": "3 rounds",
+    "perishSong": true
+  },
   "acid": {
     "radius": 30,
     "type": "poison",

@@ -1,6 +1,6 @@
 import {releaseBindings,spinBindings} from './mechanics/bindings';
 import {applyAreaRider} from './mechanics/area-riders';
-import {grantTimed} from './mechanics/timed-effects';
+import {grantTimed,nextOwnRound} from './mechanics/timed-effects';
 import { moveEffectiveness } from "../immunity-effects";
 import { linkedSaveAdvantage, concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
 import { effectiveScores, saveBoost, recordActivity } from "../advanced-modifiers";
@@ -12,7 +12,7 @@ import { rollDice, recordManualRoll } from "../dice";
 import { environmentMultiplier } from "../environment";
 import { tacticalCover, coverBonus } from "../targeting";
 import { getAbilityModifier } from "../ability-scores";
-import { evaluateAbility } from "../ability-effects";
+import { evaluateAbility,attackDamageBonus } from "../ability-effects";
 import { activePoisonClouds, areaMoves, areaTargets, directionalArea } from "../area-moves";
 import { grantNextRoll, nextOffensePenalty } from "../next-attack-effects";
 import type { EncounterState, PokemonCombatant } from "../types";
@@ -36,7 +36,7 @@ export function resolveAreaMove(context: MoveContext) {
   let targets=areaTargets(state,used,rule,registry,input.areaPoint);
   const messages:string[]=[],select=input.selectMoveReaction;
   const avoidEffect=(p:PokemonCombatant)=>{
-   if(!select||(p.id===caster.id&&!rule.ability))return false;
+   if(!select||(p.id===caster.id&&(!rule.ability||rule.perishSong)))return false;
    const reaction=beforeMoveEffect(state,caster,p,select,definition.name,rng,'area');
    state=reaction.state;
    return reaction.avoided;
@@ -104,7 +104,7 @@ export function resolveAreaMove(context: MoveContext) {
     const [count,sides]=rule.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
     const boost=evaluateAbility({hook:'before-attack',state,owner:used,moveId:input.moveId,damageType:rule.type},registry).some(e=>e.kind==='double-stab');
     const stab=stats.stab+(boost||rule.doubleStabFull&&used.currentHP===used.maximumHP||concentrating(used,'calm-mind')||concentrating(used,'tail-glow')||chargeReady(used,state)?stats.stab:0);
-    const sharedDamage=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(used)+rageDamageBonus(used),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true}));
+    const sharedDamage=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(used)+rageDamageBonus(used)+attackDamageBonus(state,used,registry),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true}));
     subtotal=Math.min(...sharedDamage.rolls.map(roll=>roll.total));
    }
    let damageDealt=0;
@@ -116,7 +116,7 @@ export function resolveAreaMove(context: MoveContext) {
      const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
      amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
      for(const effect of rule.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
-     amount=moveDamageAfterDefense(p,amount,rule.type,mult);
+     amount=moveDamageAfterDefense(p,amount,rule.type,mult,state);
      updated=concentrationDamage(applyDamage(p,amount,true,state,used.id),amount,rng,registry,state);
      if(amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
     }
@@ -128,6 +128,8 @@ export function resolveAreaMove(context: MoveContext) {
      updated=rule.status==='prone'?knockProne(updated):rule.status==='next-attack-disadvantage'?grantTargetNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
      if(rule.doublePoison&&!previousStatus&&updated.nonvolatile?.kind==='poisoned')updated={...updated,nonvolatile:{...updated.nonvolatile,poisonDamageMultiplier:2}};
     }
+    if(rule.perishSong&&!success&&updated.currentHP>0&&!updated.modifiers?.some(m=>m.kind==='perish-song'))updated=grantTimed(updated,{kind:'perish-song',sourceId:used.id,expiresRound:s.turn!.round+3,expiresOnTurn:true});
+    if(rule.ragePowder&&!success&&updated.currentHP>0)updated=grantTimed(updated,{kind:'rage-powder',sourceId:used.id,dc:stats.saveDC,expiresRound:nextOwnRound(s,updated)+10,expiresOnTurn:true});
     if(rule.rider&&!success&&save&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0)updated=applyAreaRider(updated,used,state,rule,rng,registry);
     messages.push(p.name+(save?' '+ability.toUpperCase()+' '+save.total+' vs '+stats.saveDC+(success?' success':' failed'):' automatic hit')+', '+amount+' damage');
     state={...state,combatants:state.combatants.map(c=>c.id===p.id?updated:c)};

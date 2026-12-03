@@ -35,7 +35,7 @@ export function tickInfestation(s:EncounterState,ids:readonly string[],registry?
     const roll=diceOwner(source.name,'Infestation recurring damage',()=>resolveDamage({count,sides,modifier:0},effect.damageBonus??0,mult,false,rng,{digital:true}));
     amount=Math.floor(roll.amount*environmentMultiplier(state,source,p,'bug'));
     for(const e of evaluateAbility({hook:'before-damage',state,owner:p,counterpart:source,moveId:'infestation',damageType:'bug',amount},registry))if(e.kind==='damage-multiplier')amount=Math.floor(amount*e.multiplier);
-    amount=moveDamageAfterDefense(p,amount,'bug',mult);
+    amount=moveDamageAfterDefense(p,amount,'bug',mult,state);
     p=concentrationDamage(applyDamage(p,amount,true,state,source.id),amount,rng,registry,state);
    }
    const left=(effect.amount??1)-1;

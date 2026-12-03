@@ -1009,5 +1009,9 @@
   "Infestation": {
     "sourceHash": "080c613a6e36243c462a079dd922062e0a3d97354c86b8419914900eb3488ac4",
     "infestation": true
+  },
+  "Storm Throw": {
+    "sourceHash": "0ab3d9131841f01fb2abe660efb510ab92df8c4f571e328dc6dfc92c4f59873a",
+    "stormThrow": true
   }
 }

@@ -27,7 +27,10 @@
     "tests/move-sweep-compatible.test.cjs",
     "tests/move-ready-followup.test.cjs",
     "tests/move-bindings.test.cjs",
-    "tests/move-timed-repeat.test.cjs"
+    "tests/move-timed-repeat.test.cjs",
+    "tests/move-mat-rage.test.cjs",
+    "tests/move-critical-ability-family.test.cjs",
+    "tests/move-perish-song.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -148,6 +151,12 @@
     "rapid-spin": "db0f8d103bd147ce88224fd0394780c094f508b0c69f5c50c8e1f355c509df79",
     "slack-off": "4bd7b4066b4b27d11fdad27998fb59180204d8c9a68e2570893c90b2943759c1",
     "petal-dance": "52bb0b87583cce84b809449b072db03ed8081bc04dc4b5473b1afdb019c511dd",
-    "infestation": "312394223043007e56f720e2c096f6b1e21205d90a6185bcdac6c3217f2b5179"
+    "infestation": "312394223043007e56f720e2c096f6b1e21205d90a6185bcdac6c3217f2b5179",
+    "mat-block": "cacdb77637e693542d1afa4d48318065542b8facaed6ba3f21ee87a2c7dfd084",
+    "rage-powder": "1a7476dd14199254230c6b803a1419d743fb7f3256e8b4513a4ff3761fab31c7",
+    "storm-throw": "0e0add97f9efac04b37710a8f588452d8495b1c97ad31e4fefdd66c943c62912",
+    "gear-up": "48398b3f759e5743dcdada156adceb3762e2c2547c0e368ac96bf8b71f5f11d0",
+    "magnetic-flux": "0e38949d17bfa09d9d7bf22228e09ea6aa54cea9c8ebd22d4b411b34ae1bbbca",
+    "perish-song": "e28cb4c253abd8c210b9dd79aa8fdcc09a8274a30ea6f713f319f16d8ad8476c"
   }
 }

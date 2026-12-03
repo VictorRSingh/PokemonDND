@@ -2429,5 +2429,16 @@ export const compiledDirectMoves = {
       "2d6"
     ],
     "infestation": true
+  },
+  "storm-throw": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "stormThrow": true
   }
 } as const;

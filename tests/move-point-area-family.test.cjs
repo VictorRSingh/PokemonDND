@@ -55,7 +55,7 @@ const wall=create({a:{moves:['flame-burst']},b:{position:at(25)},terrain:Object.
 assert.throws(()=>command(wall,{action:'attack',actorId:'a',targetId:'a',moveId:'flame-burst',areaPoint:at(25)}),/legal area point/);
 console.log('Point-centred save areas: four tiers, empty centres, radius, wall rejection, allies, caster, riders, AI and replay PASS');
 
-for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>rule.lineWidth)){
+for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>rule.lineWidth&&!rule.statusOnly)){
  for(const [tier,level] of [1,5,10,17].entries()){
   const state=create({
    a:{level,moves:[{id:moveId,pp:3}]},

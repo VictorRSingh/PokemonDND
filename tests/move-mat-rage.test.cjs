@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict');
+const {create,command,registry}=require('../scripts/move-sandbox.cjs');
+const {matBlockActive,moveDamageAfterDefense,damageAfterDefense}=require('../src/engine/core/defensive-effects.ts');
+const {battleMoveTargets}=require('../src/engine/core/support-moves.ts');
+const {moveRestriction,normalizeConcentration}=require('../src/engine/core/concentration.ts');
+const p=(s,id)=>s.combatants.find(x=>x.id===id);
+const has=(s,id,k)=>p(s,id).modifiers?.some(m=>m.kind===k);
+const at=(x,y=0)=>({x,y,elevation:0});
+const end=(s,actorId,faces=[])=>command(s,{action:'end-turn',actorId},{faces}).result.state;
+const use=(s,moveId,actorId,targetId,faces=[],extra={})=>command(s,{action:'attack',actorId,targetId,moveId,...extra},{faces}).result.state;
+const mat=create({a:{species:'rattata',moves:['mat-block']},b:{species:'rattata',moves:['tackle','brick-break']},extra:[{id:'c',side:0,spec:{species:'rattata',position:at(5,5)}},{id:'d',side:0,spec:{species:'rattata',position:at(20,0)}}],initiative:[20,19,2,1]});
+const shield=use(mat,'mat-block','a','a');
+assert(has(shield,'a','mat-block'));assert.equal(p(shield,'a').pokemon.learnedMoves[0].pp.remaining,2);
+assert(matBlockActive(p(shield,'a'),shield));assert(matBlockActive(p(shield,'c'),shield));assert(!matBlockActive(p(shield,'b'),shield));assert(!matBlockActive(p(shield,'d'),shield));
+assert.equal(moveDamageAfterDefense(p(shield,'c'),30,'fire',1,shield),0);assert.equal(damageAfterDefense(p(shield,'c'),30),30);
+const move=(s,id,pos)=>({...s,combatants:s.combatants.map(c=>c.id===id?{...c,position:pos}:c)});
+assert(matBlockActive(p(move(shield,'d',at(15)), 'd'),move(shield,'d',at(15))));
+const next=end(shield,'a');
+for(const id of ['tackle','brick-break']){const attacked=use(next,id,'b','c',[18,4]);assert.equal(p(attacked,'c').currentHP,200);}
+let cycle=end(end(end(next,'b'),'c'),'d');assert(matBlockActive(p(cycle,'c'),cycle));
+cycle=end(cycle,'a');assert(!matBlockActive(p(cycle,'c'),cycle));assert.equal(p(use(cycle,'tackle','b','c',[18,4]),'c').currentHP,196);
+for(const [moveId,faces,condition] of [['will-o-wisp',[18],'burned'],['ember',[19,4],'burned']]){
+ const s=create({a:{species:'rattata',moves:['mat-block']},b:{species:'rattata',moves:[moveId]}});
+ const guarded=end(use(s,'mat-block','a','a'),'a');
+ const hit=command(guarded,{action:'attack',actorId:'b',targetId:'a',moveId},{faces,policy:'min'}).result.state;
+ assert.equal(p(hit,'a').currentHP,200);assert.equal(p(hit,'a').nonvolatile?.kind,condition,moveId);
+}
+const area=create({a:{species:'rattata',moves:['mat-block']},b:{species:'rattata',moves:['rapid-spin']}});
+const spun=use(end(use(area,'mat-block','a','a'),'a'),'rapid-spin','b','b',[1,4]);assert.equal(p(spun,'a').currentHP,200);
+const rage=create({a:{species:'rattata',moves:['rage-powder']},b:{species:'rattata',moves:['tackle','growl','rapid-spin','protect','confuse-ray']},extra:[{id:'c',side:0,spec:{species:'rattata',position:at(5,5)}},{id:'d',side:1,spec:{species:'rattata',position:at(10,0)}}],initiative:[20,19,2,1]});
+const lure=use(rage,'rage-powder','a','a',[1,20],{areaPoint:at(15)});
+assert(has(lure,'b','rage-powder'));assert(!has(lure,'c','rage-powder'));assert(!has(lure,'d','rage-powder'));assert.equal(p(lure,'b').currentHP,200);
+const turn=end(lure,'a');
+assert.deepEqual(battleMoveTargets(turn,p(turn,'b'),'tackle').map(x=>x.id),['a']);
+for(const id of ['growl','rapid-spin','confuse-ray','protect'])assert.match(moveRestriction(turn,p(turn,'b'),id),/Rage Powder/);
+assert.throws(()=>use(turn,'tackle','b','c',[18,4]),/Rage Powder/);
+assert.throws(()=>use(turn,'confuse-ray','b','a',[18]),/Rage Powder/);
+const hit=use(turn,'tackle','b','a',[18,4]);assert(p(hit,'a').currentHP<200);
+const failed=end(hit,'b',[1]);assert(has(failed,'b','rage-powder'));
+const freed=end(turn,'b',[20]);assert(!has(freed,'b','rage-powder'));
+const fainted=normalizeConcentration({...turn,combatants:turn.combatants.map(c=>c.id==='a'?{...c,currentHP:0}:c)});
+assert(!has(fainted,'b','rage-powder'));
+console.log('Mat Block and Rage Powder: dynamic range, move damage immunity, status riders, expiration, cone saves, target restriction and recovery PASS');

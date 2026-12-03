@@ -16,11 +16,11 @@ export interface AbilityContext {
  readonly damageType?: DamageType;
  readonly status?: NonvolatileStatus | VolatileStatus;
 }
-export type AbilityEffect = { readonly kind: 'note'; readonly message: string } | { readonly kind: 'manual'; readonly reason: string } | { readonly kind: 'damage-multiplier'; readonly multiplier: 0 | 0.5 } | { readonly kind: 'double-stab' } | { readonly kind: 'status-immunity' } | { readonly kind: 'retaliation'; readonly amount: number; readonly damageType: DamageType; readonly roll?: 4; readonly optional?: boolean };
+export type AbilityEffect = { readonly kind: 'note'; readonly message: string } | { readonly kind: 'manual'; readonly reason: string } | { readonly kind: 'damage-multiplier'; readonly multiplier: 0 | 0.5 } | { readonly kind: 'critical-immunity' } | { readonly kind: 'attack-damage-bonus'; readonly amount: number } | { readonly kind: 'double-stab' } | { readonly kind: 'status-immunity' } | { readonly kind: 'retaliation'; readonly amount: number; readonly damageType: DamageType; readonly roll?: 4; readonly optional?: boolean };
 export interface AbilityHandler {
  readonly id: string;
  readonly hooks: readonly AbilityHook[];
- readonly execute: (context: AbilityContext, definition: AbilityDefinition) => readonly AbilityEffect[];
+ readonly execute: (context: AbilityContext, definition: AbilityDefinition, data: GameDataRegistry) => readonly AbilityEffect[];
 }
 /** Registry is immutable; handlers must be pure and return effects rather than mutate state. */
 export function createAbilityEffectRegistry(handlers: readonly AbilityHandler[] = []) {
@@ -45,7 +45,16 @@ const retaliation = (id: string, damageType: DamageType, optional = false): Abil
 const starterBoost = (id: string, type: DamageType): AbilityHandler => ({
  id, hooks:['before-attack'], execute:c=>c.damageType===type && c.owner.currentHP*4<c.owner.maximumHP ? [{kind:'double-stab'}] : []
 });
+export function hasPlusMinus(state:EncounterState,p:PokemonCombatant,data:GameDataRegistry){
+ const id=p.pokemon.abilityId;
+ if(!state.rules.abilities||p.currentHP<=0||p.deployment!=='active'||(id!=='plus'&&id!=='minus')||p.modifiers?.some(m=>m.kind==='ability-suppression'))return false;
+ const species=data.getSpecies(p.pokemon.speciesId);
+ return !!species&&(species.abilityIds.includes(id)||state.rules.hiddenAbilities&&species.hiddenAbilityId===id);
+}
+const plusMinus=(id:string):AbilityHandler=>({id,hooks:['before-attack'],execute:(c,_d,data)=>c.state.combatants.some(p=>p.kind==='pokemon'&&p.id!==c.owner.id&&p.sideId===c.owner.sideId&&hasPlusMinus(c.state,p,data))?[{kind:'attack-damage-bonus',amount:2}]:[]});
+export function attackDamageBonus(state:EncounterState,owner:PokemonCombatant,data:GameDataRegistry){return evaluateAbility({hook:'before-attack',state,owner},data).reduce((sum,e)=>sum+(e.kind==='attack-damage-bonus'?e.amount:0),0);}
 export const defaultAbilityEffects = createAbilityEffectRegistry([
+ ...['shell-armor','battle-armor'].map((id):AbilityHandler=>({id,hooks:['before-damage'],execute:()=>[{kind:'critical-immunity'}]})),plusMinus('plus'),plusMinus('minus'),
  starterBoost('blaze','fire'), starterBoost('overgrow','grass'), starterBoost('torrent','water'),
  retaliation('static','electric'), retaliation('rough-skin','typeless',true), retaliation('iron-barbs','typeless',true),
  {id:'aftermath',hooks:['after-damage'],execute:c=>c.melee&&c.knockedOut&&c.amount ? [{kind:'retaliation',amount:Math.floor(c.amount/2),damageType:'typeless'}]:[]},
@@ -69,5 +78,5 @@ export function evaluateAbility(context: AbilityContext, data: GameDataRegistry,
  const handler = effects.get(id);
  if (!definition || !handler) return Object.freeze([{kind:'manual',reason:`Unsupported ability: ${id}`}]);
  if (!handler.hooks.includes(context.hook)) return Object.freeze([]);
- return Object.freeze(handler.execute(context,definition).map(effect=>Object.freeze({...effect})));
+ return Object.freeze(handler.execute(context,definition,data).map(effect=>Object.freeze({...effect})));
 }

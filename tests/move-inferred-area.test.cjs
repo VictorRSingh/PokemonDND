@@ -10,7 +10,7 @@ const at=(x,y=0)=>({x,y,elevation:0});
 const actor=(s,id)=>s.combatants.find(p=>p.id===id);
 const casterSpecies=registry.getSpecies('exeggcute');
 const targetSpecies=registry.getSpecies('squirtle');
-const inferred=Object.entries(compiledAreaMoves).filter(([,rule])=>rule.cone&&!rule.rider&&!rule.automatic&&!rule.doubleStabFull); // Special riders have dedicated tests.
+const inferred=Object.entries(compiledAreaMoves).filter(([,rule])=>rule.cone&&!rule.statusOnly&&!rule.rider&&!rule.automatic&&!rule.doubleStabFull); // Special riders have dedicated tests.
 assert(inferred.length>=6);
 const effect=(p,rule)=>rule.status==='prone'?p.modifiers?.some(m=>m.kind==='prone'):p.nonvolatile?.kind===rule.status;
 

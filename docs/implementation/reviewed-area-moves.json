@@ -418,5 +418,21 @@
     "half": true,
     "melee": true,
     "releaseBindings": true
+  },
+  "Rage Powder": {
+    "sourceHash": "5b50bc78f243b27be85ecde5876aeb9511f710de1006b47e71fccdc64e6bd8ac",
+    "cone": true,
+    "ability": "wis",
+    "statusOnly": true,
+    "timedDuration": "1 minute",
+    "ragePowder": true
+  },
+  "Perish Song": {
+    "sourceHash": "bfb2e8bc5814eed5ab445a3a3e1d6d53d0c7647054d64d95837537322545dc2b",
+    "line": true,
+    "ability": "con",
+    "statusOnly": true,
+    "timedDuration": "3 rounds",
+    "perishSong": true
   }
 }

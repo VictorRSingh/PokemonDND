@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 481,
+    "automated": 487,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -492,14 +492,6 @@
       "starterMove": false
     },
     {
-      "id": "gear-up",
-      "name": "Gear Up",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "grassy-terrain",
       "name": "Grassy Terrain",
       "timing": "1 action",
@@ -724,26 +716,10 @@
       "starterMove": false
     },
     {
-      "id": "magnetic-flux",
-      "name": "Magnetic Flux",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "1 round",
-      "starterMove": false
-    },
-    {
       "id": "magnitude",
       "name": "Magnitude",
       "timing": "1 action",
       "range": "Self (30ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "mat-block",
-      "name": "Mat Block",
-      "timing": "1 action",
-      "range": "Self (15ft circle)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -884,14 +860,6 @@
       "starterMove": false
     },
     {
-      "id": "perish-song",
-      "name": "Perish Song",
-      "timing": "1 action",
-      "range": "Self (80ft line)",
-      "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
       "id": "phantom-force",
       "name": "Phantom Force",
       "timing": "1 action",
@@ -985,14 +953,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "rage-powder",
-      "name": "Rage Powder",
-      "timing": "1 action",
-      "range": "Self (15ft cone)",
-      "duration": "1 minute",
       "starterMove": false
     },
     {
@@ -1296,14 +1256,6 @@
       "name": "Sticky Web",
       "timing": "1 reaction",
       "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "storm-throw",
-      "name": "Storm Throw",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

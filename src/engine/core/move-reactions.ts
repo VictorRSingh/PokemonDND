@@ -1,5 +1,5 @@
 import {compiledReactionMoves} from './compiled-reaction-moves';
-import {concentrating,withinField,concentrationAdvantage,concentrationRollDice,odorBlocksMove} from './concentration';
+import {concentrating,withinField,concentrationAdvantage,concentrationRollDice,odorBlocksMove,ragePowderSources} from './concentration';
 import {effectiveScores,saveBoost} from './advanced-modifiers';
 import {getAbilityModifier} from './ability-scores';
 import {getProficiencyBonus} from './progression';
@@ -165,7 +165,7 @@ function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,tar
  for(const actorId of ordered){
   const reactor=next.combatants.find(p=>p.id===actorId);
   if(reactor?.kind!=='pokemon'||reactor.id===attacker.id&&!details.incomingMove||reactor.deployment!=='active'||reactor.currentHP<=0
-    ||(!next.reactionAvailable[actorId]&&!earlyQuickGuard(next,reactor))||!statusRestrictions(reactor).reactions||concentrating(reactor,'uproar'))continue;
+    ||(!next.reactionAvailable[actorId]&&!earlyQuickGuard(next,reactor))||!statusRestrictions(reactor).reactions||concentrating(reactor,'uproar')||ragePowderSources(next,reactor).length)continue;
   const moveIds=reactionMoveIds.filter(id=>{
    const rule=compiledReactionMoves[id];
    if(!eligible(rule)||!next.reactionAvailable[actorId]&&id!=='quick-guard'||id==='quick-guard'&&(reactor.openingGuardUsed||effects.includes('quick-guard')))return false;
