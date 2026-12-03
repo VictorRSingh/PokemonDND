@@ -14,24 +14,24 @@ for(const [id,r] of Object.entries(compiledAreaMoves))for(const [i,level] of [1,
  const s=create({a:{level,moves:[{id,pp:3}],...(r.cure?{nonvolatile:ailment}:{})},b:{position:p(5,0),...(r.cure?{nonvolatile:ailment}:{})},extra:[{id:'c',side:0,spec:{position:p(0,5),...(r.cure?{nonvolatile:ailment}:{})}},{id:'d',side:1,spec:{position:p(40,40)}}],initiative:[20,1,2,3]});
  const n=r.dice?Number(r.dice[i].split('d')[0]):0;
  const before=JSON.stringify(s);
- if(!r.cure)assert.throws(()=>use(s,id,[1]),PendingDice);
- const res=use(s,id,r.cure?[]:[1,20,...Array(n).fill(2)]),after=res.result.state;
+ if(!r.cure&&!r.sharedType)assert.throws(()=>use(s,id,[1]),PendingDice);
+ const res=use(s,id,r.cure?[]:r.sharedType?[20,...Array(n).fill(2)]:[1,20,...Array(n).fill(2)]),after=res.result.state;
  assert.equal(JSON.stringify(s),before);assert.equal(summary(after).pokemon.a.pp[id],2);
  assert.equal(summary(after).turn.resources.actionAvailable,false);assert.equal(summary(after).pokemon.d.hp,200);
  if(r.cure){assert.equal(actor(after,'a').nonvolatile,undefined);assert.equal(actor(after,'c').nonvolatile,undefined);assert.equal(actor(after,'b').nonvolatile.kind,'poisoned');continue;}
  const stats=getMoveStats(level,scores,registry.getMove(id).movePower,registry.getSpecies('exeggcute').types,r.type);
  const base=r.fixed??(r.statusOnly?0:n*2+stats.damageBonus);
- assert.equal(summary(after).pokemon.b.hp,200-Math.floor(base*typeMultiplier(r.type,registry.getSpecies('squirtle'))),id);
+ assert.equal(summary(after).pokemon.b.hp,200-(r.sharedType?0:Math.floor(base*typeMultiplier(r.type,registry.getSpecies('squirtle')))),id);
  assert.equal(summary(after).pokemon.c.hp,200-(r.half?Math.floor(Math.floor(base/2)*typeMultiplier(r.type,registry.getSpecies('exeggcute'))):0),id);
  assert.equal(summary(after).pokemon.a.hp,200);
  if(r.status){assert(condition(after,'b',r.status),id);assert(!condition(after,'c',r.status),id);}
- assert.match(res.result.message,/Squirtle.*failed/);
+ if(!r.sharedType)assert.match(res.result.message,/Squirtle.*failed/);
 }
 let s=create({a:{moves:['brutal-swing']},b:{hp:1},extra:[{id:'c',side:1,spec:{position:p(0,5),hp:1}}],initiative:[20,1,2]});
 s=use(s,'brutal-swing',[1,1,2]).result.state;assert.equal(s.status,'completed');assert.equal(s.result.winner,'side-0');
 s=create({a:{moves:['boomburst']},b:{position:p(15,0)},terrain:{'5,0':'wall','10,0':'wall','5,5':'wall','10,5':'wall','5,-5':'wall','10,-5':'wall'}});
 const noHit=use(s,'boomburst',[]).result.state;assert.equal(summary(noHit).pokemon.b.hp,200);assert.match(JSON.stringify(summary(noHit)),/boomburst/);
-console.log('15 caster-centred area moves x four level bands: shared damage, independent saves, friendly fire, radius, wall cover, cures, atomic multi-faint and deterministic replay PASS');
+console.log(Object.keys(compiledAreaMoves).length+' caster-centred area moves x four level bands: shared damage, independent saves, friendly fire, radius, wall cover, cures, atomic multi-faint and deterministic replay PASS');
 
 // Independent save-margin boundary and AI choice: one failed save is not enough for a five-point rider.
 for(const id of ['bug-buzz','discharge','relic-song','searing-shot','thunder']){
@@ -51,3 +51,33 @@ assert.equal(ai(enemy).moveId,'boomburst');
 enemy=create({b:{moves:['boomburst']},extra:[{id:'c',side:1,spec:{position:p(5,5)}},{id:'d',side:1,spec:{position:p(10,0)}}],initiative:[1,20,2,3]});
 assert.notEqual(ai(enemy).moveId,'boomburst');
 console.log('Area save failure margin boundaries and AI friendly-fire scoring PASS');
+
+for (const [tier, level] of [1, 5, 10, 17].entries()) {
+ const fieryDice = [2, 2, 4, 6][tier];
+ const fire = create({a:{level, scores:{dex:16}, moves:['fiery-dance']},b:{species:'ditto'}});
+ const fireDC = [13, 14, 15, 17][tier];
+ for (const margin of [4, 5]) {
+  const result = use(fire,'fiery-dance',[fireDC-margin,...Array(fieryDice).fill(3)]).result.state;
+  assert.equal(summary(result).pokemon.b.hp,200-(3*fieryDice+(margin===5?6:3)));
+ }
+ const burned = {kind:'burned', appliedRound:1};
+ const aria = create({a:{level,moves:['sparkling-aria'],nonvolatile:burned},b:{species:'ditto',nonvolatile:burned}});
+ const ariaDice = [2, 2, 3, 4][tier];
+ for (const save of [1, 20]) {
+  const result = use(aria,'sparkling-aria',[save,...Array(ariaDice*2).fill(4)]).result.state;
+  assert.equal(summary(result).pokemon.b.nonvolatile,null);
+  assert.equal(summary(result).pokemon.a.nonvolatile,'burned');
+ }
+ const syncDice = [2, 3, 4, 7][tier];
+ const sync = create({a:{level,moves:['synchronoise']},b:{species:'pidgey'},extra:[{id:'c',side:1,spec:{species:'bulbasaur',position:p(0,5)}}],initiative:[20,1,2]});
+ const result = use(sync,'synchronoise',[1,...Array(syncDice).fill(2)]).result.state;
+ assert.equal(summary(result).pokemon.b.hp,200);
+ assert.equal(summary(result).pokemon.c.hp,200-2*(2*syncDice+[0,1,2,4][tier]));
+ const drain = create({a:{level,hp:50,moves:['parabolic-charge']},b:{species:'ditto',maxHP:1,tempHP:2},
+  extra:[{id:'c',side:1,spec:{species:'ditto',position:p(0,5)}},{id:'d',side:0,spec:{species:'ditto',position:p(5,5)}}],initiative:[20,1,2,3]});
+ const drainDice = [1, 2, 5, 4][tier];
+ const charge = use(drain,'parabolic-charge',[1,1,20,...Array(drainDice).fill(4)]).result.state;
+ assert.equal(summary(charge).pokemon.a.hp,50+Math.min(level*5,Math.floor((3+drainDice*4)/2)));
+ assert.deepEqual([summary(charge).pokemon.b.hp,summary(charge).pokemon.c.hp,summary(charge).pokemon.d.hp],[0,200-drainDice*4,200]);
+}
+console.log('Fiery Dance margin, Sparkling Aria burn cure, Synchronoise shared typing, and capped Parabolic Charge drain PASS');

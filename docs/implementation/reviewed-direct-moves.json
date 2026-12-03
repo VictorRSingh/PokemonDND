@@ -642,5 +642,63 @@
   "Mud-Slap": {
     "mudPenalty": true,
     "sourceHash": "22ba9fa9875c33b8675cc441b9466c7e16b8d475cbd04d08b12f038893aefbd1"
+  },
+  "Accelerock": {
+    "sourceHash": "c6ca206272d9372788a5acb74702d2e5ebf81f46d73e3ab814b4aca43a0d3dae",
+    "bonusAction": true,
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10
+    }
+  },
+  "Aqua Jet": {
+    "sourceHash": "d72cbe4a45377e59b3d0554ef8162f08fb9e12728571d9a8395050311fb4eb15",
+    "bonusAction": true,
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10,
+      "targetRange": 10
+    }
+  },
+  "Bullet Punch": {
+    "sourceHash": "77d40073802b21d9995b29e8feeec47d714610cdc1d50704d90e56146c5c7b87",
+    "bonusAction": true,
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10,
+      "targetRange": 10
+    }
+  },
+  "Extreme Speed": {
+    "sourceHash": "f6a1696cae7508f945c5390d39cca7e44246fcc8000f3de1d5ff8987c29fb586",
+    "bonusAction": true,
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10
+    }
+  },
+  "Ice Shard": {
+    "sourceHash": "55445c1484b1c8150d21ba84917983f4691e4c826fa663991ec1dc4a0e8e5856",
+    "bonusAction": true,
+    "noMoveBonus": true
+  },
+  "Mach Punch": {
+    "sourceHash": "c5f22adbe0ec1afe47c7bdede7a7374d108776d6e601da117558fbb0bbabf3f9",
+    "bonusAction": true,
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10,
+      "targetRange": 10
+    }
+  },
+  "Shadow Sneak": {
+    "sourceHash": "b5feb99960f843f94206eeaabd27c429c6f4102b75908a328dff61a319af0c52",
+    "bonusAction": true,
+    "noMoveBonus": true
+  },
+  "Vacuum Wave": {
+    "sourceHash": "46fd2ac61e2cb700b8f8402181a1d177f166e93c2022f76a192046f024bd301e",
+    "bonusAction": true,
+    "noMoveBonus": true
   }
 }

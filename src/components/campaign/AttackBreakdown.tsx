@@ -16,7 +16,7 @@ export default function AttackBreakdown({attack,compact=false}:{attack:Evidence;
    {m.controlRolls.filter(r=>r.beforeStrike>m.strikes.length).map((r,i)=><div className="attack-stage" key={i}><Dice faces={[r.value]} sides={4}/><small>Combo ended (roll below 3)</small></div>)}
    <footer><div><small>Total calculated damage</small><strong>{m.total}</strong></div><div><small>HP lost</small><strong>{attack.hpLost}</strong></div></footer>
    {attack.hpRestored!==undefined&&<small>HP restored to attacker: {attack.hpRestored}</small>}
- {attack.quickMovement!==undefined&&<small>Quick Attack moved {attack.quickMovement} ft without opportunity attacks.</small>}
+ {attack.quickMovement!==undefined&&<small>Moved {attack.quickMovement} ft without opportunity attacks.</small>}
  {attack.temporaryHpLost>0&&<small>Temporary HP absorbed {attack.temporaryHpLost}.</small>}
   </section>;
  }

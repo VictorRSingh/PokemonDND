@@ -80,7 +80,7 @@ function smoke(levels=[1]){
  const runs=levels.map(level=>smokeLevel(level));return {passed:runs.reduce((a,r)=>a+r.passed,0),failed:runs.reduce((a,r)=>a+r.failed,0),levels:runs,note:'Smoke execution only; not handbook-rule acceptance.'};
 }
 function smokeLevel(level){
- const specs=supportedBattleMoves().filter(id=>id!=='struggle').map(id=>({name:id,a:{moves:[{id,pp:3}],hp:100,level,...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{}),steps:[{command:{action:'attack',actorId:'a',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{})},policy:'seeded'}]}));
+ const specs=supportedBattleMoves().filter(id=>id!=='struggle').map(id=>({name:id,a:{moves:[{id,pp:3}],hp:100,level,...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{}),steps:[{command:{action:'attack',actorId:'a',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{})},policy:'seeded'}]}));
  const r=batch(specs);return {level,passed:r.passed,failed:r.failed,failures:r.results.filter(x=>!x.pass).map(({name,error,prompt})=>({name,error,prompt})),note:'Smoke execution only; not handbook-rule acceptance.'};
 }
 if(require.main===module){

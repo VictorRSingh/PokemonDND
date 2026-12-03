@@ -13,20 +13,12 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 313,
+    "automated": 325,
     "starterWithNativeMove": 153,
     "starterFullyAutomated": 117,
     "starterMoves": 61
   },
   "pending": [
-    {
-      "id": "accelerock",
-      "name": "Accelerock",
-      "timing": "1 bonus action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
     {
       "id": "acid",
       "name": "Acid",
@@ -73,14 +65,6 @@
       "timing": "1 bonus action",
       "range": "Self",
       "duration": "1 minute",
-      "starterMove": false
-    },
-    {
-      "id": "aqua-jet",
-      "name": "Aqua Jet",
-      "timing": "1 bonus action",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -247,14 +231,6 @@
       "id": "bug-bite",
       "name": "Bug Bite",
       "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "bullet-punch",
-      "name": "Bullet Punch",
-      "timing": "1 bonus action",
       "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
@@ -660,14 +636,6 @@
       "starterMove": false
     },
     {
-      "id": "extreme-speed",
-      "name": "Extreme Speed",
-      "timing": "1 bonus action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "fairy-lock",
       "name": "Fairy Lock",
       "timing": "1 bonus action",
@@ -688,14 +656,6 @@
       "name": "Fell Stinger",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "fiery-dance",
-      "name": "Fiery Dance",
-      "timing": "1 action",
-      "range": "Self (15ft circle)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1212,14 +1172,6 @@
       "starterMove": false
     },
     {
-      "id": "ice-shard",
-      "name": "Ice Shard",
-      "timing": "1 bonus action",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "incinerate",
       "name": "Incinerate",
       "timing": "1 action",
@@ -1385,14 +1337,6 @@
       "timing": "1 action",
       "range": "Self (30ft circle)",
       "duration": "1 round",
-      "starterMove": false
-    },
-    {
-      "id": "mach-punch",
-      "name": "Mach Punch",
-      "timing": "1 bonus action",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -1696,14 +1640,6 @@
       "name": "Pain Split",
       "timing": "1 action",
       "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "parabolic-charge",
-      "name": "Parabolic Charge",
-      "timing": "1 action",
-      "range": "Self (30ft circle)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -2148,14 +2084,6 @@
       "starterMove": false
     },
     {
-      "id": "shadow-sneak",
-      "name": "Shadow Sneak",
-      "timing": "1 bonus action",
-      "range": "15ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "sheer-cold",
       "name": "Sheer Cold",
       "timing": "1 action",
@@ -2352,14 +2280,6 @@
       "name": "Spacial Rend",
       "timing": "1 action",
       "range": "Self (30ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "sparkling-aria",
-      "name": "Sparkling Aria",
-      "timing": "1 action",
-      "range": "Self (10ft circle)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -2580,14 +2500,6 @@
       "starterMove": false
     },
     {
-      "id": "synchronoise",
-      "name": "Synchronoise",
-      "timing": "1 action",
-      "range": "Self (20ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "tearful-look",
       "name": "Tearful Look",
       "timing": "1 action",
@@ -2768,14 +2680,6 @@
       "name": "U-Turn",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "vacuum-wave",
-      "name": "Vacuum Wave",
-      "timing": "1 bonus action",
-      "range": "25ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

@@ -270,7 +270,7 @@ let weather=patch(fixture('harden'),'a',{modifiers:[{kind:'harden',amount:4,expi
 weather={...weather,rules:{...weather.rules,weather:true},environment:{weather:'hail',terrain:'none',weatherUntil:4,terrainUntil:0}};
 assert.equal(actor(tickEnvironment(weather,['a'],registry)).currentHP,192);
 console.log('M3B defensive moves: scaling, bonus action, resistance, AC, temporary HP, turn expiry, movement stacking PASS');
-const {quickAttackPath,statAttackBonus,statDamageBonus}=require('../src/engine/core/special-moves.ts');
+const {attackApproachPath,moveApproach,statAttackBonus,statDamageBonus}=require('../src/engine/core/special-moves.ts');
 const buff=(s,id,choice)=>useBattleMove(s,s.version,registry,{actorId:'a',targetId:'a',moveId:id,...(choice?{buffChoice:choice}:{})});
 let bulk=fixture('bulk-up');assert.throws(()=>buff(bulk,'bulk-up'),/Choose Bulk Up/);
 let br=buff(bulk,'bulk-up','attack');assert.equal(statAttackBonus(actor(br.state)),1);assert.equal(effectiveAC(actor(br.state)),10);
@@ -298,7 +298,7 @@ function quickFixture(level=1){
 }
 for(const [i,level] of [1,5,10,17].entries()){
  const s=quickFixture(level),old=JSON.stringify(s),sides=[4,6,8,10][i];
- const path=quickAttackPath(s,actor(s),target(s),5);assert.equal(path.length,2);
+ const path=attackApproachPath(s,actor(s),target(s),5,moveApproach('quick-attack'));assert.equal(path.length,2);
  const q=useBattleMove(s,s.version,registry,{actorId:'a',targetId:'b',moveId:'quick-attack',manualAttack:[20],manualDamage:[[sides,sides]]});
  assert.equal(q.amount,sides*2,'Quick Attack has no MOVE damage bonus');assert.equal(q.quickMovement,10);assert.deepEqual(actor(q.state).position,path.at(-1));
  assert.equal(q.state.version,s.version+1);assert.equal(q.state.turn.movementRemaining.a,0);
@@ -306,10 +306,10 @@ for(const [i,level] of [1,5,10,17].entries()){
  assert.deepEqual(q.state.reactionAvailable,s.reactionAvailable);assert.equal(actor(q.state).pokemon.learnedMoves[0].pp.remaining,2);assert.equal(JSON.stringify(s),old);
 }
 let blockedQuick=quickFixture();blockedQuick={...blockedQuick,battlefieldTerrain:Object.fromEntries([-10,-5,0,5,10].map(y=>['5,'+y,'wall']))};
-assert.equal(quickAttackPath(blockedQuick,actor(blockedQuick),target(blockedQuick),5),null);
+assert.equal(attackApproachPath(blockedQuick,actor(blockedQuick),target(blockedQuick),5,moveApproach('quick-attack')),null);
 assert.throws(()=>useBattleMove(blockedQuick,blockedQuick.version,registry,{actorId:'a',targetId:'b',moveId:'quick-attack',manualAttack:[20],manualDamage:[[4,4]]}),/No legal Quick Attack route/);
 let adjacent=patch(quickFixture(),'b',{position:{x:5,y:0,elevation:0}});
-assert.deepEqual(quickAttackPath(adjacent,actor(adjacent),target(adjacent),5),[]);
+assert.deepEqual(attackApproachPath(adjacent,actor(adjacent),target(adjacent),5,moveApproach('quick-attack')),[]);
 const miss=useBattleMove(quickFixture(),quickFixture().version,registry,{actorId:'a',targetId:'b',moveId:'quick-attack',manualAttack:[1]});
 assert.equal(miss.amount,0);assert.equal(miss.quickMovement,10);
 console.log('M3C direct stat choices and Quick Attack: caps, duration, damage bonuses, 4 level bands, atomic free approach and blocked paths PASS');
@@ -707,16 +707,17 @@ for(const [name,review] of Object.entries(reviewedDirectMoves)){
  if(review.save||review.guaranteed||review.randomStatus||review.chain||review.stockpile||review.trap)continue;
  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),rule=compiledDirectMoves[id],source=sourceMoves.find(m=>m.name===name);
  assert(supported.has(id));assert(rule);assert.equal(rule.type,source.type.toLowerCase());assert.equal(rule.criticalThreshold,review.crit);
- const expectedDice=[source.description.match(/\d+d\d+(?=\s*\+\s*MOVE)/i)[0],...source.higher_levels.match(/\d+d\d+/g)];
+ const baseDice=review.noMoveBonus?/\d+d\d+(?=\s+\w+\s+damage)/i:/\d+d\d+(?=\s*\+\s*MOVE)/i;
+ const expectedDice=[source.description.match(baseDice)[0],...source.higher_levels.match(/\d+d\d+/g)];
  assert.deepEqual(rule.dice,expectedDice);
  for(const [i,level] of [1,5,10,17].entries()){
   const s=fixture(id,level),[count,sides]=expectedDice[i].split('d').map(Number);
-  assert.equal(battleMoveRange(registry,actor(s),id),source.range.trim()==='Melee'?5:parseInt(source.range,10));
+  assert.equal(battleMoveRange(registry,actor(s),id),review.approach?.targetRange??(source.range.trim()==='Melee'?5+(review.approach?.distance??0):parseInt(source.range,10)));
   const stats=getMoveStats(level,scores,registry.getMove(id).movePower,registry.getSpecies('exeggcute').types,rule.type);
   const natural=review.crit??20,faces=Array(count*2).fill(2),before=JSON.stringify(s);
   const hit=useBattleMove(s,s.version,registry,{actorId:'a',targetId:'b',moveId:id,manualAttack:[natural],manualDamage:[faces]});
   assert(hit.attack.critical,id);assert.equal(hit.damage.rolls[0].expression.sides,sides);assert.equal(hit.damage.rolls[0].rolls.length,count*2);
-  assert.equal(hit.amount,Math.floor((count*4+stats.damageBonus)*typeMultiplier(rule.type,registry.getSpecies('squirtle'))),id);
+  assert.equal(hit.amount,Math.floor((count*4+(review.noMoveBonus?stats.stab:stats.damageBonus))*typeMultiplier(rule.type,registry.getSpecies('squirtle'))),id);
   assert.equal(actor(hit.state).pokemon.learnedMoves[0].pp.remaining,2);assert.equal(JSON.stringify(s),before);
   if(review.status){
    const threshold=level>=17?(review.threshold17??review.threshold):review.threshold;
@@ -829,6 +830,7 @@ console.log('Next-roll effects: eight attacks x four levels, +5 source-turn expi
 const starters=eligibleStoryStarters(registry),learnable=s=>registry.getLearnableMoves(s.id,s.baseLevel).filter(m=>m.kind==='defined').map(m=>m.move.id),baseline=new Set(['pound','peck','wing-attack','cut','scratch','tackle','vine-whip','water-gun','ember','growl','leer','tail-whip','struggle']);
 const coverage=set=>({automated:registry.moves.filter(m=>set.has(m.id)).length,starterWithNativeMove:starters.filter(s=>learnable(s).some(m=>set.has(m))).length,starterFullyAutomated:starters.filter(s=>learnable(s).length&&learnable(s).every(m=>set.has(m))).length,starterMoves:[...new Set(starters.flatMap(learnable))].filter(m=>set.has(m)).length});
 const allStarterMoves=new Set(starters.flatMap(learnable));
+for(const id of supported)assert(registry.getMove(id),'Executable move missing from catalog: '+id);
 const audit={catalog:registry.moves.length,unavailable:registry.unavailableMoves.map(x=>x.id),eligibleStarters:starters.length,distinctStarterMoves:allStarterMoves.size,baseline:coverage(baseline),current:coverage(supported),pending:registry.moves.filter(m=>!supported.has(m.id)).map(m=>({id:m.id,name:m.name,timing:m.timing,range:m.range,duration:m.duration,starterMove:allStarterMoves.has(m.id)}))};
 if(process.argv.includes('--audit'))fs.writeFileSync('docs/implementation/move-automation-audit.json',JSON.stringify(audit,null,2)+'\n');
 console.log('Move coverage PASS',JSON.stringify({...audit,pending:audit.pending.length}));

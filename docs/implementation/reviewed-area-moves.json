@@ -81,5 +81,28 @@
   "Heal Bell": {
     "cure": true,
     "sourceHash": "0fd930305af38f45e362496d2c26fef2f69c1b1aed3cb1a9e9c3d970cf393ba2"
+  },
+  "Fiery Dance": {
+    "sourceHash": "8395b0edd742e1b1e75d16dd09c3c36808d37c804c4cc2db6a00fb9ca653bd06",
+    "ability": "dex",
+    "half": true,
+    "doubleMoveMargin": 5
+  },
+  "Parabolic Charge": {
+    "sourceHash": "749150146b96da3efc3f6c190ce660f76fb1b6e4848188c38e6b807c018c73fa",
+    "ability": "con",
+    "drain": true
+  },
+  "Sparkling Aria": {
+    "sourceHash": "3fe8a4f3c78bbcbc7a92a2c902de3bcdd3f8ccb2f8ac11ffc1fb209cca4938c8",
+    "ability": "dex",
+    "half": true,
+    "cureBurn": true
+  },
+  "Synchronoise": {
+    "sourceHash": "4a92c606db66adc77e37e6d7c522918870600417a1d3159c4b9bc72a82a400ac",
+    "ability": "con",
+    "half": true,
+    "sharedType": true
   }
 }

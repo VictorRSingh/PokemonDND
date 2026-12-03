@@ -1,6 +1,6 @@
 import {linkedConcentration,moveRestriction,concentrationAdvantage,rageDamageBonus,chargeReady,reconcileMovement,concentrationRollDice,withinField,protectedBy,concentration,concentrating,stopConcentration,normalizeConcentration,uproarPreventsSleep,withinUproar,wakeUproar,type ConcentrationMove} from './concentration';
 import {effectiveScores,saveBoost,criticalBoost,powerChoices,recordActivity,withoutWorkUp,clearAcupressure} from './advanced-modifiers';
-import {quickAttackPath,statAttackBonus,statDamageBonus,type BuffChoice} from './special-moves';
+import {moveApproach,attackApproachPath,statAttackBonus,statDamageBonus,type BuffChoice} from './special-moves';
 import {defensiveMoves,effectiveAC,effectiveSpeed,damageAfterDefense,moveResource} from './defensive-effects';
 import {supportMoves,battleMoveTargetEligible} from './support-moves';
 import {rollDice,recordManualRoll} from './dice';
@@ -38,7 +38,7 @@ export function disengageBattlePokemon(s:EncounterState,v:number,id:string):Enco
  return freeze({...next,turn:{...next.turn!,disengagedIds:[...(next.turn!.disengagedIds??[]),id]}});
 }
 export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&statusRestrictions(c).incapacitated)throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?{...x,position:{...destination}}:x)});}
-const handlers:Readonly<Record<string,{range:number;dice:readonly string[];type:DamageType;drain?:boolean|number;proneThreshold?:number;largeTargetDice?:boolean;beforeTurnOnly?:boolean;mudPenalty?:boolean;trap?:'grapple'|'restrain'|'anchor'|'switch-lock';repeat?:string;rounds?:number;stockpile?:boolean;chain?:number;ignoreDefense?:boolean;speedTier?:boolean;selfEffect?:'v-create'|'superpower';randomStatus?:boolean;wakeTarget?:boolean;weatherRoll?:boolean;sizeBonus?:boolean;guaranteed?:boolean;ignoreACBoosts?:boolean;allScoreBoost?:boolean;nonlethal?:boolean;missDamage?:number;permanentPenalty?:{kind:'ac'|'attack';threshold:number};save?:{ability:AbilityKey;kind:NonvolatileStatus|import('./types').VolatileStatus|'next-attack-disadvantage'|'restrain'|'prone';mode:'damage'|'on-hit'};conditional?:ConditionalDamage;recoil?:number;nextRoll?:NextRollKind;nextThreshold?:number;criticalThreshold?:number;multi?:MultiHitRule;status?:{kind:NonvolatileStatus|import('./types').VolatileStatus;threshold:number;threshold17?:number;secondary?:NonvolatileStatus|import('./types').VolatileStatus;onMiss?:boolean}}>>=Object.freeze({pound:{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal'},peck:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'flying'},'wing-attack':{range:5,dice:['1d10','2d8','5d4','4d8'],type:'flying'},cut:{range:5,dice:['1d8','2d6','4d4','3d10'],type:'normal'},scratch:{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal'},tackle:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'normal'},'vine-whip':{range:15,dice:['1d6','1d12','2d8','4d6'],type:'grass'},'water-gun':{range:40,dice:['1d6','1d12','2d8','4d6'],type:'water'},ember:{range:60,dice:['1d6','1d12','2d8','4d6'],type:'fire',status:{kind:'burned',threshold:19}},
+const handlers:Readonly<Record<string,{range:number;dice:readonly string[];type:DamageType;noMoveBonus?:boolean;drain?:boolean|number;proneThreshold?:number;largeTargetDice?:boolean;beforeTurnOnly?:boolean;mudPenalty?:boolean;trap?:'grapple'|'restrain'|'anchor'|'switch-lock';repeat?:string;rounds?:number;stockpile?:boolean;chain?:number;ignoreDefense?:boolean;speedTier?:boolean;selfEffect?:'v-create'|'superpower';randomStatus?:boolean;wakeTarget?:boolean;weatherRoll?:boolean;sizeBonus?:boolean;guaranteed?:boolean;ignoreACBoosts?:boolean;allScoreBoost?:boolean;nonlethal?:boolean;missDamage?:number;permanentPenalty?:{kind:'ac'|'attack';threshold:number};save?:{ability:AbilityKey;kind:NonvolatileStatus|import('./types').VolatileStatus|'next-attack-disadvantage'|'restrain'|'prone';mode:'damage'|'on-hit'};conditional?:ConditionalDamage;recoil?:number;nextRoll?:NextRollKind;nextThreshold?:number;criticalThreshold?:number;multi?:MultiHitRule;status?:{kind:NonvolatileStatus|import('./types').VolatileStatus;threshold:number;threshold17?:number;secondary?:NonvolatileStatus|import('./types').VolatileStatus;onMiss?:boolean}}>>=Object.freeze({pound:{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal'},peck:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'flying'},'wing-attack':{range:5,dice:['1d10','2d8','5d4','4d8'],type:'flying'},cut:{range:5,dice:['1d8','2d6','4d4','3d10'],type:'normal'},scratch:{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal'},tackle:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'normal'},'vine-whip':{range:15,dice:['1d6','1d12','2d8','4d6'],type:'grass'},'water-gun':{range:40,dice:['1d6','1d12','2d8','4d6'],type:'water'},ember:{range:60,dice:['1d6','1d12','2d8','4d6'],type:'fire',status:{kind:'burned',threshold:19}},
  'thunder-shock':{range:20,dice:['1d6','1d12','2d8','4d6'],type:'electric'},gust:{range:40,dice:['1d6','1d12','2d8','4d6'],type:'flying'},'fairy-wind':{range:30,dice:['1d6','1d12','2d8','4d6'],type:'fairy'},
  bite:{range:5,dice:['1d10','2d8','5d4','4d8'],type:'dark',status:{kind:'flinched',threshold:19}},astonish:{range:20,dice:['1d6','1d10','2d8','5d4'],type:'ghost',status:{kind:'flinched',threshold:15}},'poison-sting':{range:5,dice:['1d4','1d6','1d8','2d6'],type:'poison',status:{kind:'poisoned',threshold:18}},confusion:{range:50,dice:['1d8','2d6','4d4','3d10'],type:'psychic',status:{kind:'confused',threshold:15}},'powder-snow':{range:40,dice:['1d6','1d12','2d8','4d6'],type:'ice',status:{kind:'frozen',threshold:18}},lick:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'ghost',status:{kind:'paralyzed',threshold:18}},'low-kick':{range:5,dice:['1d8','1d10','2d8','5d4'],type:'fighting',status:{kind:'flinched',threshold:19}},spark:{range:5,dice:['1d10','2d8','5d4','4d8'],type:'electric',status:{kind:'paralyzed',threshold:18}},
 ...multiHitMoves,
@@ -48,7 +48,7 @@ const handlers:Readonly<Record<string,{range:number;dice:readonly string[];type:
  ...{"aqua-tail":{"range":5,"type":"water","dice":["2d8","2d10","3d10","4d12"]},"heart-stamp":{"range":5,"type":"psychic","dice":["1d10","2d8","5d4","4d8"]},"hyper-voice":{"range":30,"type":"normal","dice":["2d8","2d10","3d10","4d12"]},"leafage":{"range":40,"type":"grass","dice":["1d6","1d12","2d8","4d6"]},"mega-kick":{"range":5,"type":"normal","dice":["2d10","3d8","4d10","7d8"]},"mega-punch":{"range":5,"type":"normal","dice":["2d6","2d8","4d6","6d6"]},"power-gem":{"range":40,"type":"rock","dice":["2d6","2d8","4d6","6d6"]},"power-whip":{"range":5,"type":"grass","dice":["2d10","3d8","4d10","7d8"]},"psyshock":{"range":30,"type":"psychic","dice":["2d6","2d8","4d6","6d6"]},"psystrike":{"range":30,"type":"psychic","dice":["2d6","2d12","4d8","8d6"]},"rock-throw":{"range":100,"type":"rock","dice":["1d8","2d6","4d4","3d10"]},"seed-bomb":{"range":30,"type":"grass","dice":["2d6","2d8","4d6","6d6"]},"slam":{"range":5,"type":"normal","dice":["2d6","2d8","4d6","6d6"]},"steel-wing":{"range":5,"type":"steel","dice":["1d12","2d8","2d12","6d6"]}},
  ...{"bubble-beam":{"range":80,"type":"water","dice":["1d10","2d8","5d4","4d8"]},"dragon-claw":{"range":5,"type":"dragon","dice":["2d6","2d8","4d6","6d6"]},"dragon-pulse":{"range":50,"type":"dragon","dice":["2d6","2d8","4d6","6d6"]},"x-scissor":{"range":5,"type":"bug","dice":["2d6","2d8","4d6","6d6"]},"air-cutter":{"range":30,"type":"flying","dice":["1d10","2d8","5d4","4d8"],"criticalThreshold":19},"karate-chop":{"range":5,"type":"fighting","dice":["1d8","2d6","4d4","3d10"],"criticalThreshold":19},"night-slash":{"range":5,"type":"dark","dice":["1d12","2d8","2d12","6d6"],"criticalThreshold":19},"psycho-cut":{"range":30,"type":"psychic","dice":["1d12","2d8","2d12","6d6"],"criticalThreshold":19},"razor-leaf":{"range":80,"type":"grass","dice":["1d8","2d6","4d4","3d10"],"criticalThreshold":19},"slash":{"range":5,"type":"normal","dice":["1d12","2d8","2d12","6d6"],"criticalThreshold":19},"cross-poison":{"range":5,"type":"poison","dice":["1d12","2d8","2d12","6d6"],"criticalThreshold":19,"status":{"kind":"poisoned","threshold":19}},"dark-pulse":{"range":30,"type":"dark","dice":["2d6","2d8","4d6","6d6"],"status":{"kind":"flinched","threshold":17}},"iron-head":{"range":5,"type":"steel","dice":["2d6","2d8","4d6","6d6"],"status":{"kind":"flinched","threshold":16}},"poison-jab":{"range":5,"type":"poison","dice":["2d6","2d8","4d6","6d6"],"status":{"kind":"poisoned","threshold":16}},"thunderbolt":{"range":60,"type":"electric","dice":["2d8","2d10","3d10","4d12"],"status":{"kind":"paralyzed","threshold":19}},"water-pulse":{"range":30,"type":"water","dice":["1d10","2d8","5d4","4d8"],"status":{"kind":"confused","threshold":17}}},
  'string-shot':{range:60,dice:['1d4','1d4','1d4','1d4'],type:'bug'},
- 'quick-attack':{range:5,dice:['1d4','1d6','1d8','1d10'],type:'normal'},
+ 'quick-attack':{range:5,noMoveBonus:true,dice:['1d4','1d6','1d8','1d10'],type:'normal'},
  'charge-beam':{range:80,dice:['1d8','2d6','4d4','3d10'],type:'electric'},'fake-out':{range:5,dice:['1d6','1d12','2d8','4d6'],type:'normal',status:{kind:'flinched',threshold:1}},'feint-attack':{range:5,dice:['1d10','2d8','5d4','4d8'],type:'dark'},
  absorb:{range:5,dice:['1d4','2d4','1d12','4d4'],type:'grass',drain:true},'mega-drain':{range:50,dice:['1d6','1d12','2d8','4d6'],type:'grass',drain:true},'giga-drain':{range:50,dice:['2d6','2d8','2d12','6d6'],type:'grass',drain:true},'leech-life':{range:5,dice:['2d6','2d8','4d6','6d6'],type:'bug',drain:true},'drain-punch':{range:5,dice:['1d12','2d8','2d12','6d6'],type:'fighting',drain:true},'horn-leech':{range:5,dice:['1d12','2d8','2d12','6d6'],type:'grass',drain:true},'draining-kiss':{range:5,dice:['1d8','2d6','4d4','3d10'],type:'fairy',drain:true}
 });
@@ -57,7 +57,8 @@ function inflictStatus(p:PokemonCombatant,kind:NonvolatileStatus|import('./types
 const debuffs: Readonly<Record<string,number>>={growl:100,leer:60,"tail-whip":100,"sand-attack":30,charm:80,"fake-tears":50,"metal-sound":50,"sweet-scent":30,"mean-look":50};
 export function battleMoveRange(registry:GameDataRegistry,actor:PokemonCombatant,moveId:string):number|undefined {
  const definition=registry.getMove(moveId),species=registry.getSpecies(actor.pokemon.speciesId);if(!definition||!species||(!handlers[moveId]&&!debuffs[moveId]&&!statusSaves[moveId]&&!supportMoves[moveId]&&moveId!=='struggle'))return undefined;
- if(moveId==='quick-attack')return (species.size==='huge'||species.size==='gargantuan'?10:5)+10;
+ const approach=moveApproach(moveId);
+ if(approach)return approach.targetRange??((species.size==='huge'||species.size==='gargantuan'?10:5)+approach.distance);
  return definition.range.trim().toLowerCase()==='melee'?(species.size==='huge'||species.size==='gargantuan'?10:5):handlers[moveId]?.range??debuffs[moveId]??statusSaves[moveId]?.range??supportMoves[moveId]?.range??60;
 }
 export function battleMoveTiming(s:EncounterState,actor:Combatant,moveId:string,timing:string|undefined,targetId?:string){const rule=handlers[moveId];if(rule?.repeat&&rule.repeat!=='scaled'&&s.combatants.some(c=>(targetId===undefined||c.id===targetId)&&c.modifiers?.some(m=>m.kind===rule.trap&&m.sourceId===actor.id&&m.moveId===moveId&&m.lastUseRound!==s.turn?.round)))return '1 bonus action';return timing;}
@@ -78,9 +79,11 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(input.moveId==='power-trick'&&!powerChoices.some(k=>k===input.buffChoice))throw new Error('Choose a non-Constitution ability score');
  if(input.moveId!=='bulk-up'&&input.moveId!=='power-trick'&&input.buffChoice!==undefined)throw new Error('Invalid buff choice');
  const meleeReach=species.size==='huge'||species.size==='gargantuan'?10:5;
- const quickPath=input.moveId==='quick-attack'?quickAttackPath(s,actor,target,meleeReach):[];if(!quickPath)throw new Error('No legal Quick Attack route');
+ const approach=moveApproach(input.moveId);
+ const quickPath=approach?attackApproachPath(s,actor,target,meleeReach,approach):[];
+ if(!quickPath)throw new Error('No legal '+definition.name+' route');
  const attackPosition=quickPath[quickPath.length-1]??actor.position;
- if(s.rules.battlefield==='grid'){if(!attackPosition||!target.position||battlefieldDistance(attackPosition,target.position)>(input.reaction||input.moveId==='quick-attack'?meleeReach:battleMoveRange(registry,actor,input.moveId)!))throw new Error('Target out of range');}
+ if(s.rules.battlefield==='grid'){if(!attackPosition||!target.position||battlefieldDistance(attackPosition,target.position)>(input.reaction||approach?meleeReach:battleMoveRange(registry,actor,input.moveId)!))throw new Error('Target out of range');}
  const cover=actor.id!==target.id&&attackPosition&&target.position?tacticalCover(quickPath.length?{...s,combatants:s.combatants.map(c=>c.id===actor.id?{...c,position:attackPosition}:c)}:s,attackPosition,target.position):'none';if(cover==='full')throw new Error('Target has full cover (line of sight blocked)');
  const repeatEffect=handler?.repeat&&!input.reaction?target.modifiers?.find(m=>m.kind===handler.trap&&m.sourceId===actor.id&&m.moveId===input.moveId):undefined;if(repeatEffect?.lastUseRound===s.turn!.round)throw Error('Continuation requires a subsequent turn');const continuation=!!repeatEffect;const bonusContinuation=continuation&&handler?.repeat!=='scaled';
  const learned=actor.pokemon.learnedMoves.find(m=>m.moveId===input.moveId);if(!struggle&&!learned)throw new Error('Move not learned');if(s.rules.trackPP&&learned?.pp.kind==='limited'&&learned.pp.remaining<=0&&!struggle)throw new Error('No PP');
@@ -89,7 +92,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(support&&areaMoves[input.moveId]){
   const rule=areaMoves[input.moveId],used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
   let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===used.id?used:c)};
-  const targets=areaTargets(state,used,rule),messages:string[]=[];
+  const targets=areaTargets(state,used,rule,registry),messages:string[]=[];
   if(rule.cure){
    state={...state,combatants:state.combatants.map(c=>{
     if(c.kind!=='pokemon'||!targets.some(t=>t.id===c.id))return c;
@@ -110,21 +113,32 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
     const [count,sides]=rule.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
     const boost=evaluateAbility({hook:'before-attack',state,owner:used,moveId:input.moveId,damageType:rule.type},registry).some(e=>e.kind==='double-stab');
     const stab=stats.stab+(boost||concentrating(used,'calm-mind')||concentrating(used,'tail-glow')||chargeReady(used,state)?stats.stab:0);
-    subtotal=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(used)+rageDamageBonus(used),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true})).subtotal;
+    const sharedDamage=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(used)+rageDamageBonus(used),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true}));
+    subtotal=Math.min(...sharedDamage.rolls.map(roll=>roll.total));
    }
+   let damageDealt=0;
    for(const {p,targetSpecies,save,success} of saves){
     let amount=0,updated=p;
     if(!rule.statusOnly&&(!success||rule.half)){
      const mult=typeMultiplier(rule.type,targetSpecies);
-     amount=Math.floor(Math.floor(Math.floor(subtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
+     const extraMove=rule.doubleMoveMargin!==undefined&&stats.saveDC-save.total>=rule.doubleMoveMargin?stats.modifier:0;
+     const perTargetSubtotal=Math.max(0,subtotal+extraMove);
+     amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
      for(const effect of evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
      amount=damageAfterDefense(p,amount,rule.type,mult);
      updated=concentrationDamage(applyDamage(p,amount,true),amount,rng,registry,state);
      if(amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
     }
+    if(rule.cureBurn&&updated.nonvolatile?.kind==='burned')updated=recover(updated,'burned');
+    damageDealt+=p.currentHP-updated.currentHP+p.temporaryHP-updated.temporaryHP;
     if(rule.status&&!success&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0)updated=rule.status==='next-attack-disadvantage'?protectedBy(updated,'mist')?updated:grantNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
     messages.push(p.name+' '+ability.toUpperCase()+' '+save.total+' vs '+stats.saveDC+(success?' success':' failed')+', '+amount+' damage');
     state={...state,combatants:state.combatants.map(c=>c.id===p.id?updated:c)};
+   }
+   if(rule.drain){
+    const healed=Math.min(Math.floor(damageDealt/2),used.level*5,used.maximumHP-used.currentHP);
+    state={...state,combatants:state.combatants.map(c=>c.id===used.id?{...used,currentHP:used.currentHP+healed}:c)};
+    messages.push(used.name+' restored '+healed+' HP');
    }
   }
   state=freeze(normalizeConcentration({...state,rngState:rng.snapshot()},s));const outcome=battleOutcome(state);
@@ -284,7 +298,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
     const conditional=conditionalDamage(handler.conditional,updatedActor,updatedTarget);if(faster&&tier===3)conditional.dice*=2;if(handler.largeTargetDice&&['large','huge','gargantuan'].includes(defender.size))conditional.dice*=2;if(handler.stockpile)conditional.dice*=updatedActor.modifiers?.filter(m=>m.kind==='stockpile').length??0;
     const chain=updatedActor.modifiers?.find(m=>m.kind==='damage-chain'&&m.moveId===input.moveId&&m.expiresRound===s.turn!.round+1);if(handler.chain&&!input.reaction&&chain)conditional.dice*=chain.amount??1;
     const sizes=['tiny','small','medium','large','huge','gargantuan'];const sizeBonus=handler.sizeBonus?Math.max(0,sizes.indexOf(species.size)-sizes.indexOf(defender.size))*stats.modifier:0;
-    const moveBonus=input.moveId!=='quick-attack'&&(!multi||multi.moveBonus&&(multi.kind==='fixed'||i===0))?stats.modifier:0;
+    const moveBonus=!handler?.noMoveBonus&&(!multi||multi.moveBonus&&(multi.kind==='fixed'||i===0))?stats.modifier:0;
     const stab=!stabUsed?stats.stab+(boosted||concentrating(updatedActor,'calm-mind')||concentrating(updatedActor,'tail-glow')||chargeReady(updatedActor,currentState)?stats.stab:0):0;stabUsed=true;
     damage=diceOwner(actor.name,multi?'Strike '+(i+1)+' damage roll':'Damage roll',()=>resolveDamage({count:count*conditional.dice,sides,modifier:0},bonusContinuation?0:moveBonus*conditional.move+sizeBonus+stab+statDamageBonus(updatedActor)+(rageUsed?0:rageDamageBonus(updatedActor))+(input.moveId==='charge-beam'&&attack.roll.natural>=10?stats.proficiency:0),typeMultiplier(handler.type,defender),critical,rng,{preTypeMultiplier:conditional.total,burned:updatedActor.nonvolatile?.kind==='burned',manual:s.rules.rollMode==='manual'?input.manualDamage??[]:undefined,digital:s.rules.rollMode==='digital'}));
     rageUsed=true;afterType=damage.amount;amount=Math.floor(damage.amount*environmentMultiplier(currentState,updatedActor,updatedTarget,handler.type));

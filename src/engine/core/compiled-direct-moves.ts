@@ -1604,5 +1604,111 @@ export const compiledDirectMoves = {
       "4d4"
     ],
     "mudPenalty": true
+  },
+  "accelerock": {
+    "range": 5,
+    "type": "rock",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d10",
+      "1d12"
+    ],
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10
+    }
+  },
+  "aqua-jet": {
+    "range": 5,
+    "type": "water",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d10",
+      "1d12"
+    ],
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10,
+      "targetRange": 10
+    }
+  },
+  "bullet-punch": {
+    "range": 5,
+    "type": "steel",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d10",
+      "1d12"
+    ],
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10,
+      "targetRange": 10
+    }
+  },
+  "extreme-speed": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d10",
+      "2d8",
+      "4d6"
+    ],
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10
+    }
+  },
+  "ice-shard": {
+    "range": 50,
+    "type": "ice",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d10",
+      "1d12"
+    ],
+    "noMoveBonus": true
+  },
+  "mach-punch": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d10",
+      "1d12"
+    ],
+    "noMoveBonus": true,
+    "approach": {
+      "distance": 10,
+      "targetRange": 10
+    }
+  },
+  "shadow-sneak": {
+    "range": 15,
+    "type": "ghost",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d10",
+      "1d12"
+    ],
+    "noMoveBonus": true
+  },
+  "vacuum-wave": {
+    "range": 25,
+    "type": "fighting",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d10",
+      "1d12"
+    ],
+    "noMoveBonus": true
   }
 } as const;

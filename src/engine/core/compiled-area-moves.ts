@@ -163,5 +163,56 @@ export const compiledAreaMoves = {
     "radius": 60,
     "type": "normal",
     "cure": true
+  },
+  "fiery-dance": {
+    "radius": 15,
+    "type": "fire",
+    "ability": "dex",
+    "half": true,
+    "doubleMoveMargin": 5,
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "parabolic-charge": {
+    "radius": 30,
+    "type": "electric",
+    "ability": "con",
+    "drain": true,
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ]
+  },
+  "sparkling-aria": {
+    "radius": 10,
+    "type": "water",
+    "ability": "dex",
+    "half": true,
+    "cureBurn": true,
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "synchronoise": {
+    "radius": 20,
+    "type": "psychic",
+    "ability": "con",
+    "half": true,
+    "sharedType": true,
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ]
   }
 } as const;
