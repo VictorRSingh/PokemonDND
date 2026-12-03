@@ -799,5 +799,15 @@
   "Feint": {
     "sourceHash": "3d129af4be78cba75ba20019a0d3459f79cadfa4b0ecfd2c90f08b018b0eb154",
     "bypassAvoidance": true
+  },
+  "Seismic Toss": {
+    "sourceHash": "215011350674559c28d1f7aaf743e16007ed945a698138e5f3151fa90967c2c4",
+    "damageFormula": "target-level",
+    "crit": 19
+  },
+  "Night Shade": {
+    "sourceHash": "f8615472543a5410e2bfdf96dc92b79acc014746ff0ec69cc330cd3adeb28d03",
+    "damageFormula": "user-level-dice",
+    "reconciledTier17": "4d4"
   }
 }

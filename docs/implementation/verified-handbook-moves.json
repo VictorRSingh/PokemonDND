@@ -14,7 +14,8 @@
     "tests/move-target-offense-penalty.test.cjs",
     "tests/move-damage-history-family.test.cjs",
     "tests/move-attack-history-family.test.cjs",
-    "tests/move-shield-interaction.test.cjs"
+    "tests/move-shield-interaction.test.cjs",
+    "tests/move-formula-damage-family.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -49,6 +50,9 @@
     "water-pledge": "f1163744a82a9e4885d1b6d08fa4aab104a59851c9baf613bad44415374f89c2",
     "stomping-tantrum": "a9422cd7a9f3664621ca9e301016019afbc0a7348c3c59536e8c16458ee95d04",
     "brick-break": "b062c0628fd5efad46aa7cbf8a4aa5ac1e44a50cc4f98827b7af26e1620e94aa",
-    "feint": "10b2dddbc598842ed01383606518f87bf7d0da7387adb0e843e1dffb2bb2af5e"
+    "feint": "10b2dddbc598842ed01383606518f87bf7d0da7387adb0e843e1dffb2bb2af5e",
+    "sonic-boom": "5ddc6f92cd4f928580e94ede8cccbbe99abbb47ac378ceaa4003d888e0e95866",
+    "seismic-toss": "1f89495298f9150f13170012e1d672810651aa9aa5c92a42e23e3811c270455a",
+    "night-shade": "6a4f633b46051c5a4be7eaff3f88eaf1467fd868d1fdbde23c41929461ae35d3"
   }
 }

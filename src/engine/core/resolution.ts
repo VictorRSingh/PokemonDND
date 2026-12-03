@@ -18,3 +18,9 @@ export function resolveDamage(expression:DiceExpression, bonus:number, multiplie
  const rolls=Array.from({length:count},(_,i)=>options.manual?recordManualRoll(expr,options.manual[i]):diceLabel(`Damage ${expr.count}d${expr.sides} (${expr.modifier>=0?'+':''}${expr.modifier})${critical?' · critical':''}`,()=>rollDice(expr,random,options.digital?'digital':'automatic')));
  const subtotal=Math.max(0,Math.min(...rolls.map(r=>r.total))),preTypeMultiplier=options.preTypeMultiplier??1;if(![0.5,1,2,3].includes(preTypeMultiplier))throw Error('Invalid pre-type multiplier');return Object.freeze({rolls:Object.freeze(rolls),subtotal,multiplier,...(preTypeMultiplier!==1?{preTypeMultiplier}:{}),amount:Math.floor(Math.floor(subtotal*(options.half?0.5:1)*preTypeMultiplier)*multiplier)});
 }
+
+/** Flat damage formulas do not consume dice; their explicit critical multiplier applies before type. */
+export function resolveFixedDamage(base:number,multiplier:number,critical:boolean):ReturnType<typeof resolveDamage>{
+ if(!Number.isSafeInteger(base)||base<0||![0,0.5,1,2].includes(multiplier))throw Error('Invalid fixed damage parameters');
+ return Object.freeze({rolls:Object.freeze([]),subtotal:base,multiplier,...(critical?{preTypeMultiplier:2}:{}),amount:Math.floor(base*(critical?2:1)*multiplier)});
+}

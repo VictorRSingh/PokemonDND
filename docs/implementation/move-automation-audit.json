@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 396,
+    "automated": 398,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
     "starterMoves": 75
@@ -1260,14 +1260,6 @@
       "starterMove": false
     },
     {
-      "id": "night-shade",
-      "name": "Night Shade",
-      "timing": "1 action",
-      "range": "60ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "nightmare",
       "name": "Nightmare",
       "timing": "1 action",
@@ -1616,14 +1608,6 @@
       "name": "Seed Flare",
       "timing": "1 action",
       "range": "Self (20ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "seismic-toss",
-      "name": "Seismic Toss",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

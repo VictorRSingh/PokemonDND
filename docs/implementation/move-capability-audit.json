@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 396,
-    "pending": 277,
+    "automatedExecution": 398,
+    "pending": 275,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 33,
-    "executableAwaitingParityReview": 363
+    "handbookVerifiedPokemonOnly": 36,
+    "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -32,16 +32,16 @@
       "pendingStarters": 1
     },
     {
-      "capability": "damage-formula",
-      "state": "partial",
-      "affectedMoves": 11,
-      "possibleSingleDependencyMoves": 6,
-      "pendingStarters": 0
-    },
-    {
       "capability": "inventory-interaction",
       "state": "partial",
       "affectedMoves": 12,
+      "possibleSingleDependencyMoves": 5,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "damage-formula",
+      "state": "partial",
+      "affectedMoves": 10,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 0
     },
@@ -654,7 +654,7 @@
     {"id":"natures-madness","name":"Nature's Madness","path":"pending","starterPriority":false,"sourceHash":"deaa65b09127c1210411d84c1add03c5b60ac7c4f42c7a407ada00f859e17c7f","components":["damage","save"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"needle-arm","name":"Needle Arm","path":"compiled-direct","starterPriority":false,"sourceHash":"f611909a8f9b8d29c4653ed319588a5460bf13a2d85b01614fa1001501e44661","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"night-daze","name":"Night Daze","path":"compiled-direct","starterPriority":false,"sourceHash":"d916613808c0f7b341495764198ea2549ba6ae7bd8671cb6f3b0134d4a2c5784","components":["damage","damage-roll","attack-roll","advantage","disadvantage","save-or-attack-next-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"night-shade","name":"Night Shade","path":"pending","starterPriority":false,"sourceHash":"6a4f633b46051c5a4be7eaff3f88eaf1467fd868d1fdbde23c41929461ae35d3","components":["damage","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"night-shade","name":"Night Shade","path":"compiled-direct","starterPriority":false,"sourceHash":"6a4f633b46051c5a4be7eaff3f88eaf1467fd868d1fdbde23c41929461ae35d3","components":["damage","attack-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"night-slash","name":"Night Slash","path":"shared-or-custom","starterPriority":false,"sourceHash":"139a2001c8ffe4b247851edad6dc5226e99a9410a3348818d81a239ecd8dff7f","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"nightmare","name":"Nightmare","path":"pending","starterPriority":false,"sourceHash":"dd8335bedcb0f67ae152cd458c0d1d444ccaf4c6a78d9539437ecfa5e6e13ff7","components":["damage","damage-roll","condition-cure","circle-targeting","level-scaling"],"candidateDependencies":["condition-cure"],"review":"whole-description-required"},
     {"id":"noble-roar","name":"Noble Roar","path":"compiled-reaction","starterPriority":false,"sourceHash":"231f3287e512b2a4b004de452dac8706be0b8fa2c0dde96f13fcd010dd3156fd","components":["attack-roll","disadvantage","reaction-window","roll-stage-choice"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
@@ -770,7 +770,7 @@
     {"id":"secret-sword","name":"Secret Sword","path":"compiled-direct","starterPriority":false,"sourceHash":"e9ec83da3dcf2897fabff240db0cf98e809a6f1abe05f2308609492ad3a7879c","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
     {"id":"seed-bomb","name":"Seed Bomb","path":"shared-or-custom","starterPriority":false,"sourceHash":"ce8c1694e2474129faded6e9af0f8d721280b1aea020cd9f033cca67c44f6973","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"seed-flare","name":"Seed Flare","path":"pending","starterPriority":false,"sourceHash":"426c7d823bb8dc96b23d413f85e9dd0d571c093322ea7db23981234e6dcf8c40","components":["damage","damage-roll","save","save-half","attack-roll","advantage","turn-boundary","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"seismic-toss","name":"Seismic Toss","path":"pending","starterPriority":false,"sourceHash":"1f89495298f9150f13170012e1d672810651aa9aa5c92a42e23e3811c270455a","components":["damage","damage-formula","attack-roll"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
+    {"id":"seismic-toss","name":"Seismic Toss","path":"compiled-direct","starterPriority":false,"sourceHash":"1f89495298f9150f13170012e1d672810651aa9aa5c92a42e23e3811c270455a","components":["damage","damage-formula","attack-roll"],"verification":"original-handbook-pokemon-only"},
     {"id":"self-destruct","name":"Self-Destruct","path":"pending","starterPriority":false,"sourceHash":"81129be877ac9cd795a6c0dfc73890992c4ef02e7aaa74cd48e4d9dff64d3196","components":["damage","damage-roll","save","save-half","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"shadow-ball","name":"Shadow Ball","path":"pending","starterPriority":false,"sourceHash":"ce9d8c1ee079afd20804bef22495d80eb65f64d6599e8d0f22ee511860561d6b","components":["damage","damage-roll","attack-roll","turn-boundary","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"shadow-bone","name":"Shadow Bone","path":"compiled-direct","starterPriority":false,"sourceHash":"b5d31ff53f2848614677926b5de1f35c509649b0b3aa61c598737a4724599883","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
@@ -815,7 +815,7 @@
     {"id":"soft-boiled","name":"Soft-Boiled","path":"shared-or-custom","starterPriority":false,"sourceHash":"964b7ae266aecd0a4259deef69e4a5b9122f9daec3862ab60cdef705e77113ae","components":["healing","level-scaling"],"verification":"automated-execution"},
     {"id":"solar-beam","name":"Solar Beam","path":"pending","starterPriority":false,"sourceHash":"39f12f27c309e07f7409b0c41d95ac078784fa9f0637888c82952a1c7b3521ad","components":["damage","damage-roll","save","save-half","concentration","line-targeting","charge-release","weather-or-terrain","level-scaling"],"candidateDependencies":["charge-release","weather-or-terrain"],"review":"whole-description-required"},
     {"id":"solar-blade","name":"Solar Blade","path":"pending","starterPriority":false,"sourceHash":"2c6eb9e381de130113ba5f6434a143eb2d858eed29a7cc5ca832d0d4e6f8c4ea","components":["damage","damage-roll","attack-roll","concentration","charge-release","weather-or-terrain","level-scaling"],"candidateDependencies":["charge-release","weather-or-terrain"],"review":"whole-description-required"},
-    {"id":"sonic-boom","name":"Sonic Boom","path":"compiled-area","starterPriority":false,"sourceHash":"5ddc6f92cd4f928580e94ede8cccbbe99abbb47ac378ceaa4003d888e0e95866","components":["damage","save","save-half","circle-targeting"],"verification":"automated-execution"},
+    {"id":"sonic-boom","name":"Sonic Boom","path":"compiled-area","starterPriority":false,"sourceHash":"5ddc6f92cd4f928580e94ede8cccbbe99abbb47ac378ceaa4003d888e0e95866","components":["damage","save","save-half","circle-targeting"],"verification":"original-handbook-pokemon-only"},
     {"id":"spacial-rend","name":"Spacial Rend","path":"pending","starterPriority":false,"sourceHash":"3c98c24c5278c33e29bec71e64fdd36b3a83ebd7e5b206ef5b5e61a7730b42a3","components":["damage","damage-roll","save","save-half","save-margin","turn-boundary","circle-targeting","untargetability","level-scaling"],"candidateDependencies":["untargetability"],"review":"whole-description-required"},
     {"id":"spark","name":"Spark","path":"shared-or-custom","starterPriority":false,"sourceHash":"2cdcb0cbb4e06f825cd284e772e47d5a36104869f6c224fe4156da915a7024fb","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"sparkling-aria","name":"Sparkling Aria","path":"compiled-area","starterPriority":false,"sourceHash":"f7abe5bda29ff65dbf3c363c28a171ebdc8d39e08a4af3d504122b6798fb1414","components":["damage","damage-roll","save","save-half","conditions","condition-cure","circle-targeting","level-scaling"],"verification":"automated-execution"},

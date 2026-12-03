@@ -16,6 +16,20 @@ function compile(x,review){
  const match=[...d.matchAll(review.noMoveBonus?/([0-9]+d[0-9]+)\s+(\w+)\s+damage/gi:/(\d+d\d+)\s*\+\s*MOVE\s+(\w+)\s+damage/gi)];
  const scales=review.scaling==='single-die-tier'?higher.match(/^The damage dice changes to a (d\d+) at level 5, a (d\d+) at level 10, and a (d\d+) at level 17\.?$/i):higher.match(/^The damage dice rolls? for this move changes? to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17\.?$/i);
  const type=normalize(x.type).toLowerCase();
+ if(review.damageFormula){
+  if(normalize(x.move_time)!=='1 action'||normalize(x.duration)!=='Instantaneous'||!validTypes.has(type))throw Error('Unsupported formula attack: '+x.name);
+  if(review.damageFormula==='target-level'){
+   if(range!=='Melee'||type!=='fighting'||higher||review.crit!==19||!/fighting damage equal to the target.s level on a hit, double on a critical hit\. Seismic Toss results in a critical hit on 19s and 20s\./i.test(d))throw Error('Unsupported target-level formula: '+x.name);
+   return {range:5,type,dice:[],damageFormula:review.damageFormula,criticalThreshold:review.crit};
+  }
+  if(review.damageFormula==='user-level-dice'){
+   const base=d.match(/ghost damage is equal to (\d+d\d+) \+ the user.s level\./i);
+   const partial=higher.match(/^The damage dice roll for this move changes to (\d+d\d+)\+Level at level 5, (\d+d\d+)\+Level at level 10, and$/i);
+   if(range!=='60ft'||type!=='ghost'||!base||!partial||review.reconciledTier17!=='4d4')throw Error('Unsupported user-level dice formula: '+x.name);
+   return {range:60,type,dice:[base[1],partial[1],partial[2],review.reconciledTier17],damageFormula:review.damageFormula};
+  }
+  throw Error('Unknown damage formula: '+x.name);
+ }
  if(review.itemEffect==='swap-on-hit'||review.itemEffect==='swap-on-failed-save'){
   if(range!=='Melee'||normalize(x.move_time)!=='1 action'||normalize(x.duration)!=='Instantaneous'||higher||match.length||!validTypes.has(type))throw Error('Unsupported item swap: '+x.name);
   return {range:5,type,dice:[],itemEffect:review.itemEffect};

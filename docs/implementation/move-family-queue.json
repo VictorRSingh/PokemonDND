@@ -539,14 +539,6 @@
       "starter": false
     },
     {
-      "name": "Night Shade",
-      "id": "night-shade",
-      "range": "60ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Psych Up",
       "id": "psych-up",
       "range": "40ft",
@@ -559,14 +551,6 @@
       "id": "recycle",
       "range": "Self",
       "timing": "1 bonus action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Seismic Toss",
-      "id": "seismic-toss",
-      "range": "Melee",
-      "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
     },

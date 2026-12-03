@@ -1967,5 +1967,23 @@ export const compiledDirectMoves = {
       "5d4"
     ],
     "bypassAvoidance": true
+  },
+  "seismic-toss": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [],
+    "damageFormula": "target-level",
+    "criticalThreshold": 19
+  },
+  "night-shade": {
+    "range": 60,
+    "type": "ghost",
+    "dice": [
+      "1d6",
+      "2d4",
+      "1d12",
+      "4d4"
+    ],
+    "damageFormula": "user-level-dice"
   }
 } as const;
