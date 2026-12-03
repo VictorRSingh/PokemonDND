@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 490,
+    "automated": 491,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -552,14 +552,6 @@
       "name": "Hidden Power",
       "timing": "1 action",
       "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "high-horsepower",
-      "name": "High Horsepower",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

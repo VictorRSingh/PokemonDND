@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 50 newly executable, 183 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 51 newly executable, 182 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
 
-Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze.
+Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze, High Horsepower.
 
 ## turn-switch-delegation (16)
 

@@ -139,6 +139,12 @@ Haze is registered as a caster-centred 30-foot area effect. It clears volatile a
 
 Manual acceptance: verify Haze clears stat boosts and penalties, status effects, shield effects and Disable in a 30-foot circle across both sides and the caster; confirm a grapple and a creature outside the circle remain unaffected. The engine rejects a supplied area point, so the circle stays centered on the user.
 
+### High Horsepower continuation checkpoint - 2026-12-03
+
+High Horsepower's source row splits the damage sentence across `description` and `higher_levels`: the description ends with `ground 4d12 at level 17.`, while the tier text begins `damage on a hit. The damage dice roll...` and ends with `and`. The source-pinned compiler reconciliation joins the sentence and uses 2d10/3d10/4d12 for levels 5/10/17. Its Ground type, melee range, Move bonus and one-action/one-PP costs remain sourced from the row. The focused test passes all four tiers, critical doubling, PP debit and miss behavior. Consolidated verification passed: 57/57 move automation checks, 1,900 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and `git diff --check`. Parity preserved all 5,745 prior hashes and the previous 490-ID order; the expanded capture contains 5,757 cases across 491 moves. Coverage: 491/673 executable (73.0%), 182 pending, 129 individually reviewed, 362 executable awaiting individual review. Browser/database acceptance remains unverified.
+
+Manual acceptance: use High Horsepower at levels 1, 5, 10 and 17; verify Ground damage dice 2d8, 2d10, 3d10 and 4d12, critical doubling, melee reach, PP cost and no damage on a miss.
+
 
 ## Codex continuation - 2026-12-03
 

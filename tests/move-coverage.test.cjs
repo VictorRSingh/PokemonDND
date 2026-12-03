@@ -708,7 +708,7 @@ for(const [name,review] of Object.entries(reviewedDirectMoves)){
  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),rule=compiledDirectMoves[id],source=sourceMoves.find(m=>m.name===name);
  assert(supported.has(id));assert(rule);assert.equal(rule.type,source.type.toLowerCase());assert.equal(rule.criticalThreshold,review.crit);
  const baseDice=review.noMoveBonus?/\d+d\d+(?=\s+\w+\s+damage)/i:/\d+d\d+(?=\s*\+\s*MOVE)/i;
- const expectedDice=[source.description.match(baseDice)[0],...source.higher_levels.match(/\d+d\d+/g)];
+ const expectedDice=[source.description.match(baseDice)[0],...(review.reconciledTiers??source.higher_levels.match(/\d+d\d+/g))];
  assert.deepEqual(rule.dice,expectedDice);
  for(const [i,level] of [1,5,10,17].entries()){
   const s=fixture(id,level),[count,sides]=expectedDice[i].split('d').map(Number);

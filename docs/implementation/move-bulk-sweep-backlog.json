@@ -83,6 +83,10 @@
       "name": "Haze"
     },
     {
+      "id": "high-horsepower",
+      "name": "High Horsepower"
+    },
+    {
       "id": "infestation",
       "name": "Infestation"
     },
@@ -203,7 +207,7 @@
       "name": "Tri Attack"
     }
   ],
-  "remaining": 183,
+  "remaining": 182,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
@@ -214,7 +218,7 @@
     "economy-loyalty": 5,
     "type-ability-mutation": 21,
     "choice-copy-history": 18,
-    "source-reconciliation": 9,
+    "source-reconciliation": 8,
     "persistent-area": 17,
     "special-state": 8,
     "multi-target-selection": 11,
@@ -1391,22 +1395,6 @@
       ],
       "category": "type-ability-mutation",
       "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "high-horsepower",
-      "name": "High Horsepower",
-      "starterPriority": false,
-      "sourceHash": "48fbf5d1dea77ffad1941da6f61dc44da15109d41bd35f6ada8c95561352f718",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "source-reconciliation",
-      "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
     },
     {
       "id": "hold-hands",

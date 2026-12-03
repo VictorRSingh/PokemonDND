@@ -402,3 +402,7 @@ Clear Smog clears modeled stat-stage modifiers only after a successful hit. Focu
 ### Haze continuation
 
 Haze clears conditions and modeled stat, ability-lock and shield modifiers in a caster-centred 30-foot circle, across both sides and including its caster. Movement grapples and creatures outside the radius remain unaffected. Focused tests cover those boundaries. Full verification passed: 56/56 move automation checks, 1,896 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and parity for all 5,733 prior cases and 489 prior IDs. Coverage is 490/673 (72.8%), with 183 pending.
+
+### High Horsepower continuation
+
+The source row splits the base damage sentence and level 17 dice across two fields. A source-hash-pinned compiler check reconciles the sentence and tiers as 2d8/2d10/3d10/4d12, preserving Ground type and melee range. Focused coverage verifies all tiers, critical dice, PP and miss behavior. Full verification passed: 57/57 move automation checks, 1,900 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and parity for all 5,745 prior cases and 490 prior IDs. Coverage is 491/673 (73.0%), with 182 pending.

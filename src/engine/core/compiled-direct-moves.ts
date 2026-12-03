@@ -2461,5 +2461,15 @@ export const compiledDirectMoves = {
       "4d4",
       "3d10"
     ]
+  },
+  "high-horsepower": {
+    "range": 5,
+    "type": "ground",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
   }
 } as const;

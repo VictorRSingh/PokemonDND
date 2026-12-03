@@ -1020,5 +1020,9 @@
   },
   "Clear Smog": {
     "sourceHash": "07f98f69cb38eca4267aaaca7449df2c141e3dae770e168044879d1120df4ca0"
+  },
+  "High Horsepower": {
+    "sourceHash": "a3249574ed0a6e2ed38fa1ecb6a005d746df0d2769fd2cfc0287f450692eaa98",
+    "reconciledTiers": ["2d10", "3d10", "4d12"]
   }
 }
