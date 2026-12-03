@@ -1,5 +1,5 @@
 import {compiledReactionMoves} from './compiled-reaction-moves';
-import {concentrating,withinField,concentrationAdvantage,concentrationRollDice} from './concentration';
+import {concentrating,withinField,concentrationAdvantage,concentrationRollDice,odorBlocksMove} from './concentration';
 import {effectiveScores,saveBoost} from './advanced-modifiers';
 import {getAbilityModifier} from './ability-scores';
 import {getProficiencyBonus} from './progression';
@@ -72,7 +72,7 @@ export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,t
  const raisedAC=attack.ac+(target.level>=rule.tierLevel?rule.tierBonus:rule.bonus);
  const wouldMiss=attack.roll.rolls.length>0&&attack.roll.natural!==20&&attack.roll.total<raisedAC;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:rule.effect==='grass-shield'?damagingMelee:rule.effect==='drain-pp'?state.rules.trackPP&&attacker.pokemon.learnedMoves.some(m=>m.moveId===moveId&&m.pp.kind==='limited'&&m.pp.remaining>0)&&withinField(state,target,attacker,rule.range):rule.effect==='restrict-next-move'?withinField(state,target,attacker,rule.range):wouldMiss),
+  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:rule.effect==='grass-shield'?damagingMelee:rule.effect==='drain-pp'?state.rules.trackPP&&attacker.pokemon.learnedMoves.some(m=>m.moveId===moveId&&m.pp.kind==='limited'&&m.pp.remaining>0)&&withinField(state,target,attacker,rule.range):rule.effect==='restrict-next-move'?withinField(state,target,attacker,rule.range):wouldMiss&&!odorBlocksMove(state,target,'withdraw')),
   {incomingMove:moveName},'attack-result');
  const chosen=result.effects[0];
  if(chosen==='spite'||chosen==='torment'){

@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 402,
+    "automated": 405,
     "starterWithNativeMove": 156,
-    "starterFullyAutomated": 135,
-    "starterMoves": 75
+    "starterFullyAutomated": 143,
+    "starterMoves": 77
   },
   "pending": [
     {
@@ -644,14 +644,6 @@
       "starterMove": false
     },
     {
-      "id": "foresight",
-      "name": "Foresight",
-      "timing": "1 bonus action",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": true
-    },
-    {
       "id": "forests-curse",
       "name": "Forest's Curse",
       "timing": "1 action",
@@ -1156,14 +1148,6 @@
       "starterMove": false
     },
     {
-      "id": "miracle-eye",
-      "name": "Miracle Eye",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "1 minute",
-      "starterMove": false
-    },
-    {
       "id": "mirror-coat",
       "name": "Mirror Coat",
       "timing": "1 reaction",
@@ -1258,14 +1242,6 @@
       "range": "Self (60ft circle)",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "odor-sleuth",
-      "name": "Odor Sleuth",
-      "timing": "1 action",
-      "range": "30ft, Self",
-      "duration": "1 minute, Concentration",
-      "starterMove": true
     },
     {
       "id": "ominous-wind",

@@ -17,7 +17,7 @@ export function boostDamageDice(rule:BoostDiceRule,p:PokemonCombatant,s:Encounte
   const single={...p,modifiers:[effect]};
   const attack=statAttackBonus(single)>0||['howl','meditate','dragon-dance','sharpen','next-attack-bonus'].includes(effect.kind);
   const damage=statDamageBonus(single)>0||rageDamageBonus(single)>0;
-  const ac=effectiveAC(single)>p.armorClass||effect.kind==='kinesis';
+  const ac=effectiveAC(single)>p.armorClass||effect.kind==='kinesis'&&!effect.suppressAC;
   if(rule==='punishment'){
    count+=Number(attack||damage||ac);
    continue;

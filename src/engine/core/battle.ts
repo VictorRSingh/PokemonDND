@@ -1,9 +1,10 @@
+import {foresightType,moveEffectiveness} from './immunity-effects';
 import {alliedPledgeLanded,recordAttackResult} from './attack-history';
 import {damageHistoryApplies,recordDamage,type DamageHistoryRule} from './damage-history';
 import {linkedConcentration,moveRestriction,concentrationAdvantage,rageDamageBonus,chargeReady,reconcileMovement,concentrationRollDice,withinField,protectedBy,concentration,concentrating,stopConcentration,normalizeConcentration,uproarPreventsSleep,withinUproar,wakeUproar,type ConcentrationMove} from './concentration';
 import {effectiveScores,saveBoost,criticalBoost,powerChoices,recordActivity,withoutWorkUp,clearAcupressure} from './advanced-modifiers';
 import {moveApproach,attackApproachPath,statAttackBonus,statDamageBonus,boostDamageDice,type BoostDiceRule,type BuffChoice} from './special-moves';
-import {defensiveMoves,effectiveAC,effectiveSpeed,damageAfterDefense,moveDamageAfterDefense,kingsShieldActive,moveResource,sportEffectiveness} from './defensive-effects';
+import {defensiveMoves,effectiveAC,effectiveSpeed,damageAfterDefense,moveDamageAfterDefense,kingsShieldActive,resetArmorChanges,moveResource,sportEffectiveness} from './defensive-effects';
 import {supportMoves,battleMoveTargetEligible} from './support-moves';
 import {pushAway} from './forced-movement';
 import {afterAttackRoll,beforeAttackDamage,beforeAttackRoll,beforeMoveEffect,reactionMoveIds,type SelectMoveReaction} from './move-reactions';
@@ -93,7 +94,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);if(!battleMoveTargetEligible(actor,target,input.moveId))throw new Error('Invalid move target');
  if(concentrating(actor,'uproar'))throw Error('Uproar prevents using other moves');
  const definition=registry.getMove(input.moveId),handler=handlers[input.moveId],struggle=input.moveId==='struggle';if(!definition||(!handler&&!struggle&&!debuffs[input.moveId]&&!statusSaves[input.moveId]&&!supportMoves[input.moveId]))throw new Error('Manual resolution required: unsupported move');
- const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||handler.damageFormula==='target-level')&&!['string-shot','spider-web'].includes(input.moveId)||struggle);if(restriction)throw Error(restriction);
+ const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||handler.damageFormula==='target-level')&&!['string-shot','spider-web'].includes(input.moveId)||struggle,input.buffChoice);if(restriction)throw Error(restriction);
  for(const [owner,counterpart] of [[actor,target],[target,actor]]){const effects=evaluateAbility({hook:'before-attack',state:s,owner,counterpart,moveId:input.moveId},registry);const manual=effects.find(effect=>effect.kind==='manual');if(manual?.kind==='manual')throw new Error(`Manual resolution required: ${manual.reason}`);}
  if(statusRestrictions(actor).incapacitated||(!input.reaction&&actor.actionForfeited))throw new Error('Incapacitated');if(input.reaction&&(!statusRestrictions(actor).reactions||definition.timing.trim().toLowerCase()!=='1 action'||(!struggle&&(!handler||handler.itemEffect==='swap-on-failed-save'||handler.save?.mode==='damage'||definition.range.trim().toLowerCase()!=='melee'))))throw new Error('Invalid reaction move');
  const species=registry.getSpecies(actor.pokemon.speciesId),defender=registry.getSpecies(target.pokemon.speciesId);if(!species||!defender)throw new Error('Unknown species');
@@ -117,8 +118,10 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const learned=actor.pokemon.learnedMoves.find(m=>m.moveId===input.moveId);if(!struggle&&!learned)throw new Error('Move not learned');if(s.rules.trackPP&&learned?.pp.kind==='limited'&&learned.pp.remaining<=0&&!struggle)throw new Error('No PP');
  if(s.rules.rollMode!=='manual'&&(input.manualAttack||input.manualDamage))throw new Error('Manual rolls disabled');
  let next=input.reaction?spendReaction(s,v,actor.id):spendTurnResource(s,v,actor.id,bonusContinuation?'bonus-action':moveResource(definition.timing));const rng=restoreRandom(s.rngState);let acting=actor;if(actor.volatile.some(x=>x.kind==='confused')){const result=confusionOutcome(diceOwner(actor.name,'Confusion check',()=>statusFace(s,rng,20,input.manualConfusion)),actor.level);if(result.recovered)acting=recover(actor,'confused',2);if(result.forfeit){const hurt={...concentrationDamage(applyDamage(actor,result.selfDamage,false,s),result.selfDamage,rng,registry,s),actionForfeited:true};let state:EncounterState=freeze({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?hurt:c),turn:{...next.turn!,resources:s.rules.initiative==='shared'?s.turn!.resources:{actionAvailable:false,bonusActionAvailable:false}}});const outcome=battleOutcome(state);if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});}} if(quickPath.length){acting={...acting,position:attackPosition};next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};} const support=supportMoves[input.moveId];
+ const useForesight=definition.typing.kind==='fixed'&&foresightType(definition.typing.type)&&!!acting.modifiers?.some(m=>m.kind==='foresight');
+ if(useForesight){acting={...acting,modifiers:acting.modifiers?.filter(m=>m.kind!=='foresight')};next={...next,combatants:next.combatants.map(c=>c.id===acting.id?acting:c)};}
  const offensive=!!(handler||struggle||debuffs[input.moveId]||statusSaves[input.moveId]||
-  (support?.effect==='concentration'&&['disable','feather-dance','imprison','taunt'].includes(input.moveId))||
+  (support?.effect==='concentration'&&['disable','feather-dance','imprison','taunt'].includes(input.moveId))||support?.effect==='miracle-eye'||
   (currentAreaRule?.ability&&!currentAreaRule.cloud));
  const penalized=offensive&&acting.modifiers?.some(m=>m.kind===nextOffensePenalty);
  const penaltySources=penalized?['Next offensive move penalty']:[];
@@ -209,7 +212,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    for(const {p,targetSpecies,save,success} of saves){
     let amount=0,updated=p;
     if(!rule.statusOnly&&(!success||rule.half)){
-     const mult=sportEffectiveness(p,rule.type,typeMultiplier(rule.type,targetSpecies));
+     const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,p,rule.type,targetSpecies,registry,useForesight));
      const extraMove=rule.doubleMoveMargin!==undefined&&stats.saveDC-save.total>=rule.doubleMoveMargin?stats.modifier:0;
      const perTargetSubtotal=Math.max(0,subtotal+extraMove);
      amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
@@ -251,7 +254,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    let used:PokemonCombatant={...recordActivity(acting),...(!support&&!debuffs[input.moveId]&&!statusSaves[input.moveId]?{helped:false}:{}),
     pokemon:{...acting.pokemon,learnedMoves:acting.pokemon.learnedMoves.map(move=>s.rules.trackPP&&!struggle&&move.moveId===input.moveId&&move.pp.kind==='limited'?{...move,pp:{kind:'limited' as const,remaining:move.pp.remaining-1}}:move)}};
    if(handler?.recharge)used=startRecharge(used,handler.recharge,input.moveId,s.turn!.round);
-   if(support?.effect==='concentration'||input.moveId==='fire-spin')used=stopConcentration(used);
+   if(support?.effect==='concentration'||support?.effect==='odor-sleuth'||input.moveId==='fire-spin')used=stopConcentration(used);
    if(handler?.selfEffect){const kind=handler.selfEffect;used={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!==kind),{kind,expiresRound:kind==='v-create'?s.turn!.round+1:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]};}
    const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===used.id?used:c)},s));
    return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,supportMessage:'The target avoided '+definition.name,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
@@ -261,7 +264,24 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const used={...acting,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
   let recipient=actor.id===target.id?used:target, caster=used, message='';
   const before=recipient.currentHP;
-  if(support.effect==='concentration'){
+  if(support.effect==='foresight'){
+   recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!=='foresight'),{kind:'foresight',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]};
+   message='Foresight is ready for the next Normal, Fighting, or Ghost move';
+  }else if(support.effect==='odor-sleuth'){
+   caster=stopConcentration(recordActivity(caster));
+   recipient=resetArmorChanges(recipient,true);
+   caster={...caster,modifiers:[...(caster.modifiers??[]),{kind:'odor-sleuth',targetId:recipient.id,expiresRound:s.turn!.round+10,expiresOnTurn:true}]};
+   message='Odor Sleuth: '+recipient.name+' cannot activate AC-boosting moves; nearby type immunities overridden';
+  }else if(support.effect==='miracle-eye'){
+   const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'psychic',input.movePower);
+   const bonus=getAbilityModifier(effectiveScores(target).wis)+(defender.savingThrows.includes('wis')?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
+   const sources={advantage:[...concentrationAdvantage(target,'save'),...penaltySources],disadvantage:[...statusDisadvantages(target,'save','wis'),...(concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
+   const roll=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,'Miracle Eye WIS saving throw',()=>rollD20(bonus,rng,sources,'digital'));
+   const success=roll.total>=stats.saveDC;
+   if(!success){recipient=resetArmorChanges(recipient,false);recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!=='miracle-eye'),{kind:'miracle-eye',expiresRound:s.turn!.round+10,expiresOnTurn:true}]};}
+   const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===recipient.id?recipient:c.id===caster.id?caster:c)},s));
+   return freeze({state,save:{roll,dc:stats.saveDC,success,ability:'wis' as const},attack:undefined,damage:undefined,amount:0,supportMessage:success?'Miracle Eye resisted':'Miracle Eye reset AC modifiers and applicable type immunities',outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
+  }else if(support.effect==='concentration'){
    const kind=input.moveId as ConcentrationMove;
    if(['disable','feather-dance','imprison','taunt'].includes(kind)){
     const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
@@ -280,7 +300,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    caster=stopConcentration(caster);
    const effect=kind==='uproar'||kind==='acid-armor'?getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,kind==='acid-armor'?'poison':'normal',input.movePower):undefined;
    const rounds=kind==='charge'?1:kind==='uproar'||kind==='geomancy'?3:10;
-   caster={...caster,modifiers:[...(caster.modifiers??[]),{kind,expiresRound:s.turn!.round+rounds,expiresOnTurn:true,...(kind==='charge'?{expiresAtEnd:true,amount:0}:{}),...(kind==='growth'?{targetId:recipient.id}:{}),...(effect?{dc:effect.saveDC,...(kind==='uproar'?{amount:effect.damageBonus}:{})}:{})}]};
+   caster={...caster,modifiers:[...(caster.modifiers??[]),{kind,expiresRound:s.turn!.round+rounds,expiresOnTurn:true,...(kind==='charge'?{expiresAtEnd:true,amount:0}:{}),...(kind==='growth'?{targetId:recipient.id}:{}),...(kind==='uproar'&&useForesight?{ignoreTypeImmunity:true}:{}),...(effect?{dc:effect.saveDC,...(kind==='uproar'?{amount:effect.damageBonus}:{})}:{})}]};
    if(actor.id===target.id)recipient=caster;
    message=definition.name+' concentration started ('+rounds+' rounds)'+(kind==='growth'?' on '+recipient.name:'');
   }else if(support.effect==='stockpile'){
@@ -383,7 +403,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const save=rollMoveSave(target,updatedActor,s,saveRule.ability);
   const [count,sides]=handler.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
   const stab=stats.stab+(boosted||concentrating(updatedActor,'calm-mind')||concentrating(updatedActor,'tail-glow')||chargeReady(updatedActor,s)?stats.stab:0);
-  const damage=diceOwner(actor.name,'Damage roll',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(updatedActor)+rageDamageBonus(updatedActor),sportEffectiveness(target,handler.type,typeMultiplier(handler.type,defender)),false,rng,{burned:updatedActor.nonvolatile?.kind==='burned',half:save.success,digital:s.rules.rollMode==='digital'}));
+  const damage=diceOwner(actor.name,'Damage roll',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(updatedActor)+rageDamageBonus(updatedActor),sportEffectiveness(target,handler.type,moveEffectiveness(s,updatedActor,target,handler.type,defender,registry,useForesight)),false,rng,{burned:updatedActor.nonvolatile?.kind==='burned',half:save.success,digital:s.rules.rollMode==='digital'}));
   let amount=Math.floor(damage.amount*environmentMultiplier(s,updatedActor,target,handler.type));
   for(const effect of evaluateAbility({hook:'before-damage',state:s,owner:target,counterpart:updatedActor,moveId:input.moveId,damageType:handler.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
   const beforeDefense=amount;amount=moveDamageAfterDefense(target,amount,handler.type,damage.multiplier);
@@ -427,7 +447,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const oneShot=nextAttackSources(updatedActor,updatedTarget);
   const adjustment=(updatedActor.volatile.find(m=>m.kind==='confused')?.attackBonus??0)+oneShot.bonus+((updatedTarget.modifiers??[]).some(x=>x.kind==='fake-tears'||x.kind==='metal-sound')?5:0)+(linkedConcentration(currentState,updatedActor.id,'feather-dance').length? -stats.proficiency:doubled?stats.proficiency:0)+statAttackBonus(updatedActor)+(updatedActor.modifiers??[]).reduce((n,x)=>n+(x.kind==='howl'?1:x.kind==='persistent-attack-penalty'?-(x.amount??1):x.kind==='growl'||x.kind==='sand-attack'||x.kind==='mud-slap'?-1:x.kind==='charm'&&x.sourceId===updatedTarget.id?-(x.amount??2):0),0)+(updatedTarget.modifiers??[]).filter(x=>x.kind==='leer'||x.kind==='tail-whip').length;
   const sources={bonusDice:concentrationRollDice(updatedActor,'attack',currentState),disadvantage:[...oneShot.disadvantage,...penaltySources,...reactionEffects,...(insideSmog(currentState,updatedActor.position)?['Smog']:[]),...(updatedTarget.modifiers?.some(m=>m.kind==='prone')&&!(attackPosition&&updatedTarget.position?battlefieldDistance(attackPosition,updatedTarget.position)<=5:definition.range.trim().toLowerCase()==='melee')?['Prone target at distance']:[]),...(handler?.weatherRoll&&environmentAt(currentState).weather==='sun'?['Harsh sunlight']:[]),...statusDisadvantages(updatedActor,'attack'),...(updatedTarget.dodging&&!statusRestrictions(updatedTarget).incapacitated?['Dodge']:[])],advantage:[...oneShot.advantage,...(updatedTarget.modifiers?.some(m=>m.kind==='prone')&&(attackPosition&&updatedTarget.position?battlefieldDistance(attackPosition,updatedTarget.position)<=5:definition.range.trim().toLowerCase()==='melee')?['Prone target within 5 ft']:[]),...(concentrating(updatedActor,'geomancy')?['Geomancy']:[]),...(handler?.weatherRoll&&environmentAt(currentState).weather==='rain'?['Rain']:[]),...(input.moveId==='feint-attack'?['Feint Attack']:[]),...(stats.ability==='wis'&&concentrating(updatedActor,'nasty-plot')?['Nasty Plot']:[]),...(statusRestrictions(updatedTarget).restrained?['Restrained target']:[]),...(i===0&&actor.helped?['Help']:[])]};
-  let attack=automatic?strikes[0].attack:(guaranteed||continuation)?{hit:true,critical:false,ac:Math.max(1,effectiveAC(updatedTarget,currentState)+coverBonus(cover)),roll:{...recordManualD20(0,[10]),rolls:[],selectedIndex:-1}}:resolveAttack(s.rules.rollMode==='manual'?recordManualD20(stats.attackBonus+adjustment,input.manualAttack??[],sources):diceOwner(actor.name,multi?'Strike '+(i+1)+' attack roll':'Attack roll',()=>rollD20(stats.attackBonus+adjustment,rng,sources,s.rules.rollMode==='digital'?'digital':'automatic')),Math.max(1,effectiveAC(updatedTarget,currentState,handler?.ignoreACBoosts)+coverBonus(cover)+(!handler?.ignoreACBoosts&&definition.range.trim().toLowerCase()!=='melee'&&updatedTarget.modifiers?.some(m=>m.kind==='kinesis')?2:0)),(handler?.criticalThreshold??20)-Math.min(5,(updatedActor.modifiers??[]).filter(x=>x.kind==='focus-energy').length)-criticalBoost(updatedActor));
+  let attack=automatic?strikes[0].attack:(guaranteed||continuation)?{hit:true,critical:false,ac:Math.max(1,effectiveAC(updatedTarget,currentState)+coverBonus(cover)),roll:{...recordManualD20(0,[10]),rolls:[],selectedIndex:-1}}:resolveAttack(s.rules.rollMode==='manual'?recordManualD20(stats.attackBonus+adjustment,input.manualAttack??[],sources):diceOwner(actor.name,multi?'Strike '+(i+1)+' attack roll':'Attack roll',()=>rollD20(stats.attackBonus+adjustment,rng,sources,s.rules.rollMode==='digital'?'digital':'automatic')),Math.max(1,effectiveAC(updatedTarget,currentState,handler?.ignoreACBoosts)+coverBonus(cover)+(!handler?.ignoreACBoosts&&definition.range.trim().toLowerCase()!=='melee'&&updatedTarget.modifiers?.some(m=>m.kind==='kinesis'&&!m.suppressAC)?2:0)),(handler?.criticalThreshold??20)-Math.min(5,(updatedActor.modifiers??[]).filter(x=>x.kind==='focus-energy').length)-criticalBoost(updatedActor));
   if(attack.hit&&input.selectMoveReaction&&!automatic&&!continuation){
    const beforeResult={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
    const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,damagingAttack&&attackKind==='melee',rng,input.moveId,registry);
@@ -455,7 +475,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    }else if(struggle)amount=Math.max(0,2+stats.modifier+statDamageBonus(updatedActor));
    else{
     if(handler.damageFormula==='target-level'){
-     damage=resolveFixedDamage(updatedTarget.level,sportEffectiveness(updatedTarget,handler.type,typeMultiplier(handler.type,defender)),critical);
+     damage=resolveFixedDamage(updatedTarget.level,sportEffectiveness(updatedTarget,handler.type,moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),critical);
     }else{
     const tier=actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0;const faster=handler.speedTier&&Math.max(...Object.keys(updatedActor.speed).map(mode=>effectiveSpeed(updatedActor,mode as keyof PokemonCombatant['speed'],currentState)))>Math.max(...Object.keys(updatedTarget.speed).map(mode=>effectiveSpeed(updatedTarget,mode as keyof PokemonCombatant['speed'],currentState)));
     const [count,sides]=(bonusContinuation?handler.repeat!:handler.dice[Math.min(3,tier+(faster?1:0))]).split('d').map(Number);
@@ -468,7 +488,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
     const sizes=['tiny','small','medium','large','huge','gargantuan'];const sizeBonus=handler.sizeBonus?Math.max(0,sizes.indexOf(species.size)-sizes.indexOf(defender.size))*stats.modifier:0;
     const moveBonus=handler.damageFormula==='user-level-dice'?updatedActor.level:!handler?.noMoveBonus&&(!multi||multi.moveBonus&&(multi.kind==='fixed'||i===0))?stats.modifier:0;
     const stab=!stabUsed?stats.stab+(boosted||concentrating(updatedActor,'calm-mind')||concentrating(updatedActor,'tail-glow')||chargeReady(updatedActor,currentState)?stats.stab:0):0;stabUsed=true;
-    damage=diceOwner(actor.name,multi?'Strike '+(i+1)+' damage roll':'Damage roll',()=>resolveDamage({count:(count+Math.min(count,punchHits)+bonusDice)*conditional.dice*echoMultiplier,sides,modifier:0},bonusContinuation?0:moveBonus*conditional.move+sizeBonus+stab+statDamageBonus(updatedActor)+(rageUsed?0:rageDamageBonus(updatedActor))+(input.moveId==='charge-beam'&&attack.roll.natural>=10?stats.proficiency:0),sportEffectiveness(updatedTarget,handler.type,typeMultiplier(handler.type,defender)),critical,rng,{preTypeMultiplier:conditional.total,burned:updatedActor.nonvolatile?.kind==='burned',manual:s.rules.rollMode==='manual'?input.manualDamage??[]:undefined,digital:s.rules.rollMode==='digital'}));
+    damage=diceOwner(actor.name,multi?'Strike '+(i+1)+' damage roll':'Damage roll',()=>resolveDamage({count:(count+Math.min(count,punchHits)+bonusDice)*conditional.dice*echoMultiplier,sides,modifier:0},bonusContinuation?0:moveBonus*conditional.move+sizeBonus+stab+statDamageBonus(updatedActor)+(rageUsed?0:rageDamageBonus(updatedActor))+(input.moveId==='charge-beam'&&attack.roll.natural>=10?stats.proficiency:0),sportEffectiveness(updatedTarget,handler.type,moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),critical,rng,{preTypeMultiplier:conditional.total,burned:updatedActor.nonvolatile?.kind==='burned',manual:s.rules.rollMode==='manual'?input.manualDamage??[]:undefined,digital:s.rules.rollMode==='digital'}));
     rageUsed=true;
     }
     afterType=damage.amount;amount=Math.floor(damage.amount*environmentMultiplier(currentState,updatedActor,updatedTarget,handler.type));
@@ -490,7 +510,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
       if(poisoned!==updatedActor)reactiveEvents.push(updatedActor.name+' was poisoned by Baneful Bunker');
       updatedActor=poisoned;
      }else{
-      const multiplier=typeMultiplier('grass',species);
+      const multiplier=moveEffectiveness(shieldState,updatedTarget,updatedActor,'grass',species,registry,false);
       let retaliation=Math.floor(getProficiencyBonus(updatedTarget.level)*multiplier*environmentMultiplier(shieldState,updatedTarget,updatedActor,'grass'));
       for(const effect of evaluateAbility({hook:'before-damage',state:shieldState,owner:updatedActor,counterpart:updatedTarget,moveId:shield,damageType:'grass',amount:retaliation},registry))if(effect.kind==='damage-multiplier')retaliation=Math.floor(retaliation*effect.multiplier);
       retaliation=moveDamageAfterDefense(updatedActor,retaliation,'grass',multiplier);
@@ -690,7 +710,7 @@ function uproarTurn(s:EncounterState,ids:readonly string[],registry?:GameDataReg
   const save=diceOwner(target.name,'Uproar CON save vs DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(target,'save'),disadvantage:statusDisadvantages(target,'save','con'),bonusDice:concentrationRollDice(target,'save',state)},'digital'));
   if(save.total>=dc){state={...state,concentrationEvents:[...(state.concentrationEvents??[]),target.name+' resisted Uproar (CON '+save.total+' vs DC '+dc+')']};continue;}
   const [count,sides]=['2d8','2d10','3d10','4d12'][owner.level>=17?3:owner.level>=10?2:owner.level>=5?1:0].split('d').map(Number);
-  const mult=typeMultiplier('normal',species);
+  const mult=moveEffectiveness(state,owner,target,'normal',species,registry,!!effect.ignoreTypeImmunity);
   const damage=diceOwner(owner.name,'Uproar damage to '+target.name,()=>resolveDamage({count,sides,modifier:0},effect.amount??0,mult,false,rng,{burned:owner.nonvolatile?.kind==='burned',digital:true}));
   let amount=Math.floor(damage.amount*environmentMultiplier(state,owner,target,'normal'));
   for(const e of evaluateAbility({hook:'before-damage',state,owner:target,counterpart:owner,moveId:'uproar',damageType:'normal',amount},registry))if(e.kind==='damage-multiplier')amount=Math.floor(amount*e.multiplier);
@@ -712,7 +732,7 @@ function recurringMoveTurnEnd(s:EncounterState,ids:readonly string[],registry?:G
   for(const owner of state.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,'fire-spin')&&concentration(c)?.targetId===id)){
    if(p.currentHP<=0)break;
    const species=registry.getSpecies(p.pokemon.speciesId);if(!species)throw Error('Unknown species');
-   const mult=sportEffectiveness(p,'fire',typeMultiplier('fire',species)),roll=diceOwner(owner.name,'Fire Spin recurring damage',()=>resolveDamage({count:1,sides:6,modifier:0},0,mult,false,rng,{digital:true}));
+   const mult=sportEffectiveness(p,'fire',moveEffectiveness(state,owner,p,'fire',species,registry,false)),roll=diceOwner(owner.name,'Fire Spin recurring damage',()=>resolveDamage({count:1,sides:6,modifier:0},0,mult,false,rng,{digital:true}));
    let amount=Math.floor(roll.amount*environmentMultiplier(state,owner,p,'fire'));
    for(const effect of evaluateAbility({hook:'before-damage',state,owner:p,counterpart:owner,moveId:'fire-spin',damageType:'fire',amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
    amount=moveDamageAfterDefense(p,amount,'fire',mult);p=concentrationDamage(applyDamage(p,amount,true,state,owner.id),amount,rng,registry,state);set(p);
@@ -777,7 +797,7 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
    const bonus=getAbilityModifier(effectiveScores(target).con)+(defender.savingThrows.includes('con')?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
    const save=diceOwner(target.name,label+' CON saving throw',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(target,'save'),disadvantage:statusDisadvantages(target,'save','con'),bonusDice:concentrationRollDice(target,'save',state)},'digital'));
    const [count,sides]=cloud.dice.split('d').map(Number);
-   const mult=typeMultiplier('poison',defender);
+   const mult=source?moveEffectiveness(state,source,target,'poison',defender,registry,false):typeMultiplier('poison',defender);
    const rolled=diceOwner(target.name,label+' poison damage',()=>resolveDamage({count,sides,modifier:0},cloud.damageBonus,mult,false,rng,{half:!!rule.half&&save.total>=cloud.dc,digital:true}));
    const amount=moveDamageAfterDefense(target,rolled.amount,'poison',mult);
    let updated=concentrationDamage(applyDamage(target,amount,true,state,cloud.ownerId),amount,rng,registry,state);

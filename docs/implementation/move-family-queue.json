@@ -177,14 +177,6 @@
       "starter": false
     },
     {
-      "name": "Miracle Eye",
-      "id": "miracle-eye",
-      "range": "50ft",
-      "timing": "1 action",
-      "duration": "1 minute",
-      "starter": false
-    },
-    {
       "name": "Nature's Madness",
       "id": "natures-madness",
       "range": "40ft",
@@ -433,14 +425,6 @@
       "timing": "1 action",
       "duration": "1 round",
       "starter": false
-    },
-    {
-      "name": "Foresight",
-      "id": "foresight",
-      "range": "Self",
-      "timing": "1 bonus action",
-      "duration": "Instantaneous",
-      "starter": true
     },
     {
       "name": "Gastro Acid",
@@ -1995,14 +1979,6 @@
       "timing": "1 action",
       "duration": "1 minute, Concentration",
       "starter": false
-    },
-    {
-      "name": "Odor Sleuth",
-      "id": "odor-sleuth",
-      "range": "30ft, Self",
-      "timing": "1 action",
-      "duration": "1 minute, Concentration",
-      "starter": true
     },
     {
       "name": "Outrage",

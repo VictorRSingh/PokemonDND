@@ -1,15 +1,15 @@
-import {effectiveSpeed} from './defensive-effects';
+import {effectiveSpeed,defensiveMoves} from './defensive-effects';
 import type {Combatant,EncounterState} from './types';
-export const concentrationMoves=['uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas'] as const;
+export const concentrationMoves=['uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth'] as const;
 export type ConcentrationMove=typeof concentrationMoves[number];
 export function concentration(p:Combatant){return p.modifiers?.find(m=>concentrationMoves.some(k=>k===m.kind))}
 export function concentrating(p:Combatant,kind:ConcentrationMove){return concentration(p)?.kind===kind}
 export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>!concentrationMoves.some(k=>k===m.kind))}:p}
 export function withinField(s:EncounterState,owner:Combatant,target:Combatant,radius:number){return s.rules.battlefield!=='grid'||!!owner.position&&!!target.position&&Math.max(Math.abs(owner.position.x-target.position.x),Math.abs(owner.position.y-target.position.y),Math.abs(owner.position.elevation-target.position.elevation))<=radius}
 export function barrierBonus(p:Combatant,s?:EncounterState){
- if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0)return 0;
+ if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0||p.modifiers?.some(m=>m.kind==='miracle-eye'))return 0;
  const eligible=(c:Combatant)=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,'barrier')&&c.sideId===p.sideId;
- return eligible(p)||s?.combatants.some(c=>eligible(c)&&withinField(s,c,p,5))?2:0;
+ return eligible(p)&&!concentration(p)?.suppressAC||s?.combatants.some(c=>c.id!==p.id&&eligible(c)&&withinField(s,c,p,5))?2:0;
 }
 export function tailwindActive(p:Combatant,s?:EncounterState){
  if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0)return false;
@@ -30,7 +30,12 @@ export function chargeReady(p:Combatant,s:EncounterState){return concentrating(p
 export function linkedConcentration(s:EncounterState,targetId:string,kind:ConcentrationMove){
  return s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,kind)&&concentration(c)?.targetId===targetId);
 }
-export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,targetId?:string,damaging=true):string|undefined{
+export function odorBlocksMove(s:EncounterState,actor:Combatant,moveId:string,buffChoice?:string){
+ const boosts=(defensiveMoves[moveId]?.ac??0)>0||['cotton-guard','minimize','acid-armor','charge','coil','quiver-dance','defend-order','barrier','stockpile','kinesis','withdraw','acupressure'].includes(moveId)||moveId==='bulk-up'&&buffChoice==='ac'||moveId==='power-trick'&&Object.prototype.hasOwnProperty.call(actor.abilityScores,buffChoice??'')&&actor.abilityScores[buffChoice as keyof Combatant['abilityScores']]>actor.armorClass;
+ return boosts&&linkedConcentration(s,actor.id,'odor-sleuth').length>0;
+}
+export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,targetId?:string,damaging=true,buffChoice?:string):string|undefined{
+ if(odorBlocksMove(s,actor,moveId,buffChoice))return 'AC increase blocked by Odor Sleuth';
  if(s.turn&&s.initiative[s.turn.slotIndex]?.combatantIds.includes(actor.id)&&actor.modifiers?.some(m=>m.kind==='torment'&&m.moveId===moveId&&m.expiresRound===s.turn!.round))return 'Blocked by Torment on this turn';
  if(['spit-up','swallow'].includes(moveId)&&!actor.modifiers?.some(m=>m.kind==='stockpile'))return 'Stockpile required';
  if(moveId==='aurora-veil'&&(!s.rules.weather||s.environment?.weather!=='hail'||s.environment.weatherUntil<=(s.turn?.round??0)))return 'Aurora Veil requires hail';
@@ -67,7 +72,7 @@ export function withinUproar(s:EncounterState,owner:Combatant,target:Combatant){
 export function uproarPreventsSleep(s:EncounterState,p:Combatant){return s.combatants.some(c=>withinUproar(s,c,p))}
 export function wakeUproar(s:EncounterState):EncounterState{return {...s,combatants:s.combatants.map(c=>c.kind==='pokemon'&&c.volatile.some(x=>x.kind==='asleep')&&uproarPreventsSleep(s,c)?{...c,volatile:c.volatile.filter(x=>x.kind!=='asleep')}:c)}}
 export function normalizeConcentration(s:EncounterState,before:EncounterState=s):EncounterState{
- const combatants=s.combatants.map(c=>c.kind==='pokemon'&&concentration(c)&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||s.status==='completed'||concentrating(c,'fire-spin')&&!s.combatants.some(t=>t.id===concentration(c)?.targetId&&t.kind==='pokemon'&&t.deployment==='active'&&t.currentHP>0))?stopConcentration(c):c);
+ const combatants=s.combatants.map(c=>c.kind==='pokemon'&&concentration(c)&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||s.status==='completed'||(concentrating(c,'fire-spin')||concentrating(c,'odor-sleuth'))&&!s.combatants.some(t=>t.id===concentration(c)?.targetId&&t.kind==='pokemon'&&t.deployment==='active'&&t.currentHP>0))?stopConcentration(c):c);
  const cleaned=combatants.map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>m.kind==='damage-chain')&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||c.modifiers?.some(m=>m.kind==='damage-chain'&&m.moveId==='rollout')&&effectiveSpeed(c,'walking',s)===0)?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='damage-chain')}:c);
  const linked=cleaned.map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>['grapple','restrain','anchor','switch-lock'].includes(m.kind))?{...c,modifiers:c.modifiers.filter(m=>{
  if(!['grapple','restrain','anchor','switch-lock'].includes(m.kind))return true;

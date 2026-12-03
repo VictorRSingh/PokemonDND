@@ -3,10 +3,11 @@ import {defensiveMoves} from './defensive-effects';
 import {areaMoves} from './area-moves';
 import type {Combatant,EncounterState} from './types';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
-type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff';grassy?:boolean};
+type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth';grassy?:boolean};
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'heal-order':{range:0,target:'self',heal:['4d4','3d6','5d6','8d6']},rest:{range:0,target:'self',heal:['4d6','6d6','8d6','8d10']},swallow:{range:0,target:'self',heal:['1d6','1d12','2d8','4d6']},
+ foresight:{range:0,target:'self',effect:'foresight'},'miracle-eye':{range:50,target:'other',effect:'miracle-eye'},'odor-sleuth':{range:30,target:'other',effect:'odor-sleuth'},
  stockpile:{range:0,target:'self',effect:'stockpile'},'rain-dance':{range:0,target:'self',effect:'weather'},'sunny-day':{range:0,target:'self',effect:'weather'},kinesis:{range:0,target:'self',effect:'timed-buff'},'aurora-veil':{range:0,target:'self',effect:'timed-buff'},
  recover:{range:30,target:'any',heal:['1d6','2d6','4d6','6d6']},
  'soft-boiled':{range:30,target:'any',heal:['2d6','4d6','6d6','8d6']},
@@ -24,7 +25,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  safeguard:{range:0,target:'self',effect:'field'},mist:{range:30,target:'any',effect:'field'},
  refresh:{range:0,target:'self',effect:'refresh'},
  purify:{range:15,target:'other',effect:'purify'},
- ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
+ ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&id!=='odor-sleuth'&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
  ingrain:{range:0,target:'self',effect:'ingrain'},
  yawn:{range:30,target:'other',effect:'delayed'}, 
  ...Object.fromEntries(Object.keys(defensiveMoves).map(id=>[id,{range:0,target:'self',effect:'defense' as const}]))

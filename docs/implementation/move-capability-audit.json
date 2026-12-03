@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 402,
-    "pending": 271,
-    "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 40,
+    "automatedExecution": 405,
+    "pending": 268,
+    "starterPending": 7,
+    "handbookVerifiedPokemonOnly": 43,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -95,13 +95,6 @@
       "pendingStarters": 0
     },
     {
-      "capability": "action-selection-or-denial",
-      "state": "partial",
-      "affectedMoves": 6,
-      "possibleSingleDependencyMoves": 3,
-      "pendingStarters": 2
-    },
-    {
       "capability": "area-entry-trigger",
       "state": "missing",
       "affectedMoves": 5,
@@ -144,6 +137,13 @@
       "pendingStarters": 2
     },
     {
+      "capability": "action-selection-or-denial",
+      "state": "partial",
+      "affectedMoves": 5,
+      "possibleSingleDependencyMoves": 2,
+      "pendingStarters": 1
+    },
+    {
       "capability": "combat-order",
       "state": "partial",
       "affectedMoves": 3,
@@ -156,13 +156,6 @@
       "affectedMoves": 3,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 0
-    },
-    {
-      "capability": "type-immunity-interaction",
-      "state": "missing",
-      "affectedMoves": 3,
-      "possibleSingleDependencyMoves": 2,
-      "pendingStarters": 1
     },
     {
       "capability": "battle-reward",
@@ -268,6 +261,13 @@
       "affectedMoves": 1,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 1
+    },
+    {
+      "capability": "type-immunity-interaction",
+      "state": "missing",
+      "affectedMoves": 1,
+      "possibleSingleDependencyMoves": 0,
+      "pendingStarters": 0
     }
   ],
   "catalog": [
@@ -479,7 +479,7 @@
     {"id":"focus-punch","name":"Focus Punch","path":"pending","starterPriority":false,"sourceHash":"9eab2feeea2604226492815f15cd2fb274d34f90c617b0ccf13708d8f37529ca","components":["damage","damage-roll","attack-roll","concentration","charge-release","level-scaling"],"candidateDependencies":["charge-release"],"review":"whole-description-required"},
     {"id":"follow-me","name":"Follow Me","path":"pending","starterPriority":false,"sourceHash":"8f3258e34de0c357bff4abfefeb71b119b0fef34fc83c7f6642a81365fdef31a","components":["attack-roll","turn-boundary"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"force-palm","name":"Force Palm","path":"compiled-direct","starterPriority":false,"sourceHash":"c2d1f21bed220235bea8f9dd13bfe673f81186eab0e716feb6957b2ddcf27966","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"foresight","name":"Foresight","path":"pending","starterPriority":true,"sourceHash":"18b8b8de669d78d06c2aa478080ae71231dce0e00624bd696fd9730bcf394c54","components":["type-immunity-interaction"],"candidateDependencies":["type-immunity-interaction"],"review":"whole-description-required"},
+    {"id":"foresight","name":"Foresight","path":"shared-or-custom","starterPriority":false,"sourceHash":"18b8b8de669d78d06c2aa478080ae71231dce0e00624bd696fd9730bcf394c54","components":["type-immunity-interaction"],"verification":"original-handbook-pokemon-only"},
     {"id":"forests-curse","name":"Forest's Curse","path":"pending","starterPriority":false,"sourceHash":"d5cf7d614ebabe2d5761d768aa6b985f77e09c9302eaf622d3d40f762edae4e4","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"foul-play","name":"Foul Play","path":"pending","starterPriority":false,"sourceHash":"3a213c7ae36ad69620dd1d8eaf0fb72fbbe3d48f1def08a96c1c8d2cbdc2ed71","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"freeze-shock","name":"Freeze Shock","path":"pending","starterPriority":false,"sourceHash":"1ded212845f3b59ba6b9b5562ff2331ca1ebb06e636c5e5ef9cb3ec827b4b2e8","components":["damage","damage-roll","attack-roll","conditions","concentration","charge-release","level-scaling"],"candidateDependencies":["charge-release"],"review":"whole-description-required"},
@@ -630,7 +630,7 @@
     {"id":"mimic","name":"Mimic","path":"pending","starterPriority":false,"sourceHash":"9cc9841b25e584dd8d35834cb9f0c7529ef54a6835fa819fc4441a7d2ecad899","components":["concentration","pp-effect"],"candidateDependencies":["pp-effect"],"review":"whole-description-required"},
     {"id":"mind-reader","name":"Mind Reader","path":"pending","starterPriority":false,"sourceHash":"4374c07871f5a1e99a59612caa0a9e0645008b4851cb8a890fd9b8a66c6cb454","components":["attack-roll","optional-effect"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
     {"id":"minimize","name":"Minimize","path":"shared-or-custom","starterPriority":false,"sourceHash":"09717e19ff561524ac4e00491e7c48158a0e40a64aeb213464ec4f33e2d1a803","components":["concentration"],"verification":"automated-execution"},
-    {"id":"miracle-eye","name":"Miracle Eye","path":"pending","starterPriority":false,"sourceHash":"aea3a530a0dc2d086535b1740e6e2808edb4e07579a5440d58ef60ece5455b01","components":["save","type-immunity-interaction"],"candidateDependencies":["type-immunity-interaction"],"review":"whole-description-required"},
+    {"id":"miracle-eye","name":"Miracle Eye","path":"shared-or-custom","starterPriority":false,"sourceHash":"aea3a530a0dc2d086535b1740e6e2808edb4e07579a5440d58ef60ece5455b01","components":["save","type-immunity-interaction"],"verification":"original-handbook-pokemon-only"},
     {"id":"mirror-coat","name":"Mirror Coat","path":"pending","starterPriority":false,"sourceHash":"b41a8214e146482ae1bc424b777b0bba10b76779cf171bcd1affc222edf21271","components":["damage","damage-roll","attack-roll","reaction-window","optional-effect","level-scaling"],"reactionWindows":["move-targeted","confirmed-hit","damage-proposed"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
     {"id":"mirror-move","name":"Mirror Move","path":"pending","starterPriority":false,"sourceHash":"bb5c7094677d3d3aea3e3dc8932f29e793e78744323a203c3e4a943844b01bfc","components":["move-history"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
     {"id":"mirror-shot","name":"Mirror Shot","path":"compiled-direct","starterPriority":false,"sourceHash":"fbf8785a6b07abcc0a378c2c1a6c2d26894801097be84cd2f209fbd07662b85f","components":["damage","damage-roll","save","attack-roll","disadvantage","level-scaling"],"verification":"automated-execution"},
@@ -661,7 +661,7 @@
     {"id":"nuzzle","name":"Nuzzle","path":"compiled-direct","starterPriority":false,"sourceHash":"87b673c82d919138db11663ff2d253b85926b6fe4a00364f3e69b976f62ede59","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"oblivion-wing","name":"Oblivion Wing","path":"compiled-direct","starterPriority":false,"sourceHash":"730e728106750bf1d0bb01e15bf6e879dc8e007f46a0660af1d4f13a42039d97","components":["damage","damage-roll","healing","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"octazooka","name":"Octazooka","path":"compiled-direct","starterPriority":false,"sourceHash":"5705a09739e0b6a76ec11dc01c4d3745d402c70bb104fd4e54a4a3b1e4340584","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"odor-sleuth","name":"Odor Sleuth","path":"pending","starterPriority":true,"sourceHash":"b536fd4ef86c05ef0ed8fda948c8dd0e2c3e4b712bb8a1811580197b869a1db8","components":["stat-modifiers","concentration","action-selection-or-denial"],"candidateDependencies":["action-selection-or-denial"],"review":"whole-description-required"},
+    {"id":"odor-sleuth","name":"Odor Sleuth","path":"shared-or-custom","starterPriority":false,"sourceHash":"b536fd4ef86c05ef0ed8fda948c8dd0e2c3e4b712bb8a1811580197b869a1db8","components":["stat-modifiers","concentration","action-selection-or-denial"],"verification":"original-handbook-pokemon-only"},
     {"id":"ominous-wind","name":"Ominous Wind","path":"pending","starterPriority":false,"sourceHash":"ddb43096dc69848c5fdd6a6302bb9ef2412f399818a17810500b875771928df9","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"origin-pulse","name":"Origin Pulse","path":"pending","starterPriority":false,"sourceHash":"99729440f42198a79706c21a232cd9a2f259c55e838b5a20c03730300f46ed75","components":["damage","damage-roll","attack-roll","multi-hit","select-multiple-targets","level-scaling"],"candidateDependencies":["multi-hit","select-multiple-targets"],"review":"whole-description-required"},
     {"id":"outrage","name":"Outrage","path":"pending","starterPriority":false,"sourceHash":"1dcb82dd6e184aa4910d50c116602e3a72bd12c61f44d9f4d2668962b2147a1e","components":["damage","damage-roll","conditions","concentration","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},

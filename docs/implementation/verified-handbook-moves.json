@@ -17,7 +17,8 @@
     "tests/move-shield-interaction.test.cjs",
     "tests/move-formula-damage-family.test.cjs",
     "tests/move-opening-shields.test.cjs",
-    "tests/move-pp-restriction-reactions.test.cjs"
+    "tests/move-pp-restriction-reactions.test.cjs",
+    "tests/move-immunity-family.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -59,6 +60,9 @@
     "kings-shield": "e09efaeb89eef8e39918d495cc9427fdd126c8fd39be01d439fcf593a5198a9c",
     "quick-guard": "f90e1e605ffaf5559cbd28649af1f0bea2d47f79ff57bb513905f5ea0dc667f3",
     "spite": "29b80af68a0f14af18264c9a6cdbbd0d86711e98797e74b3c767049d2b9c577c",
-    "torment": "0bec68b3c6531515c874dcfe8cc827f056224116c5e6e1d98836668344867631"
+    "torment": "0bec68b3c6531515c874dcfe8cc827f056224116c5e6e1d98836668344867631",
+    "foresight": "18b8b8de669d78d06c2aa478080ae71231dce0e00624bd696fd9730bcf394c54",
+    "odor-sleuth": "b536fd4ef86c05ef0ed8fda948c8dd0e2c3e4b712bb8a1811580197b869a1db8",
+    "miracle-eye": "aea3a530a0dc2d086535b1740e6e2808edb4e07579a5440d58ef60ece5455b01"
   }
 }
