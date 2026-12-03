@@ -1,3 +1,5 @@
+import { followMe } from './follow-me';
+import { flowerShield } from './flower-shield';
 import { laserFocus } from './laser-focus';
 import { flatter } from './flatter';
 import { playNice } from './play-nice';
@@ -26,7 +28,7 @@ import type { CustomSupportDefinition } from './custom-support-types';
 import type { SupportRule } from '../../support-moves';
 
 /** Register one move-specific module here; shared effects remain in mechanics/. */
-const definitions: readonly CustomSupportDefinition[] = [lockOn,mindReader,aromaticMist,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn,painSplit,endeavor,guillotine,hornDrill,sheerCold,naturesMadness,cottonSpore,spotlight,laserFocus,flatter,playNice,magnetRise,guardSplit,guardSwap,speedSwap];
+const definitions: readonly CustomSupportDefinition[] = [lockOn,mindReader,aromaticMist,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn,painSplit,endeavor,guillotine,hornDrill,sheerCold,naturesMadness,cottonSpore,spotlight,laserFocus,flatter,playNice,magnetRise,guardSplit,guardSwap,speedSwap,followMe,flowerShield];
 const byId = new Map(definitions.map(definition=>[definition.id,definition]));
 if(byId.size!==definitions.length)throw Error('Duplicate custom support move');
 export const customSupportRules: Readonly<Record<string,SupportRule>> = Object.freeze(Object.fromEntries(definitions.map(d=>[d.id,d.rule])));

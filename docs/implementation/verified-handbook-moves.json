@@ -24,7 +24,8 @@
     "tests/move-modular-batch.test.cjs",
     "tests/move-modular-batch20.test.cjs",
     "tests/move-modular-batch24.test.cjs",
-    "tests/move-sweep-compatible.test.cjs"
+    "tests/move-sweep-compatible.test.cjs",
+    "tests/move-ready-followup.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -132,6 +133,12 @@
     "speed-swap": "f6216f26e47382b9f366271c15bedf9a853293de68604fc8f7818ff519d3979f",
     "sunsteel-strike": "9832796b12f46789971ab8fcca1bbad01a74fa4536779b2f0c610a9499e564ca",
     "tearful-look": "f48c5f0a747a6e76d75384f9fac607704a18b042f5ac3dfd23aa3a7024707367",
-    "tri-attack": "e0605a4320b3beb3d530f6ccd4938215e511b1c74f3f1a91db9676ec14a2071c"
+    "tri-attack": "e0605a4320b3beb3d530f6ccd4938215e511b1c74f3f1a91db9676ec14a2071c",
+    "final-gambit": "6cbf63e38b6cc8a2934ebae4afaf36f535cc67d85ac08f709b0c483d8623fdca",
+    "present": "73ac710bd00e9e7fac02d4f502088520d965a127c63bcca4ad351b747fbb39cf",
+    "psychic-fangs": "d5a12c4c0e3649688b23a81c1781ebe39ca259fd8e7177edd869bc7b98f6c308",
+    "thrash": "b5724b8d1be61f6b313b3aad879055229dab3ed8c2c8920064b757e17194ae31",
+    "flower-shield": "387a818e40874d0999f7eb1cbb747f413c1cc78b3d9cf9d199a74c21b42c63a8",
+    "follow-me": "8f3258e34de0c357bff4abfefeb71b119b0fef34fc83c7f6642a81365fdef31a"
   }
 }

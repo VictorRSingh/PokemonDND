@@ -969,5 +969,23 @@
       "kind": "fire-lash",
       "mode": "on-hit"
     }
+  },
+  "Final Gambit": {
+    "sourceHash": "3f3879d2d3bd1b965e789dc7c6e84163b337ef178dc7ea6189dbcd48d3edefc0",
+    "damageFormula": "actor-hp"
+  },
+  "Present": {
+    "sourceHash": "6b772c7d489a82f9d4ed0831205bdfb2d07671c7c338f2052ced37ed0b1cb637",
+    "present": true
+  },
+  "Psychic Fangs": {
+    "sourceHash": "28e61f8ba4da4bab73f915ad53ab2eab40ed1fdcab3d32b5d1ac6c9a7110832b"
+  },
+  "Thrash": {
+    "sourceHash": "395de9ad649303801c552f164bfa37f829c3076fbf3f486fa2cdc1fb25ffff94",
+    "multi": {
+      "kind": "chain",
+      "moveBonus": true
+    }
   }
 }

@@ -113,13 +113,37 @@
     {
       "id": "tri-attack",
       "name": "Tri Attack"
+    },
+    {
+      "id": "final-gambit",
+      "name": "Final Gambit"
+    },
+    {
+      "id": "present",
+      "name": "Present"
+    },
+    {
+      "id": "psychic-fangs",
+      "name": "Psychic Fangs"
+    },
+    {
+      "id": "thrash",
+      "name": "Thrash"
+    },
+    {
+      "id": "flower-shield",
+      "name": "Flower Shield"
+    },
+    {
+      "id": "follow-me",
+      "name": "Follow Me"
     }
   ],
-  "remaining": 205,
+  "remaining": 199,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
-    "ready-follow-up": 27,
+    "ready-follow-up": 21,
     "reaction-extension": 30,
     "charge-release": 23,
     "inventory-consent": 11,
@@ -954,23 +978,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "final-gambit",
-      "name": "Final Gambit",
-      "starterPriority": false,
-      "sourceHash": "6cbf63e38b6cc8a2934ebae4afaf36f535cc67d85ac08f709b0c483d8623fdca",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-formula",
-        "save",
-        "save-half"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
       "id": "fire-blast",
       "name": "Fire Blast",
       "starterPriority": false,
@@ -1022,21 +1029,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "flower-shield",
-      "name": "Flower Shield",
-      "starterPriority": false,
-      "sourceHash": "387a818e40874d0999f7eb1cbb747f413c1cc78b3d9cf9d199a74c21b42c63a8",
-      "moveTime": "1 action",
-      "range": "Self (15ft circle)",
-      "duration": "1 minute, Concentration",
-      "components": [
-        "concentration",
-        "circle-targeting"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "fly",
@@ -1093,21 +1085,6 @@
       ],
       "category": "charge-release",
       "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "follow-me",
-      "name": "Follow Me",
-      "starterPriority": false,
-      "sourceHash": "8f3258e34de0c357bff4abfefeb71b119b0fef34fc83c7f6642a81365fdef31a",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "1 round",
-      "components": [
-        "attack-roll",
-        "turn-boundary"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "forests-curse",
@@ -2284,23 +2261,6 @@
       "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
     },
     {
-      "id": "present",
-      "name": "Present",
-      "starterPriority": false,
-      "sourceHash": "73ac710bd00e9e7fac02d4f502088520d965a127c63bcca4ad351b747fbb39cf",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
       "id": "psych-up",
       "name": "Psych Up",
       "starterPriority": false,
@@ -2314,23 +2274,6 @@
       ],
       "category": "choice-copy-history",
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "psychic-fangs",
-      "name": "Psychic Fangs",
-      "starterPriority": false,
-      "sourceHash": "d5a12c4c0e3649688b23a81c1781ebe39ca259fd8e7177edd869bc7b98f6c308",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "psychic-terrain",
@@ -3407,26 +3350,6 @@
       ],
       "category": "special-state",
       "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
-    },
-    {
-      "id": "thrash",
-      "name": "Thrash",
-      "starterPriority": false,
-      "sourceHash": "b5724b8d1be61f6b313b3aad879055229dab3ed8c2c8920064b757e17194ae31",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "conditions",
-        "multi-hit",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "throat-chop",

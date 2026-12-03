@@ -19,6 +19,7 @@ import type { AbilityKey } from "../../data/types";
 import type { Combatant, EncounterState, PokemonCombatant } from "../types";
 import { completeEncounter } from "../encounter";
 import { diceOwner, diceLabel } from "../random";
+import {rollDice,recordManualRoll} from '../dice';
 import { rollD20, recordManualD20 } from "../d20";
 import { getMoveStats } from "../move-power";
 import { getProficiencyBonus } from "../progression";
@@ -36,7 +37,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   const roll=diceOwner(recipient.name,ability.toUpperCase()+' saving throw',()=>rollD20(bonus,rng,sources,s.rules.rollMode==='digital'?'digital':'automatic'));
   return {roll,dc:stats.saveDC,success:roll.total>=stats.saveDC,ability};
  };
- const applySaveEffect=(p:PokemonCombatant,state:EncounterState)=>saveRule!.kind==='fire-lash'?(protectedBy(p,'mist')||(p.modifiers??[]).filter(m=>m.kind==='fire-lash').length>=5?p:grantTimed(p,{kind:'fire-lash',sourceId:actor.id,expiresRound:s.turn!.round+10,expiresOnTurn:true},false)):saveRule!.kind==='snarl'?grantTimed(p,{kind:'snarl',sourceId:actor.id,expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}):saveRule!.kind==='acid-spray'?(protectedBy(p,'mist')||(p.modifiers??[]).filter(m=>m.kind==='acid-spray').length>=3?p:grantTimed(p,{kind:'acid-spray',amount:1,expiresRound:s.turn!.round+10,expiresOnTurn:true},false)):saveRule!.kind==='ability-suppression'?grantTimed(p,{kind:'ability-suppression',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}):saveRule!.kind==='prone'?knockProne(p):saveRule!.kind==='restrain'?{...p,modifiers:[...(p.modifiers??[]).filter(m=>!(m.kind==='restrain'&&m.sourceId===actor.id&&m.moveId===input.moveId)),{kind:'restrain' as const,sourceId:actor.id,moveId:input.moveId,dc:stats.saveDC,expiresRound:Number.MAX_SAFE_INTEGER,appliedRound:s.turn!.round,lastUseRound:s.turn!.round}]}:(saveRule!.kind==='next-attack-disadvantage'||saveRule!.kind===nextOffensePenalty)?grantTargetNextRoll(p,saveRule!.kind):inflictStatus(p,saveRule!.kind,actor.id,state,registry);
+ const applySaveEffect=(p:PokemonCombatant,state:EncounterState)=>saveRule!.kind==='none'?p:saveRule!.kind==='fire-lash'?(protectedBy(p,'mist')||(p.modifiers??[]).filter(m=>m.kind==='fire-lash').length>=5?p:grantTimed(p,{kind:'fire-lash',sourceId:actor.id,expiresRound:s.turn!.round+10,expiresOnTurn:true},false)):saveRule!.kind==='snarl'?grantTimed(p,{kind:'snarl',sourceId:actor.id,expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}):saveRule!.kind==='acid-spray'?(protectedBy(p,'mist')||(p.modifiers??[]).filter(m=>m.kind==='acid-spray').length>=3?p:grantTimed(p,{kind:'acid-spray',amount:1,expiresRound:s.turn!.round+10,expiresOnTurn:true},false)):saveRule!.kind==='ability-suppression'?grantTimed(p,{kind:'ability-suppression',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}):saveRule!.kind==='prone'?knockProne(p):saveRule!.kind==='restrain'?{...p,modifiers:[...(p.modifiers??[]).filter(m=>!(m.kind==='restrain'&&m.sourceId===actor.id&&m.moveId===input.moveId)),{kind:'restrain' as const,sourceId:actor.id,moveId:input.moveId,dc:stats.saveDC,expiresRound:Number.MAX_SAFE_INTEGER,appliedRound:s.turn!.round,lastUseRound:s.turn!.round}]}:(saveRule!.kind==='next-attack-disadvantage'||saveRule!.kind===nextOffensePenalty)?grantTargetNextRoll(p,saveRule!.kind):inflictStatus(p,saveRule!.kind,actor.id,state,registry);
  const echoSources=handler?.repeatDamage==='echoed-voice'
   ?s.combatants.filter(p=>p.kind==='pokemon'&&p.id!==actor.id&&p.deployment==='active'&&p.currentHP>0&&withinField(s,actor,p,handler.range)&&p.modifiers?.some(m=>m.kind==='echoed-voice'))
   :[];
@@ -59,15 +60,17 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
  if(saveRule?.mode==='damage'&&!continuation){
   const save=rollMoveSave(target,updatedActor,s,saveRule.ability);
   if(handler.saveNoHalf&&save.success){const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?updatedActor:c)},s));return freeze({state,save,attack:undefined,damage:undefined,amount:0,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});}
-  const [count,sides]=handler.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
+  const fixedHP=handler.damageFormula==='actor-hp';
+  const [count,sides]=fixedHP?[0,0]:handler.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
   const stab=stats.stab+(boosted||concentrating(updatedActor,'calm-mind')||concentrating(updatedActor,'tail-glow')||chargeReady(updatedActor,s)?stats.stab:0);
-  const damage=diceOwner(actor.name,'Damage roll',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(updatedActor)+rageDamageBonus(updatedActor),sportEffectiveness(target,handler.type,moveEffectiveness(s,updatedActor,target,handler.type,defender,registry,useForesight)),false,rng,{burned:updatedActor.nonvolatile?.kind==='burned',half:save.success,digital:s.rules.rollMode==='digital'}));
+  const damage=fixedHP?resolveFixedDamage(Math.floor(actor.currentHP*(save.success?0.5:1)),sportEffectiveness(target,handler.type,moveEffectiveness(s,updatedActor,target,handler.type,defender,registry,useForesight)),false):diceOwner(actor.name,'Damage roll',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(updatedActor)+rageDamageBonus(updatedActor),sportEffectiveness(target,handler.type,moveEffectiveness(s,updatedActor,target,handler.type,defender,registry,useForesight)),false,rng,{burned:updatedActor.nonvolatile?.kind==='burned',half:save.success,digital:s.rules.rollMode==='digital'}));
   let amount=handler.saveNoHalf&&save.success?0:Math.floor(damage.amount*environmentMultiplier(s,updatedActor,target,handler.type));
   for(const effect of evaluateAbility({hook:'before-damage',state:s,owner:target,counterpart:updatedActor,moveId:input.moveId,damageType:handler.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
   const beforeDefense=amount;amount=moveDamageAfterDefense(target,amount,handler.type,damage.multiplier);
   updatedTarget=concentrationDamage(applyDamage(target,amount,true,s,actor.id),amount,rng,registry,s);
   if(updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
   if(!save.success&&updatedTarget.currentHP>0)updatedTarget=applySaveEffect(updatedTarget,s);
+  if(fixedHP)updatedActor=stopConcentration({...updatedActor,currentHP:0,temporaryHP:0});
   let state:EncounterState=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?updatedActor:c.id===target.id?updatedTarget:c)},s));const outcome=battleOutcome(state);
   if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
   return freeze({state,save,attack:undefined,damage:{...damage,amount},amount,afterType:damage.amount,defenseReduction:beforeDefense-amount,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
@@ -121,6 +124,8 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   }
   const laser=!automatic&&!continuation&&!input.reaction&&s.initiative[s.turn!.slotIndex]?.combatantIds.includes(updatedActor.id)&&concentrating(updatedActor,'laser-focus')&&concentration(updatedActor)?.expiresRound===s.turn!.round;
   if(laser){attack={...attack,hit:true,critical:true};updatedActor=stopConcentration(updatedActor);}
+  const presentHeal=handler?.present&&attack.roll.natural<=2&&!automatic;
+  if(presentHeal)attack={...attack,hit:false,critical:false};
   if(attack.hit&&input.selectMoveReaction&&!automatic&&!continuation){
    const beforeResult={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
    const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,damagingAttack&&attackKind==='melee',rng,input.moveId,registry,!!aim||!!laser);
@@ -136,6 +141,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   if(!automatic&&!guaranteed&&!continuation){if(snarl)updatedActor={...updatedActor,modifiers:updatedActor.modifiers?.filter(m=>m.kind!=='snarl')};const consumed=consumeNextAttack(updatedActor,updatedTarget);updatedActor=consumed.actor;updatedTarget=consumed.target;if(updatedActor.modifiers?.some(m=>m.kind==='crush-claw'&&m.targetId===updatedTarget.id))updatedActor={...updatedActor,modifiers:updatedActor.modifiers.filter(m=>m.kind!=='crush-claw'||m.targetId!==updatedTarget.id)};}
   const before=updatedTarget;
   let damage:ReturnType<typeof resolveDamage>|undefined,afterType=0,amount=0,defenseReduction=0;
+  if(presentHeal){const expr={count:1,sides:6,modifier:stats.modifier};const heal=s.rules.rollMode==='manual'?recordManualRoll(expr,input.manualDamage?.[0]??[]):diceOwner(actor.name,'Present healing',()=>rollDice(expr,rng,'digital'));const restored=Math.min(updatedTarget.maximumHP-updatedTarget.currentHP,Math.max(0,heal.total));updatedTarget={...updatedTarget,currentHP:updatedTarget.currentHP+restored};reactiveEvents.push(updatedTarget.name+' restored '+restored+' HP from Present');}
   if(attack.hit){
    if(multi?.kind==='barrage'&&i===0){planned=diceOwner(actor.name,'Projectile count',()=>diceLabel('Barrage d4',()=>rng.nextInt(1,4)));controlRolls.push({kind:'count',value:planned,beforeStrike:1});}
    if(handler?.itemEffect==='swap-on-hit'){
@@ -199,7 +205,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
     }
    }else if(input.selectMoveReaction&&amount>0&&!continuation){
     const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,handler?.ignoreDefense);
+    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,handler?.ignoreDefense||input.moveId==='psychic-fangs');
     next=reactions.state;
     updatedTarget=pokemon(next,updatedTarget.id);
     if(reactions.message)reactiveEvents.push(reactions.message);
@@ -242,7 +248,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
    else if((kind==='shadow-ball'||kind==='attack-disadvantage'||kind==='mud-shot')&&updatedTarget.currentHP>0&&!protectedBy(updatedTarget,'mist'))updatedTarget=throughNextTurn(updatedTarget,s,kind);
   }
   if(handler?.wakeTarget&&attack.hit&&before.volatile.some(x=>x.kind==='asleep'))updatedTarget=recover(updatedTarget,'asleep');
-  if(!handler?.preserveSleep&&!handler?.statusOnly&&handler?.itemEffect!=='swap-on-hit'&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler?.randomStatus||before.volatile.some(x=>x.kind==='asleep'))&&(!multi||attack.hit&&amount>0)&&updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
+  if(!presentHeal&&!handler?.preserveSleep&&!handler?.statusOnly&&handler?.itemEffect!=='swap-on-hit'&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler?.randomStatus||before.volatile.some(x=>x.kind==='asleep'))&&(!multi||attack.hit&&amount>0)&&updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
   if(attack.hit&&!['string-shot','spider-web'].includes(input.moveId)){
    // Acid Armor triggers from the shield present at the instant of a melee hit.
    if(concentrating(before,'acid-armor')&&(input.moveId==='fire-lash'||definition.range.trim().toLowerCase()==='melee')&&updatedActor.currentHP>0){
@@ -280,9 +286,10 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   total+=amount;
   strikes.push({attack,automatic,damage,afterType,amount,defenseReduction,hpLost:before.currentHP-updatedTarget.currentHP,temporaryHpLost:before.temporaryHP-updatedTarget.temporaryHP,critical});
   if(updatedActor.currentHP<=0||updatedTarget.currentHP<=0)break;
-  if(multi?.kind==='chain'&&attack.hit&&i<4){const value=diceOwner(actor.name,'Continue combo',()=>diceLabel('Continue on 3 or 4 (d4)',()=>rng.nextInt(1,4)));controlRolls.push({kind:'continue',value,beforeStrike:i+2});if(value>=3)planned++;}
+  if(multi?.kind==='chain'&&attack.hit&&i<(input.moveId==='thrash'?2:4)){const value=diceOwner(actor.name,'Continue combo',()=>diceLabel('Continue on 3 or 4 (d4)',()=>rng.nextInt(1,4)));controlRolls.push({kind:'continue',value,beforeStrike:i+2});if(value>=3)planned++;}
   if(!attack.hit&&(multi?.kind==='fixed'&&multi.stopOnMiss||multi?.kind==='barrage'||multi?.kind==='chain'))break;
  }
+ if(input.moveId==='thrash'&&updatedActor.currentHP>0)updatedActor=inflictStatus(updatedActor,'confused',updatedActor.id,s,registry);
  if(handler?.recharge)updatedActor=startRecharge(updatedActor,handler.recharge,input.moveId,s.turn!.round);
  const {attack,damage,afterType}=strikes[0];const amount=total;if(handler?.stockpile)updatedActor={...updatedActor,modifiers:updatedActor.modifiers?.filter(m=>m.kind!=='stockpile')};
  if(handler?.chain||updatedActor.modifiers?.some(m=>m.kind==='damage-chain')){const old=updatedActor.modifiers?.find(m=>m.kind==='damage-chain'&&m.moveId===input.moveId&&m.expiresRound===s.turn!.round+1);const used=old?.amount??1;const valid=handler?.chain&&!input.reaction&&attack.hit&&(input.moveId!=='rollout'||amount>0&&effectiveSpeed(updatedActor,'walking',s)>0);updatedActor={...updatedActor,modifiers:[...(updatedActor.modifiers??[]).filter(m=>m.kind!=='damage-chain'),...(valid&&handler?.chain?[{kind:'damage-chain' as const,moveId:input.moveId,amount:input.moveId==='rollout'&&used===handler.chain?1:Math.min(handler.chain,used*2),expiresRound:s.turn!.round+2,expiresOnTurn:true}]:[])]};}

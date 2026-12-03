@@ -1,15 +1,21 @@
+import {handlers} from './moves/definitions';
 import {effectiveSpeed,defensiveMoves} from './defensive-effects';
 import type {Combatant,EncounterState} from './types';
-export const concentrationMoves=['uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth','spotlight','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap'] as const;
+export const concentrationMoves=['uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth','spotlight','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield'] as const;
 export type ConcentrationMove=typeof concentrationMoves[number];
 export function concentration(p:Combatant){return p.modifiers?.find(m=>concentrationMoves.some(k=>k===m.kind))}
 export function concentrating(p:Combatant,kind:ConcentrationMove){return concentration(p)?.kind===kind}
-export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>!concentrationMoves.some(k=>k===m.kind))}:p}
+export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>m.kind!=='flower-shield-eligible'&&!concentrationMoves.some(k=>k===m.kind))}:p}
 export function withinField(s:EncounterState,owner:Combatant,target:Combatant,radius:number){return s.rules.battlefield!=='grid'||!!owner.position&&!!target.position&&Math.max(Math.abs(owner.position.x-target.position.x),Math.abs(owner.position.y-target.position.y),Math.abs(owner.position.elevation-target.position.elevation))<=radius}
 export function barrierBonus(p:Combatant,s?:EncounterState){
  if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0||p.modifiers?.some(m=>m.kind==='miracle-eye'))return 0;
  const eligible=(c:Combatant)=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,'barrier')&&c.sideId===p.sideId;
  return eligible(p)&&!concentration(p)?.suppressAC||s?.combatants.some(c=>c.id!==p.id&&eligible(c)&&withinField(s,c,p,5))?2:0;
+}
+export function flowerShieldBonus(p:Combatant,s?:EncounterState){
+ if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0||p.modifiers?.some(m=>m.kind==='miracle-eye'))return 0;
+ const eligible=(c:Combatant)=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId===p.sideId&&concentrating(c,'flower-shield')&&c.modifiers?.some(m=>m.kind==='flower-shield-eligible'&&m.targetId===p.id);
+ return eligible(p)||s?.combatants.some(c=>eligible(c)&&withinField(s,c,p,15))?2:0;
 }
 export function tailwindActive(p:Combatant,s?:EncounterState){
  if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0)return false;
@@ -37,6 +43,7 @@ export function odorBlocksMove(s:EncounterState,actor:Combatant,moveId:string,bu
  return boosts&&linkedConcentration(s,actor.id,'odor-sleuth').length>0;
 }
 export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,targetId?:string,damaging=true,buffChoice?:string):string|undefined{
+ if(targetId!==undefined){const handler=handlers[moveId];const attack=moveId==='struggle'||!!handler&&handler.save?.mode!=='damage'&&handler.itemEffect!=='swap-on-failed-save';if(attack){const lures=s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId!==actor.sideId&&c.modifiers?.some(m=>m.kind==='follow-me')&&withinField(s,c,actor,50));if(lures.length&&!lures.some(c=>c.id===targetId))return 'Follow Me requires attacking its caster';}}
  if(odorBlocksMove(s,actor,moveId,buffChoice))return 'AC increase blocked by Odor Sleuth';
  if(s.turn&&s.initiative[s.turn.slotIndex]?.combatantIds.includes(actor.id)&&actor.modifiers?.some(m=>m.kind==='torment'&&m.moveId===moveId&&m.expiresRound===s.turn!.round))return 'Blocked by Torment on this turn';
  if(['spit-up','swallow'].includes(moveId)&&!actor.modifiers?.some(m=>m.kind==='stockpile'))return 'Stockpile required';

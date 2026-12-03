@@ -2332,5 +2332,51 @@ export const compiledDirectMoves = {
       "kind": "fire-lash",
       "mode": "on-hit"
     }
+  },
+  "final-gambit": {
+    "range": 30,
+    "type": "fighting",
+    "dice": [],
+    "damageFormula": "actor-hp",
+    "save": {
+      "ability": "con",
+      "kind": "none",
+      "mode": "damage"
+    }
+  },
+  "present": {
+    "range": 50,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "2d4",
+      "1d12",
+      "4d4"
+    ],
+    "present": true
+  },
+  "psychic-fangs": {
+    "range": 30,
+    "type": "psychic",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "thrash": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d10",
+      "2d8",
+      "2d10",
+      "4d6"
+    ],
+    "multi": {
+      "kind": "chain",
+      "moveBonus": true
+    }
   }
 } as const;

@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 468,
+    "automated": 474,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -396,14 +396,6 @@
       "starterMove": false
     },
     {
-      "id": "final-gambit",
-      "name": "Final Gambit",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "fire-blast",
       "name": "Fire Blast",
       "timing": "1 action",
@@ -428,14 +420,6 @@
       "starterMove": false
     },
     {
-      "id": "flower-shield",
-      "name": "Flower Shield",
-      "timing": "1 action",
-      "range": "Self (15ft circle)",
-      "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "fly",
       "name": "Fly",
       "timing": "1 action",
@@ -457,14 +441,6 @@
       "timing": "1 action",
       "range": "Melee",
       "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "follow-me",
-      "name": "Follow Me",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "1 round",
       "starterMove": false
     },
     {
@@ -1004,26 +980,10 @@
       "starterMove": false
     },
     {
-      "id": "present",
-      "name": "Present",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "psych-up",
       "name": "Psych Up",
       "timing": "1 action",
       "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "psychic-fangs",
-      "name": "Psychic Fangs",
-      "timing": "1 action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1496,14 +1456,6 @@
       "name": "Thousand Waves",
       "timing": "1 action",
       "range": "Self (60ft cone)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "thrash",
-      "name": "Thrash",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

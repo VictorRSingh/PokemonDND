@@ -46,7 +46,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(concentrating(actor,'uproar'))throw Error('Uproar prevents using other moves');
  const plan=getMovePlan(input.moveId),{handler,struggle}=plan;
  const definition=registry.getMove(input.moveId);if(!definition||plan.kind==='reaction'||plan.kind==='unsupported')throw new Error('Manual resolution required: unsupported move');
- const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||handler.damageFormula==='target-level')&&!['string-shot','spider-web'].includes(input.moveId)||struggle,input.buffChoice);if(restriction)throw Error(restriction);
+ const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||(handler.damageFormula==='target-level'||handler.damageFormula==='actor-hp'))&&!['string-shot','spider-web'].includes(input.moveId)||struggle,input.buffChoice);if(restriction)throw Error(restriction);
  for(const [owner,counterpart] of (plan.area?.ignoreAbilities||handler?.ignoreAbilities?[[actor,target]]:[[actor,target],[target,actor]])){const effects=evaluateAbility({hook:'before-attack',state:s,owner,counterpart,moveId:input.moveId},registry);const manual=effects.find(effect=>effect.kind==='manual');if(manual?.kind==='manual')throw new Error(`Manual resolution required: ${manual.reason}`);}
  const thawUser=!input.reaction&&canThawWithMove(actor,input.moveId);
  if(statusRestrictions(thawUser?recover(actor,'frozen'):actor).incapacitated||(!input.reaction&&actor.actionForfeited))throw new Error('Incapacitated');if(input.reaction&&(!statusRestrictions(actor).reactions||definition.timing.trim().toLowerCase()!=='1 action'||(!struggle&&(!handler||handler.itemEffect==='swap-on-failed-save'||handler.save?.mode==='damage'||definition.range.trim().toLowerCase()!=='melee'))))throw new Error('Invalid reaction move');
@@ -91,10 +91,13 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   if(reaction.avoided){
    let used:PokemonCombatant={...recordActivity(acting),...(!support&&!debuffs[input.moveId]&&!statusSaves[input.moveId]?{helped:false}:{}),
     pokemon:{...acting.pokemon,learnedMoves:acting.pokemon.learnedMoves.map(move=>s.rules.trackPP&&!struggle&&move.moveId===input.moveId&&move.pp.kind==='limited'?{...move,pp:{kind:'limited' as const,remaining:move.pp.remaining-1}}:move)}};
+   if(input.moveId==='final-gambit')used=stopConcentration({...used,currentHP:0,temporaryHP:0});
+   if(input.moveId==='thrash')used=inflictStatus(used,'confused',used.id,s,registry);
    if(handler?.recharge)used=startRecharge(used,handler.recharge,input.moveId,s.turn!.round);
    if(support?.effect==='concentration'||support?.effect==='odor-sleuth'||['spotlight','guard-split','guard-swap','speed-swap'].includes(input.moveId)||input.moveId==='fire-spin')used=stopConcentration(used);
    if(handler?.selfEffect){const kind=handler.selfEffect;used={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!==kind),{kind,...(kind==='close-combat'?{targetId:target.id}:{}),expiresRound:kind==='superpower'?Number.MAX_SAFE_INTEGER:s.turn!.round+1,expiresOnTurn:true}]};}
-   const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===used.id?used:c)},s));
+   let state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===used.id?used:c)},s));
+   if(input.moveId==='final-gambit'&&completeOnOutcome&&battleOutcome(state).finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
    return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,supportMessage:'The target avoided '+definition.name,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
   }
  }

@@ -73,14 +73,6 @@
       "starter": false
     },
     {
-      "name": "Follow Me",
-      "id": "follow-me",
-      "range": "50ft",
-      "timing": "1 action",
-      "duration": "1 round",
-      "starter": false
-    },
-    {
       "name": "Happy Hour",
       "id": "happy-hour",
       "range": "Melee",
@@ -248,14 +240,6 @@
       "range": "60ft",
       "timing": "1 action",
       "duration": "1 minute",
-      "starter": false
-    },
-    {
-      "name": "Final Gambit",
-      "id": "final-gambit",
-      "range": "30ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
       "starter": false
     },
     {
@@ -911,22 +895,6 @@
       "starter": false
     },
     {
-      "name": "Present",
-      "id": "present",
-      "range": "50ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Psychic Fangs",
-      "id": "psychic-fangs",
-      "range": "30ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Return",
       "id": "return",
       "range": "Melee",
@@ -985,14 +953,6 @@
     {
       "name": "Super Fang",
       "id": "super-fang",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Thrash",
-      "id": "thrash",
       "range": "Melee",
       "timing": "1 action",
       "duration": "Instantaneous",
@@ -1168,14 +1128,6 @@
       "range": "100ft",
       "timing": "1 action",
       "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Flower Shield",
-      "id": "flower-shield",
-      "range": "Self (15ft circle)",
-      "timing": "1 action",
-      "duration": "1 minute, Concentration",
       "starter": false
     },
     {
