@@ -1,5 +1,6 @@
 import {compiledReactionMoves} from './compiled-reaction-moves';
 import {concentrating,withinField} from './concentration';
+import {kingsShieldActive} from './defensive-effects';
 import {spendReaction} from './encounter';
 import {diceInputPrefix,diceOwner,type RandomSource} from './random';
 import {resolveAttack} from './resolution';
@@ -9,7 +10,7 @@ import type {EncounterState,PokemonCombatant} from './types';
 type ReactionMoveId=keyof typeof compiledReactionMoves;
 type ReactionRule=(typeof compiledReactionMoves)[ReactionMoveId];
 type RepeatDefenseMove=NonNullable<PokemonCombatant['attemptedDefensiveReactions']>[number];
-const repeatDefenseNames={protect:'Protect',detect:'Detect',endure:'Endure','baneful-bunker':'Baneful Bunker','spiky-shield':'Spiky Shield'} as const;
+const repeatDefenseNames={protect:'Protect',detect:'Detect',endure:'Endure','baneful-bunker':'Baneful Bunker','spiky-shield':'Spiky Shield','kings-shield':"King's Shield"} as const;
 export function isRepeatDefenseMove(id:string):id is RepeatDefenseMove{
  return Object.prototype.hasOwnProperty.call(repeatDefenseNames,id);
 }
@@ -28,12 +29,35 @@ export class PendingMoveReaction extends Error {
 
 export const reactionMoveIds=Object.keys(compiledReactionMoves) as ReactionMoveId[];
 
+export function openingGuardWindow(state:Pick<EncounterState,'turn'|'turnNumber'>){
+ return state.turn?.round===1&&(state.turnNumber??(state.turn.slotIndex===0?1:2))===1;
+}
+/** V2 normally withholds reactions until the first own turn. Quick Guard alone is available on the opening turn. */
+export function earlyQuickGuard(state:Pick<EncounterState,'turn'|'turnNumber'|'initiative'|'reactionAvailable'>&{rules:{reactions:boolean}},actor:PokemonCombatant){
+ return 'modelVersion' in state&&state.modelVersion===2&&state.rules.reactions&&openingGuardWindow(state)&&
+ !state.reactionAvailable[actor.id]&&!actor.openingGuardUsed&&!state.initiative[state.turn!.slotIndex]?.combatantIds.includes(actor.id);
+}
+
 export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
  select:SelectMoveReaction,strike:number,rolled:boolean,damaging:boolean,rng:RandomSource){
+ const opening=openingGuardWindow(state);
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-roll'&&(rule.effect==='poison-shield'?damaging:rolled&&(rule.target==='self'||strike===0)));
- return {...resolveRetaliatoryShield(result.state,target,'baneful-bunker',result.effects.includes('baneful-bunker'),rng),
-  effects:result.effects.filter(id=>id!=='baneful-bunker')};
+  rule=>rule.stage==='before-attack-roll'&&(rule.effect==='opening-guard'?damaging&&opening&&strike===0:
+   rule.effect==='persistent-shield'?damaging&&!kingsShieldActive(target):rule.effect==='poison-shield'?damaging:rolled&&(rule.target==='self'||strike===0)));
+ let next=result.state;
+ const messages:string[]=[];
+ if(result.effects.includes('kings-shield')){
+  const attempt=repeatDefense(next,target,'kings-shield',rng);
+  next=attempt.state;
+  if(attempt.success)next={...next,combatants:next.combatants.map(p=>p.id===target.id?{...p,modifiers:[...(p.modifiers??[]),{kind:'kings-shield',expiresRound:state.turn!.round,expiresOnTurn:true}]}:p)};
+  messages.push(target.name+(attempt.success?' used ':' failed to use ')+repeatDefenseNames['kings-shield']+attempt.detail);
+ }
+ const guarded=result.effects.includes('quick-guard');
+ if(guarded)messages.push('Quick Guard protects '+target.name+' from this attack');
+ const retaliation=resolveRetaliatoryShield(next,target,'baneful-bunker',result.effects.includes('baneful-bunker'),rng);
+ if(retaliation.message)messages.push(retaliation.message);
+ return {...retaliation,guarded,message:messages.length?messages.join(' | '):undefined,
+  effects:result.effects.filter(id=>id!=='baneful-bunker'&&id!=='kings-shield'&&id!=='quick-guard')};
 }
 
 export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
@@ -109,10 +133,10 @@ function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,tar
  for(const actorId of ordered){
   const reactor=next.combatants.find(p=>p.id===actorId);
   if(reactor?.kind!=='pokemon'||reactor.id===attacker.id&&!details.incomingMove||reactor.deployment!=='active'||reactor.currentHP<=0
-    ||!next.reactionAvailable[actorId]||!statusRestrictions(reactor).reactions||concentrating(reactor,'uproar'))continue;
+    ||(!next.reactionAvailable[actorId]&&!earlyQuickGuard(next,reactor))||!statusRestrictions(reactor).reactions||concentrating(reactor,'uproar'))continue;
   const moveIds=reactionMoveIds.filter(id=>{
    const rule=compiledReactionMoves[id];
-   if(!eligible(rule))return false;
+   if(!eligible(rule)||!next.reactionAvailable[actorId]&&id!=='quick-guard'||id==='quick-guard'&&(reactor.openingGuardUsed||effects.includes('quick-guard')))return false;
    if(rule.target==='self'?reactor.id!==target.id:reactor.sideId!==target.sideId||!withinField(next,reactor,target,rule.range))return false;
    const learned=reactor.pokemon.learnedMoves.find(m=>m.moveId===id);
    return learned&&(!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
@@ -124,11 +148,11 @@ function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,tar
   if(!moveId)continue;
   const chosen=moveIds.find(id=>id===moveId);
   if(!chosen)throw Error('Invalid move reaction choice');
-  const updated={...reactor,pokemon:{...reactor.pokemon,learnedMoves:reactor.pokemon.learnedMoves.map(move=>
+  const updated={...reactor,...(chosen==='quick-guard'?{openingGuardUsed:true}:{}),pokemon:{...reactor.pokemon,learnedMoves:reactor.pokemon.learnedMoves.map(move=>
    next.rules.trackPP&&move.moveId===moveId&&move.pp.kind==='limited'
     ?{...move,pp:{kind:'limited' as const,remaining:move.pp.remaining-1}}:move
   )}};
-  const spent=spendReaction(next,next.version,actorId);
+  const spent=next.reactionAvailable[actorId]?spendReaction(next,next.version,actorId):next;
   next={...spent,version:state.version,combatants:spent.combatants.map(actor=>actor.id===actorId?updated:actor)};
   effects.push(chosen);
  }

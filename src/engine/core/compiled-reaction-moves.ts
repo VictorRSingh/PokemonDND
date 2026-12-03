@@ -27,6 +27,13 @@ export const compiledReactionMoves = {
     "effect": "endure",
     "repeatThreshold": 15
   },
+  "kings-shield": {
+    "stage": "before-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "persistent-shield",
+    "repeatThreshold": 15
+  },
   "light-screen": {
     "stage": "before-attack-damage",
     "target": "self",
@@ -52,6 +59,12 @@ export const compiledReactionMoves = {
     "range": 0,
     "effect": "avoid",
     "repeatThreshold": 15
+  },
+  "quick-guard": {
+    "stage": "before-attack-roll",
+    "target": "ally",
+    "range": 30,
+    "effect": "opening-guard"
   },
   "reflect": {
     "stage": "before-attack-damage",

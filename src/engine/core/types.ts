@@ -40,7 +40,7 @@ export interface StatusEffect<T extends string> {
   readonly poisonDamageMultiplier?: number;
 }
 interface CombatantBase {
-  readonly modifiers?: readonly {kind: "growl" | "leer" | "tail-whip" | "howl" | "focus-energy" | "sand-attack" | "charm" | "harden" | "defense-curl" | "iron-defense" | "autotomize" | "rock-polish" | "bulk-up-attack" | "bulk-up-ac" | "hone-claws" | "shell-smash" | "string-shot" | "acupressure" | "power-trick" | "work-up" | "uproar" | "agility" | "aqua-ring" | "cotton-guard" | "calm-mind" | "barrier" | "safeguard" | "mist" | "tailwind" | "meditate" | "growth" | "sharpen" | "nasty-plot" | "minimize" | "coil" | "defend-order" | "dragon-dance" | "quiver-dance" | "shift-gear" | "tail-glow" | "charge" | "rage" | "acid-armor" | "cosmic-power" | "disable" | "feather-dance" | "imprison" | "taunt" | "yawn" | "exposed-next-attack" | "next-attack-bonus" | "next-attack-advantage" | "next-attack-disadvantage" | "next-offense-penalty" | "fake-tears" | "metal-sound" | "sweet-scent" | "persistent-ac-penalty" | "persistent-attack-penalty" | "all-score-boost" | "glare-immunity" | "v-create" | "superpower" | "damage-chain" | "ingrain" | "fire-spin" | "stockpile" | "aurora-veil" | "kinesis" | "geomancy" | "grapple" | "restrain" | "anchor" | "switch-lock" | "prone" | "mean-look" | "spider-web" | "mud-slap" | "mud-sport" | "water-sport" | "echoed-voice" | "power-up-punch" | "poison-gas" | "attack-recharge" | "move-recharge"; expiresRound: number; expiresOnTurn?:boolean; sourceId?:string; targetId?:string; amount?:number; ability?:AbilityKey; expiresAtEnd?:boolean; grantedTemp?:boolean; dc?:number; moveId?:string; appliedRound?:number; reach?:number; lastUseRound?:number}[];
+  readonly modifiers?: readonly {kind: "growl" | "leer" | "tail-whip" | "howl" | "focus-energy" | "sand-attack" | "charm" | "harden" | "defense-curl" | "iron-defense" | "autotomize" | "rock-polish" | "bulk-up-attack" | "bulk-up-ac" | "hone-claws" | "shell-smash" | "string-shot" | "acupressure" | "power-trick" | "work-up" | "uproar" | "agility" | "aqua-ring" | "cotton-guard" | "calm-mind" | "barrier" | "safeguard" | "mist" | "tailwind" | "meditate" | "growth" | "sharpen" | "nasty-plot" | "minimize" | "coil" | "defend-order" | "dragon-dance" | "quiver-dance" | "shift-gear" | "tail-glow" | "charge" | "rage" | "acid-armor" | "cosmic-power" | "disable" | "feather-dance" | "imprison" | "taunt" | "yawn" | "exposed-next-attack" | "next-attack-bonus" | "next-attack-advantage" | "next-attack-disadvantage" | "next-offense-penalty" | "fake-tears" | "metal-sound" | "sweet-scent" | "persistent-ac-penalty" | "persistent-attack-penalty" | "all-score-boost" | "glare-immunity" | "v-create" | "superpower" | "damage-chain" | "ingrain" | "fire-spin" | "stockpile" | "aurora-veil" | "kings-shield" | "kinesis" | "geomancy" | "grapple" | "restrain" | "anchor" | "switch-lock" | "prone" | "mean-look" | "spider-web" | "mud-slap" | "mud-sport" | "water-sport" | "echoed-voice" | "power-up-punch" | "poison-gas" | "attack-recharge" | "move-recharge"; expiresRound: number; expiresOnTurn?:boolean; sourceId?:string; targetId?:string; amount?:number; ability?:AbilityKey; expiresAtEnd?:boolean; grantedTemp?:boolean; dc?:number; moveId?:string; appliedRound?:number; reach?:number; lastUseRound?:number}[];
   readonly workUpActivity?:boolean;
   readonly dodging?: boolean;
   readonly helped?: boolean;
@@ -66,10 +66,11 @@ export interface PokemonCombatant extends CombatantBase {
   readonly paralysisBlocked?: boolean;
   readonly actionForfeited?: boolean;
   readonly statusGrace?: Readonly<Partial<Record<NonvolatileStatus | VolatileStatus, number>>>;
-  readonly attemptedDefensiveReactions?: readonly ('detect'|'protect'|'endure'|'baneful-bunker'|'spiky-shield')[];
+  readonly attemptedDefensiveReactions?: readonly ('detect'|'protect'|'endure'|'baneful-bunker'|'spiky-shield'|'kings-shield')[];
   readonly damageHistory?: import('./damage-history').DamageHistory;
   readonly lastFinishedTurn?: number;
   readonly lastAttackHit?: boolean;
+  readonly openingGuardUsed?: boolean;
   readonly pledgeHits?: import('./attack-history').PledgeHits;
   readonly volatile: readonly StatusEffect<VolatileStatus>[];
 }

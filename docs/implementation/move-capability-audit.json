@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 398,
-    "pending": 275,
+    "automatedExecution": 400,
+    "pending": 273,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 36,
+    "handbookVerifiedPokemonOnly": 38,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -13,14 +13,14 @@
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 37,
+      "affectedMoves": 35,
       "possibleSingleDependencyMoves": 12,
       "pendingStarters": 1
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 44,
+      "affectedMoves": 42,
       "possibleSingleDependencyMoves": 9,
       "pendingStarters": 2
     },
@@ -244,7 +244,7 @@
     {
       "capability": "roll-stage-choice",
       "state": "missing",
-      "affectedMoves": 12,
+      "affectedMoves": 11,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 1
     },
@@ -578,7 +578,7 @@
     {"id":"jump-kick","name":"Jump Kick","path":"compiled-direct","starterPriority":false,"sourceHash":"7eb3deebdea6e6719693336d45f1c103969198d9e0768b07f644480358365cee","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"karate-chop","name":"Karate Chop","path":"shared-or-custom","starterPriority":false,"sourceHash":"12f2a441fdfe646acc04b5b7bfc40dc174eab9db5faad1c7dbff60639e430e53","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"kinesis","name":"Kinesis","path":"shared-or-custom","starterPriority":false,"sourceHash":"c78c86877cc4d8d301907a90b3029e37e634efa73dec5e8e279268f334b40cf8","components":["attack-roll","stat-modifiers","roll-stage-choice"],"verification":"automated-execution"},
-    {"id":"kings-shield","name":"King's Shield","path":"pending","starterPriority":false,"sourceHash":"e09efaeb89eef8e39918d495cc9427fdd126c8fd39be01d439fcf593a5198a9c","components":["damage","turn-boundary","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
+    {"id":"kings-shield","name":"King's Shield","path":"compiled-reaction","starterPriority":false,"sourceHash":"e09efaeb89eef8e39918d495cc9427fdd126c8fd39be01d439fcf593a5198a9c","components":["damage","turn-boundary","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
     {"id":"knock-off","name":"Knock Off","path":"compiled-direct","starterPriority":false,"sourceHash":"304ad68dce8042246ab53ac73671fa9fa2b10f86662a19624e4b9d91623a5f79","components":["damage","damage-roll","attack-roll","inventory-interaction","level-scaling"],"verification":"automated-execution"},
     {"id":"lands-wrath","name":"Land's Wrath","path":"compiled-area","starterPriority":false,"sourceHash":"999ba9d21c23147a3caea8c6d7e21e2d7f19ed6915003980bd2d711da931c8ed","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"laser-focus","name":"Laser Focus","path":"pending","starterPriority":false,"sourceHash":"fe0feb2bb2319cb5cb96114ccbf5fafe7a19faaf1245860afac6ef036d382133","components":["concentration"],"candidateDependencies":[],"review":"whole-description-required"},
@@ -718,7 +718,7 @@
     {"id":"pursuit","name":"Pursuit","path":"pending","starterPriority":false,"sourceHash":"5a6565242f4e0e48c9c6d8c5b381adc0c2e7a85215cf2783614f14cdc6b2854b","components":["damage","damage-roll","attack-roll","reaction-window","recall-lifecycle","optional-effect","level-scaling"],"reactionWindows":["switch-or-flee"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
     {"id":"quash","name":"Quash","path":"pending","starterPriority":false,"sourceHash":"50a3c483d88dd533d80ad07b8c59508425981c28ad745c900975f2bf72262a1a","components":["save","combat-order"],"candidateDependencies":["combat-order"],"review":"whole-description-required"},
     {"id":"quick-attack","name":"Quick Attack","path":"shared-or-custom","starterPriority":false,"sourceHash":"0c6757c5a17663b78864355497da3305d2e09a9edca5f0d2a1e7ec8d495d7906","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"quick-guard","name":"Quick Guard","path":"pending","starterPriority":false,"sourceHash":"f90e1e605ffaf5559cbd28649af1f0bea2d47f79ff57bb513905f5ea0dc667f3","components":["damage","reaction-window","optional-effect"],"reactionWindows":["move-targeted","damage-proposed"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
+    {"id":"quick-guard","name":"Quick Guard","path":"compiled-reaction","starterPriority":false,"sourceHash":"f90e1e605ffaf5559cbd28649af1f0bea2d47f79ff57bb513905f5ea0dc667f3","components":["damage","reaction-window","optional-effect"],"reactionWindows":["move-targeted","damage-proposed"],"verification":"original-handbook-pokemon-only"},
     {"id":"quiver-dance","name":"Quiver Dance","path":"shared-or-custom","starterPriority":false,"sourceHash":"bf875a3c0ec2150fc86767d635d48db9f090300912717826d7975c71672b9d7a","components":["damage","attack-roll","concentration","level-scaling"],"verification":"automated-execution"},
     {"id":"rage","name":"Rage","path":"shared-or-custom","starterPriority":false,"sourceHash":"537c6c88e2bf5570ec22bf12ae65a33cb83bc311fc3739ec7bf01d4721d3a03f","components":["damage","advantage","concentration","move-history","level-scaling"],"verification":"automated-execution"},
     {"id":"rage-powder","name":"Rage Powder","path":"pending","starterPriority":false,"sourceHash":"1a7476dd14199254230c6b803a1419d743fb7f3256e8b4513a4ff3761fab31c7","components":["save","turn-boundary","persistent-zone","cone-targeting","action-selection-or-denial","repeat-save"],"candidateDependencies":["persistent-zone","action-selection-or-denial","repeat-save"],"review":"whole-description-required"},

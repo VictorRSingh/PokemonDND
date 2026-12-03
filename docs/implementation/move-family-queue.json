@@ -685,14 +685,6 @@
       "starter": false
     },
     {
-      "name": "King's Shield",
-      "id": "kings-shield",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Magic Coat",
       "id": "magic-coat",
       "range": "50ft",
@@ -736,14 +728,6 @@
       "name": "Pursuit",
       "id": "pursuit",
       "range": "40ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Quick Guard",
-      "id": "quick-guard",
-      "range": "30ft",
       "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false

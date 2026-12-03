@@ -1,0 +1,104 @@
+const assert=require('node:assert/strict');
+const {create,command,registry}=require('../scripts/move-sandbox.cjs');
+const {inferReaction}=require('../scripts/infer-handbook-reaction.cjs');
+const {authorizeV2}=require('../src/engine/core/v2/access.ts');
+const actor=(s,id)=>s.combatants.find(p=>p.id===id);
+const attack=(moveId,actorId='a',targetId='b')=>({action:'attack',actorId,targetId,moveId});
+const choose=(actorId,moveId)=>({action:'move-reaction',actorId,moveId});
+const end=(s,actorId)=>command(s,{action:'end-turn',actorId}).result.state;
+const at=x=>({x,y:0,elevation:0});
+const shield='kings-shield',guard='quick-guard';
+const shielded=(s,id='b')=>actor(s,id).modifiers?.some(m=>m.kind===shield)===true;
+const pp=(s,id,move)=>actor(s,id).pokemon.learnedMoves.find(m=>m.moveId===move).pp.remaining;
+for(const name of ["King's Shield","Quick Guard"]){
+ const source=require('../public/data/move_list.json').find(m=>m.name===name);
+ assert(inferReaction(source));
+ assert.equal(inferReaction({...source,description:source.description+' Also blocks switching.'}),undefined);
+}
+const base=end(create({a:{moves:['tackle']},b:{moves:[shield],tempHP:5},extra:[
+ {id:'c',side:0,spec:{moves:['sonic-boom'],position:at(-5)}},
+ {id:'d',side:0,spec:{moves:['tackle'],position:{x:5,y:5,elevation:0}}}
+],initiative:[15,20,10,5]}),'b');
+const pending=command(base,attack('tackle')).result.state;
+assert.deepEqual(pending.pendingMoveReaction.offer.moveIds,[shield]);
+assert.deepEqual(pending.pendingMoveReaction.faces,[]);
+assert.deepEqual(pending.combatants,base.combatants);
+const first=command(pending,choose('b',shield),{faces:[19,6]}).result;
+assert.equal(first.events.attackBreakdown.damage.final,0);
+assert.equal(actor(first.state,'b').temporaryHP,5);
+assert.equal(actor(first.state,'b').currentHP,200);
+assert.equal(first.state.reactionAvailable.b,false);
+assert.equal(pp(first.state,'b',shield),2);
+assert.deepEqual(actor(first.state,'b').attemptedDefensiveReactions,[shield]);
+assert(shielded(first.state));
+const missed=command(pending,choose('b',shield),{faces:[1]}).result.state;
+assert(shielded(missed));
+assert.equal(pp(missed,'b',shield),2);
+const declined=command(pending,choose('b'),{faces:[19,6]}).result;
+assert(declined.events.attackBreakdown.damage.final>0);
+assert(!shielded(declined.state));
+assert.equal(pp(declined.state,'b',shield),3);
+const area=command(end(first.state,'a'),attack('sonic-boom','c','c'),{policy:'min'}).result.state;
+assert.equal(actor(area,'b').currentHP,200);
+assert.equal(actor(area,'b').temporaryHP,5);
+assert(actor(area,'a').currentHP<200);
+const again=command(end(area,'c'),attack('tackle','d'),{faces:[19,6]}).result;
+assert.equal(again.events.attackBreakdown.damage.final,0);
+assert.equal(actor(again.state,'b').temporaryHP,5);
+assert.equal(pp(again.state,'b',shield),2);
+const ownTurn=end(again.state,'d');
+assert.equal(ownTurn.round,2);
+assert(!shielded(ownTurn));
+assert.equal(ownTurn.reactionAvailable.b,true);
+const secondRound=end(ownTurn,'b');
+assert.equal(secondRound.round,2);
+const repeated=command(secondRound,attack('tackle')).result.state;
+assert.deepEqual(repeated.pendingMoveReaction.offer.moveIds,[shield]);
+const fail=command(repeated,choose('b',shield),{faces:[15,19,6]}).result;
+assert(fail.events.attackBreakdown.damage.final>0);
+assert(!shielded(fail.state));
+assert.equal(pp(fail.state,'b',shield),1);
+const pass=command(repeated,choose('b',shield),{faces:[16,19,6]}).result;
+assert.equal(pass.events.attackBreakdown.damage.final,0);
+assert(shielded(pass.state));
+assert.equal(pp(pass.state,'b',shield),1);
+const brick=end(create({a:{moves:['brick-break']},b:{moves:[shield]},initiative:[1,20]}),'b');
+const brickOffer=command(brick,attack('brick-break')).result.state;
+const brickResult=command(brickOffer,choose('b',shield),{faces:[19,12]}).result;
+assert(brickResult.events.attackBreakdown.damage.final>0);
+assert(shielded(brickResult.state));
+const self=create({a:{moves:['tackle','quick-attack']},b:{moves:[guard]}});
+const ownOffer=command(self,attack('tackle')).result.state;
+assert.deepEqual(ownOffer.pendingMoveReaction.offer.moveIds,[guard]);
+const own=command(ownOffer,choose('b',guard),{faces:[19,6]}).result;
+assert.equal(own.events.attackBreakdown.damage.final,0);
+assert.equal(pp(own.state,'b',guard),2);
+assert.equal(own.state.reactionAvailable.b,false);
+assert(!shielded(own.state));
+assert.equal(actor(own.state,'b').openingGuardUsed,true);
+const bonus=command(own.state,attack('quick-attack'),{faces:[19,4]}).result;
+assert.equal(bonus.state.pendingMoveReaction,undefined);
+assert(bonus.events.attackBreakdown.damage.final>0);
+assert.equal(pp(bonus.state,'b',guard),2);
+const ally=create({a:{moves:['double-kick']},b:{species:'rattata'},extra:[
+ {id:'c',side:1,spec:{moves:[guard],position:at(35)}},
+ {id:'d',side:0,spec:{moves:['tackle'],position:{x:5,y:5,elevation:0}}}
+],initiative:[20,2,1,15]});
+const allyOffer=command(ally,attack('double-kick')).result.state;
+assert.equal(allyOffer.pendingMoveReaction.offer.actorId,'c');
+const guarded=command(allyOffer,choose('c',guard),{policy:'max'}).result;
+assert.equal(guarded.events.attackBreakdown.multiHit.total,0);
+assert.equal(actor(guarded.state,'b').currentHP,200);
+assert.equal(pp(guarded.state,'c',guard),2);
+assert.equal(guarded.state.reactionAvailable.c,false);
+// Decline the first offer: later attacks that round must not offer Quick Guard.
+const noGuard=command(allyOffer,choose('c'),{policy:'min'}).result.state;
+const later=command(end(noGuard,'a'),attack('tackle','d'),{faces:[19,6]}).result;
+assert.equal(later.state.pendingMoveReaction,undefined);
+assert(later.events.attackBreakdown.damage.final>0);
+assert.equal(pp(later.state,'c',guard),3);
+const far=create({a:{moves:['tackle']},b:{},extra:[{id:'c',side:1,spec:{moves:[guard],position:at(40)}}],initiative:[20,2,1]});
+assert.equal(command(far,attack('tackle'),{faces:[19,6]}).result.state.pendingMoveReaction,undefined);
+const disabled=create({a:{moves:['tackle']},b:{moves:[shield]},rules:{reactions:false,opportunityAttacks:false}});
+assert.equal(command(disabled,attack('tackle'),{faces:[19,6]}).result.state.pendingMoveReaction,undefined);
+console.log("King's Shield and Quick Guard: activation, repeat threshold, next-turn expiry, area and multi-hit damage, range, PP, bypass, and replay PASS");

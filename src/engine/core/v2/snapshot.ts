@@ -1,4 +1,4 @@
-import {isRepeatDefenseMove,reactionMoveIds} from '../move-reactions';
+import {earlyQuickGuard,isRepeatDefenseMove,reactionMoveIds} from '../move-reactions';
 import {isPledgeMove} from '../attack-history';
 import { validateAbilityScores } from '../ability-scores';
 import { combatModelVersion } from '../combat-model';
@@ -48,6 +48,7 @@ export function assertPokemon(actor: V2Pokemon) {
     ||new Set(history.sources.map(source=>source.id)).size!==history.sources.length))throw Error('Invalid damage history');
   if(actor.lastFinishedTurn!==undefined&&!positiveInteger(actor.lastFinishedTurn))throw Error('Invalid last finished turn');
   if(actor.lastAttackHit!==undefined&&typeof actor.lastAttackHit!=='boolean')throw Error('Invalid last attack result');
+  if(actor.openingGuardUsed!==undefined&&typeof actor.openingGuardUsed!=='boolean')throw Error('Invalid Quick Guard history');
   const pledges=actor.pledgeHits;
   if(pledges!==undefined&&(!pledges||!positiveInteger(pledges.round)||!Array.isArray(pledges.moves)||!pledges.moves.length
     ||pledges.moves.some(move=>!isPledgeMove(move))||new Set(pledges.moves).size!==pledges.moves.length))throw Error('Invalid Pledge history');
@@ -159,7 +160,7 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
     if((state.status!=='active'&&state.status!=='paused')||!reactor||!deployed(reactor)||!isV2ReactionTrigger(offer.command)
       ||('actorId' in offer.command&&(!state.turn||!state.initiative[state.turn.slotIndex]?.combatantIds.includes(offer.command.actorId)))
       ||('outgoingId' in offer.command&&!state.pendingReplacements.includes(offer.command.outgoingId))
-      ||(offer.offer.incomingMove===undefined&&(!state.reactionAvailable[reactor.id]||!['attack','ai','move'].includes(offer.command.action)))
+      ||(offer.offer.incomingMove===undefined&&((!state.reactionAvailable[reactor.id]&&!(earlyQuickGuard(state,reactor)&&Array.isArray(offer.offer.moveIds)&&offer.offer.moveIds.length===1&&offer.offer.moveIds[0]==='quick-guard'))||!['attack','ai','move'].includes(offer.command.action)))
       ||typeof offer.offer.key!=='string'||!Array.isArray(offer.offer.moveIds)||!offer.offer.moveIds.length
       ||(offer.offer.incomingDamage!==undefined&&!positiveInteger(offer.offer.incomingDamage))
       ||(offer.offer.incomingMove!==undefined&&(typeof offer.offer.incomingMove!=='string'||!offer.offer.incomingMove))

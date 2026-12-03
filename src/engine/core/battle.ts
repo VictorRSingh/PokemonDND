@@ -3,7 +3,7 @@ import {damageHistoryApplies,recordDamage,type DamageHistoryRule} from './damage
 import {linkedConcentration,moveRestriction,concentrationAdvantage,rageDamageBonus,chargeReady,reconcileMovement,concentrationRollDice,withinField,protectedBy,concentration,concentrating,stopConcentration,normalizeConcentration,uproarPreventsSleep,withinUproar,wakeUproar,type ConcentrationMove} from './concentration';
 import {effectiveScores,saveBoost,criticalBoost,powerChoices,recordActivity,withoutWorkUp,clearAcupressure} from './advanced-modifiers';
 import {moveApproach,attackApproachPath,statAttackBonus,statDamageBonus,boostDamageDice,type BoostDiceRule,type BuffChoice} from './special-moves';
-import {defensiveMoves,effectiveAC,effectiveSpeed,damageAfterDefense,moveResource,sportEffectiveness} from './defensive-effects';
+import {defensiveMoves,effectiveAC,effectiveSpeed,damageAfterDefense,moveDamageAfterDefense,kingsShieldActive,moveResource,sportEffectiveness} from './defensive-effects';
 import {supportMoves,battleMoveTargetEligible} from './support-moves';
 import {pushAway} from './forced-movement';
 import {afterAttackRoll,beforeAttackDamage,beforeAttackRoll,beforeMoveEffect,reactionMoveIds,type SelectMoveReaction} from './move-reactions';
@@ -214,7 +214,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
      const perTargetSubtotal=Math.max(0,subtotal+extraMove);
      amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
      for(const effect of evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
-     amount=damageAfterDefense(p,amount,rule.type,mult);
+     amount=moveDamageAfterDefense(p,amount,rule.type,mult);
      updated=concentrationDamage(applyDamage(p,amount,true,state,used.id),amount,rng,registry,state);
      if(amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
     }
@@ -386,7 +386,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const damage=diceOwner(actor.name,'Damage roll',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(updatedActor)+rageDamageBonus(updatedActor),sportEffectiveness(target,handler.type,typeMultiplier(handler.type,defender)),false,rng,{burned:updatedActor.nonvolatile?.kind==='burned',half:save.success,digital:s.rules.rollMode==='digital'}));
   let amount=Math.floor(damage.amount*environmentMultiplier(s,updatedActor,target,handler.type));
   for(const effect of evaluateAbility({hook:'before-damage',state:s,owner:target,counterpart:updatedActor,moveId:input.moveId,damageType:handler.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
-  const beforeDefense=amount;amount=damageAfterDefense(target,amount,handler.type,damage.multiplier);
+  const beforeDefense=amount;amount=moveDamageAfterDefense(target,amount,handler.type,damage.multiplier);
   updatedTarget=concentrationDamage(applyDamage(target,amount,true,s,actor.id),amount,rng,registry,s);
   if(updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
   if(!save.success&&updatedTarget.currentHP>0)updatedTarget=applySaveEffect(updatedTarget,s);
@@ -405,7 +405,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   ?? (definition.range.trim().toLowerCase()==='melee'?'melee':'ranged');
  const damagingAttack=!continuation&&(struggle||!!(handler?.dice.length||handler?.damageFormula==='target-level')&&!['string-shot','spider-web'].includes(input.moveId));
  let shield:ReturnType<typeof beforeAttackRoll>['shield'];
- let retaliated=false;
+ let retaliated=false,guarded=false;
  for(let i=0;i<planned;i++){
   if(updatedActor.currentHP<=0||updatedTarget.currentHP<=0)break;
   const currentState:EncounterState={...s,combatants:s.combatants.map(c=>c.id===actor.id?updatedActor:c.id===target.id?updatedTarget:c)};
@@ -419,6 +419,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    next=reactions.state;
    updatedTarget=pokemon(next,updatedTarget.id);
    shield=reactions.shield;
+   guarded=guarded||reactions.guarded;
    if(reactions.message)reactiveEvents.push(reactions.message);
    for(const moveId of reactions.effects)reactionEffects.push(registry.getMove(moveId)?.name??moveId);
   }
@@ -473,7 +474,8 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
     for(const effect of evaluateAbility({hook:'before-damage',state:currentState,owner:updatedTarget,counterpart:updatedActor,moveId:input.moveId,damageType:handler.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
     if(amount!==damage.amount)damage=Object.freeze({...damage,amount});
    }
-   const beforeDefense=amount;amount=handler?.ignoreDefense?amount:damageAfterDefense(updatedTarget,amount,handler?.type??'typeless',damage?.multiplier??1);defenseReduction=beforeDefense-amount;if(handler?.nonlethal)amount=Math.min(amount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));
+   const beforeDefense=amount;amount=handler?.ignoreDefense?amount:guarded?0:moveDamageAfterDefense(updatedTarget,amount,handler?.type??'typeless',damage?.multiplier??1);defenseReduction=beforeDefense-amount;if(handler?.nonlethal)amount=Math.min(amount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));
+   if(handler?.ignoreDefense&&(guarded||kingsShieldActive(updatedTarget)))reactiveEvents.push(definition.name+' ignored damage prevention');
    if(shield&&handler?.ignoreDefense)reactiveEvents.push(definition.name+' ignored '+shield+' damage prevention');
    if(shield&&!handler?.ignoreDefense){
     const prevented=amount;
@@ -490,7 +492,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
       const multiplier=typeMultiplier('grass',species);
       let retaliation=Math.floor(getProficiencyBonus(updatedTarget.level)*multiplier*environmentMultiplier(shieldState,updatedTarget,updatedActor,'grass'));
       for(const effect of evaluateAbility({hook:'before-damage',state:shieldState,owner:updatedActor,counterpart:updatedTarget,moveId:shield,damageType:'grass',amount:retaliation},registry))if(effect.kind==='damage-multiplier')retaliation=Math.floor(retaliation*effect.multiplier);
-      retaliation=damageAfterDefense(updatedActor,retaliation,'grass',multiplier);
+      retaliation=moveDamageAfterDefense(updatedActor,retaliation,'grass',multiplier);
       updatedActor=concentrationDamage(applyDamage(updatedActor,retaliation,true,shieldState,updatedTarget.id),retaliation,rng,registry,shieldState);
       reactiveEvents.push(updatedActor.name+' took '+retaliation+' Grass damage from Spiky Shield');
      }
@@ -554,7 +556,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
      const acid=diceOwner(before.name,'Acid Armor retaliation',()=>resolveDamage({count:before.level>=10?2:1,sides:6,modifier:0},0,mult,false,rng,{digital:true}));
      acidAmount=Math.floor(acid.amount*environmentMultiplier(reactiveState,before,updatedActor,'poison'));
      for(const effect of evaluateAbility({hook:'before-damage',state:reactiveState,owner:updatedActor,counterpart:before,damageType:'poison',amount:acidAmount},registry))if(effect.kind==='damage-multiplier')acidAmount=Math.floor(acidAmount*effect.multiplier);
-     acidAmount=damageAfterDefense(updatedActor,acidAmount,'poison',mult);
+     acidAmount=moveDamageAfterDefense(updatedActor,acidAmount,'poison',mult);
      updatedActor=concentrationDamage(applyDamage(updatedActor,acidAmount,true,reactiveState,before.id),acidAmount,rng,registry,reactiveState);
     }
     if(save)reactiveEvents.push(before.name+' Acid Armor: '+updatedActor.name+' CON '+save.total+' vs DC '+dc+(save.total>=dc?' resisted':', '+acidAmount+' poison damage'));
@@ -691,7 +693,7 @@ function uproarTurn(s:EncounterState,ids:readonly string[],registry?:GameDataReg
   const damage=diceOwner(owner.name,'Uproar damage to '+target.name,()=>resolveDamage({count,sides,modifier:0},effect.amount??0,mult,false,rng,{burned:owner.nonvolatile?.kind==='burned',digital:true}));
   let amount=Math.floor(damage.amount*environmentMultiplier(state,owner,target,'normal'));
   for(const e of evaluateAbility({hook:'before-damage',state,owner:target,counterpart:owner,moveId:'uproar',damageType:'normal',amount},registry))if(e.kind==='damage-multiplier')amount=Math.floor(amount*e.multiplier);
-  amount=damageAfterDefense(target,amount,'normal',mult);
+  amount=moveDamageAfterDefense(target,amount,'normal',mult);
   const hurt=concentrationDamage(applyDamage(target,amount,true,state,owner.id),amount,rng,registry,state);
   state=normalizeConcentration({...state,combatants:state.combatants.map(c=>c.id===id?hurt:c),concentrationEvents:[...(state.concentrationEvents??[]),owner.name+' Uproar: '+target.name+' failed CON save '+save.total+' vs DC '+dc+', '+amount+' damage']},state);
  }
@@ -712,7 +714,7 @@ function recurringMoveTurnEnd(s:EncounterState,ids:readonly string[],registry?:G
    const mult=sportEffectiveness(p,'fire',typeMultiplier('fire',species)),roll=diceOwner(owner.name,'Fire Spin recurring damage',()=>resolveDamage({count:1,sides:6,modifier:0},0,mult,false,rng,{digital:true}));
    let amount=Math.floor(roll.amount*environmentMultiplier(state,owner,p,'fire'));
    for(const effect of evaluateAbility({hook:'before-damage',state,owner:p,counterpart:owner,moveId:'fire-spin',damageType:'fire',amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
-   amount=damageAfterDefense(p,amount,'fire',mult);p=concentrationDamage(applyDamage(p,amount,true,state,owner.id),amount,rng,registry,state);set(p);
+   amount=moveDamageAfterDefense(p,amount,'fire',mult);p=concentrationDamage(applyDamage(p,amount,true,state,owner.id),amount,rng,registry,state);set(p);
    if(owner.kind==='pokemon'){const left=(concentration(owner)?.amount??1)-1;set(left<=0||p.currentHP<=0?stopConcentration(owner):{...owner,modifiers:owner.modifiers!.map(m=>m.kind==='fire-spin'?{...m,amount:left}:m)});}
    events.push(owner.name+' Fire Spin: '+amount+' damage to '+p.name);
   }
@@ -776,7 +778,7 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
    const [count,sides]=cloud.dice.split('d').map(Number);
    const mult=typeMultiplier('poison',defender);
    const rolled=diceOwner(target.name,label+' poison damage',()=>resolveDamage({count,sides,modifier:0},cloud.damageBonus,mult,false,rng,{half:!!rule.half&&save.total>=cloud.dc,digital:true}));
-   const amount=damageAfterDefense(target,rolled.amount,'poison',mult);
+   const amount=moveDamageAfterDefense(target,rolled.amount,'poison',mult);
    let updated=concentrationDamage(applyDamage(target,amount,true,state,cloud.ownerId),amount,rng,registry,state);
    if(updated.currentHP>0&&save.total<cloud.dc&&cloud.dc-save.total>=(rule.margin??0))updated=inflictStatus(updated,'poisoned',cloud.ownerId,state,registry);
    if(amount>0&&updated.volatile.some(v=>v.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>rng.nextInt(1,20))))updated=recover(updated,'asleep');

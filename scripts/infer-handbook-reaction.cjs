@@ -16,6 +16,12 @@ function inferReaction(move){
  }
  if(tiers)return;
  if(clean(move.move_power)==='None'&&clean(move.pp)==='3'){
+  if(range==='Self'&&/^Your body is cloaked with a protective shield that negates all damage to you\. When targeted by an attack, you may automatically avoid taking damage from this attack and any other damaging move until the beginning of your next turn\. On future instances of this move in the same combat, you must roll higher than a 15 on a d20 roll for the reaction to be successful\.$/.test(text)){
+   return {stage:'before-attack-roll',target:'self',range:0,effect:'persistent-shield',repeatThreshold:15};
+  }
+  if(range==='30ft'&&/^You have the ability to rush to the aid of an ally at the start of combat\. If an ally in range \(or you\) is attacked on the very first turn of the very first round of combat, you may use your reaction to negate any damage dealt\.$/.test(text)){
+   return {stage:'before-attack-roll',target:'ally',range:30,effect:'opening-guard'};
+  }
   if(range==='Self'&&/^You sense incoming danger and are able to quickly create a barrier to avoid it\. When targeted by an attack, you may automatically avoid taking damage on the first instance of this reaction\. If Baneful Bunker was successful in avoiding a melee attack, the attacker becomes poisoned\. On future instances of this move in the same combat, you must roll higher than a 15 on a d20 roll for the reaction to be successful\.$/.test(text)){
    return {stage:'before-attack-roll',target:'self',range:0,effect:'poison-shield',repeatThreshold:15};
   }
