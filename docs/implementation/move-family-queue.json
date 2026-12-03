@@ -1743,14 +1743,6 @@
       "starter": false
     },
     {
-      "name": "Power Trip",
-      "id": "power-trip",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Precipice Blades",
       "id": "precipice-blades",
       "range": "100ft",
@@ -1769,14 +1761,6 @@
     {
       "name": "Psychic Fangs",
       "id": "psychic-fangs",
-      "range": "30ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Punishment",
-      "id": "punishment",
       "range": "30ft",
       "timing": "1 action",
       "duration": "Instantaneous",
@@ -1845,14 +1829,6 @@
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
-    },
-    {
-      "name": "Stored Power",
-      "id": "stored-power",
-      "range": "30ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": true
     },
     {
       "name": "Storm Throw",

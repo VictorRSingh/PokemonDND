@@ -1777,5 +1777,38 @@ export const compiledDirectMoves = {
       "4d6"
     ],
     "repeatDamage": "power-up-punch"
+  },
+  "stored-power": {
+    "range": 30,
+    "type": "psychic",
+    "dice": [
+      "1d6",
+      "2d6",
+      "3d6",
+      "4d6"
+    ],
+    "boostDice": "stored-power"
+  },
+  "power-trip": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d8",
+      "1d10"
+    ],
+    "boostDice": "power-trip"
+  },
+  "punishment": {
+    "range": 30,
+    "type": "dark",
+    "dice": [
+      "1d10",
+      "2d10",
+      "3d10",
+      "4d10"
+    ],
+    "boostDice": "punishment"
   }
 } as const;

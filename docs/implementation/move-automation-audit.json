@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 335,
+    "automated": 338,
     "starterWithNativeMove": 154,
-    "starterFullyAutomated": 125,
-    "starterMoves": 66
+    "starterFullyAutomated": 126,
+    "starterMoves": 67
   },
   "pending": [
     {
@@ -1732,14 +1732,6 @@
       "starterMove": false
     },
     {
-      "id": "power-trip",
-      "name": "Power Trip",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "precipice-blades",
       "name": "Precipice Blades",
       "timing": "1 action",
@@ -1818,14 +1810,6 @@
       "range": "Self (40ft line)",
       "duration": "Instantaneous",
       "starterMove": true
-    },
-    {
-      "id": "punishment",
-      "name": "Punishment",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
     },
     {
       "id": "pursuit",
@@ -2338,14 +2322,6 @@
       "range": "60ft",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "stored-power",
-      "name": "Stored Power",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "storm-throw",

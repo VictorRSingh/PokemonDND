@@ -2,12 +2,37 @@ import {compiledDirectMoves} from './compiled-direct-moves';
 import type {Combatant,EncounterState,Position,PokemonCombatant} from './types';
 import {tacticalCover} from './targeting';
 import {statusRestrictions} from './status-rules';
-import {effectiveSpeed} from './defensive-effects';
+import {effectiveAC,effectiveSpeed} from './defensive-effects';
+import {barrierBonus,growthSides,rageDamageBonus,tailwindActive} from './concentration';
 import {acupuncture} from './advanced-modifiers';
 export type BuffChoice='attack'|'ac'|'str'|'dex'|'int'|'wis'|'cha';
 export const statBuffMoves=['bulk-up','hone-claws','shell-smash'] as const;
 export function statAttackBonus(p:Combatant){return acupuncture(p,1)+2*(p.modifiers?.some(m=>m.kind==='work-up')?1:0)+(p.modifiers??[]).filter(m=>m.kind==='bulk-up-attack'||m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
 export function statDamageBonus(p:Combatant){return 2*acupuncture(p,2)+(p.modifiers??[]).filter(m=>m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
+export type BoostDiceRule='stored-power'|'power-trip'|'punishment';
+export function boostDamageDice(rule:BoostDiceRule,p:PokemonCombatant,s:EncounterState){
+ let count=0;
+ for(const effect of p.modifiers??[]){
+  const single={...p,modifiers:[effect]};
+  const attack=statAttackBonus(single)>0||['howl','meditate','dragon-dance','sharpen','next-attack-bonus'].includes(effect.kind);
+  const damage=statDamageBonus(single)>0||rageDamageBonus(single)>0;
+  const ac=effectiveAC(single)>p.armorClass||effect.kind==='kinesis';
+  if(rule==='punishment'){
+   count+=Number(attack||damage||ac);
+   continue;
+  }
+  count+=Number(attack)+Number(damage)+Number(ac);
+  if(rule==='power-trip'){
+   if(effect.kind==='all-score-boost')count+=Object.keys(p.abilityScores).length;
+   if(['focus-energy','harden','geomancy','cosmic-power','next-attack-advantage'].includes(effect.kind)||acupuncture(single,3)||acupuncture(single,4)||acupuncture(single,5))count++;
+   if((Object.keys(p.speed) as (keyof Combatant['speed'])[]).some(mode=>effectiveSpeed(single,mode)>(p.speed[mode]??0)))count++;
+  }
+ }
+ if(barrierBonus(p,s)>barrierBonus(p))count++;
+ if(growthSides(p,s))count++;
+ if(rule==='power-trip'&&tailwindActive(p,s)&&!tailwindActive(p))count++;
+ return count;
+}
 const distance=(a:Position,b:Position)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.elevation-b.elevation));
 type AttackApproach={readonly distance:number;readonly targetRange?:number};
 const compiledApproaches:Readonly<Record<string,{readonly range:number;readonly approach?:AttackApproach}>>=compiledDirectMoves;

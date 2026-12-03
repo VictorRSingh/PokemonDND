@@ -728,5 +728,17 @@
   "Power-Up Punch": {
     "sourceHash": "2a3beab1564d32592ba5f42a717d9a31bca37dca62cb415586b53c5d918a68cd",
     "repeatDamage": "power-up-punch"
+  },
+  "Stored Power": {
+    "sourceHash": "94300f05968a0401665f21303faaac81d2d94903b772966c91fefcfefe1ba64d",
+    "boostDice": "stored-power"
+  },
+  "Power Trip": {
+    "sourceHash": "0c7ab39cb2e72e41e490945dbd8b0cb17c422327f80afaadec46b46a26470979",
+    "boostDice": "power-trip"
+  },
+  "Punishment": {
+    "sourceHash": "db9c6ed02c859883daebf525f7f181dc3604f946b81581705a0684c5aaa34769",
+    "boostDice": "punishment"
   }
 }
