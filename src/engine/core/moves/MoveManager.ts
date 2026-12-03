@@ -1,3 +1,4 @@
+import { statusRestrictions } from '../status-rules';
 import { resolveAreaMove } from './resolve-area';
 import { resolveSupportMove } from './resolve-support';
 import { resolveDirectMove } from './resolve-direct';
@@ -50,6 +51,13 @@ function moveRegistry(){
 }
 /** Stable registry entry; unregistered IDs never resolve inherited object properties. */
 export function getMovePlan(moveId:string):MovePlan{const {plans,unsupported}=moveRegistry();return plans.get(moveId)??unsupported;}
+
+/** A thaw move bypasses only the frozen condition, never another incapacitating effect. */
+export function canThawWithMove(actor:Combatant,moveId:string){
+ if(actor.kind!=='pokemon'||actor.actionForfeited||actor.nonvolatile?.kind!=='frozen')return false;
+ const plan=getMovePlan(moveId);
+ return !!(plan.handler?.thawUser||plan.area?.thawUser)&&!statusRestrictions({...actor,nonvolatile:undefined}).incapacitated;
+}
 
 /** Called only after common command validation, resource reservation and applicable target reactions. */
 export function resolveMove(plan:MovePlan,context:DirectMoveContext){

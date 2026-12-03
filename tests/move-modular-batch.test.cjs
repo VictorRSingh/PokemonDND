@@ -1,0 +1,73 @@
+const assert=require('node:assert/strict');
+const {create,command,registry}=require('../scripts/move-sandbox.cjs');
+const {getMovePlan,canThawWithMove}=require('../src/engine/core/moves/MoveManager.ts');
+const {effectiveScores}=require('../src/engine/core/advanced-modifiers.ts');
+const p=(s,id)=>s.combatants.find(c=>c.id===id);
+const pp=(s,id,m)=>p(s,id).pokemon.learnedMoves.find(x=>x.moveId===m).pp.remaining;
+const attack=(id,targetId='b')=>({action:'attack',actorId:'a',targetId,moveId:id});
+const end=(s,id)=>command(s,{action:'end-turn',actorId:id},{policy:'min'}).result.state;
+const round=s=>end(end(s,'a'),'b');
+const at=x=>({x,y:0,elevation:0});
+const asleep={kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3};
+const frozen={kind:'frozen',sourceId:'b',appliedRound:1};
+const mod=(kind,extra={})=>({kind,expiresRound:100,...extra});
+const ready=(id,a={},b={})=>create({a:{species:'rattata',moves:[id],...a},b:{species:'squirtle',...b}});
+const hp=(r,id='b')=>p(r.result.state,id).currentHP;
+for(const id of ['guillotine','horn-drill','sheer-cold']){
+ assert.equal(getMovePlan(id).kind,'support');
+ const s=ready(id,{scores:{str:20},modifiers:[mod('focus-energy')]},{level:10,tempHP:10,ac:30});
+ const missed=command(s,attack(id),{faces:[19]});
+ assert.equal(hp(missed),200);assert.equal(pp(missed.result.state,'a',id),2);
+ const hit=command(s,attack(id),{faces:[20]});
+ assert.equal(hp(hit),0);assert.equal(p(hit.result.state,'b').temporaryHP,0);
+ assert.equal(hit.result.state.status,'completed');
+ assert.deepEqual(hit.rolls.map(r=>r.value),[20]);
+ const tooHigh=command(ready(id,{}, {level:11}),attack(id));
+ assert.equal(hp(tooHigh),200);assert.equal(tooHigh.rolls.length,0);assert.equal(pp(tooHigh.result.state,'a',id),2);
+ const far=ready(id,{}, {position:at(id==='sheer-cold'?35:10)});
+ assert.throws(()=>command(far,attack(id),{faces:[20]}),/out of range/);
+}
+for(const [id,condition] of [['confuse-ray','confused'],['will-o-wisp','burned']]){
+ const has=s=>p(s,'b').nonvolatile?.kind===condition||p(s,'b').volatile.some(m=>m.kind===condition);
+ const s=ready(id,{}, {tempHP:7});
+ const hit=command(s,attack(id),{faces:[18]});
+ assert(has(hit.result.state));assert.equal(hp(hit),200);assert.equal(p(hit.result.state,'b').temporaryHP,7);assert.equal(hit.rolls.length,1);
+ assert.equal(pp(hit.result.state,'a',id),registry.getMove(id).pp.maximum-1);
+ const miss=command(s,attack(id),{faces:[1]});assert(!has(miss.result.state));assert.equal(miss.rolls.length,1);
+ const guard=ready(id,{}, {modifiers:[mod('safeguard')]});assert(!has(command(guard,attack(id),{faces:[18]}).result.state));
+}
+assert.equal(p(command(ready('will-o-wisp',{}, {species:'charmander'}),attack('will-o-wisp'),{faces:[18]}).result.state,'b').nonvolatile,undefined);
+const wind=ready('ominous-wind');
+const gust=command(wind,attack('ominous-wind'),{faces:[19,10]}).result.state;
+assert.equal(effectiveScores(p(gust,'a')).str,11);
+assert.equal(p(gust,'a').modifiers.find(m=>m.kind==='all-score-boost').expiresRound,4);
+assert.equal(effectiveScores(p(round(round(gust)),'a')).str,11);
+assert.equal(effectiveScores(p(round(round(round(gust))),'a')).str,10);
+const normal=command(wind,attack('ominous-wind'),{faces:[18,10]}).result.state;assert.equal(effectiveScores(p(normal,'a')).str,10);
+for(const [level,dream,fire,blitz,volt] of [[1,'4d4','1d10','2d10','2d10'],[5,'2d12','2d8','3d8','3d8'],[10,'4d8','5d4','4d10','4d10'],[17,'8d6','4d8','7d8','7d8']]){
+ const dice=s=>{const [count,sides]=s.split('d').map(Number);return Array(count).fill(sides)};
+ const dreamRolls=dice(dream),s=ready('dream-eater',{level,hp:40},{volatile:[asleep]});
+ const hit=command(s,attack('dream-eater'),{faces:dreamRolls});
+ const damage=dreamRolls.reduce((a,b)=>a+b,0);
+ assert.equal(hp(hit),200-damage);assert.equal(hp(hit,'a'),40+Math.floor(damage/2));
+ assert.deepEqual(hit.rolls.map(r=>r.value),dreamRolls);
+ assert(p(hit.result.state,'b').volatile.some(m=>m.kind==='asleep'));
+ assert.throws(()=>command(ready('dream-eater',{level}),attack('dream-eater')),/sleeping target/);
+ const bw=ready('flare-blitz',{level,nonvolatile:frozen},{species:'rattata'});
+ const bDice=dice(blitz);const r=command(bw,attack('flare-blitz'),{faces:[19,...bDice]});
+ const dealt=bDice.reduce((a,b)=>a+b,0);
+ assert.equal(hp(r),200-dealt);assert.equal(hp(r,'a'),200-Math.floor(dealt/4));
+ assert.equal(p(r.result.state,'a').nonvolatile,undefined);assert.equal(p(r.result.state,'b').nonvolatile?.kind,'burned');
+ const miss=command(bw,attack('flare-blitz'),{faces:[1]});assert.equal(p(miss.result.state,'a').nonvolatile,undefined);assert.equal(hp(miss),200);
+ const area=create({a:{species:'rattata',level,nonvolatile:frozen,moves:['flame-wheel']},b:{species:'rattata',position:at(10)},extra:[{id:'c',side:1,spec:{species:'rattata',position:at(15)}}],initiative:[20,2,1]});
+ const fDice=dice(fire),f=command(area,attack('flame-wheel','a'),{faces:[1,...fDice]});
+ assert.equal(p(f.result.state,'a').nonvolatile,undefined);assert.equal(hp(f),200-fDice.reduce((a,b)=>a+b,0));assert.equal(hp(f,'c'),200);
+ const v=ready('volt-tackle',{level},{species:'rattata',position:at(15)});
+ const vDice=dice(volt),vHit=command(v,attack('volt-tackle'),{faces:[19,...vDice]});
+ const amount=vDice.reduce((a,b)=>a+b,0);assert.equal(hp(vHit),200-amount);assert.equal(hp(vHit,'a'),200-Math.floor(amount/4));assert.notDeepEqual(p(vHit.result.state,'a').position,p(v,'a').position);
+ assert.throws(()=>command(ready('volt-tackle',{level},{position:at(20)}),attack('volt-tackle'),{faces:[19,...vDice]}),/route|range/);
+}
+for(const id of ['flame-wheel','flare-blitz'])assert(canThawWithMove(p(ready(id,{nonvolatile:frozen}),'a'),id));
+const ordinary=ready('tackle',{nonvolatile:frozen});assert(!canThawWithMove(p(ordinary,'a'),'tackle'));assert.throws(()=>command(ordinary,attack('tackle'),{faces:[19,6]}),/Incapacitated/);
+const alsoAsleep=ready('flare-blitz',{nonvolatile:frozen,volatile:[asleep]});assert(!canThawWithMove(p(alsoAsleep,'a'),'flare-blitz'));assert.throws(()=>command(alsoAsleep,attack('flare-blitz'),{faces:[19,10,10]}),/Incapacitated/);
+console.log('Ten-move batch: instant faint, status-only attacks, temporary score boosts, sleep drain, self-thaw, area range, recoil and approach PASS');

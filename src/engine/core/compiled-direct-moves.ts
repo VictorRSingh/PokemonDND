@@ -1985,5 +1985,82 @@ export const compiledDirectMoves = {
       "4d4"
     ],
     "damageFormula": "user-level-dice"
+  },
+  "confuse-ray": {
+    "range": 40,
+    "type": "ghost",
+    "dice": [],
+    "statusOnly": true,
+    "status": {
+      "kind": "confused",
+      "threshold": 1
+    }
+  },
+  "will-o-wisp": {
+    "range": 30,
+    "type": "fire",
+    "dice": [],
+    "statusOnly": true,
+    "status": {
+      "kind": "burned",
+      "threshold": 1
+    }
+  },
+  "ominous-wind": {
+    "range": 40,
+    "type": "ghost",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "allScoreRounds": 3,
+    "allScoreBoost": true
+  },
+  "flare-blitz": {
+    "range": 5,
+    "type": "fire",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "thawUser": true,
+    "recoil": 0.25,
+    "status": {
+      "kind": "burned",
+      "threshold": 19
+    }
+  },
+  "dream-eater": {
+    "range": 30,
+    "type": "psychic",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "requiresSleep": true,
+    "preserveSleep": true,
+    "guaranteed": true,
+    "drain": true
+  },
+  "volt-tackle": {
+    "range": 15,
+    "type": "electric",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "approach": {
+      "distance": 15,
+      "targetRange": 15
+    },
+    "recoil": 0.25
   }
 } as const;

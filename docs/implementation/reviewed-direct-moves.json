@@ -809,5 +809,44 @@
     "sourceHash": "f8615472543a5410e2bfdf96dc92b79acc014746ff0ec69cc330cd3adeb28d03",
     "damageFormula": "user-level-dice",
     "reconciledTier17": "4d4"
+  },
+  "Confuse Ray": {
+    "sourceHash": "8e39251cc605818606ed361cde69938b425e4a5dfe7f2e720c6360611b9a2e37",
+    "statusOnly": true,
+    "status": "confused",
+    "threshold": 1
+  },
+  "Will-O-Wisp": {
+    "sourceHash": "d527e52a883e4df1369624b303f0b5b3427ed8a29e9ec96da70c673225558b9d",
+    "statusOnly": true,
+    "status": "burned",
+    "threshold": 1
+  },
+  "Ominous Wind": {
+    "sourceHash": "7dd9988c45e50db10dcc9af619be7a72d70450cf8a5d1f2b7bfd508c8045218a",
+    "allScoreBoost": true,
+    "allScoreRounds": 3
+  },
+  "Flare Blitz": {
+    "sourceHash": "dc819bbf93aada13d783c86e2fd7441cd3870b011df257bf62f309d709b2058b",
+    "recoil": 0.25,
+    "status": "burned",
+    "threshold": 19,
+    "thawUser": true
+  },
+  "Dream Eater": {
+    "sourceHash": "0078093e3f31e4bb638214858c76ff0cc5724d111f56e84422c6e7435173375d",
+    "guaranteed": true,
+    "drain": true,
+    "requiresSleep": true,
+    "preserveSleep": true
+  },
+  "Volt Tackle": {
+    "sourceHash": "eafd48775fd66bee09ce6aef1be53fbcf6b3ce246d6eb84f7225a477f3ea21bb",
+    "approach": {
+      "distance": 15,
+      "targetRange": 15
+    },
+    "recoil": 0.25
   }
 }

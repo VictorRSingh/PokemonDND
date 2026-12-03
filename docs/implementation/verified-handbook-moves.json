@@ -20,7 +20,8 @@
     "tests/move-pp-restriction-reactions.test.cjs",
     "tests/move-immunity-family.test.cjs",
     "tests/move-aim-mist-family.test.cjs",
-    "tests/move-hp-assignment.test.cjs"
+    "tests/move-hp-assignment.test.cjs",
+    "tests/move-modular-batch.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -70,6 +71,16 @@
     "mind-reader": "4374c07871f5a1e99a59612caa0a9e0645008b4851cb8a890fd9b8a66c6cb454",
     "aromatic-mist": "18a1cf2b77faf88f00b50e27101c30e8d8051f674dfbab669e17982575bdd321",
     "pain-split": "e7ca77007841a5cf06d98e5c2834c012ec210017e09c09a521f0779183ee6e4b",
-    "endeavor": "0ad48d6a1d8cb3b128328e42909dd2938433b75273b9ff54620f02019cfc6ec5"
+    "endeavor": "0ad48d6a1d8cb3b128328e42909dd2938433b75273b9ff54620f02019cfc6ec5",
+    "guillotine": "c3a95c8d6a6734804c3308fc7d84cfe7e214ebabc21a99e81c04a197514d723a",
+    "horn-drill": "d771a3ff683da2c84a23689a1ca6a1171175842657e939cc0469bfdb8e4ff619",
+    "sheer-cold": "712b695db2596b673287610431f6fa30af9e9f73e213d5e965c4f854b696c0d2",
+    "confuse-ray": "6b9b2865d5d96b9f9ade7c9f35a0e270cde9680dbbf13e7bada20bee58982ff4",
+    "will-o-wisp": "fe4f019ffc10097d1562af6e4e5d37c96a6ddff7c8c60fa1c42f8bcbf02d8911",
+    "ominous-wind": "ddb43096dc69848c5fdd6a6302bb9ef2412f399818a17810500b875771928df9",
+    "flare-blitz": "f0634c9ad22d4d0c837e93d5e248515da1e64d10b27589c6bfd520f7bc9b0eca",
+    "flame-wheel": "222b86bb387305570b7e6c748e083e07d830c587f4f26a7addbbbb66329d3069",
+    "dream-eater": "849de1b37d79ded5f779dd4191ecd9b1f52caea6180c0f9d402bb525ceb6c270",
+    "volt-tackle": "d2c3176f8a99d430173cae59996be0a4f67a31629ca7eb9dd647bdc721be47ac"
   }
 }

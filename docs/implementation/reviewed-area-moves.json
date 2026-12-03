@@ -305,5 +305,11 @@
     "ability": "wis",
     "half": true,
     "nextOffensePenalty": true
+  },
+  "Flame Wheel": {
+    "sourceHash": "a9c6768e7805369a03008494c740deab1fbf7c6549f58f8b651226e74696b764",
+    "ability": "dex",
+    "half": true,
+    "thawUser": true
   }
 }

@@ -607,6 +607,19 @@ export const compiledAreaMoves = {
       "8d12"
     ]
   },
+  "flame-wheel": {
+    "radius": 10,
+    "type": "fire",
+    "ability": "dex",
+    "half": true,
+    "thawUser": true,
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ]
+  },
   "acid": {
     "radius": 30,
     "type": "poison",

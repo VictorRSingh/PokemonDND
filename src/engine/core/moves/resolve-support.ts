@@ -1,3 +1,4 @@
+import { completeEncounter } from '../encounter';
 import type { SupportEffectResult } from './definitions/custom-support-types';
 import { customSupportDefinition } from './definitions/custom-support';
 import { concentrationAdvantage, concentrationRollDice, withinField, protectedBy, concentrating, stopConcentration, normalizeConcentration, type ConcentrationMove } from "../concentration";
@@ -107,7 +108,9 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    if(all&&removed.length)caster={...caster,currentHP:Math.min(caster.maximumHP,caster.currentHP+2*caster.level)};
    message=removed.length?recipient.name+' cured '+removed.join(', ')+(all?'; '+caster.name+' restored '+(caster.currentHP-used.currentHP)+' HP':''):'No applicable condition to cure';
   }
-  const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===recipient.id?recipient:c.id===caster.id?caster:c)},s));
-  return freeze({state,save:customSave,attack:undefined,damage:undefined,amount:0,supportMessage:message,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
+  let state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===recipient.id?recipient:c.id===caster.id?caster:c)},s));
+  const outcome=battleOutcome(state);
+  if(support.effect==='instant-faint'&&context.completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:context.v+1});
+  return freeze({state,save:customSave,attack:undefined,damage:undefined,amount:0,supportMessage:message,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
 
 }

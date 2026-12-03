@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 410,
+    "automated": 420,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -204,14 +204,6 @@
       "starterMove": false
     },
     {
-      "id": "confuse-ray",
-      "name": "Confuse Ray",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "conversion",
       "name": "Conversion",
       "timing": "1 bonus action",
@@ -388,14 +380,6 @@
       "starterMove": false
     },
     {
-      "id": "dream-eater",
-      "name": "Dream Eater",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "dual-chop",
       "name": "Dual Chop",
       "timing": "1 action",
@@ -542,22 +526,6 @@
     {
       "id": "flame-charge",
       "name": "Flame Charge",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "flame-wheel",
-      "name": "Flame Wheel",
-      "timing": "1 action",
-      "range": "Self (10ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "flare-blitz",
-      "name": "Flare Blitz",
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",
@@ -764,14 +732,6 @@
       "starterMove": false
     },
     {
-      "id": "guillotine",
-      "name": "Guillotine",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "hail",
       "name": "Hail",
       "timing": "1 action",
@@ -862,14 +822,6 @@
     {
       "id": "horn-attack",
       "name": "Horn Attack",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "horn-drill",
-      "name": "Horn Drill",
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",
@@ -1212,14 +1164,6 @@
       "starterMove": false
     },
     {
-      "id": "ominous-wind",
-      "name": "Ominous Wind",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "origin-pulse",
       "name": "Origin Pulse",
       "timing": "1 action",
@@ -1552,14 +1496,6 @@
       "name": "Shadow Force",
       "timing": "1 action",
       "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "sheer-cold",
-      "name": "Sheer Cold",
-      "timing": "1 action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -2052,14 +1988,6 @@
       "starterMove": false
     },
     {
-      "id": "volt-tackle",
-      "name": "Volt Tackle",
-      "timing": "1 action",
-      "range": "15ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "weather-ball",
       "name": "Weather Ball",
       "timing": "1 action",
@@ -2080,14 +2008,6 @@
       "name": "Wide Guard",
       "timing": "1 reaction",
       "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "will-o-wisp",
-      "name": "Will-O-Wisp",
-      "timing": "1 action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
