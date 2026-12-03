@@ -120,3 +120,56 @@ Manual acceptance: Petal Dance first hit/miss, voluntary second use and PP, auto
 Defensive, ability and delayed-faint follow-up: Mat Block grants a dynamic 15-foot ally aura including its caster through the end of the next own turn. It prevents ordinary move damage (direct, save damage, area and recurring move effects), including defense-bypassing attacks, but not status application, non-move status ticks, hazards, self-sacrifice HP assignments or recoil costs. Rage Powder is a 15-foot cone WIS save; on failure only single-target damaging moves against its active source are allowed, including opportunity attacks; other move reactions and area moves are unavailable while affected. End-of-turn repeat WIS saves can remove it, at most ten affected turns, and source faint/recall removes it. Tactical non-move actions remain available. Shell Armor and Battle Armor now prevent extra critical damage while preserving the hit; Storm Throw additionally halves ordinary damage against a creature with active critical-damage immunity. Plus and Minus now grant +2 attack and damage rolls when another active same-side eligible creature has either ability; direct attacks and shared area/save damage use the bonus, but recurring damage and AI scoring are not separately recalibrated. Gear Up snapshots eligible allies (including caster) within 30 feet at activation, grants attack-roll advantage while concentrating, and honors ability suppression/hidden ability rules. Magnetic Flux snapshots all eligible creatures within 40 feet, including opponents, adds caster proficiency to AC and save advantage, ends at the caster's next turn, removes the effect on source exit, uses last application rather than stacking, and honors suppression and AC-reduction restrictions. Perish Song uses the source's 80-foot directional line, interpreted as one 5-foot-wide grid lane because source text omits width; includes caster and independent CON saves, marks failure to faint at the start of own turn in cast round +3, no countdown refresh, and recall removes the mark. Fainting is direct HP assignment, not damage. All source interpretations documented; consolidated verification passed: 53/53 move checks, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, diff check and 5,637 existing deterministic comparisons (72 new scenarios). Updated coverage: 487/673 executable (72.4%), 186 pending, 125 individually reviewed, 362 awaiting individual review, 8 existing-system candidates. Browser/database-backed acceptance remains unverified. No ECS or EffectManager refactor. Next: finish targeted reset/choice/sound/raised/save remapping candidates, then tackle remaining grouped capabilities.
 
 Manual acceptance: Mat Block allies move in/out of aura and status riders, Rage Powder cone/target selection and end-turn recovery, Storm Throw versus critical immune and suppressed abilities, Gear Up concentration and attack advantage, Magnetic Flux caster-turn expiry and suppression, Perish Song caster/target saves, countdown, switch escape and faint scheduler.
+
+
+## Codex continuation - 2026-12-03
+
+### Source of truth and authorized scope
+
+- Work only in the desktop NVMe checkout: G:\Coding apps\PokemonDND-2D.
+- Branch: feat/2d-rpg-overhaul. Latest verified gameplay commit: 2f01091. Read git status and HEAD before editing. Do not switch repositories, reset, pull, rebase or overwrite existing work. Preserve the unrelated untracked docs/implementation shortcut.
+- Owner has authorized continuous move implementation and verified local commits within this milestone, without approval between moves or batches. No routine updates or acknowledgment gates are needed; keep the handoff and backlog current. Stop for a genuine unresolved gameplay decision that cannot be safely deferred, access failure, or work outside authorized scope.
+- Keep the existing MoveManager. No ECS, EffectManager or architecture-wide rewrite. No push, deployment, production changes, database resets, credential inspection or destructive cleanup.
+- Goal: implement all 673 original handbook moves. Do not add unsupported placeholders to inflate coverage. Mark a move executable only when its full behavior is supported and focused tests pass. If an interpretation is ambiguous, record it; defer the move rather than invent mechanics. Continue other unblocked moves.
+
+### Verified starting point
+
+487/673 executable (72.4%); 186 pending; 125 individually handbook-reviewed; 362 executable awaiting individual handbook parity review. Seven starter moves remain pending. The last gameplay checkpoint added Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux and Perish Song; Shell Armor, Battle Armor, Plus and Minus support was added. See the preceding checkpoint for exact interpretations and residual limitations. Verification: 53/53 move automation checks, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and Git diff check passed. 5,637 pre-existing deterministic response hashes matched, with 72 new cases (5,709 total baseline cases). Browser and database-backed acceptance remain outstanding.
+
+### Next implementation queue
+
+Read docs/implementation/move-bulk-sweep-backlog.json and move-capability-audit.json. Eight remaining ready-follow-up entries, with likely dependencies (confirm against code and handbook before editing):
+
+1. Clear Smog and Haze: explicit stat/effect reset semantics; preserve unrelated state, remove applicable linked effects correctly. Haze is broader than Clear Smog; test both.
+2. Darkest Lariat: ignore positive target stat changes without ignoring unrelated damage immunity, penalties or all defenses.
+3. Throat Chop: establish handbook-grounded sound-move classification and enforce duration in authoritative commands, AI, reactions and UI.
+4. Amnesia: explicit learned-move choice (not Amnesia), +2 saves and timed lockout; carry selection through V1/V2, API and UI with validated/replayable choice. Do not substitute a random selection.
+5. Telekinesis: concentration-linked grapple/restraint/Raised state, no self-escape, correct expiry and cleanup.
+6. Wonder Room: shared WIS/CON saving-throw remapping, including recurring effects, reactions, concentration and other save paths; do not silently implement a partial subset.
+7. Destiny Bond: typed lethal-damage provenance, doubled triggering damage, faint and outcome sequencing; avoid recursion and distinguish HP assignment from damage.
+
+Skip difficult items temporarily if they need a bigger capability. After exhausting readily compatible moves, work by shared dependency groups from the backlog (reaction extensions, charge/release, type and ability mutation, choices/history, persistent areas, turn/switch delegation, etc.). Prioritize starter moves and families that unlock several entries. Revisit deferred moves after their prerequisites land. Keep the 186-pending list accurate as it shrinks.
+
+### Implementation and verification loop
+
+- Read AGENTS.md, MoveManager-Architecture.md, Move-Automation-Roadmap.md, relevant handbook descriptions in public/data/move_list.json and the original reference if a description is incomplete. Follow existing rules and source-hash verification, not mainline video-game mechanics.
+- Inspect existing code before patching. Reuse generated rules through reviewed-direct-moves.json / reviewed-area-moves.json and scripts/compile-handbook-moves.cjs. Register bespoke support definitions through custom-support.ts and support-moves.ts. Reuse shared mechanics and deterministic RNG; keep V1/V2 behavior, authorization, PP/action costs, targeting, expiry, replay and serializable snapshots intact.
+- Use scripts/move-sandbox.cjs and focused tests/move-*.test.cjs. Test applicable hit/miss, save pass/fail, four level tiers (1,5,10,17), range, PP/action, repeat, duration, immunity, interactions, expiry and replay. Avoid browser/database-dependent tests or production data. Do not weaken regression assertions just to pass a batch.
+- Update verified-handbook-moves.json only for genuinely reviewed complete behaviors, and regenerate move automation/capability audits. Remove newly executable IDs from the bulk backlog; add them to implemented, update category counts and human-readable backlog, and assert pending IDs match exactly. Record decisions, test results, manual acceptance checklist and next actionable steps in this handoff and roadmap.
+- Run these gates before every local milestone commit (regenerate compiler output with --write only if inputs changed):
+    node scripts/compile-handbook-moves.cjs --write
+    node tests/move-coverage.test.cjs --audit
+    node scripts/audit-move-capabilities.cjs --write
+    node scripts/test-move-automation.cjs
+    node scripts/test-engine.mjs
+    node tests/rf2b-v2-combat.test.cjs
+    node scripts/test-phase-7a.cjs
+    npx.cmd --no-install tsc --noEmit --incremental false
+    git diff --check
+- Run independent regression suites concurrently where practical, after focused tests and audit generation. ES2020 compatibility is required by test-engine.mjs.
+- Compare full deterministic responses against the latest verified baseline. On this desktop, the temp pointer $env:TEMP\pokemon-refactor-baseline-path.txt identifies the baseline archive directory via Split-Path; after-mat-ability-perish.json in that directory was verified present with 487 IDs and 5,709 hashes. Use scripts/capture-move-parity.cjs <new.json>. For expanded coverage compare every OLD scenario key/hash and existing ID order; the script's strict --compare mode assumes identical ID sets. Investigate differences rather than blindly accepting them; document any intentional approved behavior correction. If the temp file is missing, recreate a baseline from the verified commit in an isolated checkout, not by resetting the active tree.
+- Stage only the explicit batch files, run git diff --cached --check and make a local commit. Preserve unrelated files. Continue to the next batch immediately, without asking for approval. If interrupted by usage limits, leave a truthful checkpoint identifying any uncommitted changes and unfinished checks.
+
+### Handoff limitations
+
+Do not claim all executable moves are individually handbook-verified. Existing documented partial interactions (e.g. optional Thrash continuation, Rapid Spin/Leech Seed, Plus/Minus recurring damage and AI scoring, browser/database acceptance) remain on the review list. Perish Song's line width is a documented 5-foot interpretation. Existing parity cases are not exhaustive rule correctness proofs. No new deployment or remote sync authorized.
