@@ -1,7 +1,7 @@
 import {concentrating,reconcileMovement,moveRestriction} from './concentration';
 import {insideSmog} from './area-moves';
 import {effectiveSpeed} from './defensive-effects';
-import { battlefieldDistance, moveWithOpportunity, supportedBattleMoves } from './battle';
+import { battlefieldDistance, moveWithOpportunity, supportedBattleMoves,moveBlockedByRecharge } from './battle';
 import { opportunityCandidates,statusRestrictions } from './status-rules';
 import { spendMovement,spendTurnResource } from './encounter';
 import type { EncounterState, Position } from './types';
@@ -13,7 +13,7 @@ export const terrainMultiplier=(terrain:Terrain)=>terrain==='wall'||terrain==='b
 type ReactionChoice=Parameters<typeof moveWithOpportunity>[6][number];
 const reachFor=(s:EncounterState,r:GameDataRegistry)=>Object.fromEntries(s.combatants.map(c=>[c.id,c.kind==='pokemon'&&['huge','gargantuan'].includes(r.getSpecies(c.pokemon.speciesId)?.size??'')?10:5]));
 export function tacticalCandidates(s:EncounterState,r:GameDataRegistry,id:string,p:Position){return opportunityCandidates(s,id,p,reachFor(s,r));}
-export function tacticalReactionMoves(s:EncounterState,r:GameDataRegistry,id:string){const c=s.combatants.find(c=>c.id===id);return c?.kind==='pokemon'&&!concentrating(c,'uproar')?[...c.pokemon.learnedMoves.filter(m=>!moveRestriction(s,c,m.moveId)&&supportedBattleMoves().includes(m.moveId)&&r.getMove(m.moveId)?.range.trim().toLowerCase()==='melee'&&r.getMove(m.moveId)?.timing.trim().toLowerCase()==='1 action'&&(!s.rules.trackPP||m.pp.kind!=='limited'||m.pp.remaining>0)).map(m=>m.moveId),'struggle']:[];}
+export function tacticalReactionMoves(s:EncounterState,r:GameDataRegistry,id:string){const c=s.combatants.find(c=>c.id===id);return c?.kind==='pokemon'&&!concentrating(c,'uproar')&&!moveBlockedByRecharge(c,'struggle')?[...c.pokemon.learnedMoves.filter(m=>!moveRestriction(s,c,m.moveId)&&supportedBattleMoves().includes(m.moveId)&&r.getMove(m.moveId)?.range.trim().toLowerCase()==='melee'&&r.getMove(m.moveId)?.timing.trim().toLowerCase()==='1 action'&&(!s.rules.trackPP||m.pp.kind!=='limited'||m.pp.remaining>0)).map(m=>m.moveId),'struggle']:[];}
 export function tacticalCost(s:EncounterState,id:string,terrain:Terrain='normal'){const c=s.combatants.find(c=>c.id===id);const multiplier=c?.kind==='pokemon'?(statusRestrictions(c).incapacitated?0:statusRestrictions(c).movementMultiplier):1;return multiplier?Math.ceil(5*terrainMultiplier(terrain)/multiplier):Infinity;}
 export function tacticalAction(s:EncounterState,id:string,action:'dash'|'disengage'|'dodge'){
  const c=s.combatants.find(c=>c.id===id);if(!c||(action!=='dodge'&&s.rules.battlefield!=='grid')||(c.kind==='pokemon'&&(statusRestrictions(c).incapacitated||c.actionForfeited)))throw new Error('Action unavailable');

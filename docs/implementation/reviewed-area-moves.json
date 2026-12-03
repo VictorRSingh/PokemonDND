@@ -236,5 +236,20 @@
     "ability": "con",
     "status": "poisoned",
     "cloud": "smog"
+  },
+  "Roar": {
+    "sourceHash": "97a71dad18661f58e4d5038e236b624e39119a29365fd140c40459b9d5050993",
+    "ability": "cha",
+    "statusOnly": true,
+    "push": "speed"
+  },
+  "Hydro Cannon": {
+    "sourceHash": "5b0b5d0a5f2ae13fed25f23573e9f3fa34d8da6f7943cd732578e3a0021a53e4",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "status": "prone",
+    "push": 10,
+    "recharge": true
   }
 }

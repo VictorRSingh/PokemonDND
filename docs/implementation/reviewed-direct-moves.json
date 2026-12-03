@@ -740,5 +740,9 @@
   "Punishment": {
     "sourceHash": "db9c6ed02c859883daebf525f7f181dc3604f946b81581705a0684c5aaa34769",
     "boostDice": "punishment"
+  },
+  "Strength": {
+    "sourceHash": "4c0c2cc13e193f5cc35f9b5234a3a721f38d199d5cced9229f6eaa5ea773bf23",
+    "push": 5
   }
 }

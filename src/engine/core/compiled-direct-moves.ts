@@ -1810,5 +1810,16 @@ export const compiledDirectMoves = {
       "4d10"
     ],
     "boostDice": "punishment"
+  },
+  "strength": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "push": 5
   }
 } as const;

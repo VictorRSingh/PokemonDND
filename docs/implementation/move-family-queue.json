@@ -369,14 +369,6 @@
       "starter": false
     },
     {
-      "name": "Roar",
-      "id": "roar",
-      "range": "Self (15ft circle)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": true
-    },
-    {
       "name": "Rototiller",
       "id": "rototiller",
       "range": "Self (50ft circle)",
@@ -1703,14 +1695,6 @@
       "starter": false
     },
     {
-      "name": "Strength",
-      "id": "strength",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Sunsteel Strike",
       "id": "sunsteel-strike",
       "range": "Melee",
@@ -2248,14 +2232,6 @@
       "name": "Giga Impact",
       "id": "giga-impact",
       "range": "Melee",
-      "timing": "1 action, recharge",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Hydro Cannon",
-      "id": "hydro-cannon",
-      "range": "Self (80ft line)",
       "timing": "1 action, recharge",
       "duration": "Instantaneous",
       "starter": false

@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 355,
+    "automated": 358,
     "starterWithNativeMove": 155,
-    "starterFullyAutomated": 130,
-    "starterMoves": 70
+    "starterFullyAutomated": 131,
+    "starterMoves": 71
   },
   "pending": [
     {
@@ -1044,14 +1044,6 @@
       "starterMove": false
     },
     {
-      "id": "hydro-cannon",
-      "name": "Hydro Cannon",
-      "timing": "1 action, recharge",
-      "range": "Self (80ft line)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "hyper-beam",
       "name": "Hyper Beam",
       "timing": "1 action, recharge",
@@ -1812,14 +1804,6 @@
       "starterMove": false
     },
     {
-      "id": "roar",
-      "name": "Roar",
-      "timing": "1 action",
-      "range": "Self (15ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": true
-    },
-    {
       "id": "roar-of-time",
       "name": "Roar of Time",
       "timing": "1+1d4 actions, recharge",
@@ -2206,14 +2190,6 @@
     {
       "id": "storm-throw",
       "name": "Storm Throw",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "strength",
-      "name": "Strength",
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",

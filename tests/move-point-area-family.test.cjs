@@ -81,6 +81,7 @@ for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>r
   assert.equal(source.currentHP,200);
   assert.equal(source.pokemon.learnedMoves[0].pp.remaining,2);
   if(rule.status==='confused')assert(failed.volatile.some(m=>m.kind==='confused'));
+  else if(rule.status==='prone')assert(failed.modifiers.some(m=>m.kind==='prone'));
   else if(rule.status)assert.equal(failed.nonvolatile.kind,rule.status,moveId);
   assert.equal(passed.nonvolatile,undefined);
   assert.throws(()=>command(state,{...input,areaPoint:at(0)}),/legal area point/);

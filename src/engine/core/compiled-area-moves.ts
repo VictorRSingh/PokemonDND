@@ -468,5 +468,29 @@ export const compiledAreaMoves = {
       "1d8",
       "2d6"
     ]
+  },
+  "roar": {
+    "radius": 15,
+    "type": "normal",
+    "ability": "cha",
+    "statusOnly": true,
+    "push": "speed"
+  },
+  "hydro-cannon": {
+    "radius": 80,
+    "type": "water",
+    "pointRange": 80,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "status": "prone",
+    "push": 10,
+    "recharge": true,
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ]
   }
 } as const;
