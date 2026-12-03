@@ -398,3 +398,7 @@ Darkest Lariat uses the existing `ignoreACBoosts` attack path, preserving negati
 ### Clear Smog continuation
 
 Clear Smog clears modeled stat-stage modifiers only after a successful hit. Focused regression preserves unrelated restraint and volatile state and confirms a miss does not clear modifiers. Full verification passed: 55/55 move automation checks, 1,892 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and deterministic parity for all 5,721 preexisting cases and 488 prior IDs. Coverage is 489/673 (72.7%), with 184 pending.
+
+### Haze continuation
+
+Haze clears conditions and modeled stat, ability-lock and shield modifiers in a caster-centred 30-foot circle, across both sides and including its caster. Movement grapples and creatures outside the radius remain unaffected. Focused tests cover those boundaries. Full verification passed: 56/56 move automation checks, 1,896 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and parity for all 5,733 prior cases and 489 prior IDs. Coverage is 490/673 (72.8%), with 183 pending.

@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 489,
+    "automated": 490,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -512,14 +512,6 @@
       "name": "Happy Hour",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "haze",
-      "name": "Haze",
-      "timing": "1 action",
-      "range": "Self (30ft circle)",
       "duration": "Instantaneous",
       "starterMove": false
     },

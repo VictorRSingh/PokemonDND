@@ -79,6 +79,10 @@
       "name": "Guard Swap"
     },
     {
+      "id": "haze",
+      "name": "Haze"
+    },
+    {
       "id": "infestation",
       "name": "Infestation"
     },
@@ -199,11 +203,11 @@
       "name": "Tri Attack"
     }
   ],
-  "remaining": 184,
+  "remaining": 183,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
-    "ready-follow-up": 6,
+    "ready-follow-up": 5,
     "reaction-extension": 30,
     "charge-release": 23,
     "inventory-consent": 11,
@@ -1306,20 +1310,6 @@
       ],
       "category": "economy-loyalty",
       "reason": "Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement."
-    },
-    {
-      "id": "haze",
-      "name": "Haze",
-      "starterPriority": false,
-      "sourceHash": "710a39b601b5276971194f447c3f5770c8307db08493e851513713fdfd339eb8",
-      "moveTime": "1 action",
-      "range": "Self (30ft circle)",
-      "duration": "Instantaneous",
-      "components": [
-        "circle-targeting"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "heal-block",

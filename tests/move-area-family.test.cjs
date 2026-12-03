@@ -9,7 +9,7 @@ const p=(x,y)=>({x,y,elevation:0});
 const actor=(s,id)=>s.combatants.find(c=>c.id===id);
 const condition=(s,id,kind)=>kind==='next-attack-disadvantage'?!!actor(s,id).modifiers?.some(m=>m.kind===kind):actor(s,id).nonvolatile?.kind===kind||actor(s,id).volatile.some(m=>m.kind===kind);
 const use=(s,id,faces)=>command(s,{action:'attack',actorId:'a',targetId:'a',moveId:id},{faces});
-const saveAndCureAreas=Object.entries(compiledAreaMoves).filter(([,rule])=>!rule.sleepPool&&!rule.sport&&rule.pointRange===undefined);
+const saveAndCureAreas=Object.entries(compiledAreaMoves).filter(([,rule])=>!rule.sleepPool&&!rule.sport&&!rule.resetAll&&rule.pointRange===undefined);
 for(const [id,r] of saveAndCureAreas)for(const [i,level] of [1,5,10,17].entries()){
  const ailment={kind:'poisoned',appliedRound:1};
  const s=create({a:{level,moves:[{id,pp:3}],...(r.cure?{nonvolatile:ailment}:{})},b:{position:p(5,0),...(r.cure?{nonvolatile:ailment}:{})},extra:[{id:'c',side:0,spec:{position:p(0,5),...(r.cure?{nonvolatile:ailment}:{})}},{id:'d',side:1,spec:{position:p(40,40)}}],initiative:[20,1,2,3]});

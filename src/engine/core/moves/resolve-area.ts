@@ -3,6 +3,7 @@ import {applyAreaRider} from './mechanics/area-riders';
 import {grantTimed,nextOwnRound} from './mechanics/timed-effects';
 import { moveEffectiveness } from "../immunity-effects";
 import { linkedSaveAdvantage, concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
+import { clearHazeEffects } from "../advanced-modifiers";
 import { effectiveScores, saveBoost, recordActivity } from "../advanced-modifiers";
 import { statDamageBonus } from "../special-moves";
 import { moveDamageAfterDefense, sportEffectiveness } from "../defensive-effects";
@@ -87,7 +88,8 @@ export function resolveAreaMove(context: MoveContext) {
    state={...state,combatants:state.combatants.map(c=>{
     if(c.kind!=='pokemon'||!targets.some(t=>t.id===c.id))return c;
     messages.push(c.name+': cured '+[...(c.nonvolatile?[c.nonvolatile.kind]:[]),...c.volatile.map(m=>m.kind)].join(', '));
-    return {...c,nonvolatile:undefined,volatile:[],paralysisBlocked:false};
+    const cleared={...c,nonvolatile:undefined,volatile:[],paralysisBlocked:false};
+    return rule.resetAll?clearHazeEffects(cleared):cleared;
    })};
   }else{
    const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower),ability=rule.ability??'dex';

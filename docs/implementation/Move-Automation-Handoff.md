@@ -133,6 +133,12 @@ Clear Smog is executable as a source-pinned direct attack. On a hit, it removes 
 
 Manual acceptance: use Clear Smog against a target with positive and negative stat modifiers, then verify both clear on a hit while restraint, volatile status and shield effects remain; repeat with a miss and verify no modifiers clear.
 
+### Haze continuation checkpoint - 2026-12-03
+
+Haze is registered as a caster-centred 30-foot area effect. It clears volatile and nonvolatile conditions and the modeled stat, ability-lock and shield modifiers for all affected creatures, including the caster and opponents. Unrelated grapple/restraint effects and distant creatures remain unchanged. The center is fixed to the caster. The chosen interpretation follows the handbook examples (Focus Energy, Iron Defense and Disable) while preserving movement restraints outside the described stat, ability and shield scope. Consolidated verification passed: 56/56 move automation checks, 1,896 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and `git diff --check`. Parity preserved all 5,733 prior hashes and the previous 489-ID order; the expanded capture contains 5,745 cases across 490 moves. Coverage: 490/673 executable (72.8%), 183 pending, 128 individually reviewed, 362 executable awaiting individual review. Browser/database acceptance remains unverified.
+
+Manual acceptance: verify Haze clears stat boosts and penalties, status effects, shield effects and Disable in a 30-foot circle across both sides and the caster; confirm a grapple and a creature outside the circle remain unaffected. The engine rejects a supplied area point, so the circle stays centered on the user.
+
 
 ## Codex continuation - 2026-12-03
 

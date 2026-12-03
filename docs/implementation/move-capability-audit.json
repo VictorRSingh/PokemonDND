@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 489,
-    "pending": 184,
+    "automatedExecution": 490,
+    "pending": 183,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 127,
+    "handbookVerifiedPokemonOnly": 128,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -470,7 +470,7 @@
     {"id":"hammer-arm","name":"Hammer Arm","path":"compiled-direct","starterPriority":false,"sourceHash":"68dc0d42fb66b298f79bb357935379dc30547f3199787cd64d9a3f1801a64b7a","components":["damage","damage-roll","save","attack-roll","disadvantage","turn-boundary","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"happy-hour","name":"Happy Hour","path":"pending","starterPriority":false,"sourceHash":"25537e9b539a93496490f2c98f8854bf92f4c2ce17d1bad7b6bc46969d83e3f9","components":["battle-reward"],"candidateDependencies":["battle-reward"],"review":"whole-description-required"},
     {"id":"harden","name":"Harden","path":"shared-or-custom","starterPriority":false,"sourceHash":"4bc069b3677228d47e816175e4240dc5b2fe1d99cfa25bf753c91d9039d602e8","components":["damage","turn-boundary","level-scaling"],"verification":"automated-execution"},
-    {"id":"haze","name":"Haze","path":"pending","starterPriority":false,"sourceHash":"710a39b601b5276971194f447c3f5770c8307db08493e851513713fdfd339eb8","components":["circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"haze","name":"Haze","path":"compiled-area","starterPriority":false,"sourceHash":"710a39b601b5276971194f447c3f5770c8307db08493e851513713fdfd339eb8","components":["circle-targeting"],"verification":"original-handbook-pokemon-only"},
     {"id":"head-charge","name":"Head Charge","path":"compiled-direct","starterPriority":false,"sourceHash":"0c95347a63319261e8fa3ca22ff2472a2b8ff1ac507351884ca8e0a8efd45b2f","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"automated-execution"},
     {"id":"head-smash","name":"Head Smash","path":"compiled-direct","starterPriority":false,"sourceHash":"b219d9af41c89f9bae0dd3d9a137ea5e3611988e1226ce7f7fde5107bfe863b6","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"automated-execution"},
     {"id":"headbutt","name":"Headbutt","path":"compiled-direct","starterPriority":false,"sourceHash":"c1db9882e3186236da19be670451943233ad5f3f128c012f01f025f3bde120c9","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},

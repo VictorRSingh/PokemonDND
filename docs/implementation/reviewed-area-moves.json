@@ -1,4 +1,9 @@
 {
+  "Haze": {
+    "cure": true,
+    "resetAll": true,
+    "sourceHash": "3a45439f22fa30c3152c814568e5ba64f336457ba7ed0b4f6dd72cfb6e67c96f"
+  },
   "Boomburst": {
     "ability": "con",
     "half": true,
