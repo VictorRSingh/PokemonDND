@@ -3,10 +3,11 @@ import {defensiveMoves} from './defensive-effects';
 import {areaMoves} from './area-moves';
 import type {Combatant,EncounterState} from './types';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
-type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth';grassy?:boolean};
+type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist';grassy?:boolean};
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'heal-order':{range:0,target:'self',heal:['4d4','3d6','5d6','8d6']},rest:{range:0,target:'self',heal:['4d6','6d6','8d6','8d10']},swallow:{range:0,target:'self',heal:['1d6','1d12','2d8','4d6']},
+ 'lock-on':{range:60,target:'other',effect:'aim'},'mind-reader':{range:0,target:'self',effect:'aim'},'aromatic-mist':{range:0,target:'self',effect:'aromatic-mist'},
  foresight:{range:0,target:'self',effect:'foresight'},'miracle-eye':{range:50,target:'other',effect:'miracle-eye'},'odor-sleuth':{range:30,target:'other',effect:'odor-sleuth'},
  stockpile:{range:0,target:'self',effect:'stockpile'},'rain-dance':{range:0,target:'self',effect:'weather'},'sunny-day':{range:0,target:'self',effect:'weather'},kinesis:{range:0,target:'self',effect:'timed-buff'},'aurora-veil':{range:0,target:'self',effect:'timed-buff'},
  recover:{range:30,target:'any',heal:['1d6','2d6','4d6','6d6']},

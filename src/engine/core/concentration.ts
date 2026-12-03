@@ -22,7 +22,8 @@ export function growthSides(p:Combatant,s?:EncounterState){
 }
 export function concentrationRollDice(p:Combatant,kind:'attack'|'save',s?:EncounterState){
  const growth=growthSides(p,s);
- return [...(growth?[{label:'Growth',sides:growth}]:[]),...(kind==='attack'&&concentrating(p,'sharpen')?[{label:'Sharpen',sides:p.level>=10?6:4}]:[])];
+ const mist=kind==='save'?Math.max(0,...(p.modifiers??[]).filter(m=>m.kind==='aromatic-mist').map(m=>m.amount??0)):0;
+ return [...(mist?[{label:'Aromatic Mist',sides:mist}]:[]),...(growth?[{label:'Growth',sides:growth}]:[]),...(kind==='attack'&&concentrating(p,'sharpen')?[{label:'Sharpen',sides:p.level>=10?6:4}]:[])];
 }
 export function concentrationAdvantage(p:Combatant,kind:'save'|'ability',ability?:string):readonly string[]{return kind==='save'&&concentrating(p,'geomancy')?['Geomancy']:kind==='save'&&concentrating(p,'cosmic-power')?['Cosmic Power']:kind==='ability'&&ability==='str'&&concentrating(p,'rage')?['Rage']:[]}
 export function rageDamageBonus(p:Combatant){return concentrating(p,'rage')?(p.level>=17?6:p.level>=10?4:p.level>=5?2:1):0}

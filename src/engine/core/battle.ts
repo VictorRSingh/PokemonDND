@@ -264,7 +264,19 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const used={...acting,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
   let recipient=actor.id===target.id?used:target, caster=used, message='';
   const before=recipient.currentHP;
-  if(support.effect==='foresight'){
+  if(support.effect==='aim'){
+   const kind=input.moveId as 'lock-on'|'mind-reader';
+   caster={...recordActivity(caster),modifiers:[...(caster.modifiers??[]).filter(m=>m.kind!=='lock-on'&&m.kind!=='mind-reader'),{kind,expiresRound:s.turn!.round+1,expiresOnTurn:true,expiresAtEnd:true,...(kind==='lock-on'?{targetId:target.id}:{})}]};
+   if(recipient.id===caster.id)recipient=caster;
+   message=definition.name+' prepares one guaranteed attack roll on your next turn';
+  }else if(support.effect==='aromatic-mist'){
+   const sides=actor.level>=10?6:4;
+   const eligible=s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId===actor.sideId&&withinField(s,actor,c,5));
+   const grant=<T extends Combatant>(p:T):T=>({...p,modifiers:[...(p.modifiers??[]).filter(m=>m.kind!=='aromatic-mist'||m.sourceId!==actor.id),{kind:'aromatic-mist',sourceId:actor.id,amount:sides,expiresRound:s.turn!.round+10,expiresOnTurn:true}]});
+   caster=grant(recordActivity(caster));recipient=caster;
+   const ids=new Set(eligible.map(c=>c.id));next={...next,combatants:next.combatants.map(c=>ids.has(c.id)?grant(c):c)};
+   message='Aromatic Mist grants '+eligible.map(c=>c.name).join(', ')+' a d'+sides+' bonus on saves';
+  }else if(support.effect==='foresight'){
    recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!=='foresight'),{kind:'foresight',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]};
    message='Foresight is ready for the next Normal, Fighting, or Ghost move';
   }else if(support.effect==='odor-sleuth'){
@@ -448,9 +460,18 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const adjustment=(updatedActor.volatile.find(m=>m.kind==='confused')?.attackBonus??0)+oneShot.bonus+((updatedTarget.modifiers??[]).some(x=>x.kind==='fake-tears'||x.kind==='metal-sound')?5:0)+(linkedConcentration(currentState,updatedActor.id,'feather-dance').length? -stats.proficiency:doubled?stats.proficiency:0)+statAttackBonus(updatedActor)+(updatedActor.modifiers??[]).reduce((n,x)=>n+(x.kind==='howl'?1:x.kind==='persistent-attack-penalty'?-(x.amount??1):x.kind==='growl'||x.kind==='sand-attack'||x.kind==='mud-slap'?-1:x.kind==='charm'&&x.sourceId===updatedTarget.id?-(x.amount??2):0),0)+(updatedTarget.modifiers??[]).filter(x=>x.kind==='leer'||x.kind==='tail-whip').length;
   const sources={bonusDice:concentrationRollDice(updatedActor,'attack',currentState),disadvantage:[...oneShot.disadvantage,...penaltySources,...reactionEffects,...(insideSmog(currentState,updatedActor.position)?['Smog']:[]),...(updatedTarget.modifiers?.some(m=>m.kind==='prone')&&!(attackPosition&&updatedTarget.position?battlefieldDistance(attackPosition,updatedTarget.position)<=5:definition.range.trim().toLowerCase()==='melee')?['Prone target at distance']:[]),...(handler?.weatherRoll&&environmentAt(currentState).weather==='sun'?['Harsh sunlight']:[]),...statusDisadvantages(updatedActor,'attack'),...(updatedTarget.dodging&&!statusRestrictions(updatedTarget).incapacitated?['Dodge']:[])],advantage:[...oneShot.advantage,...(updatedTarget.modifiers?.some(m=>m.kind==='prone')&&(attackPosition&&updatedTarget.position?battlefieldDistance(attackPosition,updatedTarget.position)<=5:definition.range.trim().toLowerCase()==='melee')?['Prone target within 5 ft']:[]),...(concentrating(updatedActor,'geomancy')?['Geomancy']:[]),...(handler?.weatherRoll&&environmentAt(currentState).weather==='rain'?['Rain']:[]),...(input.moveId==='feint-attack'?['Feint Attack']:[]),...(stats.ability==='wis'&&concentrating(updatedActor,'nasty-plot')?['Nasty Plot']:[]),...(statusRestrictions(updatedTarget).restrained?['Restrained target']:[]),...(i===0&&actor.helped?['Help']:[])]};
   let attack=automatic?strikes[0].attack:(guaranteed||continuation)?{hit:true,critical:false,ac:Math.max(1,effectiveAC(updatedTarget,currentState)+coverBonus(cover)),roll:{...recordManualD20(0,[10]),rolls:[],selectedIndex:-1}}:resolveAttack(s.rules.rollMode==='manual'?recordManualD20(stats.attackBonus+adjustment,input.manualAttack??[],sources):diceOwner(actor.name,multi?'Strike '+(i+1)+' attack roll':'Attack roll',()=>rollD20(stats.attackBonus+adjustment,rng,sources,s.rules.rollMode==='digital'?'digital':'automatic')),Math.max(1,effectiveAC(updatedTarget,currentState,handler?.ignoreACBoosts)+coverBonus(cover)+(!handler?.ignoreACBoosts&&definition.range.trim().toLowerCase()!=='melee'&&updatedTarget.modifiers?.some(m=>m.kind==='kinesis'&&!m.suppressAC)?2:0)),(handler?.criticalThreshold??20)-Math.min(5,(updatedActor.modifiers??[]).filter(x=>x.kind==='focus-energy').length)-criticalBoost(updatedActor));
+  // Aiming is consumed by one actual attack roll on the user's next own turn.
+  const aim=!automatic&&!guaranteed&&!continuation&&!input.reaction&&s.initiative[s.turn!.slotIndex]?.combatantIds.includes(updatedActor.id)&&!['fissure','guillotine','horn-drill','sheer-cold'].includes(input.moveId)
+   ?updatedActor.modifiers?.find(m=>(m.kind==='mind-reader'||m.kind==='lock-on'&&m.targetId===updatedTarget.id)&&m.expiresRound===s.turn!.round):undefined;
+  if(aim){
+   const threshold=(handler?.criticalThreshold??20)-Math.min(5,(updatedActor.modifiers??[]).filter(x=>x.kind==='focus-energy').length)-criticalBoost(updatedActor);
+   attack={...attack,hit:true,critical:attack.roll.natural>=threshold};
+   updatedActor={...updatedActor,modifiers:updatedActor.modifiers?.filter(m=>m!==aim)};
+   reactiveEvents.push(definition.name+' guaranteed hit from '+(aim.kind==='lock-on'?'Lock-On':'Mind Reader'));
+  }
   if(attack.hit&&input.selectMoveReaction&&!automatic&&!continuation){
    const beforeResult={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-   const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,damagingAttack&&attackKind==='melee',rng,input.moveId,registry);
+   const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,damagingAttack&&attackKind==='melee',rng,input.moveId,registry,!!aim);
    next=reaction.state;
    updatedActor=pokemon(next,updatedActor.id);
    updatedTarget=pokemon(next,updatedTarget.id);

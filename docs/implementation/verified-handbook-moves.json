@@ -18,7 +18,8 @@
     "tests/move-formula-damage-family.test.cjs",
     "tests/move-opening-shields.test.cjs",
     "tests/move-pp-restriction-reactions.test.cjs",
-    "tests/move-immunity-family.test.cjs"
+    "tests/move-immunity-family.test.cjs",
+    "tests/move-aim-mist-family.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -63,6 +64,9 @@
     "torment": "0bec68b3c6531515c874dcfe8cc827f056224116c5e6e1d98836668344867631",
     "foresight": "18b8b8de669d78d06c2aa478080ae71231dce0e00624bd696fd9730bcf394c54",
     "odor-sleuth": "b536fd4ef86c05ef0ed8fda948c8dd0e2c3e4b712bb8a1811580197b869a1db8",
-    "miracle-eye": "aea3a530a0dc2d086535b1740e6e2808edb4e07579a5440d58ef60ece5455b01"
+    "miracle-eye": "aea3a530a0dc2d086535b1740e6e2808edb4e07579a5440d58ef60ece5455b01",
+    "lock-on": "5dbc323a73ca243444292219c23ef0ae8a65e7285c7bba99f22e26ad7e518e93",
+    "mind-reader": "4374c07871f5a1e99a59612caa0a9e0645008b4851cb8a890fd9b8a66c6cb454",
+    "aromatic-mist": "18a1cf2b77faf88f00b50e27101c30e8d8051f674dfbab669e17982575bdd321"
   }
 }

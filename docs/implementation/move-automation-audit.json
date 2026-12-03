@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 405,
+    "automated": 408,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -48,14 +48,6 @@
       "name": "Amnesia",
       "timing": "1 bonus action",
       "range": "Self",
-      "duration": "1 minute",
-      "starterMove": false
-    },
-    {
-      "id": "aromatic-mist",
-      "name": "Aromatic Mist",
-      "timing": "1 action",
-      "range": "5ft",
       "duration": "1 minute",
       "starterMove": false
     },
@@ -1004,14 +996,6 @@
       "starterMove": false
     },
     {
-      "id": "lock-on",
-      "name": "Lock-On",
-      "timing": "1 action",
-      "range": "60ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "lunar-dance",
       "name": "Lunar Dance",
       "timing": "1 action",
@@ -1137,14 +1121,6 @@
       "timing": "1 action",
       "range": "120ft",
       "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "mind-reader",
-      "name": "Mind Reader",
-      "timing": "1 action",
-      "range": "Self",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

@@ -17,14 +17,6 @@
       "starter": false
     },
     {
-      "name": "Aromatic Mist",
-      "id": "aromatic-mist",
-      "range": "5ft",
-      "timing": "1 action",
-      "duration": "1 minute",
-      "starter": false
-    },
-    {
       "name": "Belch",
       "id": "belch",
       "range": "15ft",
@@ -475,14 +467,6 @@
       "starter": false
     },
     {
-      "name": "Lock-On",
-      "id": "lock-on",
-      "range": "60ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Memento",
       "id": "memento",
       "range": "Melee",
@@ -496,14 +480,6 @@
       "range": "Varies",
       "timing": "1 action",
       "duration": "Varies",
-      "starter": false
-    },
-    {
-      "name": "Mind Reader",
-      "id": "mind-reader",
-      "range": "Self",
-      "timing": "1 action",
-      "duration": "Instantaneous",
       "starter": false
     },
     {

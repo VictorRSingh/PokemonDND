@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 405,
-    "pending": 268,
+    "automatedExecution": 408,
+    "pending": 265,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 43,
+    "handbookVerifiedPokemonOnly": 46,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -18,18 +18,18 @@
       "pendingStarters": 1
     },
     {
-      "capability": "optional-effect",
-      "state": "partial",
-      "affectedMoves": 42,
-      "possibleSingleDependencyMoves": 9,
-      "pendingStarters": 2
-    },
-    {
       "capability": "persistent-zone",
       "state": "partial",
       "affectedMoves": 17,
       "possibleSingleDependencyMoves": 8,
       "pendingStarters": 1
+    },
+    {
+      "capability": "optional-effect",
+      "state": "partial",
+      "affectedMoves": 39,
+      "possibleSingleDependencyMoves": 6,
+      "pendingStarters": 2
     },
     {
       "capability": "inventory-interaction",
@@ -293,7 +293,7 @@
     {"id":"aqua-tail","name":"Aqua Tail","path":"shared-or-custom","starterPriority":false,"sourceHash":"dbf269a7c23a688989dc869a1c76639b768aaf11ef81d0368b48c26f4e0e0c1d","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"arm-thrust","name":"Arm Thrust","path":"shared-or-custom","starterPriority":false,"sourceHash":"0cbc6e5b1b29062628b6b2353398a9c6c8b336cf96de219ce93dec124a849ffe","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"aromatherapy","name":"Aromatherapy","path":"compiled-area","starterPriority":false,"sourceHash":"c7fb9643efefbc5be01b309c79ca8989af7e1b206f19a6985784e2e3674b85cd","components":["condition-cure","circle-targeting"],"verification":"automated-execution"},
-    {"id":"aromatic-mist","name":"Aromatic Mist","path":"pending","starterPriority":false,"sourceHash":"18a1cf2b77faf88f00b50e27101c30e8d8051f674dfbab669e17982575bdd321","components":["optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
+    {"id":"aromatic-mist","name":"Aromatic Mist","path":"shared-or-custom","starterPriority":false,"sourceHash":"18a1cf2b77faf88f00b50e27101c30e8d8051f674dfbab669e17982575bdd321","components":["optional-effect","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"assist","name":"Assist","path":"pending","starterPriority":false,"sourceHash":"beb9e3237f82c006791ee357a0db82d3a721e2751c2df27e83766fc40bb834ac","components":["action-delegation"],"candidateDependencies":["action-delegation"],"review":"whole-description-required"},
     {"id":"assurance","name":"Assurance","path":"compiled-direct","starterPriority":false,"sourceHash":"859979559a8f08746689caf6dc3e3c4e10bda469007e77942a8405c886527ae8","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"astonish","name":"Astonish","path":"shared-or-custom","starterPriority":false,"sourceHash":"364e92c829262341dbea8bcc03efcabd1917d28713fc0a12ea553ed9bf6c9754","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
@@ -595,7 +595,7 @@
     {"id":"light-of-ruin","name":"Light of Ruin","path":"pending","starterPriority":false,"sourceHash":"c7ea452e7ce6e6057c01334a5b3357fd3f3d610e4d7648be733c2ed36c0128ad","components":["damage","damage-roll","damage-formula","save","save-half","recoil","line-targeting","damage-type-change","level-scaling"],"candidateDependencies":["damage-formula","damage-type-change"],"review":"whole-description-required"},
     {"id":"light-screen","name":"Light Screen","path":"compiled-reaction","starterPriority":false,"sourceHash":"05d9ee1d19c3b0e00becbfedf0a80a9a104daeab02f062f9bc7d7583568e6a6d","components":["damage","attack-roll","reaction-window"],"reactionWindows":["move-targeted","damage-proposed"],"verification":"original-handbook-pokemon-only"},
     {"id":"liquidation","name":"Liquidation","path":"compiled-direct","starterPriority":false,"sourceHash":"adf417950d04b028b9818aa1971e324aa32d87e262405521f86f61334c30a562","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
-    {"id":"lock-on","name":"Lock-On","path":"pending","starterPriority":false,"sourceHash":"5dbc323a73ca243444292219c23ef0ae8a65e7285c7bba99f22e26ad7e518e93","components":["attack-roll","optional-effect"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
+    {"id":"lock-on","name":"Lock-On","path":"shared-or-custom","starterPriority":false,"sourceHash":"5dbc323a73ca243444292219c23ef0ae8a65e7285c7bba99f22e26ad7e518e93","components":["attack-roll","optional-effect"],"verification":"original-handbook-pokemon-only"},
     {"id":"lovely-kiss","name":"Lovely Kiss","path":"shared-or-custom","starterPriority":false,"sourceHash":"e07ace39f968c6660515a3f3f7759182f5630621383562a232dd447754778563","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"low-kick","name":"Low Kick","path":"shared-or-custom","starterPriority":false,"sourceHash":"d0402fa7c5fb4f3ae586a7b2f54c81bf74b91e2d023e9331def84a044a66936e","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"low-sweep","name":"Low Sweep","path":"compiled-direct","starterPriority":false,"sourceHash":"48afae8370fe977f426eafbf7a332a19516f6f05da0f189e14d49e90f9a8713b","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
@@ -628,7 +628,7 @@
     {"id":"metronome","name":"Metronome","path":"pending","starterPriority":false,"sourceHash":"9c8e1ffca0160435f561887e25cd1accd2a7fcc234b7c64363c4a4a96ac99cfc","components":["move-copying"],"candidateDependencies":["move-copying"],"review":"whole-description-required"},
     {"id":"milk-drink","name":"Milk Drink","path":"shared-or-custom","starterPriority":false,"sourceHash":"a2d1b00ccff8890e6f4f14150939eae7bee78a81b6e22cfa8eee553b9ec166ab","components":["healing","level-scaling"],"verification":"automated-execution"},
     {"id":"mimic","name":"Mimic","path":"pending","starterPriority":false,"sourceHash":"9cc9841b25e584dd8d35834cb9f0c7529ef54a6835fa819fc4441a7d2ecad899","components":["concentration","pp-effect"],"candidateDependencies":["pp-effect"],"review":"whole-description-required"},
-    {"id":"mind-reader","name":"Mind Reader","path":"pending","starterPriority":false,"sourceHash":"4374c07871f5a1e99a59612caa0a9e0645008b4851cb8a890fd9b8a66c6cb454","components":["attack-roll","optional-effect"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
+    {"id":"mind-reader","name":"Mind Reader","path":"shared-or-custom","starterPriority":false,"sourceHash":"4374c07871f5a1e99a59612caa0a9e0645008b4851cb8a890fd9b8a66c6cb454","components":["attack-roll","optional-effect"],"verification":"original-handbook-pokemon-only"},
     {"id":"minimize","name":"Minimize","path":"shared-or-custom","starterPriority":false,"sourceHash":"09717e19ff561524ac4e00491e7c48158a0e40a64aeb213464ec4f33e2d1a803","components":["concentration"],"verification":"automated-execution"},
     {"id":"miracle-eye","name":"Miracle Eye","path":"shared-or-custom","starterPriority":false,"sourceHash":"aea3a530a0dc2d086535b1740e6e2808edb4e07579a5440d58ef60ece5455b01","components":["save","type-immunity-interaction"],"verification":"original-handbook-pokemon-only"},
     {"id":"mirror-coat","name":"Mirror Coat","path":"pending","starterPriority":false,"sourceHash":"b41a8214e146482ae1bc424b777b0bba10b76779cf171bcd1affc222edf21271","components":["damage","damage-roll","attack-roll","reaction-window","optional-effect","level-scaling"],"reactionWindows":["move-targeted","confirmed-hit","damage-proposed"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
