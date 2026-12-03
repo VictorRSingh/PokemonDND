@@ -13,20 +13,12 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 420,
+    "automated": 440,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
   },
   "pending": [
-    {
-      "id": "acid-spray",
-      "name": "Acid Spray",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "1 minute",
-      "starterMove": false
-    },
     {
       "id": "after-you",
       "name": "After You",
@@ -196,14 +188,6 @@
       "starterMove": false
     },
     {
-      "id": "close-combat",
-      "name": "Close Combat",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "conversion",
       "name": "Conversion",
       "timing": "1 bonus action",
@@ -228,22 +212,6 @@
       "starterMove": false
     },
     {
-      "id": "core-enforcer",
-      "name": "Core Enforcer",
-      "timing": "1 action",
-      "range": "45ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "cotton-spore",
-      "name": "Cotton Spore",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "1 minute",
-      "starterMove": false
-    },
-    {
       "id": "counter",
       "name": "Counter",
       "timing": "1 reaction",
@@ -256,14 +224,6 @@
       "name": "Crafty Shield",
       "timing": "1 reaction",
       "range": "5ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "crush-claw",
-      "name": "Crush Claw",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -476,14 +436,6 @@
       "starterMove": false
     },
     {
-      "id": "fell-stinger",
-      "name": "Fell Stinger",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "final-gambit",
       "name": "Final Gambit",
       "timing": "1 action",
@@ -520,14 +472,6 @@
       "name": "Fissure",
       "timing": "1 action",
       "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "flame-charge",
-      "name": "Flame Charge",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -604,27 +548,11 @@
       "starterMove": false
     },
     {
-      "id": "foul-play",
-      "name": "Foul Play",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "freeze-shock",
       "name": "Freeze Shock",
       "timing": "1 action, charge",
       "range": "50ft",
       "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "freeze-dry",
-      "name": "Freeze-Dry",
-      "timing": "1 action",
-      "range": "20ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -657,14 +585,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "3 rounds, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "gastro-acid",
-      "name": "Gastro Acid",
-      "timing": "1 action",
-      "range": "20ft",
-      "duration": "1 minute",
       "starterMove": false
     },
     {
@@ -737,14 +657,6 @@
       "timing": "1 action",
       "range": "100ft",
       "duration": "5 rounds, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "hammer-arm",
-      "name": "Hammer Arm",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -849,14 +761,6 @@
       "timing": "1 action",
       "range": "Self (30ft circle)",
       "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "ice-hammer",
-      "name": "Ice Hammer",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -1084,14 +988,6 @@
       "starterMove": false
     },
     {
-      "id": "mist-ball",
-      "name": "Mist Ball",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "misty-terrain",
       "name": "Misty Terrain",
       "timing": "1 action",
@@ -1108,26 +1004,10 @@
       "starterMove": false
     },
     {
-      "id": "mud-shot",
-      "name": "Mud Shot",
-      "timing": "1 action",
-      "range": "60ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "multi-attack",
       "name": "Multi-Attack",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "mystical-fire",
-      "name": "Mystical Fire",
-      "timing": "1 action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1145,14 +1025,6 @@
       "timing": "1 action",
       "range": "Varies",
       "duration": "Varies",
-      "starterMove": false
-    },
-    {
-      "id": "natures-madness",
-      "name": "Nature's Madness",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -1230,14 +1102,6 @@
     {
       "id": "pluck",
       "name": "Pluck",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "poison-fang",
-      "name": "Poison Fang",
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",
@@ -1484,14 +1348,6 @@
       "starterMove": false
     },
     {
-      "id": "shadow-ball",
-      "name": "Shadow Ball",
-      "timing": "1 action",
-      "range": "60ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "shadow-force",
       "name": "Shadow Force",
       "timing": "1 action",
@@ -1716,14 +1572,6 @@
       "starterMove": false
     },
     {
-      "id": "spotlight",
-      "name": "Spotlight",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "stealth-rock",
       "name": "Stealth Rock",
       "timing": "1 reaction",
@@ -1945,14 +1793,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
-      "id": "trump-card",
-      "name": "Trump Card",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

@@ -61,7 +61,7 @@ export function passiveStatusImmune(state: EncounterState, owner: PokemonCombata
 export function evaluateAbility(context: AbilityContext, data: GameDataRegistry, effects: AbilityEffectRegistry = defaultAbilityEffects): readonly AbilityEffect[] {
  const {state, owner} = context;
  const id = owner.pokemon.abilityId;
- if (!state.rules.abilities || !id || owner.currentHP <= 0 || owner.deployment !== 'active') return Object.freeze([]);
+ if (owner.modifiers?.some(m=>m.kind==='ability-suppression') || !state.rules.abilities || !id || owner.currentHP <= 0 || owner.deployment !== 'active') return Object.freeze([]);
  const species = data.getSpecies(owner.pokemon.speciesId);
  if (!species) return Object.freeze([{kind:'manual', reason:'Unknown ability owner species'}]);
  if (species.hiddenAbilityId === id && !species.abilityIds.includes(id) && !state.rules.hiddenAbilities) return Object.freeze([]);

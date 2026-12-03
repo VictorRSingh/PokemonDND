@@ -2062,5 +2062,211 @@ export const compiledDirectMoves = {
       "targetRange": 15
     },
     "recoil": 0.25
+  },
+  "hammer-arm": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "selfEffect": "hammer-slow"
+  },
+  "ice-hammer": {
+    "range": 5,
+    "type": "ice",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "selfEffect": "hammer-slow"
+  },
+  "close-combat": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "selfEffect": "close-combat"
+  },
+  "shadow-ball": {
+    "range": 60,
+    "type": "ghost",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "timedHit": "shadow-ball"
+  },
+  "mist-ball": {
+    "range": 100,
+    "type": "psychic",
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ],
+    "timedHit": "attack-disadvantage",
+    "timedThreshold": 11
+  },
+  "mystical-fire": {
+    "range": 30,
+    "type": "fire",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ],
+    "timedHit": "attack-disadvantage"
+  },
+  "mud-shot": {
+    "range": 60,
+    "type": "ground",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "timedHit": "mud-shot",
+    "timedThreshold": 16
+  },
+  "crush-claw": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ],
+    "timedHit": "crush-claw",
+    "timedThreshold": 15
+  },
+  "flame-charge": {
+    "range": 5,
+    "type": "fire",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "timedHit": "flame-charge"
+  },
+  "fell-stinger": {
+    "range": 5,
+    "type": "bug",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "timedHit": "fell-stinger"
+  },
+  "trump-card": {
+    "range": 30,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d8",
+      "2d6",
+      "4d6"
+    ],
+    "ppDamage": true
+  },
+  "foul-play": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ],
+    "targetMovePower": true
+  },
+  "poison-fang": {
+    "range": 5,
+    "type": "poison",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "doublePoison": true,
+    "save": {
+      "ability": "con",
+      "kind": "poisoned",
+      "mode": "on-hit"
+    }
+  },
+  "acid-spray": {
+    "range": 30,
+    "type": "poison",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ],
+    "save": {
+      "ability": "con",
+      "kind": "acid-spray",
+      "mode": "on-hit"
+    }
+  },
+  "core-enforcer": {
+    "range": 45,
+    "type": "dragon",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "save": {
+      "ability": "con",
+      "kind": "ability-suppression",
+      "mode": "on-hit"
+    }
+  },
+  "gastro-acid": {
+    "range": 20,
+    "type": "poison",
+    "dice": [],
+    "statusOnly": true,
+    "status": {
+      "kind": "ability-suppression",
+      "threshold": 1
+    }
+  },
+  "freeze-dry": {
+    "range": 20,
+    "type": "ice",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ],
+    "freezeDry": true,
+    "status": {
+      "kind": "frozen",
+      "threshold": 19
+    }
   }
 } as const;

@@ -21,7 +21,8 @@
     "tests/move-immunity-family.test.cjs",
     "tests/move-aim-mist-family.test.cjs",
     "tests/move-hp-assignment.test.cjs",
-    "tests/move-modular-batch.test.cjs"
+    "tests/move-modular-batch.test.cjs",
+    "tests/move-modular-batch20.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -81,6 +82,26 @@
     "flare-blitz": "f0634c9ad22d4d0c837e93d5e248515da1e64d10b27589c6bfd520f7bc9b0eca",
     "flame-wheel": "222b86bb387305570b7e6c748e083e07d830c587f4f26a7addbbbb66329d3069",
     "dream-eater": "849de1b37d79ded5f779dd4191ecd9b1f52caea6180c0f9d402bb525ceb6c270",
-    "volt-tackle": "d2c3176f8a99d430173cae59996be0a4f67a31629ca7eb9dd647bdc721be47ac"
+    "volt-tackle": "d2c3176f8a99d430173cae59996be0a4f67a31629ca7eb9dd647bdc721be47ac",
+    "hammer-arm": "68dc0d42fb66b298f79bb357935379dc30547f3199787cd64d9a3f1801a64b7a",
+    "ice-hammer": "1b21deef0969174a87632af5aaff36c9c4501102d0430291868ba17f1b5a83f3",
+    "close-combat": "6ac4dab7233d7564aea0b98a4c8b698730fd64c70746267df4fa6a8592d387f6",
+    "shadow-ball": "ce9d8c1ee079afd20804bef22495d80eb65f64d6599e8d0f22ee511860561d6b",
+    "mist-ball": "2d71213c809a29b5de47ebf713cfacb880316893d114d5135fc40cb039f5bf21",
+    "mystical-fire": "a8100eca77aa60caef6db738f8e1a02ecb05a205715b47a712c2f4fdfce6c70d",
+    "mud-shot": "1fb8ab6fb789fed86534d8e1bde92c925c1767638ec242e42a2b1f4e709fa59b",
+    "crush-claw": "d75978c214b4cdbce6786131ffc72645c72a2f12bd5a5a3a9afac770a4f6493f",
+    "flame-charge": "85edafbc2ef486c0c842aaf293ea38b6b0f1e17646413b728793b41c9b446a6e",
+    "fell-stinger": "c32dad4be08b72fe379775124a330c676f7bc870ee9ea9e9e62dad930c05b049",
+    "trump-card": "30dc0882812dd6521276ae486f47d2d5d7e2a43aafb7c672e3ccf2c6ab051c88",
+    "foul-play": "3a213c7ae36ad69620dd1d8eaf0fb72fbbe3d48f1def08a96c1c8d2cbdc2ed71",
+    "poison-fang": "ae9a86b1e3877ee38bbd425ef5d029201e71f429f0509f10b00322731082ba7e",
+    "acid-spray": "2300860fb2fba998362be51a52d589a4ce6abc8905786810fa404fac3e3528ee",
+    "core-enforcer": "5e595dd65df6138c29d33e90a94b4bfe884c2c07b2b4163dec45ee0e516e167c",
+    "gastro-acid": "8437cb04d746872fcbfeda0e7200b54ec6e9d2ceb68e4a946272067506751f89",
+    "freeze-dry": "d5361c16bb126e3f0a8530a9a73e4b9269b1a8b592342f756dd1e03877c1f8c5",
+    "natures-madness": "deaa65b09127c1210411d84c1add03c5b60ac7c4f42c7a407ada00f859e17c7f",
+    "cotton-spore": "454caa50eca9e08c32badcd23df1bee1d4f4bec9cf2af6107ec54c18a98cbd8e",
+    "spotlight": "17f4f03b0b60cd489ee06cbf66f0ce1ed3cc9062196d9f8afcb0079fa2673d2a"
   }
 }

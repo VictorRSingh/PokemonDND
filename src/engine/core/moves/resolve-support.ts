@@ -110,7 +110,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
   }
   let state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===recipient.id?recipient:c.id===caster.id?caster:c)},s));
   const outcome=battleOutcome(state);
-  if(support.effect==='instant-faint'&&context.completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:context.v+1});
+  if((support.effect==='instant-faint'||input.moveId==='natures-madness')&&context.completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:context.v+1});
   return freeze({state,save:customSave,attack:undefined,damage:undefined,amount:0,supportMessage:message,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
 
 }

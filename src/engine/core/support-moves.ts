@@ -27,10 +27,11 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  safeguard:{range:0,target:'self',effect:'field'},mist:{range:30,target:'any',effect:'field'},
  refresh:{range:0,target:'self',effect:'refresh'},
  purify:{range:15,target:'other',effect:'purify'},
- ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&id!=='odor-sleuth'&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
+ ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&id!=='odor-sleuth'&&id!=='spotlight'&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
  ingrain:customSupportRules['ingrain'],
  yawn:customSupportRules['yawn'],
  'pain-split':customSupportRules['pain-split'],endeavor:customSupportRules['endeavor'],
+ 'natures-madness':customSupportRules['natures-madness'],'cotton-spore':customSupportRules['cotton-spore'],spotlight:customSupportRules['spotlight'],
  guillotine:customSupportRules['guillotine'],'horn-drill':customSupportRules['horn-drill'],'sheer-cold':customSupportRules['sheer-cold'],
  ...Object.fromEntries(Object.keys(defensiveMoves).map(id=>[id,{range:0,target:'self',effect:'defense' as const}]))
 });

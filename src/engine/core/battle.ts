@@ -92,8 +92,8 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    let used:PokemonCombatant={...recordActivity(acting),...(!support&&!debuffs[input.moveId]&&!statusSaves[input.moveId]?{helped:false}:{}),
     pokemon:{...acting.pokemon,learnedMoves:acting.pokemon.learnedMoves.map(move=>s.rules.trackPP&&!struggle&&move.moveId===input.moveId&&move.pp.kind==='limited'?{...move,pp:{kind:'limited' as const,remaining:move.pp.remaining-1}}:move)}};
    if(handler?.recharge)used=startRecharge(used,handler.recharge,input.moveId,s.turn!.round);
-   if(support?.effect==='concentration'||support?.effect==='odor-sleuth'||input.moveId==='fire-spin')used=stopConcentration(used);
-   if(handler?.selfEffect){const kind=handler.selfEffect;used={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!==kind),{kind,expiresRound:kind==='v-create'?s.turn!.round+1:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]};}
+   if(support?.effect==='concentration'||support?.effect==='odor-sleuth'||input.moveId==='spotlight'||input.moveId==='fire-spin')used=stopConcentration(used);
+   if(handler?.selfEffect){const kind=handler.selfEffect;used={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!==kind),{kind,...(kind==='close-combat'?{targetId:target.id}:{}),expiresRound:kind==='superpower'?Number.MAX_SAFE_INTEGER:s.turn!.round+1,expiresOnTurn:true}]};}
    const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===used.id?used:c)},s));
    return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,supportMessage:'The target avoided '+definition.name,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
   }
