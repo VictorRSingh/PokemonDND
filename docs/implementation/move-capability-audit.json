@@ -2,27 +2,27 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 370,
-    "pending": 303,
-    "starterPending": 13,
-    "handbookVerifiedPokemonOnly": 6,
+    "automatedExecution": 372,
+    "pending": 301,
+    "starterPending": 12,
+    "handbookVerifiedPokemonOnly": 8,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
     {
       "capability": "reaction-window",
-      "state": "missing",
-      "affectedMoves": 49,
+      "state": "partial",
+      "affectedMoves": 47,
       "possibleSingleDependencyMoves": 16,
-      "pendingStarters": 5
+      "pendingStarters": 4
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 50,
+      "affectedMoves": 49,
       "possibleSingleDependencyMoves": 9,
-      "pendingStarters": 5
+      "pendingStarters": 4
     },
     {
       "capability": "persistent-zone",
@@ -244,7 +244,7 @@
     {
       "capability": "roll-stage-choice",
       "state": "missing",
-      "affectedMoves": 16,
+      "affectedMoves": 15,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 3
     },
@@ -304,7 +304,7 @@
     {"id":"aurora-veil","name":"Aurora Veil","path":"shared-or-custom","starterPriority":false,"sourceHash":"7a3103a974e82d09de7d89c6183f87b0f0343eee428a827789125fe6dd9b9e32","components":["damage"],"verification":"automated-execution"},
     {"id":"autotomize","name":"Autotomize","path":"shared-or-custom","starterPriority":false,"sourceHash":"dcf1f403997e6aa8420e1b0fc6c74056ccb2c06ef083e9ce5dcb0a395acafe3f","components":["stat-modifiers"],"verification":"automated-execution"},
     {"id":"avalanche","name":"Avalanche","path":"pending","starterPriority":false,"sourceHash":"35f4a8fe680208a173f878605f5bf8f4a1ee7a71e0c1ff7ea9eed441c0beeeb2","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
-    {"id":"baby-doll-eyes","name":"Baby-Doll Eyes","path":"pending","starterPriority":true,"sourceHash":"758d3d9e07c28f6c4ee142904f91978a4c4e00c0869deef9c1366315c1032bd6","components":["attack-roll","disadvantage","reaction-window","optional-effect"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
+    {"id":"baby-doll-eyes","name":"Baby-Doll Eyes","path":"compiled-reaction","starterPriority":false,"sourceHash":"758d3d9e07c28f6c4ee142904f91978a4c4e00c0869deef9c1366315c1032bd6","components":["attack-roll","disadvantage","reaction-window","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
     {"id":"baneful-bunker","name":"Baneful Bunker","path":"pending","starterPriority":false,"sourceHash":"da0c7ecf45d65f5eef2da27b62cf3ebe5ec8f5611424a6eba72c78b34229d075","components":["damage","attack-roll","conditions","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
     {"id":"barrage","name":"Barrage","path":"shared-or-custom","starterPriority":false,"sourceHash":"648a8a85f42bbe753bdae404a955f3863158a26dbe5ab441760957fc0a797ac1","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},
     {"id":"barrier","name":"Barrier","path":"shared-or-custom","starterPriority":false,"sourceHash":"18f6e22c7987d12070b7cda2c385be5e83d640884da157638dc5cc9ace1ab7cb","components":["concentration","circle-targeting"],"verification":"automated-execution"},
@@ -657,7 +657,7 @@
     {"id":"night-shade","name":"Night Shade","path":"pending","starterPriority":false,"sourceHash":"6a4f633b46051c5a4be7eaff3f88eaf1467fd868d1fdbde23c41929461ae35d3","components":["damage","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"night-slash","name":"Night Slash","path":"shared-or-custom","starterPriority":false,"sourceHash":"139a2001c8ffe4b247851edad6dc5226e99a9410a3348818d81a239ecd8dff7f","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"nightmare","name":"Nightmare","path":"pending","starterPriority":false,"sourceHash":"dd8335bedcb0f67ae152cd458c0d1d444ccaf4c6a78d9539437ecfa5e6e13ff7","components":["damage","damage-roll","condition-cure","circle-targeting","level-scaling"],"candidateDependencies":["condition-cure"],"review":"whole-description-required"},
-    {"id":"noble-roar","name":"Noble Roar","path":"pending","starterPriority":false,"sourceHash":"231f3287e512b2a4b004de452dac8706be0b8fa2c0dde96f13fcd010dd3156fd","components":["attack-roll","disadvantage","reaction-window","roll-stage-choice"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","roll-stage-choice"],"review":"whole-description-required"},
+    {"id":"noble-roar","name":"Noble Roar","path":"compiled-reaction","starterPriority":false,"sourceHash":"231f3287e512b2a4b004de452dac8706be0b8fa2c0dde96f13fcd010dd3156fd","components":["attack-roll","disadvantage","reaction-window","roll-stage-choice"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
     {"id":"nuzzle","name":"Nuzzle","path":"compiled-direct","starterPriority":false,"sourceHash":"87b673c82d919138db11663ff2d253b85926b6fe4a00364f3e69b976f62ede59","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"oblivion-wing","name":"Oblivion Wing","path":"compiled-direct","starterPriority":false,"sourceHash":"730e728106750bf1d0bb01e15bf6e879dc8e007f46a0660af1d4f13a42039d97","components":["damage","damage-roll","healing","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"octazooka","name":"Octazooka","path":"compiled-direct","starterPriority":false,"sourceHash":"5705a09739e0b6a76ec11dc01c4d3745d402c70bb104fd4e54a4a3b1e4340584","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},

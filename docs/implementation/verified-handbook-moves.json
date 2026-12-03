@@ -2,13 +2,18 @@
   "edition": "Pokémon 5e Player Handbook, Gen I–VII",
   "source": "https://ru.scribd.com/document/499175611/Pokemon-5e-PHB-Gen-I-VII",
   "scope": "Pokémon-only combat with the project grid convention",
-  "checks": "tests/move-inferred-area.test.cjs",
+  "checks": [
+    "tests/move-inferred-area.test.cjs",
+    "tests/move-attack-reaction-family.test.cjs"
+  ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
     "dragon-breath": "bb0dc500ae9b747113c1c29675b89d150e0ba2d4364e35a8cb40d95d875b7978",
     "flamethrower": "c5bab9c3e0bb007c4a99d4712f1e6bea9913c1a84fca91f644ef7c6eccd5ec0b",
     "heat-wave": "df130ba76909ee69e9b0cf3c67bb614393a273d45a12423c0c8227c0a4650e7c",
     "steam-eruption": "d8d624a4aa69b9408376bb032f0fa4b31eedb26607ff04b7270ee8d480385dc7",
-    "surf": "e7d55bbf67592486ddf2b1e1c502918b9193e47e88df79783c5fd5441e030794"
+    "surf": "e7d55bbf67592486ddf2b1e1c502918b9193e47e88df79783c5fd5441e030794",
+    "baby-doll-eyes": "758d3d9e07c28f6c4ee142904f91978a4c4e00c0869deef9c1366315c1032bd6",
+    "noble-roar": "231f3287e512b2a4b004de452dac8706be0b8fa2c0dde96f13fcd010dd3156fd"
   }
 }

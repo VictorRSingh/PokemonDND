@@ -1,3 +1,4 @@
+import type {MoveReactionChoice,MoveReactionOffer} from '../move-reactions';
 import type { CombatAction, Selection } from '../persistent-combat';
 import type { EncounterState, PokemonCombatant, Position, RulesetSnapshot } from '../types';
 
@@ -36,6 +37,12 @@ export interface V2Pokemon extends Omit<PokemonCombatant, 'trainerId' | 'sideId'
   readonly entry?: V2Entry;
 }
 
+export type V2PendingMoveReaction={
+ readonly command:Extract<CombatAction,{action:'attack'|'ai'|'move'}>;
+ readonly offer:MoveReactionOffer;
+ readonly choices:readonly MoveReactionChoice[];
+ readonly faces:readonly (number|null)[];
+};
 export interface V2Encounter extends Omit<EncounterState, 'rules' | 'combatants'> {
   readonly modelVersion: 2;
   readonly campaignId: string;
@@ -46,6 +53,7 @@ export interface V2Encounter extends Omit<EncounterState, 'rules' | 'combatants'
   readonly round: number;
   readonly nextIndex: number;
   readonly nextOpponentId: number;
+  readonly pendingMoveReaction?:V2PendingMoveReaction;
   readonly pendingReplacements: readonly string[];
 }
 
@@ -54,6 +62,7 @@ export type PublicV2Encounter = Omit<V2Encounter, 'rngState'>;
 export type V2Command =
   | Exclude<CombatAction, { action: 'trainer' | 'register' }>
   | { action: 'register'; side: 0 | 1; selection: Selection; reserve?: boolean }
+  | {action:'move-reaction';actorId:string;moveId?:string}
   | {action:'use-potion';actorId:string;targetId:string;item?:import('../shop-items').MedicineId}
   | {action:'capture';actorId:string;targetId:string;ball:import('../handbook-capture').BallId}
   | { action: 'encounter-policy'; policies: Partial<V2Policies> }

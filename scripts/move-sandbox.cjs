@@ -5,7 +5,7 @@ if(!require.extensions['.ts'])require.extensions['.ts']=(m,f)=>m._compile(ts.tra
 const core=p=>require(path.join(root,'src/engine/core',p+'.ts'));
 const {createGameDataRegistry}=require(path.join(root,'src/engine/data/registry.ts'));
 const registry=createGameDataRegistry(...['pokemon_master_list','move_list','nature_list'].map(n=>require(path.join(root,'public/data',n+'.json'))));
-const {createV2Encounter,readV2Snapshot}=core('v2/snapshot'),{applyV2Combat}=core('v2/combat'),{createRulesetSnapshot}=core('rules'),{PendingDice}=core('random'),{supportedBattleMoves}=core('battle'),{battleTargetMode}=core('support-moves'),{effectiveAC,effectiveSpeed}=core('defensive-effects'),{areaMoves}=core('area-moves');
+const {createV2Encounter,readV2Snapshot}=core('v2/snapshot'),{applyV2Combat}=core('v2/combat'),{createRulesetSnapshot}=core('rules'),{PendingDice}=core('random'),{supportedBattleMoves}=core('battle'),{battleTargetMode}=core('support-moves'),{effectiveAC,effectiveSpeed}=core('defensive-effects'),{areaMoves}=core('area-moves'),{reactionMoveIds}=core('move-reactions');
 const defaults={str:10,dex:10,con:10,int:10,wis:10,cha:10};
 const clone=x=>JSON.parse(JSON.stringify(x));
 function makeActor(id,side,spec={}){
@@ -81,7 +81,7 @@ function smoke(levels=[1]){
  const runs=levels.map(level=>smokeLevel(level));return {passed:runs.reduce((a,r)=>a+r.passed,0),failed:runs.reduce((a,r)=>a+r.failed,0),levels:runs,note:'Smoke execution only; not handbook-rule acceptance.'};
 }
 function smokeLevel(level){
- const specs=supportedBattleMoves().filter(id=>id!=='struggle').map(id=>({name:id,a:{moves:[{id,pp:3}],hp:100,level,...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{}),steps:[{command:{action:'attack',actorId:'a',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{})},policy:'seeded'}]}));
+ const specs=supportedBattleMoves().filter(id=>id!=='struggle'&&!reactionMoveIds.includes(id)).map(id=>({name:id,a:{moves:[{id,pp:3}],hp:100,level,...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{}),steps:[{command:{action:'attack',actorId:'a',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{})},policy:'seeded'}]}));
  const r=batch(specs);return {level,passed:r.passed,failed:r.failed,failures:r.results.filter(x=>!x.pass).map(({name,error,prompt})=>({name,error,prompt})),note:'Smoke execution only; not handbook-rule acceptance.'};
 }
 if(require.main===module){

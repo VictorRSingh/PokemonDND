@@ -6,6 +6,7 @@ import { setEnvironment } from '../environment';
 import { manualPrototype } from '../manual-prototype';
 import { generatedPokemon } from '../persistent-combat';
 import type { LifecycleAction } from '../persistent-lifecycle';
+import {PendingMoveReaction,type SelectMoveReaction} from '../move-reactions';
 import { prototypeAction } from '../prototype';
 import { withDice,restoreRandom,diceOwner } from '../random';
 import {rollD20} from '../d20';
@@ -28,6 +29,7 @@ type Context = {
   registry: GameDataRegistry;
   roster?: readonly Registration[];
   automated?: boolean;
+  selectMoveReaction?:SelectMoveReaction;
   difficulty?: Difficulty;
   potion?:{trainerId:string};
   capture?:{trainerId:string;trainerLevel:number;modifier:number};
@@ -185,7 +187,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
     case 'end-turn': return {state:finishTurn(state,actor.id,registry),message:`${actor.name} ended its turn`};
     case 'attack':
       findActor(state,c.targetId);
-      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint);
+      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint,context.selectMoveReaction);
       break;
     case 'end-concentration': effect=cancelConcentration(view,actor.id);break;
     case 'escape-strings': effect=escapeStringShot(view,registry,actor.id);break;
@@ -199,7 +201,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
         ? planReactions(view,registry,actor.id,routeCandidates(view,registry,actor.id,c.path),'automated',true,context.difficulty??'normal')
         : undefined;
       effect = tacticalRoute(view,registry,actor.id,c.path,terrain,c.mode??'walking',planned?.automatic??c.reactions??[],
-        planned ? planned.manual.length===0 : c.decline??false,false);
+        planned ? planned.manual.length===0 : c.decline??false,false,context.selectMoveReaction);
       break;
     }
     case 'ai': {
@@ -207,8 +209,8 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
       const difficulty = state.difficultyOverride && state.difficultyOverride !== 'campaign' ? state.difficultyOverride : context.difficulty ?? 'normal';
       const decision = decideEnemy(view,registry,actor.id,terrain,v2Bounds,difficulty);
       if (decision.kind === 'end') return {state:finishTurn(state,actor.id,registry),message:`AI: ${decision.reason}`};
-      effect = decision.kind === 'move' ? tacticalRoute(view,registry,actor.id,decision.path,terrain,'walking',[],false,false)
-        : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint)
+      effect = decision.kind === 'move' ? tacticalRoute(view,registry,actor.id,decision.path,terrain,'walking',[],false,false,context.selectMoveReaction)
+        : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint,context.selectMoveReaction)
         : decision.kind==='escape-strings'?escapeStringShot(view,registry,actor.id):decision.kind==='stand'?standFromProne(view,actor.id):decision.kind==='clear-mud'?clearMud(view,actor.id):decision.kind==='escape-web'?escapeWeb(view,registry,actor.id):tacticalAction(view,actor.id,'dodge');
       return {...effect,state:resolvedState(state,effect.state),message:`AI: ${decision.reason} | ${effect.message}`};
     }
@@ -256,17 +258,35 @@ function requireRevision(state: V2Encounter, expectedVersion: number) {
 }
 
 /** The pure rules boundary. Persistent services authorize commands before calling it. */
-export function applyV2Combat(input: V2Encounter, expectedVersion: number, command: V2Command, context: Context,
-  faces: readonly (number|null)[] = []) {
+export function applyV2Combat(input: V2Encounter, expectedVersion: number, requested: V2Command, context: Context,
+  submittedFaces: readonly (number|null)[] = []) {
   const state = readV2Snapshot(input);
   requireRevision(state,expectedVersion);
+  const pending=state.pendingMoveReaction;
+  let command=requested;
+  const choices=[...(pending?.choices??[])];
+  let faces=submittedFaces;
+  if(requested.action==='move-reaction'){
+    if(state.status!=='active'||!pending||requested.actorId!==pending.offer.actorId)throw Error('No reaction available for this Pokémon');
+    if(requested.moveId&&!pending.offer.moveIds.some(id=>id===requested.moveId))throw Error('Invalid move reaction choice');
+    choices.push({key:pending.offer.key,actorId:requested.actorId,moveId:requested.moveId});
+    command=pending.command;
+    faces=[...pending.faces,...submittedFaces];
+  }else if(pending)throw Error('Resolve the pending move reaction first');
+  const selectMoveReaction:SelectMoveReaction=offer=>{
+    const choice=choices.find(choice=>choice.key===offer.key);
+    if(choice)return choice.moveId;
+    const reactor=findActor(state,offer.actorId);
+    if(context.automated&&reactor.sideId==='side-1')return offer.moveIds[0];
+    throw new PendingMoveReaction(offer);
+  };
   const manual = state.rules.rollMode === 'manual';
   if (!manual && faces.length) throw Error('Manual rolls disabled');
   if (faces.includes(null) && !state.hybridDice) throw Error('Digital substitution disabled');
   if (manual && command.action === 'ai' && !state.hybridDice) throw Error('AI requires automatic dice');
-  return withDice(faces,manual && command.action !== 'ai',() => {
+  try{return withDice(faces,manual && command.action !== 'ai',() => {
     const entries: EntryEvent[] = [];
-    const fresh={...state,...(state.concentrationEvents?{concentrationEvents:[]}:{})};const executionState = manual ? {...fresh,rules:{...state.rules,rollMode:'digital' as const}} : fresh;
+    const fresh={...state,pendingMoveReaction:undefined,...(state.concentrationEvents?{concentrationEvents:[]}:{})};const executionState = manual ? {...fresh,rules:{...state.rules,rollMode:'digital' as const}} : fresh;
     let capture:V2Events['capture'];
     let item:V2Events['item'];
     const result:{state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown}=command.action==='use-potion'?(()=>{
@@ -293,13 +313,17 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, comma
       capture={targetId:target.id,ball:command.ball,dc,total:roll.total,success,advantage:roll.condition==='advantage'};
       const next={...spent,rngState:random.snapshot()};
       return {state:success?recall(next,target):next,message:success?target.name+' was caught! ('+roll.total+' / DC '+dc+')':target.name+' broke free! ('+roll.total+' / DC '+dc+')'};
-    })():resolve(executionState,command,context,entries);
+    })():resolve(executionState,command,{...context,selectMoveReaction},entries);
     const cleaned=resolvedState(result.state,normalizeConcentration(battleView(result.state)));const advanced = cleaned.status === 'active' ? settleTurn(cleaned,context.registry) : cleaned;
     const rules = command.action === 'configure' && command.dice !== undefined ? advanced.rules : state.rules;
     const next = readV2Snapshot({...resolvedState(advanced,normalizeConcentration(battleView(advanced))),rules,version:expectedVersion+1});
     const ended=state.combatants.filter(c=>concentration(c)&&!concentration(next.combatants.find(x=>x.id===c.id)!)).map(c=>c.name+' ended concentration');
     return {state:next,message:[result.message,...(next.concentrationEvents??[]),...ended].join(' | '),events:{entries,...(result.attackBreakdown?{attackBreakdown:result.attackBreakdown}:{}),...(capture?{capture}:{}),...(item?{item}:{})} satisfies V2Events};
-  });
+  });}catch(error){
+    if(!(error instanceof PendingMoveReaction)||(command.action!=='attack'&&command.action!=='ai'&&command.action!=='move'))throw error;
+    const next=readV2Snapshot({...state,version:expectedVersion+1,pendingMoveReaction:{command,offer:error.offer,choices,faces:error.faces}});
+    return {rolls:[],result:{state:next,message:findActor(state,error.offer.actorId).name+' may react',events:{entries:[]} as V2Events}};
+  }
 }
 
 export function transitionV2Encounter(input: V2Encounter, action: LifecycleAction, expectedVersion: number) {
@@ -309,6 +333,6 @@ export function transitionV2Encounter(input: V2Encounter, action: LifecycleActio
   if (action === 'pause' && state.status === 'active') return readV2Snapshot({...state,status:'paused',version});
   if (action === 'resume' && state.status === 'paused') return readV2Snapshot({...state,status:'active',version});
   if (action === 'terminate' && state.status !== 'completed') return readV2Snapshot({...state,status:'completed',version,
-    result:{kind:'terminated',winner:null},combatants:state.combatants.map(stopConcentration),turn:undefined,pendingReplacements:[],reactionAvailable:{}});
+    result:{kind:'terminated',winner:null},combatants:state.combatants.map(stopConcentration),turn:undefined,pendingReplacements:[],pendingMoveReaction:undefined,reactionAvailable:{}});
   throw Error('Invalid lifecycle transition');
 }

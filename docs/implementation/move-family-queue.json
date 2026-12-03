@@ -1263,14 +1263,6 @@
       "starter": false
     },
     {
-      "name": "Baby-Doll Eyes",
-      "id": "baby-doll-eyes",
-      "range": "30ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": true
-    },
-    {
       "name": "Baneful Bunker",
       "id": "baneful-bunker",
       "range": "Self",
@@ -1418,14 +1410,6 @@
       "name": "Mirror Coat",
       "id": "mirror-coat",
       "range": "40ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Noble Roar",
-      "id": "noble-roar",
-      "range": "Self",
       "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false

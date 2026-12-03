@@ -1,3 +1,4 @@
+import {reactionMoveIds} from '../move-reactions';
 import { validateAbilityScores } from '../ability-scores';
 import { combatModelVersion } from '../combat-model';
 import { validateLevel } from '../progression';
@@ -131,6 +132,19 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
       || Object.keys(state.turn.movementRemaining).length !== 1
         || [state.turn.movementDebt,state.turn.dashCount].some(map=>map!==undefined&&(typeof map!=='object'||map===null||Object.entries(map).some(([id,n])=>id!==actor.id||!nonnegativeInteger(n))))
         || ((state.turn.movementDebt?.[actor.id]??0)>0&&state.turn.movementRemaining[actor.id]>0)) throw Error('Invalid current turn');
+  }
+  const offer=state.pendingMoveReaction;
+  if(offer){
+    const reactor=actors.get(offer.offer?.actorId);
+    if((state.status!=='active'&&state.status!=='paused')||!state.turn||!reactor||!deployed(reactor)
+      ||!state.reactionAvailable[reactor.id]||!['attack','ai','move'].includes(offer.command?.action)
+      ||!state.initiative[state.turn.slotIndex]?.combatantIds.includes(offer.command.actorId)
+      ||typeof offer.offer.key!=='string'||!Array.isArray(offer.offer.moveIds)||!offer.offer.moveIds.length
+      ||offer.offer.moveIds.some(id=>!reactionMoveIds.includes(id))||!Array.isArray(offer.choices)
+      ||new Set(offer.choices.map(choice=>choice.key)).size!==offer.choices.length
+      ||offer.choices.some(choice=>typeof choice.key!=='string'||!actors.has(choice.actorId)||choice.key===offer.offer.key
+       ||choice.moveId!==undefined&&!reactionMoveIds.some(id=>id===choice.moveId))
+      ||!Array.isArray(offer.faces)||offer.faces.length>1000||offer.faces.some(face=>face!==null&&(!Number.isSafeInteger(face)||face<1||face>1000)))throw Error('Invalid pending move reaction');
   }
   if (state.status === 'setup' && (state.round !== 0 || state.turn || state.initiative.length || pending.size)
     || (state.status === 'active' || state.status === 'paused') && (!positiveInteger(state.round) || (!state.turn && !pending.size))

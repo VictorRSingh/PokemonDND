@@ -1,6 +1,11 @@
 export interface DicePrompt { min:number; max:number; value:number; label:string; roller?:string }
 export class PendingDice extends Error { constructor(public readonly prompt:DicePrompt){super('Dice input required');} }
 let scope: {faces:readonly (number|null)[]; manual:boolean; rolls:DicePrompt[]; label:string; roller?:string; purpose?:string}|undefined;
+export function diceInputPrefix(){
+ if(!scope)return [];
+ if(scope.faces.length>scope.rolls.length)throw Error('Unused dice input before move reaction');
+ return scope.faces.slice(0,scope.rolls.length);
+}
 export function diceLabel<T>(label:string,fn:()=>T):T {const old=scope?.label;if(scope)scope.label=label;try{return fn();}finally{if(scope)scope.label=old??'Roll';}}
 export function diceOwner<T>(roller:string,purpose:string,fn:()=>T):T {const old=scope?.roller,prior=scope?.purpose;if(scope){scope.roller=roller;scope.purpose=purpose;}try{return fn();}finally{if(scope){scope.roller=old;scope.purpose=prior;}}}
 /** Synchronous transactional replay: no encounter state is committed until all dice resolve. */

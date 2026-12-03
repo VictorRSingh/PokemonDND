@@ -6,6 +6,7 @@ const {createHash} = require('node:crypto');
 const {registry} = require('./move-sandbox.cjs');
 const {supportedBattleMoves} = require('../src/engine/core/battle.ts');
 const {compiledDirectMoves} = require('../src/engine/core/compiled-direct-moves.ts');
+const {compiledReactionMoves} = require('../src/engine/core/compiled-reaction-moves.ts');
 const {compiledAreaMoves} = require('../src/engine/core/compiled-area-moves.ts');
 const coverage = require('../docs/implementation/move-automation-audit.json');
 const confirmed = require('../docs/implementation/verified-handbook-moves.json');
@@ -52,7 +53,7 @@ const rules = {
  'line-targeting': [/\b\d+\s*(?:foot|ft\.?)(?:\s+long)?\s+line\b|wide line/i, 'available'],
  'circle-targeting': [/\b(?:circle|radius|cylinder|sphere)\b/i, 'available'],
  'precise-shape': [/\b(?:cube|wall|spikes?|barrier|line of smoke)\b.{0,35}(?:feet|foot|ft|point|direction|tile)/i, 'partial'],
- 'reaction-window': [/\breaction\b/i, 'missing'],
+ 'reaction-window': [/\breaction\b/i, 'partial'],
  'roll-stage-choice': [/before the (?:result|roll)|after (?:seeing|you see|rolling)|when (?:hit|damaged|targeted|you are attacked)/i, 'missing'],
  'charge-release': [/charge up|prepare (?:for|to)|(?:on|until) your next turn.{0,90}(?:emerge|use (?:an|your) action|make an? attack|reappear)|hold this move until next turn|soak in solar energy/is, 'missing'],
  'untargetability': [/cannot be (?:the target|targeted)|invulnerable|ethereal plane|invisib/i, 'missing'],
@@ -112,7 +113,7 @@ const catalog = registry.moves.map(move => {
  if (!components.length) components.push('handbook-review');
  const dependencies = pending.has(move.id)?components.filter(capability=>rules[capability]?.[1]!=='available'):[];
  return {
-  id:move.id,name:move.name,path:compiledDirectMoves[move.id]?'compiled-direct':compiledAreaMoves[move.id]?'compiled-area':registered.has(move.id)?'shared-or-custom':'pending',
+  id:move.id,name:move.name,path:compiledDirectMoves[move.id]?'compiled-direct':compiledAreaMoves[move.id]?'compiled-area':compiledReactionMoves[move.id]?'compiled-reaction':registered.has(move.id)?'shared-or-custom':'pending',
   starterPriority:starterMoves.has(move.id),
   sourceHash,
   components,

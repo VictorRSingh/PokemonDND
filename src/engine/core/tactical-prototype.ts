@@ -1,4 +1,5 @@
 import {concentrating,reconcileMovement,moveRestriction} from './concentration';
+import type {SelectMoveReaction} from './move-reactions';
 import {insideSmog} from './area-moves';
 import {effectiveSpeed} from './defensive-effects';
 import { battlefieldDistance, moveWithOpportunity, supportedBattleMoves,moveBlockedByRecharge } from './battle';
@@ -59,11 +60,11 @@ export function tacticalRoutes(s:EncounterState,id:string,terrain:TerrainMap,bou
 }
 export const routeFactor=(tile:Terrain,p:Position,mode:TacticalMode)=>mode==='flying'&&p.elevation>0?1:mode==='swimming'?tile==='water'&&p.elevation===0?1:Infinity:p.elevation===0?terrainMultiplier(tile):Infinity;
 export function routeCandidates(s:EncounterState,r:GameDataRegistry,id:string,path:readonly Position[]){const ids=new Set<string>();let preview=s;for(const p of path){for(const candidate of tacticalCandidates(preview,r,id,p))ids.add(candidate);preview={...preview,combatants:preview.combatants.map(c=>c.id===id?{...c,position:p}:c)};}return [...ids];}
-export function tacticalRoute(s:EncounterState,r:GameDataRegistry,id:string,path:readonly Position[],terrain:TerrainMap,mode:TacticalMode,choices:readonly ReactionChoice[]=[],decline=false,completeOnOutcome=true){
+export function tacticalRoute(s:EncounterState,r:GameDataRegistry,id:string,path:readonly Position[],terrain:TerrainMap,mode:TacticalMode,choices:readonly ReactionChoice[]=[],decline=false,completeOnOutcome=true,selectMoveReaction?:SelectMoveReaction){
  const actor=s.combatants.find(c=>c.id===id);if(!actor?.position||!path.length||!s.turn)throw new Error('Invalid route');
  const candidates=routeCandidates(s,r,id,path);if(!decline&&candidates.some(c=>!choices.some(x=>x.actorId===c)))throw new Error('Opportunity attacks possible');
  let prev=actor.position,total=0;for(const p of path){if(battlefieldDistance(prev,p)!==5||p.x%5||p.y%5||p.elevation%5||p.elevation<0||p.elevation>100||(mode!=='flying'&&p.elevation!==prev.elevation))throw new Error('Invalid route step');const f=Math.max(routeFactor(terrain[terrainKey(p)]??'normal',p,mode),insideSmog(s,p)?2:1);total+=Number.isFinite(f)?tacticalCost(s,id,f===2?'difficult':'normal'):Infinity;const projected={...actor,position:prev};const here={...s,combatants:s.combatants.map(c=>c.id===id?projected:c)};const budget=(s.turn.movementRemaining[id]??0)-(s.turn.movementDebt?.[id]??0)+(effectiveSpeed(projected,'walking',here)-effectiveSpeed(actor,'walking',s))*(1+(s.turn.dashCount?.[id]??0));if(total>(mode==='walking'?budget:Math.min(budget,effectiveSpeed(projected,mode,here))))throw Error('Insufficient movement');if(s.combatants.some(c=>c.id!==id&&c.currentHP>0&&c.position&&(c.kind==='pokemon'?c.deployment==='active':s.rules.trainerParticipation)&&battlefieldDistance(c.position,p)===0))throw new Error('Occupied path');prev=p;}
  if(!Number.isFinite(total))throw new Error('Insufficient movement');
- const destination=path[path.length-1];const result=actor.kind==='pokemon'?moveWithOpportunity(s,s.version,r,id,destination,reachFor(s,r),choices,path,p=>Math.max(routeFactor(terrain[terrainKey(p)]??'normal',p,mode),insideSmog(s,p)?2:1),mode==='flying',completeOnOutcome):{state:{...spendMovement(s,s.version,id,total),combatants:s.combatants.map(c=>c.id===id?{...c,position:destination}:c)},reactions:[]};
+ const destination=path[path.length-1];const result=actor.kind==='pokemon'?moveWithOpportunity(s,s.version,r,id,destination,reachFor(s,r),choices,path,p=>Math.max(routeFactor(terrain[terrainKey(p)]??'normal',p,mode),insideSmog(s,p)?2:1),mode==='flying',completeOnOutcome,selectMoveReaction):{state:{...spendMovement(s,s.version,id,total),combatants:s.combatants.map(c=>c.id===id?{...c,position:destination}:c)},reactions:[]};
  return {state:result.state,message:[...result.reactions.map(x=>`${x.actorId} opportunity attack: ${x.amount} damage`),`${actor.name} ${mode} route (${total} ft planned)`].join(' | ')};
 }

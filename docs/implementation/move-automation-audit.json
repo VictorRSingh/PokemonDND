@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 370,
+    "automated": 372,
     "starterWithNativeMove": 155,
-    "starterFullyAutomated": 131,
-    "starterMoves": 71
+    "starterFullyAutomated": 133,
+    "starterMoves": 72
   },
   "pending": [
     {
@@ -90,14 +90,6 @@
       "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "baby-doll-eyes",
-      "name": "Baby-Doll Eyes",
-      "timing": "1 reaction",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "baneful-bunker",
@@ -1400,14 +1392,6 @@
       "name": "Nightmare",
       "timing": "1 action",
       "range": "Self (60ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "noble-roar",
-      "name": "Noble Roar",
-      "timing": "1 reaction",
-      "range": "Self",
       "duration": "Instantaneous",
       "starterMove": false
     },

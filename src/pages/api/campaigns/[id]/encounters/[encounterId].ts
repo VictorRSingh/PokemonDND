@@ -14,6 +14,7 @@ const policies=z.object({
  spawnCells:z.object({'side-0':z.array(position).max(v2GridCells).optional(),'side-1':z.array(position).max(v2GridCells).optional()}).strict().optional(),
 }).strict();
 const command=z.union([
+ z.object({action:z.literal('move-reaction'),actorId:actor,moveId:actor.optional()}).strict(),
  z.object({action:z.literal('use-potion'),actorId:actor,targetId:actor,item:z.enum(['potion','superpotion','hyperpotion']).optional()}).strict(),
  z.object({action:z.literal('capture'),actorId:actor,targetId:actor,ball:z.enum(['pokeball','greatball','ultraball','hyperball'])}).strict(),
  z.object({action:z.literal('encounter-policy'),policies}).strict(),

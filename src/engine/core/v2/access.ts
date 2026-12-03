@@ -8,7 +8,7 @@ export type SavedCombatCommand = V2Command | { action: 'ready'; ready: boolean }
 };
 
 export function v2OnlyCommand(command: SavedCombatCommand) {
-  return command.action === 'use-potion' || command.action === 'capture' || command.action === 'deploy' || command.action === 'replace-fainted'
+  return command.action === 'move-reaction' || command.action === 'use-potion' || command.action === 'capture' || command.action === 'deploy' || command.action === 'replace-fainted'
     || command.action === 'decline-replacement' || command.action === 'encounter-policy';
 }
 
@@ -24,7 +24,10 @@ export function authorizeV2(state: PublicV2Encounter, lobby: Lobby | null, princ
     return owns || hasOverride ? undefined : 'Pokémon ownership required';
   };
 
+  if(state.pendingMoveReaction&&command.action!=='move-reaction')return 'Resolve the pending move reaction first';
   switch (command.action) {
+    case 'move-reaction':
+      return state.pendingMoveReaction?.offer.actorId===command.actorId ? controls(command.actorId) : 'No reaction available for this Pokémon';
     case 'use-potion': return !player||override||!automated?'Automated player item use only':controls(command.actorId);
     case 'capture': return !player||override||!automated?'Automated player capture only':controls(command.actorId);
     case 'trainer':
