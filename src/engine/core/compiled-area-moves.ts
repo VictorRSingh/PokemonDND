@@ -214,5 +214,16 @@ export const compiledAreaMoves = {
       "4d10",
       "7d8"
     ]
+  },
+  "sing": {
+    "radius": 30,
+    "type": "normal",
+    "sleepPool": true,
+    "dice": [
+      "5d8",
+      "7d8",
+      "6d12",
+      "11d8"
+    ]
   }
 } as const;

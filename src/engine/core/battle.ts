@@ -93,7 +93,24 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const rule=areaMoves[input.moveId],used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
   let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===used.id?used:c)};
   const targets=areaTargets(state,used,rule,registry),messages:string[]=[];
-  if(rule.cure){
+  if(rule.sleepPool){
+   const [count,sides]=rule.dice![actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
+   const expr={count,sides,modifier:0};
+   const roll=input.manualDamage?.[0]
+    ?recordManualRoll(expr,input.manualDamage[0])
+    :diceOwner(used.name,definition.name+' HP pool',()=>rollDice(expr,rng,'digital'));
+   let remaining=roll.total;
+   messages.push(definition.name+' rolled '+remaining+' HP');
+   for(const p of targets.sort((a,b)=>a.currentHP-b.currentHP||a.id.localeCompare(b.id))){
+    if(p.volatile.some(effect=>effect.kind==='asleep'))continue;
+    if(p.currentHP>remaining)break;
+    const updated=inflictStatus(p,'asleep',used.id,state,registry);
+    if(updated===p)continue;
+    remaining-=p.currentHP;
+    messages.push(p.name+' fell asleep');
+    state={...state,combatants:state.combatants.map(c=>c.id===p.id?updated:c)};
+   }
+  }else if(rule.cure){
    state={...state,combatants:state.combatants.map(c=>{
     if(c.kind!=='pokemon'||!targets.some(t=>t.id===c.id))return c;
     messages.push(c.name+': cured '+[...(c.nonvolatile?[c.nonvolatile.kind]:[]),...c.volatile.map(m=>m.kind)].join(', '));

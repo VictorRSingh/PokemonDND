@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 325,
+    "automated": 326,
     "starterWithNativeMove": 153,
-    "starterFullyAutomated": 117,
-    "starterMoves": 61
+    "starterFullyAutomated": 118,
+    "starterMoves": 62
   },
   "pending": [
     {
@@ -2122,14 +2122,6 @@
       "range": "80ft",
       "duration": "1 minute",
       "starterMove": false
-    },
-    {
-      "id": "sing",
-      "name": "Sing",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "sketch",

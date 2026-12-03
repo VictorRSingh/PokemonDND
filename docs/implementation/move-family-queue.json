@@ -1325,14 +1325,6 @@
       "starter": false
     },
     {
-      "name": "Sing",
-      "id": "sing",
-      "range": "30ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": true
-    },
-    {
       "name": "Sleep Talk",
       "id": "sleep-talk",
       "range": "Varies",

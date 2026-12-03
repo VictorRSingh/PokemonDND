@@ -9,7 +9,8 @@ const p=(x,y)=>({x,y,elevation:0});
 const actor=(s,id)=>s.combatants.find(c=>c.id===id);
 const condition=(s,id,kind)=>kind==='next-attack-disadvantage'?!!actor(s,id).modifiers?.some(m=>m.kind===kind):actor(s,id).nonvolatile?.kind===kind||actor(s,id).volatile.some(m=>m.kind===kind);
 const use=(s,id,faces)=>command(s,{action:'attack',actorId:'a',targetId:'a',moveId:id},{faces});
-for(const [id,r] of Object.entries(compiledAreaMoves))for(const [i,level] of [1,5,10,17].entries()){
+const saveAndCureAreas=Object.entries(compiledAreaMoves).filter(([,rule])=>!rule.sleepPool);
+for(const [id,r] of saveAndCureAreas)for(const [i,level] of [1,5,10,17].entries()){
  const ailment={kind:'poisoned',appliedRound:1};
  const s=create({a:{level,moves:[{id,pp:3}],...(r.cure?{nonvolatile:ailment}:{})},b:{position:p(5,0),...(r.cure?{nonvolatile:ailment}:{})},extra:[{id:'c',side:0,spec:{position:p(0,5),...(r.cure?{nonvolatile:ailment}:{})}},{id:'d',side:1,spec:{position:p(40,40)}}],initiative:[20,1,2,3]});
  const n=r.dice?Number(r.dice[i].split('d')[0]):0;
@@ -31,7 +32,7 @@ let s=create({a:{moves:['brutal-swing']},b:{hp:1},extra:[{id:'c',side:1,spec:{po
 s=use(s,'brutal-swing',[1,1,2]).result.state;assert.equal(s.status,'completed');assert.equal(s.result.winner,'side-0');
 s=create({a:{moves:['boomburst']},b:{position:p(15,0)},terrain:{'5,0':'wall','10,0':'wall','5,5':'wall','10,5':'wall','5,-5':'wall','10,-5':'wall'}});
 const noHit=use(s,'boomburst',[]).result.state;assert.equal(summary(noHit).pokemon.b.hp,200);assert.match(JSON.stringify(summary(noHit)),/boomburst/);
-console.log(Object.keys(compiledAreaMoves).length+' caster-centred area moves x four level bands: shared damage, independent saves, friendly fire, radius, wall cover, cures, atomic multi-faint and deterministic replay PASS');
+console.log(saveAndCureAreas.length+' caster-centred area moves x four level bands: shared damage, independent saves, friendly fire, radius, wall cover, cures, atomic multi-faint and deterministic replay PASS');
 
 // Independent save-margin boundary and AI choice: one failed save is not enough for a five-point rider.
 for(const id of ['bug-buzz','discharge','relic-song','searing-shot','thunder']){
@@ -81,3 +82,27 @@ for (const [tier, level] of [1, 5, 10, 17].entries()) {
  assert.deepEqual([summary(charge).pokemon.b.hp,summary(charge).pokemon.c.hp,summary(charge).pokemon.d.hp],[0,200-drainDice*4,200]);
 }
 console.log('Fiery Dance margin, Sparkling Aria burn cure, Synchronoise shared typing, and capped Parabolic Charge drain PASS');
+
+for (const [level, count, sides] of [[1, 5, 8], [5, 7, 8], [10, 6, 12], [17, 11, 8]]) {
+ const state=create({
+  initiative:[20,1,2,3,4],
+  a:{level,moves:['sing']},
+  b:{hp:count-2,position:{x:30,y:0,elevation:0}},
+  extra:[
+   {id:'ally',side:0,spec:{hp:2,position:{x:0,y:5,elevation:0}}},
+   {id:'leftover',side:1,spec:{hp:count-1,position:{x:10,y:0,elevation:0}}},
+   {id:'outside',side:1,spec:{hp:1,position:{x:35,y:0,elevation:0}}}
+  ]
+ });
+ const sing={action:'attack',actorId:'a',targetId:'a',moveId:'sing'};
+ const {result,faces}=command(state,sing,{faces:Array(count).fill(1)});
+ assert.equal(faces.length,count);
+ const after=summary(result.state);
+ for(const id of ['ally','b'])assert.deepEqual(after.pokemon[id].volatile,['asleep']);
+ for(const id of ['a','leftover','outside'])assert.deepEqual(after.pokemon[id].volatile,[]);
+ assert.equal(after.pokemon.a.pp.sing,9);
+ assert.equal(after.turn.resources.actionAvailable,false);
+ assert.equal(result.events.attackBreakdown,undefined);
+ assert.throws(()=>command(state,sing,{faces:[sides+1]}));
+}
+console.log('Sing HP pool: four tiers, allies and enemies, exact depletion, range, PP and deterministic replay PASS');

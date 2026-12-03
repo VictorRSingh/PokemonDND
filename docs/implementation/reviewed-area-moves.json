@@ -104,5 +104,9 @@
     "ability": "con",
     "half": true,
     "sharedType": true
+  },
+  "Sing": {
+    "sourceHash": "c824101b297f604ca640027bff49202e1d57b7399799feb6ba0c04a7f85fb50c",
+    "sleepPool": true
   }
 }

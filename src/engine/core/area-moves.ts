@@ -3,7 +3,7 @@ import {compiledAreaMoves} from './compiled-area-moves';
 import type {AbilityKey,DamageType} from '../data/types';
 import type {EncounterState,PokemonCombatant,NonvolatileStatus,VolatileStatus} from './types';
 import {areaPreview,tacticalCover} from './targeting';
-export type AreaRule={radius:number;type:DamageType;ability?:AbilityKey;dice?:readonly string[];fixed?:number;half?:boolean;cure?:boolean;statusOnly?:boolean;status?:NonvolatileStatus|VolatileStatus|'next-attack-disadvantage';margin?:number;doubleMoveMargin?:number;cureBurn?:boolean;sharedType?:boolean;drain?:boolean};
+export type AreaRule={radius:number;type:DamageType;ability?:AbilityKey;dice?:readonly string[];fixed?:number;half?:boolean;cure?:boolean;sleepPool?:boolean;statusOnly?:boolean;status?:NonvolatileStatus|VolatileStatus|'next-attack-disadvantage';margin?:number;doubleMoveMargin?:number;cureBurn?:boolean;sharedType?:boolean;drain?:boolean};
 export const areaMoves:Readonly<Record<string,AreaRule>>=compiledAreaMoves;
 export function areaTargets(s:EncounterState,actor:PokemonCombatant,rule:AreaRule,registry:GameDataRegistry):PokemonCombatant[]{
  const types=rule.sharedType?registry.getSpecies(actor.pokemon.speciesId)?.types:undefined;
