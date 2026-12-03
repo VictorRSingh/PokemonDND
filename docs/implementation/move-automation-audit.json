@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 358,
+    "automated": 364,
     "starterWithNativeMove": 155,
     "starterFullyAutomated": 131,
     "starterMoves": 71
@@ -170,14 +170,6 @@
       "range": "50ft",
       "duration": "2-3 rounds",
       "starterMove": true
-    },
-    {
-      "id": "blast-burn",
-      "name": "Blast Burn",
-      "timing": "1 action, recharge",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
     },
     {
       "id": "block",
@@ -796,14 +788,6 @@
       "starterMove": false
     },
     {
-      "id": "frenzy-plant",
-      "name": "Frenzy Plant",
-      "timing": "1 action, recharge",
-      "range": "Self (15ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "frustration",
       "name": "Frustration",
       "timing": "1 action",
@@ -857,14 +841,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "giga-impact",
-      "name": "Giga Impact",
-      "timing": "1 action, recharge",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -1040,14 +1016,6 @@
       "name": "Horn Drill",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "hyper-beam",
-      "name": "Hyper Beam",
-      "timing": "1 action, recharge",
-      "range": "Self (80ft line)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1644,14 +1612,6 @@
       "starterMove": false
     },
     {
-      "id": "prismatic-laser",
-      "name": "Prismatic Laser",
-      "timing": "1 action, recharge",
-      "range": "Self (60ft line)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "protect",
       "name": "Protect",
       "timing": "1 reaction",
@@ -1808,14 +1768,6 @@
       "name": "Roar of Time",
       "timing": "1+1d4 actions, recharge",
       "range": "Self (20ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "rock-wrecker",
-      "name": "Rock Wrecker",
-      "timing": "1 action, recharge",
-      "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

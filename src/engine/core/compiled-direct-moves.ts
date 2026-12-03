@@ -1821,5 +1821,27 @@ export const compiledDirectMoves = {
       "6d6"
     ],
     "push": 5
+  },
+  "giga-impact": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "recharge": "same-move"
+  },
+  "rock-wrecker": {
+    "range": 40,
+    "type": "rock",
+    "dice": [
+      "3d10",
+      "6d6",
+      "8d6",
+      "7d12"
+    ],
+    "recharge": "attacks"
   }
 } as const;

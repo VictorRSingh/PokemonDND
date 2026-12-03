@@ -250,6 +250,33 @@
     "half": true,
     "status": "prone",
     "push": 10,
-    "recharge": true
+    "recharge": "attacks"
+  },
+  "Blast Burn": {
+    "sourceHash": "f05607a5ddc1904fc5a4365cccdf85018a843abb65565db80f51c04b1519e1a6",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "recharge": "attacks"
+  },
+  "Frenzy Plant": {
+    "sourceHash": "33f1f95e1a916dcc043bcb30714a2d23fa25c3ec87b549e008063bfe00f474a4",
+    "ability": "dex",
+    "half": true,
+    "recharge": "attacks"
+  },
+  "Hyper Beam": {
+    "sourceHash": "b62ba049284c99d78084fc138b422d3922367882f6d52889d5e41cbe5dae0ecc",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "recharge": "same-move"
+  },
+  "Prismatic Laser": {
+    "sourceHash": "455e397121c5279a63f8b90a134e612c309094eaea20ae8c5f77f7852c4a5eb3",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "recharge": "same-move"
   }
 }

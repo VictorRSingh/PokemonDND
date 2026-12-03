@@ -485,12 +485,69 @@ export const compiledAreaMoves = {
     "half": true,
     "status": "prone",
     "push": 10,
-    "recharge": true,
+    "recharge": "attacks",
     "dice": [
       "3d8",
       "5d6",
       "4d12",
       "8d8"
+    ]
+  },
+  "blast-burn": {
+    "radius": 10,
+    "type": "fire",
+    "pointRange": 50,
+    "ability": "dex",
+    "half": true,
+    "recharge": "attacks",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ]
+  },
+  "frenzy-plant": {
+    "radius": 15,
+    "type": "grass",
+    "ability": "dex",
+    "half": true,
+    "recharge": "attacks",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ]
+  },
+  "hyper-beam": {
+    "radius": 80,
+    "type": "normal",
+    "pointRange": 80,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "recharge": "same-move",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ]
+  },
+  "prismatic-laser": {
+    "radius": 60,
+    "type": "psychic",
+    "pointRange": 60,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "recharge": "same-move",
+    "dice": [
+      "4d6",
+      "5d6",
+      "6d8",
+      "6d12"
     ]
   }
 } as const;

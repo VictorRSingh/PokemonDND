@@ -744,5 +744,13 @@
   "Strength": {
     "sourceHash": "4c0c2cc13e193f5cc35f9b5234a3a721f38d199d5cced9229f6eaa5ea773bf23",
     "push": 5
+  },
+  "Giga Impact": {
+    "sourceHash": "c4c9ccbfdc3d14ab90ecfc6672a596f0830757f6c0266ccef143453ee3c45ed6",
+    "recharge": "same-move"
+  },
+  "Rock Wrecker": {
+    "sourceHash": "cffb6e299e59a3662fb7da50dbee3d0f641cdbc627eb5461a0d1f15dac5d88cf",
+    "recharge": "attacks"
   }
 }

@@ -2203,120 +2203,6 @@
       "starter": false
     }
   ],
-  "charge/recharge": [
-    {
-      "name": "Blast Burn",
-      "id": "blast-burn",
-      "range": "50ft",
-      "timing": "1 action, recharge",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Freeze Shock",
-      "id": "freeze-shock",
-      "range": "50ft",
-      "timing": "1 action, charge",
-      "duration": "1 round, Concentration",
-      "starter": false
-    },
-    {
-      "name": "Frenzy Plant",
-      "id": "frenzy-plant",
-      "range": "Self (15ft circle)",
-      "timing": "1 action, recharge",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Giga Impact",
-      "id": "giga-impact",
-      "range": "Melee",
-      "timing": "1 action, recharge",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Hyper Beam",
-      "id": "hyper-beam",
-      "range": "Self (80ft line)",
-      "timing": "1 action, recharge",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Prismatic Laser",
-      "id": "prismatic-laser",
-      "range": "Self (60ft line)",
-      "timing": "1 action, recharge",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Razor Wind",
-      "id": "razor-wind",
-      "range": "Self (20ft circle)",
-      "timing": "1 action, charge",
-      "duration": "1 round, Concentration",
-      "starter": false
-    },
-    {
-      "name": "Roar of Time",
-      "id": "roar-of-time",
-      "range": "Self (20ft circle)",
-      "timing": "1+1d4 actions, recharge",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Rock Wrecker",
-      "id": "rock-wrecker",
-      "range": "40ft",
-      "timing": "1 action, recharge",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Skull Bash",
-      "id": "skull-bash",
-      "range": "50ft",
-      "timing": "1 action, charge",
-      "duration": "1 round, Concentration",
-      "starter": false
-    },
-    {
-      "name": "Sky Attack",
-      "id": "sky-attack",
-      "range": "80ft",
-      "timing": "1 action, charge",
-      "duration": "1 round, Concentration",
-      "starter": false
-    },
-    {
-      "name": "Solar Beam",
-      "id": "solar-beam",
-      "range": "Self (80ft line)",
-      "timing": "1 action, charge",
-      "duration": "1 round, Concentration",
-      "starter": false
-    },
-    {
-      "name": "Solar Blade",
-      "id": "solar-blade",
-      "range": "Melee",
-      "timing": "1 action, charge",
-      "duration": "1 round, Concentration",
-      "starter": false
-    },
-    {
-      "name": "Wish",
-      "id": "wish",
-      "range": "50ft",
-      "timing": "1 action, charge",
-      "duration": "1 round",
-      "starter": false
-    }
-  ],
   "concentration": [
     {
       "name": "Camouflage",
@@ -2534,6 +2420,72 @@
       "range": "60ft",
       "timing": "1 action",
       "duration": "Instantaneous",
+      "starter": false
+    }
+  ],
+  "charge/recharge": [
+    {
+      "name": "Freeze Shock",
+      "id": "freeze-shock",
+      "range": "50ft",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Razor Wind",
+      "id": "razor-wind",
+      "range": "Self (20ft circle)",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Roar of Time",
+      "id": "roar-of-time",
+      "range": "Self (20ft circle)",
+      "timing": "1+1d4 actions, recharge",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Skull Bash",
+      "id": "skull-bash",
+      "range": "50ft",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Sky Attack",
+      "id": "sky-attack",
+      "range": "80ft",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Solar Beam",
+      "id": "solar-beam",
+      "range": "Self (80ft line)",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Solar Blade",
+      "id": "solar-blade",
+      "range": "Melee",
+      "timing": "1 action, charge",
+      "duration": "1 round, Concentration",
+      "starter": false
+    },
+    {
+      "name": "Wish",
+      "id": "wish",
+      "range": "50ft",
+      "timing": "1 action, charge",
+      "duration": "1 round",
       "starter": false
     }
   ]
