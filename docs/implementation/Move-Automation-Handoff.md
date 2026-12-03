@@ -15,11 +15,11 @@ The final code milestone is `530fb79` on `feat/2d-rpg-overhaul`. The capability 
 
 [Coverage audit](move-automation-audit.json) · [Capability audit by move](move-capability-audit.json) · [Handbook parity ledger](verified-handbook-moves.json) · [Milestone decisions and acceptance](Move-Automation-Roadmap.md)
 
-## Resume with the damage reaction window
+## Resume with the target-or-save reaction window
 
-The capability audit ranks reaction timing first, with 47 pending references and 16 possible single-dependency candidates. No damage-reaction changes were started after the before-roll milestone. Start with Reflect and Light Screen. The original handbook halves damage from melee and ranged attacks respectively. Reuse the existing pending command envelope and authorized controller response. Add a stage immediately before HP or temporary-HP mutation. Decide whether a particular reaction needs the rolled result visible before the choice, and preserve physical dice replay. Separate hit, miss, zero damage, critical, multi-hit, typed defenses, and save-based area behavior. Keep damage changes in the shared engine and reserve manual judgments for rules that need them.
+Reflect and Light Screen add a before-damage stage using the existing pending command envelope. Their focused suite checks hit, miss, immunity, critical hits, multi-hit, save-based areas, PP, authorization, temporary HP and physical dice replay. The latest audit reports 374 executable moves, 299 pending, 73 of 84 starter moves and 10 individually verified moves.
 
-After that stage is verified, use it for the next related rules where the original text fits. Protect and Detect also need a target-or-save stage, including area saves and effects beyond damage. Endure needs the pre-faint HP threshold and encounter-wide repeat-use checking. Both families use an automatic first success and a later d20 threshold. Verify the exact handbook wording before sharing these rules.
+Protect and Detect need a target-or-save stage, including area saves and effects beyond damage. Endure needs the pre-faint HP threshold and encounter-wide repeat-use checking. Both families use an automatic first success and a later d20 threshold. Verify the exact handbook wording before sharing these rules.
 
 Reaction hooks live in `src/engine/core/move-reactions.ts` and are integrated in `src/engine/core/battle.ts`. The saved V2 envelope lives in `src/engine/core/v2/combat.ts`, `types.ts`, `snapshot.ts`, and `access.ts`. The local selector and persistent prompt UI are in `src/components/campaign/BattleArena.tsx`. The existing tests include decline, authorization, action and PP accounting, replay across a physical dice prefix, and opportunity attacks.
 

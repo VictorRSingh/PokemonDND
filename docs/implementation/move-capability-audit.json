@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 372,
-    "pending": 301,
-    "starterPending": 12,
-    "handbookVerifiedPokemonOnly": 8,
+    "automatedExecution": 374,
+    "pending": 299,
+    "starterPending": 11,
+    "handbookVerifiedPokemonOnly": 10,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -13,9 +13,9 @@
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 47,
-      "possibleSingleDependencyMoves": 16,
-      "pendingStarters": 4
+      "affectedMoves": 45,
+      "possibleSingleDependencyMoves": 14,
+      "pendingStarters": 3
     },
     {
       "capability": "optional-effect",
@@ -593,7 +593,7 @@
     {"id":"leer","name":"Leer","path":"shared-or-custom","starterPriority":false,"sourceHash":"e42f6b950474cf31ad5037732df7b8ce8f5bd00136b408e241374d569740a4ff","components":["save"],"verification":"automated-execution"},
     {"id":"lick","name":"Lick","path":"shared-or-custom","starterPriority":false,"sourceHash":"dd15dea55c8dfe583bf82af9924b59328409376f7c43b06f84e44bfc2da86ab1","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"light-of-ruin","name":"Light of Ruin","path":"pending","starterPriority":false,"sourceHash":"c7ea452e7ce6e6057c01334a5b3357fd3f3d610e4d7648be733c2ed36c0128ad","components":["damage","damage-roll","damage-formula","save","save-half","recoil","line-targeting","damage-type-change","level-scaling"],"candidateDependencies":["damage-formula","damage-type-change"],"review":"whole-description-required"},
-    {"id":"light-screen","name":"Light Screen","path":"pending","starterPriority":false,"sourceHash":"05d9ee1d19c3b0e00becbfedf0a80a9a104daeab02f062f9bc7d7583568e6a6d","components":["damage","attack-roll","reaction-window"],"reactionWindows":["move-targeted","damage-proposed"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
+    {"id":"light-screen","name":"Light Screen","path":"compiled-reaction","starterPriority":false,"sourceHash":"05d9ee1d19c3b0e00becbfedf0a80a9a104daeab02f062f9bc7d7583568e6a6d","components":["damage","attack-roll","reaction-window"],"reactionWindows":["move-targeted","damage-proposed"],"verification":"original-handbook-pokemon-only"},
     {"id":"liquidation","name":"Liquidation","path":"compiled-direct","starterPriority":false,"sourceHash":"adf417950d04b028b9818aa1971e324aa32d87e262405521f86f61334c30a562","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
     {"id":"lock-on","name":"Lock-On","path":"pending","starterPriority":false,"sourceHash":"5dbc323a73ca243444292219c23ef0ae8a65e7285c7bba99f22e26ad7e518e93","components":["attack-roll","optional-effect"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
     {"id":"lovely-kiss","name":"Lovely Kiss","path":"shared-or-custom","starterPriority":false,"sourceHash":"e07ace39f968c6660515a3f3f7759182f5630621383562a232dd447754778563","components":["save","conditions"],"verification":"automated-execution"},
@@ -729,7 +729,7 @@
     {"id":"razor-wind","name":"Razor Wind","path":"pending","starterPriority":false,"sourceHash":"365be8246ba00abc5ecab94fb983d46f1058bc3720d51346c1f72425533e834e","components":["damage","damage-roll","save","save-half","concentration","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"recover","name":"Recover","path":"shared-or-custom","starterPriority":false,"sourceHash":"ea477e76244d0c32c86f97e4ed98435ad39e0d256e7432dfacfe6b692286c93e","components":["healing","level-scaling"],"verification":"automated-execution"},
     {"id":"recycle","name":"Recycle","path":"pending","starterPriority":false,"sourceHash":"59a03ab1f0a2e54156a8dfae1ec484d2466fe741f676251840292d4f56b3f1fa","components":["advantage","inventory-interaction","move-history"],"candidateDependencies":["inventory-interaction","move-history"],"review":"whole-description-required"},
-    {"id":"reflect","name":"Reflect","path":"pending","starterPriority":true,"sourceHash":"0c2e18c45f2e0c760f454be045937f33c7b8f4394d63f55cd5e52cd40649c15b","components":["damage","attack-roll","reaction-window"],"reactionWindows":["move-targeted","damage-proposed"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
+    {"id":"reflect","name":"Reflect","path":"compiled-reaction","starterPriority":false,"sourceHash":"0c2e18c45f2e0c760f454be045937f33c7b8f4394d63f55cd5e52cd40649c15b","components":["damage","attack-roll","reaction-window"],"reactionWindows":["move-targeted","damage-proposed"],"verification":"original-handbook-pokemon-only"},
     {"id":"reflect-type","name":"Reflect Type","path":"pending","starterPriority":false,"sourceHash":"3cca91530cb6841746c5a1f68b7aff251fd66f1adb490c5c78787bc38138cde9","components":["concentration"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"refresh","name":"Refresh","path":"shared-or-custom","starterPriority":false,"sourceHash":"0f3d824f43fd7ade9625d72178effa811cb93c8cc49aa9d621f1cd7df053288b","components":["healing"],"verification":"automated-execution"},
     {"id":"relic-song","name":"Relic Song","path":"compiled-area","starterPriority":false,"sourceHash":"b593751515e65b153940eb7918345466c21725eb90a9a38a28ecb37ef1dd04b9","components":["damage","damage-roll","save","save-margin","conditions","circle-targeting","level-scaling"],"verification":"automated-execution"},

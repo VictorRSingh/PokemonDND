@@ -1367,14 +1367,6 @@
       "starter": false
     },
     {
-      "name": "Light Screen",
-      "id": "light-screen",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Lucky Chant",
       "id": "lucky-chant",
       "range": "Self",
@@ -1445,14 +1437,6 @@
       "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false
-    },
-    {
-      "name": "Reflect",
-      "id": "reflect",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": true
     },
     {
       "name": "Retaliate",

@@ -140,6 +140,7 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
       ||!state.reactionAvailable[reactor.id]||!['attack','ai','move'].includes(offer.command?.action)
       ||!state.initiative[state.turn.slotIndex]?.combatantIds.includes(offer.command.actorId)
       ||typeof offer.offer.key!=='string'||!Array.isArray(offer.offer.moveIds)||!offer.offer.moveIds.length
+      ||(offer.offer.incomingDamage!==undefined&&!positiveInteger(offer.offer.incomingDamage))
       ||offer.offer.moveIds.some(id=>!reactionMoveIds.includes(id))||!Array.isArray(offer.choices)
       ||new Set(offer.choices.map(choice=>choice.key)).size!==offer.choices.length
       ||offer.choices.some(choice=>typeof choice.key!=='string'||!actors.has(choice.actorId)||choice.key===offer.offer.key

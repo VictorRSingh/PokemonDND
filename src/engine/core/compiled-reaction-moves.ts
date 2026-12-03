@@ -6,10 +6,24 @@ export const compiledReactionMoves = {
     "range": 30,
     "effect": "disadvantage"
   },
+  "light-screen": {
+    "stage": "before-attack-damage",
+    "target": "self",
+    "range": 0,
+    "effect": "half-damage",
+    "attack": "ranged"
+  },
   "noble-roar": {
     "stage": "before-attack-roll",
     "target": "self",
     "range": 0,
     "effect": "disadvantage"
+  },
+  "reflect": {
+    "stage": "before-attack-damage",
+    "target": "self",
+    "range": 0,
+    "effect": "half-damage",
+    "attack": "melee"
   }
 } as const;

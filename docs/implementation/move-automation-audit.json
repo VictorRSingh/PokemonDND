@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 372,
+    "automated": 374,
     "starterWithNativeMove": 155,
-    "starterFullyAutomated": 133,
-    "starterMoves": 72
+    "starterFullyAutomated": 134,
+    "starterMoves": 73
   },
   "pending": [
     {
@@ -1108,14 +1108,6 @@
       "starterMove": false
     },
     {
-      "id": "light-screen",
-      "name": "Light Screen",
-      "timing": "1 reaction",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "lock-on",
       "name": "Lock-On",
       "timing": "1 action",
@@ -1666,14 +1658,6 @@
       "range": "Self",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "reflect",
-      "name": "Reflect",
-      "timing": "1 reaction",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "reflect-type",
