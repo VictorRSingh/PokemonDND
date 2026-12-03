@@ -12,7 +12,8 @@
     "tests/move-retaliatory-shields.test.cjs",
     "tests/move-next-offense-family.test.cjs",
     "tests/move-target-offense-penalty.test.cjs",
-    "tests/move-damage-history-family.test.cjs"
+    "tests/move-damage-history-family.test.cjs",
+    "tests/move-attack-history-family.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -41,6 +42,10 @@
     "night-daze": "d916613808c0f7b341495764198ea2549ba6ae7bd8671cb6f3b0134d4a2c5784",
     "assurance": "859979559a8f08746689caf6dc3e3c4e10bda469007e77942a8405c886527ae8",
     "avalanche": "35f4a8fe680208a173f878605f5bf8f4a1ee7a71e0c1ff7ea9eed441c0beeeb2",
-    "payback": "875c2e59bf1bb9c8dccc6c3a58855932ff9e34883fe2a25112eb869cb0be5b26"
+    "payback": "875c2e59bf1bb9c8dccc6c3a58855932ff9e34883fe2a25112eb869cb0be5b26",
+    "fire-pledge": "aadd19d87faabf84eb4f30205f737618aec49e8cef3ab929ea6178628e2f2ba0",
+    "grass-pledge": "6d27f3255900788866b2288f4ebdc3363ebad89b9c358943fc50664fa8ecba52",
+    "water-pledge": "f1163744a82a9e4885d1b6d08fa4aab104a59851c9baf613bad44415374f89c2",
+    "stomping-tantrum": "a9422cd7a9f3664621ca9e301016019afbc0a7348c3c59536e8c16458ee95d04"
   }
 }

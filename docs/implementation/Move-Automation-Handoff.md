@@ -21,7 +21,15 @@ Lucky Chant and Withdraw use a shared window after the attack roll and before da
 
 Draco Meteor, Fleur Cannon, Overheat and Psycho Boost share a one-use penalty on the caster's next offensive move. Leaf Tornado, Mud Bomb and Night Daze apply that penalty to the target through natural-roll thresholds or a failed CON save. Play Nice has a separate next-turn duration and grants save advantage to its original user. The latest audit reports 388 executable moves, 285 pending and 24 individually verified.
 
-Assurance, Avalanche and Payback use shared round and turn damage history. Opportunity attacks and attributed rulings use the actual damage source; unattributed damage still counts for Assurance. The latest audit reports 391 executable moves, 282 pending and 27 individually verified. Continue with attack-result history for Stomping Tantrum and the three Pledge moves. Review how a Pledge follow-up selects its target and preserve each move's combination rider.
+Assurance, Avalanche and Payback use shared round and turn damage history. Opportunity attacks and attributed rulings use the actual damage source; unattributed damage still counts for Assurance. Fire Pledge, Grass Pledge and Water Pledge use a successful different Pledge from an ally in the same round to guarantee a hit against the follow-up's selected target. Stomping Tantrum uses the last attack result to double its damage dice after a miss.
+
+## Resume point
+
+The latest milestone is the Pledge and Stomping Tantrum batch on `feat/2d-rpg-overhaul`. The audit reports **395 of 673 executable (58.7%)**, **278 pending**, **31 individually verified**, and **364 executable awaiting individual review**. The automated combat lab uses in-memory encounters. Browser interaction and database-backed reaction persistence remain manual acceptance items. The original untracked shortcut stays in the checkout.
+
+Start the next batch with shield interactions. Brick Break's handbook text explicitly names Reflect as a damage reduction it ignores. Its current handler bypasses ordinary reductions, while the later reaction window can still reduce its damage. Review the scope of the bypass across defensive moves and add a regression fixture. Feint's interaction with Protect and Detect belongs in the same batch. Check the exact original text and account for the spent reaction and PP if a controller attempts either reaction against Feint.
+
+For a separate formula-damage batch, review Sonic Boom, Seismic Toss and Night Shade. Night Shade's local scaling text is truncated after level 10. The original handbook completes its level-17 formula with 4d4 plus the user's level. Record that source reconciliation before compiling the move. [Original Gen I–VII handbook](https://www.scribd.com/document/499175611/Pokemon-5e-PHB-Gen-I-VII)
 
 Reflect and Light Screen add a before-damage stage using the existing pending command envelope. Their focused suite checks hit, miss, immunity, critical hits, multi-hit, save-based areas, PP, authorization, temporary HP and physical dice replay. The latest audit reports 374 executable moves, 299 pending, 73 of 84 starter moves and 10 individually verified moves.
 

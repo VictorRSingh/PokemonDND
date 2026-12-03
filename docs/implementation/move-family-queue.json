@@ -1023,14 +1023,6 @@
       "starter": false
     },
     {
-      "name": "Fire Pledge",
-      "id": "fire-pledge",
-      "range": "40ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "First Impression",
       "id": "first-impression",
       "range": "Melee",
@@ -1106,14 +1098,6 @@
       "name": "Glaciate",
       "id": "glaciate",
       "range": "20ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Grass Pledge",
-      "id": "grass-pledge",
-      "range": "40ft",
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
@@ -1359,14 +1343,6 @@
       "starter": false
     },
     {
-      "name": "Stomping Tantrum",
-      "id": "stomping-tantrum",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Storm Throw",
       "id": "storm-throw",
       "range": "Melee",
@@ -1450,14 +1426,6 @@
       "name": "Volt Tackle",
       "id": "volt-tackle",
       "range": "15ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Water Pledge",
-      "id": "water-pledge",
-      "range": "40ft",
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false

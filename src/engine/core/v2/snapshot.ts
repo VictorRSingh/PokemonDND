@@ -1,4 +1,5 @@
 import {isRepeatDefenseMove,reactionMoveIds} from '../move-reactions';
+import {isPledgeMove} from '../attack-history';
 import { validateAbilityScores } from '../ability-scores';
 import { combatModelVersion } from '../combat-model';
 import { validateLevel } from '../progression';
@@ -46,6 +47,10 @@ export function assertPokemon(actor: V2Pokemon) {
       ||(source.previousTurn!==undefined&&(!positiveInteger(source.previousTurn)||source.previousTurn>=source.turn)))
     ||new Set(history.sources.map(source=>source.id)).size!==history.sources.length))throw Error('Invalid damage history');
   if(actor.lastFinishedTurn!==undefined&&!positiveInteger(actor.lastFinishedTurn))throw Error('Invalid last finished turn');
+  if(actor.lastAttackHit!==undefined&&typeof actor.lastAttackHit!=='boolean')throw Error('Invalid last attack result');
+  const pledges=actor.pledgeHits;
+  if(pledges!==undefined&&(!pledges||!positiveInteger(pledges.round)||!Array.isArray(pledges.moves)||!pledges.moves.length
+    ||pledges.moves.some(move=>!isPledgeMove(move))||new Set(pledges.moves).size!==pledges.moves.length))throw Error('Invalid Pledge history');
   validateAbilityScores(actor.abilityScores);
   validateLevel(actor.level);
   if (![actor.armorClass,actor.maximumHP,actor.currentHP,actor.temporaryHP].every(Number.isSafeInteger)
@@ -100,6 +105,7 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
   for (const actor of state.combatants) {
     assertPokemon(actor);
     const turnNumber=state.turnNumber??1;
+    if(actor.pledgeHits&&actor.pledgeHits.round>state.round)throw Error('Pledge history is ahead of the encounter');
     if((actor.lastFinishedTurn??0)>turnNumber||actor.damageHistory&&(actor.damageHistory.round>state.round
       ||actor.damageHistory.sources.some(source=>source.turn>turnNumber)))throw Error('Damage history is ahead of the encounter');
     if (actors.has(actor.id) || (actor.sideId === 'side-0' ? !actor.teamId || !teams.has(actor.teamId) : actor.teamId !== undefined)) throw Error('Invalid actor membership');

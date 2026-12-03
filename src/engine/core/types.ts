@@ -69,6 +69,8 @@ export interface PokemonCombatant extends CombatantBase {
   readonly attemptedDefensiveReactions?: readonly ('detect'|'protect'|'endure'|'baneful-bunker'|'spiky-shield')[];
   readonly damageHistory?: import('./damage-history').DamageHistory;
   readonly lastFinishedTurn?: number;
+  readonly lastAttackHit?: boolean;
+  readonly pledgeHits?: import('./attack-history').PledgeHits;
   readonly volatile: readonly StatusEffect<VolatileStatus>[];
 }
 export type Combatant = TrainerCombatant | PokemonCombatant;

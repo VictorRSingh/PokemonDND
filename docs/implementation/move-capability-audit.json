@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 391,
-    "pending": 282,
+    "automatedExecution": 395,
+    "pending": 278,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 27,
+    "handbookVerifiedPokemonOnly": 31,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -42,13 +42,6 @@
       "capability": "inventory-interaction",
       "state": "partial",
       "affectedMoves": 12,
-      "possibleSingleDependencyMoves": 5,
-      "pendingStarters": 0
-    },
-    {
-      "capability": "move-history",
-      "state": "partial",
-      "affectedMoves": 8,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 0
     },
@@ -189,6 +182,13 @@
       "capability": "weather-or-terrain",
       "state": "partial",
       "affectedMoves": 8,
+      "possibleSingleDependencyMoves": 1,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "move-history",
+      "state": "partial",
+      "affectedMoves": 4,
       "possibleSingleDependencyMoves": 1,
       "pendingStarters": 0
     },
@@ -454,7 +454,7 @@
     {"id":"fire-blast","name":"Fire Blast","path":"pending","starterPriority":false,"sourceHash":"80053137b75be849ba8d39c35a7dab2b1c6da9a7e463c57656ad77a2553ecc00","components":["damage","damage-roll","save","save-half","save-margin","conditions","select-multiple-targets","level-scaling"],"candidateDependencies":["select-multiple-targets"],"review":"whole-description-required"},
     {"id":"fire-fang","name":"Fire Fang","path":"compiled-direct","starterPriority":false,"sourceHash":"8bc71ebe22d23973b29dc2fda3952c9b2784c4f1bdb563b00db84eab1da6020f","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"fire-lash","name":"Fire Lash","path":"pending","starterPriority":false,"sourceHash":"636772cc234664cbcf7728b7c5ecf147b075af59f31150e870bdad2ab1cfc6c6","components":["damage","damage-roll","save","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"fire-pledge","name":"Fire Pledge","path":"pending","starterPriority":false,"sourceHash":"aadd19d87faabf84eb4f30205f737618aec49e8cef3ab929ea6178628e2f2ba0","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
+    {"id":"fire-pledge","name":"Fire Pledge","path":"compiled-direct","starterPriority":false,"sourceHash":"aadd19d87faabf84eb4f30205f737618aec49e8cef3ab929ea6178628e2f2ba0","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"fire-punch","name":"Fire Punch","path":"compiled-direct","starterPriority":false,"sourceHash":"ab7e5cfeb0ebe6004efb92e091f078e47c822b2dc6ea548426073fee9af21995","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"fire-spin","name":"Fire Spin","path":"shared-or-custom","starterPriority":false,"sourceHash":"43ecfae69e66a0a7f4055e95dec005ff4b370c4cca67272f1e505bfe6724ef89","components":["damage","damage-roll","attack-roll","concentration","level-scaling"],"verification":"automated-execution"},
     {"id":"first-impression","name":"First Impression","path":"pending","starterPriority":false,"sourceHash":"62ffc9537b81c076b60c44bbc265a23bfbc37b9f69eeabe59f6620abebf84978","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
@@ -502,7 +502,7 @@
     {"id":"glaciate","name":"Glaciate","path":"pending","starterPriority":false,"sourceHash":"addc68ec8340761ed7f93385e5fb1a59b6548162342cd780c5232416481ef618","components":["damage","damage-roll","attack-roll","conditions","stat-modifiers","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"glare","name":"Glare","path":"shared-or-custom","starterPriority":false,"sourceHash":"33f9c959cd29c1b8f9ba7b843f02eccb8bf2c5c70e0c5c2693ec88006d6a2254","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"grass-knot","name":"Grass Knot","path":"compiled-direct","starterPriority":false,"sourceHash":"e29a5a004abbdc197b80d07013745add8ef637439df37b2f16be05c82e4fc63f","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"grass-pledge","name":"Grass Pledge","path":"pending","starterPriority":false,"sourceHash":"6d27f3255900788866b2288f4ebdc3363ebad89b9c358943fc50664fa8ecba52","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
+    {"id":"grass-pledge","name":"Grass Pledge","path":"compiled-direct","starterPriority":false,"sourceHash":"6d27f3255900788866b2288f4ebdc3363ebad89b9c358943fc50664fa8ecba52","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"grass-whistle","name":"Grass Whistle","path":"shared-or-custom","starterPriority":false,"sourceHash":"7ed4d2fdeba8612fde7b68e85c65c33a32d672be7b41b86fa0e58cbf25da3338","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"grassy-terrain","name":"Grassy Terrain","path":"pending","starterPriority":false,"sourceHash":"9d09c39049f3768f8839151f17183700f5532fb662d5fdf9d17ffc760fe54390","components":["damage","healing","turn-boundary","circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"gravity","name":"Gravity","path":"pending","starterPriority":false,"sourceHash":"85770e28cb92f35df773930f02605ee03b258e1795845ec9e9cb3481389c793f","components":["concentration","circle-targeting","action-selection-or-denial"],"candidateDependencies":["action-selection-or-denial"],"review":"whole-description-required"},
@@ -838,7 +838,7 @@
     {"id":"sticky-web","name":"Sticky Web","path":"pending","starterPriority":false,"sourceHash":"81b58051b188e3eda5a79be11c32566640b86f062c70f7e2dfb26606aa7b2a57","components":["save","attack-roll","conditions","turn-boundary","reaction-window","recall-lifecycle","optional-effect"],"reactionWindows":["switch-or-flee"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
     {"id":"stockpile","name":"Stockpile","path":"shared-or-custom","starterPriority":false,"sourceHash":"cfc16f68718536efe7c5541eee274f1f25d9abe0371a0b930df729024d4f2486","components":["handbook-review"],"verification":"automated-execution"},
     {"id":"stomp","name":"Stomp","path":"compiled-direct","starterPriority":false,"sourceHash":"ab7903467fa0b2713ed3b0edcd433f8b857c0691c1280b94c5301f30c490ea1a","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"stomping-tantrum","name":"Stomping Tantrum","path":"pending","starterPriority":false,"sourceHash":"a9422cd7a9f3664621ca9e301016019afbc0a7348c3c59536e8c16458ee95d04","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
+    {"id":"stomping-tantrum","name":"Stomping Tantrum","path":"compiled-direct","starterPriority":false,"sourceHash":"a9422cd7a9f3664621ca9e301016019afbc0a7348c3c59536e8c16458ee95d04","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"stone-edge","name":"Stone Edge","path":"compiled-area","starterPriority":false,"sourceHash":"e43236c0365e278ee2d69138d690acf4e15fafaff48205e68b783fd21806ee06","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"stored-power","name":"Stored Power","path":"compiled-direct","starterPriority":false,"sourceHash":"3bc08496bd6ad2c7ad5ff43b1d0eb04c72ae7795960f6714687003d988c3391a","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
     {"id":"storm-throw","name":"Storm Throw","path":"pending","starterPriority":false,"sourceHash":"0e0add97f9efac04b37710a8f588452d8495b1c97ad31e4fefdd66c943c62912","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
@@ -918,7 +918,7 @@
     {"id":"volt-tackle","name":"Volt Tackle","path":"pending","starterPriority":false,"sourceHash":"d2c3176f8a99d430173cae59996be0a4f67a31629ca7eb9dd647bdc721be47ac","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"candidateDependencies":["damage-type-change"],"review":"whole-description-required"},
     {"id":"wake-up-slap","name":"Wake-Up Slap","path":"compiled-direct","starterPriority":false,"sourceHash":"01e7d40d5c74de75c8b2a961677b62b355f8b07c2d8d4855a5a26a62ae8b5996","components":["damage","damage-roll","attack-roll","conditions","condition-cure","level-scaling"],"verification":"automated-execution"},
     {"id":"water-gun","name":"Water Gun","path":"shared-or-custom","starterPriority":false,"sourceHash":"d3d5179e5c39b606e73dcc8c59ca924b80b325e4360a63343b91775cde1cc387","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"water-pledge","name":"Water Pledge","path":"pending","starterPriority":false,"sourceHash":"f1163744a82a9e4885d1b6d08fa4aab104a59851c9baf613bad44415374f89c2","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
+    {"id":"water-pledge","name":"Water Pledge","path":"compiled-direct","starterPriority":false,"sourceHash":"f1163744a82a9e4885d1b6d08fa4aab104a59851c9baf613bad44415374f89c2","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"water-pulse","name":"Water Pulse","path":"shared-or-custom","starterPriority":false,"sourceHash":"613a75c969b074b099a79153b546c4756c1f2e8b1d3605d5d953d31bf4dfd5a6","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"water-shuriken","name":"Water Shuriken","path":"shared-or-custom","starterPriority":false,"sourceHash":"5d1c95fda327cbbb3f46ab73123cb58c75ca630727ff384a27dfdced2fb63a72","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},
     {"id":"water-sport","name":"Water Sport","path":"compiled-area","starterPriority":false,"sourceHash":"97d940b15a54e5e4d640c4cef61489abe026b0ae9c14c85d6d1d0d5eb51d075c","components":["damage","circle-targeting"],"verification":"automated-execution"},

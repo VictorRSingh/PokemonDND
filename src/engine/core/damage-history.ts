@@ -1,6 +1,6 @@
 import type {EncounterState,PokemonCombatant} from './types';
 
-export type DamageHistoryRule='same-round'|'since-last-turn'|'previous-turn';
+export type DamageHistoryRule='same-round'|'since-last-turn'|'previous-turn'|'last-attack-missed';
 export interface DamageHistory {
  readonly round:number;
  readonly sources:readonly {id:string;turn:number;previousTurn?:number}[];
@@ -19,6 +19,7 @@ export function recordDamage(target:PokemonCombatant,state:TurnContext,sourceId?
 }
 
 export function damageHistoryApplies(state:EncounterState,actor:PokemonCombatant,target:PokemonCombatant,rule:DamageHistoryRule){
+ if(rule==='last-attack-missed')return actor.lastAttackHit===false;
  if(rule==='same-round')return target.damageHistory!==undefined&&target.damageHistory.round===state.turn?.round;
  const source=actor.damageHistory?.sources.find(entry=>entry.id===target.id);
  if(!source)return false;

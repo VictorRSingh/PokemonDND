@@ -782,5 +782,18 @@
   "Payback": {
     "sourceHash": "8c6f86aed0b0549fba3cf2659c58dd32c5b1536c11acc7ff351d6c13518437d0",
     "damageHistory": "previous-turn"
+  },
+  "Fire Pledge": {
+    "sourceHash": "6dc2202b160125945f5ed61841977fc8f1a4e135bd7c73358c2e3957e30b81c3"
+  },
+  "Grass Pledge": {
+    "sourceHash": "8807d02f1569ffefcbcfc7aa8f099c22244cb538ff54540d5ac20d43c1d3c756"
+  },
+  "Water Pledge": {
+    "sourceHash": "cc780bff3a133bd3673f6b875174cde08860865201c0ccebd007de654410ad0d"
+  },
+  "Stomping Tantrum": {
+    "sourceHash": "fb567fa1d5a5eafbb6ad84265b6755c323048512315dfca4a9d30077db7d737a",
+    "damageHistory": "last-attack-missed"
   }
 }

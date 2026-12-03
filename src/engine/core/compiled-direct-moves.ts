@@ -1915,5 +1915,46 @@ export const compiledDirectMoves = {
       "3d10"
     ],
     "damageHistory": "previous-turn"
+  },
+  "fire-pledge": {
+    "range": 40,
+    "type": "fire",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "grass-pledge": {
+    "range": 40,
+    "type": "grass",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "water-pledge": {
+    "range": 40,
+    "type": "water",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "stomping-tantrum": {
+    "range": 5,
+    "type": "ground",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ],
+    "damageHistory": "last-attack-missed"
   }
 } as const;
