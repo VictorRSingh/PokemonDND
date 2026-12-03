@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 395,
+    "automated": 396,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
     "starterMoves": 75
@@ -505,14 +505,6 @@
       "timing": "1 bonus action",
       "range": "Self (40ft circle)",
       "duration": "1 round",
-      "starterMove": false
-    },
-    {
-      "id": "feint",
-      "name": "Feint",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

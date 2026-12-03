@@ -795,5 +795,9 @@
   "Stomping Tantrum": {
     "sourceHash": "fb567fa1d5a5eafbb6ad84265b6755c323048512315dfca4a9d30077db7d737a",
     "damageHistory": "last-attack-missed"
+  },
+  "Feint": {
+    "sourceHash": "3d129af4be78cba75ba20019a0d3459f79cadfa4b0ecfd2c90f08b018b0eb154",
+    "bypassAvoidance": true
   }
 }

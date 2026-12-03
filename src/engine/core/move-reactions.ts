@@ -59,7 +59,7 @@ function resolveRetaliatoryShield(state:EncounterState,target:PokemonCombatant,m
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource):{state:EncounterState;amount:number;message?:string}{
+ select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,ignoreDamageReduction=false):{state:EncounterState;amount:number;message?:string}{
  const lethalThreshold=target.currentHP+target.temporaryHP;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
   rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.attack===attack),
@@ -71,6 +71,7 @@ export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatan
    message:target.name+(attempt.success?' endured with 1 HP':' failed to endure')+attempt.detail};
  }
  if(chosen==='reflect'||chosen==='light-screen'){
+  if(ignoreDamageReduction)return {state:result.state,amount,message:target.name+' '+(chosen==='reflect'?'Reflect':'Light Screen')+' was bypassed'};
   const reduced=Math.floor(amount/2);
   return {state:result.state,amount:reduced,message:target.name+' '+(chosen==='reflect'?'Reflect':'Light Screen')+': '+amount+' damage reduced to '+reduced};
  }
@@ -78,23 +79,24 @@ export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatan
 }
 
 export function beforeMoveEffect(state:EncounterState,source:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,moveName:string,rng:RandomSource,scope='target'):{state:EncounterState;avoided:boolean}{
+ select:SelectMoveReaction,moveName:string,rng:RandomSource,scope='target',forceAvoidanceFailure=false):{state:EncounterState;avoided:boolean}{
  const result=resolveMoveReactions(state,source,target,select,0,rule=>rule.stage==='before-move-effect',{incomingMove:moveName},scope);
  const chosen=result.effects[0];
  if(chosen!=='protect'&&chosen!=='detect')return {state:result.state,avoided:false};
- const attempt=repeatDefense(result.state,target,chosen,rng);
+ const attempt=repeatDefense(result.state,target,chosen,rng,forceAvoidanceFailure);
  const message=target.name+(attempt.success?' avoided ':' failed to avoid ')+moveName+' with '+repeatDefenseNames[chosen]+attempt.detail;
  return {avoided:attempt.success,state:{...attempt.state,concentrationEvents:[...(attempt.state.concentrationEvents??[]),message]}};
 }
 
-function repeatDefense(state:EncounterState,target:PokemonCombatant,chosen:RepeatDefenseMove,rng:RandomSource){
+function repeatDefense(state:EncounterState,target:PokemonCombatant,chosen:RepeatDefenseMove,rng:RandomSource,forceFailure=false){
  const prior=target.attemptedDefensiveReactions??[];
  if(prior.includes(chosen)){
+  if(forceFailure)return {state,success:false,detail:' (bypassed)'};
   const roll=diceOwner(target.name,repeatDefenseNames[chosen]+' check',()=>rng.nextInt(1,20));
   return {state,success:roll>compiledReactionMoves[chosen].repeatThreshold,detail:' (d20 '+roll+')'};
  }
  const combatants=state.combatants.map(p=>p.id===target.id?{...p,attemptedDefensiveReactions:[...prior,chosen]}:p);
- return {state:{...state,combatants},success:true,detail:''};
+ return {state:{...state,combatants},success:!forceFailure,detail:forceFailure?' (bypassed)':''};
 }
 
 function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,

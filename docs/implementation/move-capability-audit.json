@@ -2,19 +2,19 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 395,
-    "pending": 278,
+    "automatedExecution": 396,
+    "pending": 277,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 31,
-    "executableAwaitingParityReview": 364
+    "handbookVerifiedPokemonOnly": 33,
+    "executableAwaitingParityReview": 363
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 38,
-      "possibleSingleDependencyMoves": 13,
+      "affectedMoves": 37,
+      "possibleSingleDependencyMoves": 12,
       "pendingStarters": 1
     },
     {
@@ -330,7 +330,7 @@
     {"id":"boomburst","name":"Boomburst","path":"compiled-area","starterPriority":false,"sourceHash":"ae9643c28df209ffb0797b67e7baa3cd9f2d9140b5957f753f0846e8ea23385f","components":["damage","damage-roll","save","save-half","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"bounce","name":"Bounce","path":"pending","starterPriority":false,"sourceHash":"9978c9dabe0f8d6f4acc00ddb6349926058e745834833840b4031af7de95f730","components":["damage","damage-roll","attack-roll","advantage","conditions","charge-release","untargetability","optional-effect","level-scaling"],"candidateDependencies":["charge-release","untargetability","optional-effect"],"review":"whole-description-required"},
     {"id":"brave-bird","name":"Brave Bird","path":"compiled-direct","starterPriority":false,"sourceHash":"2797c0a60534b6289d70d3ac6954c6d37db553fb7b7b94482a08136aa440d3de","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"automated-execution"},
-    {"id":"brick-break","name":"Brick Break","path":"compiled-direct","starterPriority":false,"sourceHash":"b062c0628fd5efad46aa7cbf8a4aa5ac1e44a50cc4f98827b7af26e1620e94aa","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
+    {"id":"brick-break","name":"Brick Break","path":"compiled-direct","starterPriority":false,"sourceHash":"b062c0628fd5efad46aa7cbf8a4aa5ac1e44a50cc4f98827b7af26e1620e94aa","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"brine","name":"Brine","path":"compiled-direct","starterPriority":false,"sourceHash":"6efd2428086e7896fc8fc7e439e27238beb8807ca7337843eb3b17c0844e71b3","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"brutal-swing","name":"Brutal Swing","path":"compiled-area","starterPriority":false,"sourceHash":"0807b001631c2e0096916595303ed3e6120446a75a66f6f032503c3e47c868aa","components":["damage","damage-roll","save","save-half","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"bubble","name":"Bubble","path":"shared-or-custom","starterPriority":false,"sourceHash":"fffa15e584476428a9a795ed9b1d6696045c354ecc9fb871b87a55461a26ff6b","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},
@@ -446,7 +446,7 @@
     {"id":"fake-tears","name":"Fake Tears","path":"shared-or-custom","starterPriority":false,"sourceHash":"6cf8fcc768b1880ee90cbfb0001eee5fe00edd31897cf5311be32b2ab0de73f5","components":["save","attack-roll","turn-boundary"],"verification":"automated-execution"},
     {"id":"false-swipe","name":"False Swipe","path":"compiled-direct","starterPriority":false,"sourceHash":"fbf34a777879836b0e7c82bd3a6f0d7f28420587f37bb331374e367a456cc9e2","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"feather-dance","name":"Feather Dance","path":"shared-or-custom","starterPriority":false,"sourceHash":"a1a929c21f4ac93d973aa7049172d35bd7c3299a6ca5267c62a896596b7465ae","components":["save","attack-roll","concentration"],"verification":"automated-execution"},
-    {"id":"feint","name":"Feint","path":"pending","starterPriority":false,"sourceHash":"10b2dddbc598842ed01383606518f87bf7d0da7387adb0e843e1dffb2bb2af5e","components":["damage","damage-roll","attack-roll","reaction-window","level-scaling"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
+    {"id":"feint","name":"Feint","path":"compiled-direct","starterPriority":false,"sourceHash":"10b2dddbc598842ed01383606518f87bf7d0da7387adb0e843e1dffb2bb2af5e","components":["damage","damage-roll","attack-roll","reaction-window","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"feint-attack","name":"Feint Attack","path":"shared-or-custom","starterPriority":false,"sourceHash":"70d645ec9156d554c6e41fa5d03c2decb2e6c2889eb8fde773b9c09da7aa5209","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
     {"id":"fell-stinger","name":"Fell Stinger","path":"pending","starterPriority":false,"sourceHash":"c32dad4be08b72fe379775124a330c676f7bc870ee9ea9e9e62dad930c05b049","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"fiery-dance","name":"Fiery Dance","path":"compiled-area","starterPriority":false,"sourceHash":"7684126a23303201bca9c2d95937348ebd6fc4fb8f3009b37dc819b8d69b499b","components":["damage","damage-roll","save","save-half","save-margin","circle-targeting","level-scaling"],"verification":"automated-execution"},

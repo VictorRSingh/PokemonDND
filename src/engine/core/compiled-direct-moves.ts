@@ -1956,5 +1956,16 @@ export const compiledDirectMoves = {
       "6d6"
     ],
     "damageHistory": "last-attack-missed"
+  },
+  "feint": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d10",
+      "2d8",
+      "5d4"
+    ],
+    "bypassAvoidance": true
   }
 } as const;

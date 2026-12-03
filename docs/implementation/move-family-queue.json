@@ -1007,14 +1007,6 @@
       "starter": false
     },
     {
-      "name": "Feint",
-      "id": "feint",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Fell Stinger",
       "id": "fell-stinger",
       "range": "Melee",
