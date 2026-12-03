@@ -1,3 +1,4 @@
+import {petalDanceReady,petalDanceAfterUse} from './mechanics/petal-dance';
 import {grantTimed,throughNextTurn} from './mechanics/timed-effects';
 import { moveEffectiveness } from "../immunity-effects";
 import { alliedPledgeLanded, recordAttackResult } from "../attack-history";
@@ -75,7 +76,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
   return freeze({state,save,attack:undefined,damage:{...damage,amount},amount,afterType:damage.amount,defenseReduction:beforeDefense-amount,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
  }
- const guaranteed=handler?.guaranteed||alliedPledgeLanded(s,actor,input.moveId);
+ const guaranteed=handler?.guaranteed||!!handler?.petalDance&&!input.reaction&&petalDanceReady(actor,s)||alliedPledgeLanded(s,actor,input.moveId);
  let secondarySave:ReturnType<typeof rollMoveSave>|undefined;
  let total=0,recoilDamage=0,stabUsed=false,rageUsed=false,planned=multi?.kind==='fixed'?multi.count:1;
  const strikes:{attack:ReturnType<typeof resolveAttack>;automatic:boolean;damage?:ReturnType<typeof resolveDamage>;afterType:number;amount:number;defenseReduction:number;hpLost:number;temporaryHpLost:number;critical:boolean}[]=[];
@@ -240,6 +241,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   if(saveRule?.mode==='on-hit'&&attack.hit&&updatedTarget.currentHP>0){secondarySave=rollMoveSave(updatedTarget,updatedActor,currentState,saveRule.ability);if(!secondarySave.success){const previous=updatedTarget.nonvolatile;updatedTarget=applySaveEffect(updatedTarget,currentState);if(handler?.doublePoison&&!previous&&updatedTarget.nonvolatile?.kind==='poisoned')updatedTarget={...updatedTarget,nonvolatile:{...updatedTarget.nonvolatile,poisonDamageMultiplier:2}};}}
   if(handler?.nextRoll&&!automatic&&attack.hit&&attack.roll.natural>=(handler.nextThreshold??20)){if(handler.nextRoll==='next-attack-bonus'||handler.nextRoll==='next-attack-advantage')updatedActor=grantNextRoll(updatedActor,handler.nextRoll);else if(updatedTarget.currentHP>0)updatedTarget=grantTargetNextRoll(updatedTarget,handler.nextRoll);}
   if(handler?.status&&!automatic&&(!handler.beforeTurnOnly||s.initiative.findIndex(slot=>slot.combatantIds.includes(target.id))>s.turn!.slotIndex)&&(attack.hit||handler.status.onMiss)&&attack.roll.natural>=(actor.level>=17?handler.status.threshold17??handler.status.threshold:handler.status.threshold)&&updatedTarget.currentHP>0){updatedTarget=handler.status.kind==='ability-suppression'?grantTimed(updatedTarget,{kind:'ability-suppression',expiresRound:Math.max(s.turn!.round+10,updatedTarget.modifiers?.find(m=>m.kind==='ability-suppression')?.expiresRound??0),expiresOnTurn:true}):inflictStatus(updatedTarget,handler.status.kind,actor.id,currentState,registry);if(handler.status.secondary)updatedTarget=inflictStatus(updatedTarget,handler.status.secondary,actor.id,currentState,registry);}
+  if(handler?.infestation&&attack.hit&&updatedTarget.currentHP>0){const duration=diceOwner(actor.name,'Infestation duration',()=>diceLabel('Infestation duration d4',()=>rng.nextInt(1,4)));updatedTarget=grantTimed(updatedTarget,{kind:'infestation',sourceId:actor.id,sourceLevel:actor.level,damageBonus:stats.modifier,dc:stats.saveDC,amount:duration,expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true});}
   if(handler?.binding&&attack.hit&&updatedTarget.currentHP>0){
    const kind=handler.binding;
    const mobile=Object.keys(updatedTarget.speed).some(mode=>effectiveSpeed(updatedTarget,mode as keyof PokemonCombatant['speed'],currentState)>0);
@@ -296,6 +298,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   if(multi?.kind==='chain'&&attack.hit&&i<(input.moveId==='thrash'?2:4)){const value=diceOwner(actor.name,'Continue combo',()=>diceLabel('Continue on 3 or 4 (d4)',()=>rng.nextInt(1,4)));controlRolls.push({kind:'continue',value,beforeStrike:i+2});if(value>=3)planned++;}
   if(!attack.hit&&(multi?.kind==='fixed'&&multi.stopOnMiss||multi?.kind==='barrage'||multi?.kind==='chain'))break;
  }
+ if(handler?.petalDance&&!input.reaction&&updatedActor.currentHP>0)updatedActor=petalDanceAfterUse(updatedActor,s);
  if(input.moveId==='thrash'&&updatedActor.currentHP>0)updatedActor=inflictStatus(updatedActor,'confused',updatedActor.id,s,registry);
  if(handler?.recharge)updatedActor=startRecharge(updatedActor,handler.recharge,input.moveId,s.turn!.round);
  const {attack,damage,afterType}=strikes[0];const amount=total;if(handler?.stockpile)updatedActor={...updatedActor,modifiers:updatedActor.modifiers?.filter(m=>m.kind!=='stockpile')};

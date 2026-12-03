@@ -26,7 +26,8 @@
     "tests/move-modular-batch24.test.cjs",
     "tests/move-sweep-compatible.test.cjs",
     "tests/move-ready-followup.test.cjs",
-    "tests/move-bindings.test.cjs"
+    "tests/move-bindings.test.cjs",
+    "tests/move-timed-repeat.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -145,6 +146,8 @@
     "glaciate": "addc68ec8340761ed7f93385e5fb1a59b6548162342cd780c5232416481ef618",
     "toxic-thread": "cff07a5ef3ba8aebae226a7fe355d65fc15ecf1ee0fdc53e3cf3d31293e14ef9",
     "rapid-spin": "db0f8d103bd147ce88224fd0394780c094f508b0c69f5c50c8e1f355c509df79",
-    "slack-off": "4bd7b4066b4b27d11fdad27998fb59180204d8c9a68e2570893c90b2943759c1"
+    "slack-off": "4bd7b4066b4b27d11fdad27998fb59180204d8c9a68e2570893c90b2943759c1",
+    "petal-dance": "52bb0b87583cce84b809449b072db03ed8081bc04dc4b5473b1afdb019c511dd",
+    "infestation": "312394223043007e56f720e2c096f6b1e21205d90a6185bcdac6c3217f2b5179"
   }
 }

@@ -1001,5 +1001,13 @@
     "binding": "toxic-thread",
     "statusOnly": true,
     "threshold": 1
+  },
+  "Petal Dance": {
+    "sourceHash": "a8a69ed21e6d8eaa9e9160271bc90f2b4c430e9ae39217769c0d74572d331b48",
+    "petalDance": true
+  },
+  "Infestation": {
+    "sourceHash": "080c613a6e36243c462a079dd922062e0a3d97354c86b8419914900eb3488ac4",
+    "infestation": true
   }
 }

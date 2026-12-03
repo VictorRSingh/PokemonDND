@@ -157,13 +157,21 @@
     {
       "id": "slack-off",
       "name": "Slack Off"
+    },
+    {
+      "id": "petal-dance",
+      "name": "Petal Dance"
+    },
+    {
+      "id": "infestation",
+      "name": "Infestation"
     }
   ],
-  "remaining": 194,
+  "remaining": 192,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
-    "ready-follow-up": 16,
+    "ready-follow-up": 14,
     "reaction-extension": 30,
     "charge-release": 23,
     "inventory-consent": 11,
@@ -1547,25 +1555,6 @@
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
     },
     {
-      "id": "infestation",
-      "name": "Infestation",
-      "starterPriority": false,
-      "sourceHash": "312394223043007e56f720e2c096f6b1e21205d90a6185bcdac6c3217f2b5179",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "1d4 rounds",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "attack-roll",
-        "turn-boundary",
-        "level-scaling"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
       "id": "instruct",
       "name": "Instruct",
       "starterPriority": false,
@@ -2092,26 +2081,6 @@
         "save",
         "line-targeting",
         "recall-lifecycle"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
-      "id": "petal-dance",
-      "name": "Petal Dance",
-      "starterPriority": false,
-      "sourceHash": "52bb0b87583cce84b809449b072db03ed8081bc04dc4b5473b1afdb019c511dd",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "conditions",
-        "turn-boundary",
-        "optional-effect",
-        "level-scaling"
       ],
       "category": "ready-follow-up",
       "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."

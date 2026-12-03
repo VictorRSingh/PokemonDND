@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 39 newly executable, 194 deferred. The 24 recovered implementations were present at the initial sweep start; four additional compatible moves were added during that sweep, six in the first follow-up and five in the binding/recovery follow-up. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 41 newly executable, 192 deferred. The 24 recovered implementations were present at the initial sweep start; subsequent batches added 17 more. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
 
-Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off.
+Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation.
 
 ## turn-switch-delegation (16)
 
@@ -37,7 +37,7 @@ Teleport destination or vertical movement, movement-aware targeting, untargetabi
 - Splash (splash) — starter priority
 - Teleport (teleport) — starter priority
 
-## ready-follow-up (16)
+## ready-follow-up (14)
 
 Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description.
 
@@ -47,11 +47,9 @@ Existing-system extension candidates; not yet implemented or verified. Do not ma
 - Destiny Bond (destiny-bond)
 - Gear Up (gear-up)
 - Haze (haze)
-- Infestation (infestation)
 - Magnetic Flux (magnetic-flux)
 - Mat Block (mat-block)
 - Perish Song (perish-song)
-- Petal Dance (petal-dance)
 - Rage Powder (rage-powder)
 - Storm Throw (storm-throw)
 - Telekinesis (telekinesis)
@@ -268,4 +266,4 @@ Complete description requires individual review; no unsupported-subsystem claim 
 - Fusion Bolt (fusion-bolt)
 - Fusion Flare (fusion-flare)
 
-Gear Up and Magnetic Flux require further review of Plus/Minus ability integration when abilities are enabled. Machine-readable companion: move-bulk-sweep-backlog.json. Keep source reconciliation separate from engineering blockers. Do not claim partial behavior as automation.
+Gear Up and Magnetic Flux require further review of Plus/Minus ability integration when abilities are enabled. Throat Chop requires a handbook-verified sound-move classification; Storm Throw requires critical immunity support. Clear Smog and Haze need exact reset semantics. Machine-readable companion: move-bulk-sweep-backlog.json. Keep source reconciliation separate from engineering blockers. Do not claim partial behavior as automation.

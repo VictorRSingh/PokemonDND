@@ -2407,5 +2407,27 @@ export const compiledDirectMoves = {
     "dice": [],
     "statusOnly": true,
     "binding": "toxic-thread"
+  },
+  "petal-dance": {
+    "range": 80,
+    "type": "grass",
+    "dice": [
+      "1d10",
+      "2d6",
+      "3d6",
+      "4d6"
+    ],
+    "petalDance": true
+  },
+  "infestation": {
+    "range": 30,
+    "type": "bug",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d8",
+      "2d6"
+    ],
+    "infestation": true
   }
 } as const;

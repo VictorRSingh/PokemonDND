@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 479,
+    "automated": 481,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -644,14 +644,6 @@
       "starterMove": false
     },
     {
-      "id": "infestation",
-      "name": "Infestation",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "1d4 rounds",
-      "starterMove": false
-    },
-    {
       "id": "instruct",
       "name": "Instruct",
       "timing": "1 action",
@@ -897,14 +889,6 @@
       "timing": "1 action",
       "range": "Self (80ft line)",
       "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
-      "id": "petal-dance",
-      "name": "Petal Dance",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 479,
-    "pending": 194,
+    "automatedExecution": 481,
+    "pending": 192,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 117,
+    "handbookVerifiedPokemonOnly": 119,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -27,8 +27,8 @@
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 38,
-      "possibleSingleDependencyMoves": 6,
+      "affectedMoves": 37,
+      "possibleSingleDependencyMoves": 5,
       "pendingStarters": 2
     },
     {
@@ -518,7 +518,7 @@
     {"id":"imprison","name":"Imprison","path":"shared-or-custom","starterPriority":false,"sourceHash":"a7b911bb152818e54a351e2b8e888acf08f743ff6cf5250bc11168891c467fc0","components":["save","concentration","move-copying"],"verification":"automated-execution"},
     {"id":"incinerate","name":"Incinerate","path":"pending","starterPriority":false,"sourceHash":"9610b524d3987acfe6e16bac0e30439282ba6183baa213327465412f83692cc1","components":["damage","damage-roll","attack-roll","conditions","inventory-interaction","level-scaling"],"candidateDependencies":["inventory-interaction"],"review":"whole-description-required"},
     {"id":"inferno","name":"Inferno","path":"compiled-direct","starterPriority":false,"sourceHash":"42da02517b932ed95ce7ad2172cdb971c1c5bdef2180aabbb2b8514d12d0c19d","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"infestation","name":"Infestation","path":"pending","starterPriority":false,"sourceHash":"312394223043007e56f720e2c096f6b1e21205d90a6185bcdac6c3217f2b5179","components":["damage","damage-roll","save","attack-roll","turn-boundary","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"infestation","name":"Infestation","path":"compiled-direct","starterPriority":false,"sourceHash":"312394223043007e56f720e2c096f6b1e21205d90a6185bcdac6c3217f2b5179","components":["damage","damage-roll","save","attack-roll","turn-boundary","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"ingrain","name":"Ingrain","path":"shared-or-custom","starterPriority":false,"sourceHash":"4eba45956101f0f2c412628909f6690e07fa35b0712555921b734ce4101450e0","components":["healing","recall-lifecycle","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"instruct","name":"Instruct","path":"pending","starterPriority":false,"sourceHash":"b7da84b3bc953fa9f02f0d8ac8a4f7c8160457f00391ef26666af4d91da9d855","components":["pp-effect"],"candidateDependencies":["pp-effect"],"review":"whole-description-required"},
     {"id":"ion-deluge","name":"Ion Deluge","path":"pending","starterPriority":false,"sourceHash":"df657673132a86d115af8e22213c816a0e5353bd2f71440f9f4ef6ba8adae911","components":["turn-boundary","persistent-zone","circle-targeting"],"candidateDependencies":["persistent-zone"],"review":"whole-description-required"},
@@ -625,7 +625,7 @@
     {"id":"peck","name":"Peck","path":"shared-or-custom","starterPriority":false,"sourceHash":"6dbf49d98215d6cfd6be6532b83a869402de7d8ba24b95ef98907da140f7b5fd","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"perish-song","name":"Perish Song","path":"pending","starterPriority":false,"sourceHash":"e28cb4c253abd8c210b9dd79aa8fdcc09a8274a30ea6f713f319f16d8ad8476c","components":["save","line-targeting","recall-lifecycle"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"petal-blizzard","name":"Petal Blizzard","path":"compiled-area","starterPriority":false,"sourceHash":"da43339f533659b6d85d3529d05f820cc6122aa4709c43fab3be7d92525bc7a0","components":["damage","damage-roll","save","save-half","circle-targeting","level-scaling"],"verification":"automated-execution"},
-    {"id":"petal-dance","name":"Petal Dance","path":"pending","starterPriority":false,"sourceHash":"52bb0b87583cce84b809449b072db03ed8081bc04dc4b5473b1afdb019c511dd","components":["damage","damage-roll","attack-roll","conditions","turn-boundary","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
+    {"id":"petal-dance","name":"Petal Dance","path":"compiled-direct","starterPriority":false,"sourceHash":"52bb0b87583cce84b809449b072db03ed8081bc04dc4b5473b1afdb019c511dd","components":["damage","damage-roll","attack-roll","conditions","turn-boundary","optional-effect","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"phantom-force","name":"Phantom Force","path":"pending","starterPriority":false,"sourceHash":"f87c64903b5af32af741fec5f3d9034766f4e62c3b91edb024bf64b7aae7b712","components":["damage","damage-roll","attack-roll","advantage","roll-stage-choice","charge-release","untargetability","level-scaling"],"candidateDependencies":["roll-stage-choice","charge-release","untargetability"],"review":"whole-description-required"},
     {"id":"photon-geyser","name":"Photon Geyser","path":"compiled-area","starterPriority":false,"sourceHash":"647d87d8dacf614be5249a7207eb1e5d4af92b908722f16c3e4659dc649091dd","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"pin-missile","name":"Pin Missile","path":"shared-or-custom","starterPriority":false,"sourceHash":"61c532e050b57329d44178bb5ccc59883f856e9d09ebd0fa8f05732e6b02b954","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},
