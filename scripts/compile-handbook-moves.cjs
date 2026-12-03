@@ -78,7 +78,7 @@ for(const [name,review] of Object.entries(areaManifest)){
   const scales=normalize(x.higher_levels).match(/^The number of hit points affected changes to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17\.$/i);
   if(!base||!scales||normalize(x.move_power)!=='None')throw Error('Unsupported sleep pool: '+name);
   dice=[base[1],...scales.slice(1)];
- }else if(!rule.sport&&!rule.cure&&!rule.statusOnly&&!rule.fixed){
+ }else if(!rule.sport&&!rule.cure&&!rule.statusOnly&&!rule.explosion&&!rule.fixed){
   const base=normalize(x.description).match(/(\d+d\d+)\s*\+\s*MOVE\s+(\w+)\s+damage/i);
   const scales=normalize(x.higher_levels).match(/^The damage dice rolls? for this move changes? to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17\.?$/i);
   if(!base||!scales||base[2].toLowerCase()!==type)throw Error('Unsupported area damage: '+name);

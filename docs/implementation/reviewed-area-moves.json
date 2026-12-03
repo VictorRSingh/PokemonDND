@@ -4,6 +4,11 @@
     "resetAll": true,
     "sourceHash": "3a45439f22fa30c3152c814568e5ba64f336457ba7ed0b4f6dd72cfb6e67c96f"
   },
+  "Explosion": {
+    "point": true,
+    "explosion": true,
+    "sourceHash": "7e8534302172411b950d7fd59c9e74f36d9680491ce747a1838c555a7e77a47a"
+  },
   "Boomburst": {
     "ability": "con",
     "half": true,

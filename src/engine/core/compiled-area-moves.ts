@@ -6,6 +6,12 @@ export const compiledAreaMoves = {
     "cure": true,
     "resetAll": true
   },
+  "explosion": {
+    "radius": 5,
+    "type": "normal",
+    "pointRange": 80,
+    "explosion": true
+  },
   "boomburst": {
     "radius": 20,
     "type": "normal",

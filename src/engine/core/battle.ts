@@ -63,6 +63,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const areaPointRange=currentAreaRule?.pointRange;
  if(areaPointRange!==undefined&&s.rules.battlefield==='grid'){
   if(!actor.position||!input.areaPoint||!validAreaPoint(s,actor.position,input.areaPoint,areaPointRange,directionalArea(currentAreaRule)))throw Error('Choose a legal area point in range');
+  if(currentAreaRule?.explosion&&(!target.position||target.position.x!==input.areaPoint.x||target.position.y!==input.areaPoint.y||target.position.elevation!==input.areaPoint.elevation))throw Error('Explosion point must match the selected target');
  }else if(input.areaPoint)throw Error('Unexpected area point');
  const meleeReach=species.size==='huge'||species.size==='gargantuan'?10:5;
  const approach=moveApproach(input.moveId);

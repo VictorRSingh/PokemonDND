@@ -19,7 +19,7 @@ import { grantNextRoll, nextOffensePenalty } from "../next-attack-effects";
 import type { EncounterState, PokemonCombatant } from "../types";
 import { completeEncounter } from "../encounter";
 import { diceOwner } from "../random";
-import { rollD20 } from "../d20";
+import { rollD20, recordManualD20 } from "../d20";
 import { getMoveStats } from "../move-power";
 import { getProficiencyBonus } from "../progression";
 import { resolveDamage } from "../resolution";
@@ -42,10 +42,26 @@ export function resolveAreaMove(context: MoveContext) {
    state=reaction.state;
    return reaction.avoided;
   };
-  if(select&&!rule.cloud&&!rule.sleepPool&&!rule.cure&&!rule.sport){
+  if(select&&!rule.cloud&&!rule.sleepPool&&!rule.cure&&!rule.sport&&!rule.explosion){
    targets=targets.flatMap(p=>avoidEffect(p)?[]:[pokemon(state,p.id)]);
   }
-  if(rule.cloud){
+  if(rule.explosion){
+   const targetLevel=target.level;
+   if(targetLevel>=actor.level+10)messages.push(definition.name+' automatically failed against '+target.name+' because of the level difference');
+   else{
+    const roll=s.rules.rollMode==='manual'?recordManualD20(0,input.manualAttack??[]):diceOwner(used.name,definition.name+' trigger',()=>rollD20(0,rng,{},s.rules.rollMode==='digital'?'digital':'automatic'));
+    messages.push(definition.name+' rolled a natural '+roll.natural);
+    if(roll.natural===20){
+     let affected=targets;
+     if(select)affected=targets.filter(p=>!avoidEffect(p));
+     for(const p of affected){
+      const current=pokemon(state,p.id),fainted={...current,currentHP:0,temporaryHP:0};
+      state={...state,combatants:state.combatants.map(c=>c.id===p.id?fainted:c)};
+      messages.push(p.name+' fainted in the explosion');
+     }
+    }else messages.push('The explosion did not go off');
+   }
+  }else if(rule.cloud){
    const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower);
    const expiresRound=s.turn!.round+(rule.cloud==='smog'?1:10);
    if(rule.cloud==='poison-gas'){

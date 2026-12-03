@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 491,
-    "pending": 182,
+    "automatedExecution": 492,
+    "pending": 181,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 129,
+    "handbookVerifiedPokemonOnly": 130,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -387,7 +387,7 @@
     {"id":"energy-ball","name":"Energy Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"56b674a4e77e2e19d0576398a76c33dda68992ae1947dccec92a5209b4328ee4","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
     {"id":"entrainment","name":"Entrainment","path":"pending","starterPriority":false,"sourceHash":"e9cfe2c92eb0832891c4cb56b1d50a2d507211960f1ea6c5277891f475498ef7","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"eruption","name":"Eruption","path":"compiled-area","starterPriority":false,"sourceHash":"75e96b6347d585802914cb8bf81578c0af6d3b38befb48abe04d372f5bc9b8cc","components":["damage","damage-roll","healing","save","save-half","conditional-stab","cone-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"explosion","name":"Explosion","path":"pending","starterPriority":false,"sourceHash":"b35043867fd1fee7e205af0f9fa8d829d4a487439e47c276dd83386e4ba3c18e","components":["circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"explosion","name":"Explosion","path":"compiled-area","starterPriority":false,"sourceHash":"b35043867fd1fee7e205af0f9fa8d829d4a487439e47c276dd83386e4ba3c18e","components":["circle-targeting"],"verification":"original-handbook-pokemon-only"},
     {"id":"extrasensory","name":"Extrasensory","path":"compiled-direct","starterPriority":false,"sourceHash":"f6757e936e89fffbd03b1a4a3924dfe18e39ab576c3537762b7c6bcd7117c02f","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"extreme-speed","name":"Extreme Speed","path":"compiled-direct","starterPriority":false,"sourceHash":"ab4bffff2572a781eba806dca82f278d463590d626ec2078ea7efde099e59bfe","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
     {"id":"facade","name":"Facade","path":"compiled-direct","starterPriority":false,"sourceHash":"c88bfa9deafba4f80c828f0bdcabfe9f2a8f452052bbbdfd9dfc6e1059c6ec0b","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},

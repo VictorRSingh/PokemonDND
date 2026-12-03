@@ -145,6 +145,12 @@ High Horsepower's source row splits the damage sentence across `description` and
 
 Manual acceptance: use High Horsepower at levels 1, 5, 10 and 17; verify Ground damage dice 2d8, 2d10, 3d10 and 4d12, critical doubling, melee reach, PP cost and no damage on a miss.
 
+### Explosion continuation checkpoint - 2026-12-03
+
+Explosion now uses the shared point-area path with an 80-foot selected-target range and a 5-foot radius. The move spends its action and PP, then succeeds only on a natural 20; a selected target at least 10 levels higher causes automatic failure without a roll. Success directly sets every creature in the blast, including the caster and allies, to 0 HP. It is not damage, so damage reduction and damage triggers do not apply. Area reactions may avoid the effect after the trigger succeeds. Focused tests cover trigger, level gate, radius, friendly fire, PP, AI target-point selection and direct faint. All 58/58 move automation checks passed, including 1,904 smoke executions; 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, capability audit, `git diff --check`, and deterministic parity passed. All 5,709 baseline hashes and the previous 487-ID order were preserved; the expanded capture has 5,769 cases across 492 moves. Coverage: **492/673 executable (73.1%)**, **181 pending**, **130 individually reviewed**, **362 executable awaiting individual review**. Browser/database acceptance remains unverified.
+
+Manual acceptance: select a target and matching point inside 80 feet; verify natural 20 succeeds, 19 fails, a target 10 or more levels higher auto-fails, all creatures within 5 feet (including user/allies) faint, creatures outside survive, and PP/action are spent on either outcome.
+
 
 ## Codex continuation - 2026-12-03
 
@@ -162,15 +168,13 @@ Manual acceptance: use High Horsepower at levels 1, 5, 10 and 17; verify Ground 
 
 ### Next implementation queue
 
-Read docs/implementation/move-bulk-sweep-backlog.json and move-capability-audit.json. Eight remaining ready-follow-up entries, with likely dependencies (confirm against code and handbook before editing):
+Read docs/implementation/move-bulk-sweep-backlog.json and move-capability-audit.json. The earlier ready-follow-up queue is complete for Clear Smog, Haze and Darkest Lariat. Continue with compatible entries and keep the remaining difficult capabilities deferred:
 
-1. Clear Smog and Haze: explicit stat/effect reset semantics; preserve unrelated state, remove applicable linked effects correctly. Haze is broader than Clear Smog; test both.
-2. Darkest Lariat: ignore positive target stat changes without ignoring unrelated damage immunity, penalties or all defenses.
-3. Throat Chop: establish handbook-grounded sound-move classification and enforce duration in authoritative commands, AI, reactions and UI.
-4. Amnesia: explicit learned-move choice (not Amnesia), +2 saves and timed lockout; carry selection through V1/V2, API and UI with validated/replayable choice. Do not substitute a random selection.
-5. Telekinesis: concentration-linked grapple/restraint/Raised state, no self-escape, correct expiry and cleanup.
-6. Wonder Room: shared WIS/CON saving-throw remapping, including recurring effects, reactions, concentration and other save paths; do not silently implement a partial subset.
-7. Destiny Bond: typed lethal-damage provenance, doubled triggering damage, faint and outcome sequencing; avoid recursion and distinguish HP assignment from damage.
+1. Throat Chop: establish handbook-grounded sound-move classification and enforce duration in authoritative commands, AI, reactions and UI.
+2. Amnesia: explicit learned-move choice (not Amnesia), +2 saves and timed lockout; carry selection through V1/V2, API and UI with validated/replayable choice. Do not substitute a random selection.
+3. Telekinesis: concentration-linked grapple/restraint/Raised state, no self-escape, correct expiry and cleanup.
+4. Wonder Room: shared WIS/CON saving-throw remapping, including recurring effects, reactions, concentration and other save paths; do not silently implement a partial subset.
+5. Destiny Bond: typed lethal-damage provenance, doubled triggering damage, faint and outcome sequencing; avoid recursion and distinguish HP assignment from damage.
 
 Skip difficult items temporarily if they need a bigger capability. After exhausting readily compatible moves, work by shared dependency groups from the backlog (reaction extensions, charge/release, type and ability mutation, choices/history, persistent areas, turn/switch delegation, etc.). Prioritize starter moves and families that unlock several entries. Revisit deferred moves after their prerequisites land. Keep the 186-pending list accurate as it shrinks.
 

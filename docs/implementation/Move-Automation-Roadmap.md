@@ -406,3 +406,7 @@ Haze clears conditions and modeled stat, ability-lock and shield modifiers in a 
 ### High Horsepower continuation
 
 The source row splits the base damage sentence and level 17 dice across two fields. A source-hash-pinned compiler check reconciles the sentence and tiers as 2d8/2d10/3d10/4d12, preserving Ground type and melee range. Focused coverage verifies all tiers, critical dice, PP and miss behavior. Full verification passed: 57/57 move automation checks, 1,900 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and parity for all 5,745 prior cases and 490 prior IDs. Coverage is 491/673 (73.0%), with 182 pending.
+
+### Explosion continuation
+
+Explosion uses a selected target to identify a point in an 80-foot range and a 5-foot radius. A natural 20 directly faints all creatures in the blast, including user and allies; a target at least 10 levels higher prevents the roll. Direct fainting bypasses damage systems. Focused tests cover success/failure, target-level gate, radius, friendly fire, PP and AI target-point selection. Full verification passed: 58/58 move automation checks, 1,904 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, diff check and parity for all 5,709 prior cases and 487 prior IDs. Coverage is 492/673 (73.1%), with 181 pending.

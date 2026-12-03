@@ -35,6 +35,10 @@
       "name": "Eruption"
     },
     {
+      "id": "explosion",
+      "name": "Explosion"
+    },
+    {
       "id": "final-gambit",
       "name": "Final Gambit"
     },
@@ -207,7 +211,7 @@
       "name": "Tri Attack"
     }
   ],
-  "remaining": 182,
+  "remaining": 181,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
@@ -220,7 +224,7 @@
     "choice-copy-history": 18,
     "source-reconciliation": 8,
     "persistent-area": 17,
-    "special-state": 8,
+    "special-state": 7,
     "multi-target-selection": 11,
     "manual-review": 2
   },
@@ -958,20 +962,6 @@
       ],
       "category": "type-ability-mutation",
       "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "explosion",
-      "name": "Explosion",
-      "starterPriority": false,
-      "sourceHash": "b35043867fd1fee7e205af0f9fa8d829d4a487439e47c276dd83386e4ba3c18e",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "circle-targeting"
-      ],
-      "category": "special-state",
-      "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
     },
     {
       "id": "fairy-lock",

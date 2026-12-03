@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 491,
+    "automated": 492,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -353,14 +353,6 @@
       "timing": "1 action",
       "range": "60ft",
       "duration": "1 minute",
-      "starterMove": false
-    },
-    {
-      "id": "explosion",
-      "name": "Explosion",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
