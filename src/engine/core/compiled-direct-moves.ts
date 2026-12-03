@@ -1882,5 +1882,38 @@ export const compiledDirectMoves = {
     ],
     "nextRoll": "next-offense-penalty",
     "nextThreshold": 13
+  },
+  "assurance": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "damageHistory": "same-round"
+  },
+  "avalanche": {
+    "range": 30,
+    "type": "ice",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "damageHistory": "since-last-turn"
+  },
+  "payback": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "damageHistory": "previous-turn"
   }
 } as const;

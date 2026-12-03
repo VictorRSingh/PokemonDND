@@ -619,23 +619,281 @@
       "starter": false
     }
   ],
-  "direct damage / conditional": [
+  "reaction": [
     {
-      "name": "Assurance",
-      "id": "assurance",
+      "name": "Attract",
+      "id": "attract",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Block",
+      "id": "block",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Captivate",
+      "id": "captivate",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Counter",
+      "id": "counter",
       "range": "Melee",
-      "timing": "1 action",
+      "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false
     },
     {
-      "name": "Avalanche",
-      "id": "avalanche",
-      "range": "30ft",
-      "timing": "1 action",
+      "name": "Crafty Shield",
+      "id": "crafty-shield",
+      "range": "5ft",
+      "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false
     },
+    {
+      "name": "Electrify",
+      "id": "electrify",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Encore",
+      "id": "encore",
+      "range": "100ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": true
+    },
+    {
+      "name": "Grudge",
+      "id": "grudge",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Heal Block",
+      "id": "heal-block",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Hold Hands",
+      "id": "hold-hands",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "King's Shield",
+      "id": "kings-shield",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Magic Coat",
+      "id": "magic-coat",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Me First",
+      "id": "me-first",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Metal Burst",
+      "id": "metal-burst",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Mirror Coat",
+      "id": "mirror-coat",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Powder",
+      "id": "powder",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Pursuit",
+      "id": "pursuit",
+      "range": "40ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Quick Guard",
+      "id": "quick-guard",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Retaliate",
+      "id": "retaliate",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Revenge",
+      "id": "revenge",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sketch",
+      "id": "sketch",
+      "range": "Self",
+      "timing": "1 reaction",
+      "duration": "instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Snatch",
+      "id": "snatch",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Spikes",
+      "id": "spikes",
+      "range": "80ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Spite",
+      "id": "spite",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Spore",
+      "id": "spore",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Stealth Rock",
+      "id": "stealth-rock",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sticky Web",
+      "id": "sticky-web",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Strength Sap",
+      "id": "strength-sap",
+      "range": "15ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Struggle Bug",
+      "id": "struggle-bug",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Stun Spore",
+      "id": "stun-spore",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Sucker Punch",
+      "id": "sucker-punch",
+      "range": "Melee",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Torment",
+      "id": "torment",
+      "range": "30ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Toxic Spikes",
+      "id": "toxic-spikes",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    },
+    {
+      "name": "Wide Guard",
+      "id": "wide-guard",
+      "range": "50ft",
+      "timing": "1 reaction",
+      "duration": "Instantaneous",
+      "starter": false
+    }
+  ],
+  "direct damage / conditional": [
     {
       "name": "Beak Blast",
       "id": "beak-blast",
@@ -989,14 +1247,6 @@
       "starter": false
     },
     {
-      "name": "Payback",
-      "id": "payback",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Petal Dance",
       "id": "petal-dance",
       "range": "80ft",
@@ -1225,280 +1475,6 @@
       "id": "zing-zap",
       "range": "30ft",
       "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    }
-  ],
-  "reaction": [
-    {
-      "name": "Attract",
-      "id": "attract",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Block",
-      "id": "block",
-      "range": "50ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Captivate",
-      "id": "captivate",
-      "range": "40ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Counter",
-      "id": "counter",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Crafty Shield",
-      "id": "crafty-shield",
-      "range": "5ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Electrify",
-      "id": "electrify",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Encore",
-      "id": "encore",
-      "range": "100ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": true
-    },
-    {
-      "name": "Grudge",
-      "id": "grudge",
-      "range": "50ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Heal Block",
-      "id": "heal-block",
-      "range": "40ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Hold Hands",
-      "id": "hold-hands",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "King's Shield",
-      "id": "kings-shield",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Magic Coat",
-      "id": "magic-coat",
-      "range": "50ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Me First",
-      "id": "me-first",
-      "range": "40ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Metal Burst",
-      "id": "metal-burst",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Mirror Coat",
-      "id": "mirror-coat",
-      "range": "40ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Powder",
-      "id": "powder",
-      "range": "30ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Pursuit",
-      "id": "pursuit",
-      "range": "40ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Quick Guard",
-      "id": "quick-guard",
-      "range": "30ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Retaliate",
-      "id": "retaliate",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Revenge",
-      "id": "revenge",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Sketch",
-      "id": "sketch",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Snatch",
-      "id": "snatch",
-      "range": "30ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Spikes",
-      "id": "spikes",
-      "range": "80ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Spite",
-      "id": "spite",
-      "range": "30ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Spore",
-      "id": "spore",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Stealth Rock",
-      "id": "stealth-rock",
-      "range": "50ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Sticky Web",
-      "id": "sticky-web",
-      "range": "50ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Strength Sap",
-      "id": "strength-sap",
-      "range": "15ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Struggle Bug",
-      "id": "struggle-bug",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Stun Spore",
-      "id": "stun-spore",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Sucker Punch",
-      "id": "sucker-punch",
-      "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Torment",
-      "id": "torment",
-      "range": "30ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Toxic Spikes",
-      "id": "toxic-spikes",
-      "range": "50ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Wide Guard",
-      "id": "wide-guard",
-      "range": "50ft",
-      "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false
     }

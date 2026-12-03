@@ -67,6 +67,8 @@ export interface PokemonCombatant extends CombatantBase {
   readonly actionForfeited?: boolean;
   readonly statusGrace?: Readonly<Partial<Record<NonvolatileStatus | VolatileStatus, number>>>;
   readonly attemptedDefensiveReactions?: readonly ('detect'|'protect'|'endure'|'baneful-bunker'|'spiky-shield')[];
+  readonly damageHistory?: import('./damage-history').DamageHistory;
+  readonly lastFinishedTurn?: number;
   readonly volatile: readonly StatusEffect<VolatileStatus>[];
 }
 export type Combatant = TrainerCombatant | PokemonCombatant;
@@ -103,6 +105,7 @@ export interface EncounterState {
   readonly combatants: readonly Combatant[];
   readonly initiative: readonly InitiativeSlot[];
   readonly turn?: TurnState;
+  readonly turnNumber?: number;
   readonly reactionAvailable: Readonly<Record<CombatantId, boolean>>;
   readonly rngState: string;
 }

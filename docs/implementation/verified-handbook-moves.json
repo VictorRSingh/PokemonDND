@@ -11,7 +11,8 @@
     "tests/move-attack-result-reactions.test.cjs",
     "tests/move-retaliatory-shields.test.cjs",
     "tests/move-next-offense-family.test.cjs",
-    "tests/move-target-offense-penalty.test.cjs"
+    "tests/move-target-offense-penalty.test.cjs",
+    "tests/move-damage-history-family.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -37,6 +38,9 @@
     "psycho-boost": "2572732a8191e2f586a73db39f8890f7b2ae593250836fcd01de1c8990200427",
     "leaf-tornado": "aa04a7d3fd23056da3a67fd074ef5b86304b0cf55000449b05523c2bbcc700fe",
     "mud-bomb": "eb1040d94e080f074aa32a5afdb50a22c8cba79e71ba78618571e04db237e5d9",
-    "night-daze": "d916613808c0f7b341495764198ea2549ba6ae7bd8671cb6f3b0134d4a2c5784"
+    "night-daze": "d916613808c0f7b341495764198ea2549ba6ae7bd8671cb6f3b0134d4a2c5784",
+    "assurance": "859979559a8f08746689caf6dc3e3c4e10bda469007e77942a8405c886527ae8",
+    "avalanche": "35f4a8fe680208a173f878605f5bf8f4a1ee7a71e0c1ff7ea9eed441c0beeeb2",
+    "payback": "875c2e59bf1bb9c8dccc6c3a58855932ff9e34883fe2a25112eb869cb0be5b26"
   }
 }

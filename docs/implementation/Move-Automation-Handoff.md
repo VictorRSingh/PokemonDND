@@ -21,7 +21,7 @@ Lucky Chant and Withdraw use a shared window after the attack roll and before da
 
 Draco Meteor, Fleur Cannon, Overheat and Psycho Boost share a one-use penalty on the caster's next offensive move. Leaf Tornado, Mud Bomb and Night Daze apply that penalty to the target through natural-roll thresholds or a failed CON save. Play Nice has a separate next-turn duration and grants save advantage to its original user. The latest audit reports 388 executable moves, 285 pending and 24 individually verified.
 
-Continue with the damage-history family. Assurance needs any damage already taken this round. Avalanche needs damage from the selected target since the end of the user's last turn. Payback needs damage from that target on the turn immediately before the user's turn. Preserve the distinction between doubled dice and doubled total damage and include opportunity attacks in damage attribution.
+Assurance, Avalanche and Payback use shared round and turn damage history. Opportunity attacks and attributed rulings use the actual damage source; unattributed damage still counts for Assurance. The latest audit reports 391 executable moves, 282 pending and 27 individually verified. Continue with attack-result history for Stomping Tantrum and the three Pledge moves. Review how a Pledge follow-up selects its target and preserve each move's combination rider.
 
 Reflect and Light Screen add a before-damage stage using the existing pending command envelope. Their focused suite checks hit, miss, immunity, critical hits, multi-hit, save-based areas, PP, authorization, temporary HP and physical dice replay. The latest audit reports 374 executable moves, 299 pending, 73 of 84 starter moves and 10 individually verified moves.
 

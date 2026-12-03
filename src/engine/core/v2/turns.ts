@@ -99,7 +99,7 @@ export function settleTurn(input: V2Encounter,registry?:GameDataRegistry,selectM
     const actorId = candidate.id;
     const turn = {round:state.round,slotIndex:cursor-1,resources:{actionAvailable:true,bonusActionAvailable:true},
       movementRemaining:{[actorId]:effectiveSpeed(candidate,'walking',battleView(state))}};
-    const entered = {...state,nextIndex:cursor,turn,reactionAvailable:{...state.reactionAvailable,[actorId]:state.rules.reactions},
+    const entered = {...state,nextIndex:cursor,turn,turnNumber:(state.turnNumber??1)+1,reactionAvailable:{...state.reactionAvailable,[actorId]:state.rules.reactions},
       combatants:state.combatants.map(actor => actor.id === actorId
         ? {...actor,dodging:false,entry:{...actor.entry!,lastTurnRound:state.round}} : actor)};
     state = resolvedState(entered,resolveBattleTurnStart(battleView(entered),[actorId],{},registry,selectMoveReaction));
@@ -113,5 +113,5 @@ export function startV2(state: V2Encounter, entries: EntryEvent[]) {
   if (new Set(active.map(actor => actor.sideId)).size < 2) throw Error('At least two opposing Pokémon sides required');
   let started = {...state,status:'active' as const} as V2Encounter;
   for (const actor of active) started = rollEntry(started,actor,1,entries);
-  return beginRound(started,1);
+  return beginRound({...started,turnNumber:0},1);
 }

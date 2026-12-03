@@ -770,5 +770,17 @@
     "sourceHash": "62222b04646e7d030053fefda7019c4c17c7c9807fde965f73f0346a0a818f44",
     "nextRoll": "next-offense-penalty",
     "nextThreshold": 13
+  },
+  "Assurance": {
+    "sourceHash": "d2e545bddee5786424da2ac1666f3d47109acc2201f89bbbd9aa8bf9db40e09c",
+    "damageHistory": "same-round"
+  },
+  "Avalanche": {
+    "sourceHash": "ad5493c773a3f93872f0f978324c621983510dbf491a8bbf3abb0c2b7d9f797a",
+    "damageHistory": "since-last-turn"
+  },
+  "Payback": {
+    "sourceHash": "8c6f86aed0b0549fba3cf2659c58dd32c5b1536c11acc7ff351d6c13518437d0",
+    "damageHistory": "previous-turn"
   }
 }

@@ -40,6 +40,12 @@ export function assertPokemon(actor: V2Pokemon) {
   const attempts=actor.attemptedDefensiveReactions;
   if(attempts!==undefined&&(!Array.isArray(attempts)||new Set(attempts).size!==attempts.length
     ||attempts.some(id=>!isRepeatDefenseMove(id))))throw Error('Invalid defensive reaction history');
+  const history=actor.damageHistory;
+  if(history!==undefined&&(!history||!positiveInteger(history.round)||!Array.isArray(history.sources)
+    ||history.sources.some(source=>!source||typeof source.id!=='string'||!source.id||!positiveInteger(source.turn)
+      ||(source.previousTurn!==undefined&&(!positiveInteger(source.previousTurn)||source.previousTurn>=source.turn)))
+    ||new Set(history.sources.map(source=>source.id)).size!==history.sources.length))throw Error('Invalid damage history');
+  if(actor.lastFinishedTurn!==undefined&&!positiveInteger(actor.lastFinishedTurn))throw Error('Invalid last finished turn');
   validateAbilityScores(actor.abilityScores);
   validateLevel(actor.level);
   if (![actor.armorClass,actor.maximumHP,actor.currentHP,actor.temporaryHP].every(Number.isSafeInteger)
@@ -74,6 +80,7 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
     || !state.rules || state.rules.initiative !== 'individual' || state.rules.battlefield !== 'grid'
     || state.rules.trainerParticipation !== false || Object.hasOwn(state.rules,'activePokemonLimit')
     || !Array.isArray(state.teams) || !Array.isArray(state.pendingReplacements)
+    || (state.turnNumber!==undefined&&!nonnegativeInteger(state.turnNumber))
     || !nonnegativeInteger(state.round) || !nonnegativeInteger(state.nextIndex)
     || state.nextIndex > state.initiative.length || !nonnegativeInteger(state.nextOpponentId)) throw Error('Invalid v2 combat snapshot');
   restoreRulesetSnapshot(sharedRules(state.rules));
@@ -92,6 +99,9 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
   const teamCounts = new Map<string,number>();
   for (const actor of state.combatants) {
     assertPokemon(actor);
+    const turnNumber=state.turnNumber??1;
+    if((actor.lastFinishedTurn??0)>turnNumber||actor.damageHistory&&(actor.damageHistory.round>state.round
+      ||actor.damageHistory.sources.some(source=>source.turn>turnNumber)))throw Error('Damage history is ahead of the encounter');
     if (actors.has(actor.id) || (actor.sideId === 'side-0' ? !actor.teamId || !teams.has(actor.teamId) : actor.teamId !== undefined)) throw Error('Invalid actor membership');
     actors.set(actor.id,actor);
     if (actor.teamId) {

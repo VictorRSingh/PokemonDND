@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 388,
+    "automated": 391,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
     "starterMoves": 75
@@ -68,26 +68,10 @@
       "starterMove": false
     },
     {
-      "id": "assurance",
-      "name": "Assurance",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "attract",
       "name": "Attract",
       "timing": "1 reaction",
       "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "avalanche",
-      "name": "Avalanche",
-      "timing": "1 action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1366,14 +1350,6 @@
     {
       "id": "pay-day",
       "name": "Pay Day",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "payback",
-      "name": "Payback",
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",

@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 388,
-    "pending": 285,
+    "automatedExecution": 391,
+    "pending": 282,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 24,
+    "handbookVerifiedPokemonOnly": 27,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -32,13 +32,6 @@
       "pendingStarters": 1
     },
     {
-      "capability": "move-history",
-      "state": "partial",
-      "affectedMoves": 10,
-      "possibleSingleDependencyMoves": 7,
-      "pendingStarters": 0
-    },
-    {
       "capability": "damage-formula",
       "state": "partial",
       "affectedMoves": 11,
@@ -49,6 +42,13 @@
       "capability": "inventory-interaction",
       "state": "partial",
       "affectedMoves": 12,
+      "possibleSingleDependencyMoves": 5,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "move-history",
+      "state": "partial",
+      "affectedMoves": 8,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 0
     },
@@ -295,7 +295,7 @@
     {"id":"aromatherapy","name":"Aromatherapy","path":"compiled-area","starterPriority":false,"sourceHash":"c7fb9643efefbc5be01b309c79ca8989af7e1b206f19a6985784e2e3674b85cd","components":["condition-cure","circle-targeting"],"verification":"automated-execution"},
     {"id":"aromatic-mist","name":"Aromatic Mist","path":"pending","starterPriority":false,"sourceHash":"18a1cf2b77faf88f00b50e27101c30e8d8051f674dfbab669e17982575bdd321","components":["optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
     {"id":"assist","name":"Assist","path":"pending","starterPriority":false,"sourceHash":"beb9e3237f82c006791ee357a0db82d3a721e2751c2df27e83766fc40bb834ac","components":["action-delegation"],"candidateDependencies":["action-delegation"],"review":"whole-description-required"},
-    {"id":"assurance","name":"Assurance","path":"pending","starterPriority":false,"sourceHash":"859979559a8f08746689caf6dc3e3c4e10bda469007e77942a8405c886527ae8","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
+    {"id":"assurance","name":"Assurance","path":"compiled-direct","starterPriority":false,"sourceHash":"859979559a8f08746689caf6dc3e3c4e10bda469007e77942a8405c886527ae8","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"astonish","name":"Astonish","path":"shared-or-custom","starterPriority":false,"sourceHash":"364e92c829262341dbea8bcc03efcabd1917d28713fc0a12ea553ed9bf6c9754","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"attack-order","name":"Attack Order","path":"compiled-direct","starterPriority":false,"sourceHash":"2a2763c5ad02549d7f872fded84e9ec169c0d14b2d09325a354f9f363c230904","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"attract","name":"Attract","path":"pending","starterPriority":false,"sourceHash":"2710e6a9599f77bc625aa43afcc7fa412842e3b1baabb557cd413b15e5b9ea2b","components":["damage","save","reaction-window","optional-effect"],"reactionWindows":["confirmed-hit","damage-proposed"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
@@ -303,7 +303,7 @@
     {"id":"aurora-beam","name":"Aurora Beam","path":"compiled-direct","starterPriority":false,"sourceHash":"0037e341f1e2d78b66c82b62c0f7d5bbb6394db976c47382965fe58334e4b246","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"aurora-veil","name":"Aurora Veil","path":"shared-or-custom","starterPriority":false,"sourceHash":"7a3103a974e82d09de7d89c6183f87b0f0343eee428a827789125fe6dd9b9e32","components":["damage"],"verification":"automated-execution"},
     {"id":"autotomize","name":"Autotomize","path":"shared-or-custom","starterPriority":false,"sourceHash":"dcf1f403997e6aa8420e1b0fc6c74056ccb2c06ef083e9ce5dcb0a395acafe3f","components":["stat-modifiers"],"verification":"automated-execution"},
-    {"id":"avalanche","name":"Avalanche","path":"pending","starterPriority":false,"sourceHash":"35f4a8fe680208a173f878605f5bf8f4a1ee7a71e0c1ff7ea9eed441c0beeeb2","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
+    {"id":"avalanche","name":"Avalanche","path":"compiled-direct","starterPriority":false,"sourceHash":"35f4a8fe680208a173f878605f5bf8f4a1ee7a71e0c1ff7ea9eed441c0beeeb2","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"baby-doll-eyes","name":"Baby-Doll Eyes","path":"compiled-reaction","starterPriority":false,"sourceHash":"758d3d9e07c28f6c4ee142904f91978a4c4e00c0869deef9c1366315c1032bd6","components":["attack-roll","disadvantage","reaction-window","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
     {"id":"baneful-bunker","name":"Baneful Bunker","path":"compiled-reaction","starterPriority":false,"sourceHash":"da0c7ecf45d65f5eef2da27b62cf3ebe5ec8f5611424a6eba72c78b34229d075","components":["damage","attack-roll","conditions","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
     {"id":"barrage","name":"Barrage","path":"shared-or-custom","starterPriority":false,"sourceHash":"648a8a85f42bbe753bdae404a955f3863158a26dbe5ab441760957fc0a797ac1","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},
@@ -670,7 +670,7 @@
     {"id":"parabolic-charge","name":"Parabolic Charge","path":"compiled-area","starterPriority":false,"sourceHash":"ee39c50a4ecdc62c583f23cc41f1720995afbbd24a04f6dbeedf315032be564a","components":["damage","damage-roll","healing","save","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"parting-shot","name":"Parting Shot","path":"pending","starterPriority":false,"sourceHash":"0954c60257ded8103dc15cd1e7181ffc39b9c12c9f0debfb7882e958c291eede","components":["damage","save","recall-lifecycle"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"pay-day","name":"Pay Day","path":"pending","starterPriority":false,"sourceHash":"e2fd8442219874da7aeac720b8f28f665403e0a5364e9526ebca060c1da7c970","components":["battle-reward","damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":["battle-reward"],"review":"whole-description-required"},
-    {"id":"payback","name":"Payback","path":"pending","starterPriority":false,"sourceHash":"875c2e59bf1bb9c8dccc6c3a58855932ff9e34883fe2a25112eb869cb0be5b26","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"payback","name":"Payback","path":"compiled-direct","starterPriority":false,"sourceHash":"875c2e59bf1bb9c8dccc6c3a58855932ff9e34883fe2a25112eb869cb0be5b26","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"peck","name":"Peck","path":"shared-or-custom","starterPriority":false,"sourceHash":"6dbf49d98215d6cfd6be6532b83a869402de7d8ba24b95ef98907da140f7b5fd","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"perish-song","name":"Perish Song","path":"pending","starterPriority":false,"sourceHash":"e28cb4c253abd8c210b9dd79aa8fdcc09a8274a30ea6f713f319f16d8ad8476c","components":["save","line-targeting","recall-lifecycle"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"petal-blizzard","name":"Petal Blizzard","path":"compiled-area","starterPriority":false,"sourceHash":"da43339f533659b6d85d3529d05f820cc6122aa4709c43fab3be7d92525bc7a0","components":["damage","damage-roll","save","save-half","circle-targeting","level-scaling"],"verification":"automated-execution"},
