@@ -19,7 +19,8 @@
     "tests/move-opening-shields.test.cjs",
     "tests/move-pp-restriction-reactions.test.cjs",
     "tests/move-immunity-family.test.cjs",
-    "tests/move-aim-mist-family.test.cjs"
+    "tests/move-aim-mist-family.test.cjs",
+    "tests/move-hp-assignment.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -67,6 +68,8 @@
     "miracle-eye": "aea3a530a0dc2d086535b1740e6e2808edb4e07579a5440d58ef60ece5455b01",
     "lock-on": "5dbc323a73ca243444292219c23ef0ae8a65e7285c7bba99f22e26ad7e518e93",
     "mind-reader": "4374c07871f5a1e99a59612caa0a9e0645008b4851cb8a890fd9b8a66c6cb454",
-    "aromatic-mist": "18a1cf2b77faf88f00b50e27101c30e8d8051f674dfbab669e17982575bdd321"
+    "aromatic-mist": "18a1cf2b77faf88f00b50e27101c30e8d8051f674dfbab669e17982575bdd321",
+    "pain-split": "e7ca77007841a5cf06d98e5c2834c012ec210017e09c09a521f0779183ee6e4b",
+    "endeavor": "0ad48d6a1d8cb3b128328e42909dd2938433b75273b9ff54620f02019cfc6ec5"
   }
 }

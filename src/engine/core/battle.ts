@@ -73,7 +73,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const useForesight=definition.typing.kind==='fixed'&&foresightType(definition.typing.type)&&!!acting.modifiers?.some(m=>m.kind==='foresight');
  if(useForesight){acting={...acting,modifiers:acting.modifiers?.filter(m=>m.kind!=='foresight')};next={...next,combatants:next.combatants.map(c=>c.id===acting.id?acting:c)};}
  const offensive=!!(handler||struggle||debuffs[input.moveId]||statusSaves[input.moveId]||
-  (support?.effect==='concentration'&&['disable','feather-dance','imprison','taunt'].includes(input.moveId))||support?.effect==='miracle-eye'||
+  (support?.effect==='concentration'&&['disable','feather-dance','imprison','taunt'].includes(input.moveId))||support?.effect==='miracle-eye'||support?.offensive||
   (currentAreaRule?.ability&&!currentAreaRule.cloud));
  const penalized=offensive&&acting.modifiers?.some(m=>m.kind===nextOffensePenalty);
  const penaltySources=penalized?['Next offensive move penalty']:[];

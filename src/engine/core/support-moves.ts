@@ -4,7 +4,7 @@ import {defensiveMoves} from './defensive-effects';
 import {areaMoves} from './area-moves';
 import type {Combatant,EncounterState} from './types';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
-export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist';grassy?:boolean};
+export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment';offensive?:boolean;grassy?:boolean};
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'heal-order':{range:0,target:'self',heal:['4d4','3d6','5d6','8d6']},rest:{range:0,target:'self',heal:['4d6','6d6','8d6','8d10']},swallow:{range:0,target:'self',heal:['1d6','1d12','2d8','4d6']},
@@ -30,6 +30,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&id!=='odor-sleuth'&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
  ingrain:customSupportRules['ingrain'],
  yawn:customSupportRules['yawn'],
+ 'pain-split':customSupportRules['pain-split'],endeavor:customSupportRules['endeavor'],
  ...Object.fromEntries(Object.keys(defensiveMoves).map(id=>[id,{range:0,target:'self',effect:'defense' as const}]))
 });
 export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['switcheroo','trick'].includes(moveId)?'other':'enemy')}

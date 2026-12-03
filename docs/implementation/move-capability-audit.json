@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 408,
-    "pending": 265,
+    "automatedExecution": 410,
+    "pending": 263,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 46,
+    "handbookVerifiedPokemonOnly": 48,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -159,13 +159,6 @@
     },
     {
       "capability": "battle-reward",
-      "state": "missing",
-      "affectedMoves": 2,
-      "possibleSingleDependencyMoves": 2,
-      "pendingStarters": 0
-    },
-    {
-      "capability": "hp-assignment",
       "state": "missing",
       "affectedMoves": 2,
       "possibleSingleDependencyMoves": 2,
@@ -431,7 +424,7 @@
     {"id":"embargo","name":"Embargo","path":"pending","starterPriority":false,"sourceHash":"73fefd5685e9126daef2e4e37845776cba853d8fdcf46c1349282b5aeaa03781","components":["save","inventory-interaction"],"candidateDependencies":["inventory-interaction"],"review":"whole-description-required"},
     {"id":"ember","name":"Ember","path":"shared-or-custom","starterPriority":false,"sourceHash":"1cda4d16fee664282427876549dfe7f99d2ca602a9e156c0ebea028662affeb7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"encore","name":"Encore","path":"pending","starterPriority":true,"sourceHash":"0003c8442cfcf2a0e30304749ff0bee8e53979de74029ee1fd43b9723006e090","components":["save","reaction-window","action-selection-or-denial","level-scaling"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","action-selection-or-denial"],"review":"whole-description-required"},
-    {"id":"endeavor","name":"Endeavor","path":"pending","starterPriority":false,"sourceHash":"0ad48d6a1d8cb3b128328e42909dd2938433b75273b9ff54620f02019cfc6ec5","components":["hp-assignment","save"],"candidateDependencies":["hp-assignment"],"review":"whole-description-required"},
+    {"id":"endeavor","name":"Endeavor","path":"shared-or-custom","starterPriority":false,"sourceHash":"0ad48d6a1d8cb3b128328e42909dd2938433b75273b9ff54620f02019cfc6ec5","components":["hp-assignment","save"],"verification":"original-handbook-pokemon-only"},
     {"id":"endure","name":"Endure","path":"compiled-reaction","starterPriority":false,"sourceHash":"4441d160c7012d51b13b53e6e7d887ba80d7d46d937e2e53ee669790d3332494","components":["reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["damage-proposed","faint"],"verification":"original-handbook-pokemon-only"},
     {"id":"energy-ball","name":"Energy Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"56b674a4e77e2e19d0576398a76c33dda68992ae1947dccec92a5209b4328ee4","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
     {"id":"entrainment","name":"Entrainment","path":"pending","starterPriority":false,"sourceHash":"e9cfe2c92eb0832891c4cb56b1d50a2d507211960f1ea6c5277891f475498ef7","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
@@ -666,7 +659,7 @@
     {"id":"origin-pulse","name":"Origin Pulse","path":"pending","starterPriority":false,"sourceHash":"99729440f42198a79706c21a232cd9a2f259c55e838b5a20c03730300f46ed75","components":["damage","damage-roll","attack-roll","multi-hit","select-multiple-targets","level-scaling"],"candidateDependencies":["multi-hit","select-multiple-targets"],"review":"whole-description-required"},
     {"id":"outrage","name":"Outrage","path":"pending","starterPriority":false,"sourceHash":"1dcb82dd6e184aa4910d50c116602e3a72bd12c61f44d9f4d2668962b2147a1e","components":["damage","damage-roll","conditions","concentration","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"overheat","name":"Overheat","path":"compiled-area","starterPriority":false,"sourceHash":"2c5c39d362d9d0a93bd2764102e5d7d70dec89d22c4e9817700a544e949c432a","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","circle-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"pain-split","name":"Pain Split","path":"pending","starterPriority":false,"sourceHash":"e7ca77007841a5cf06d98e5c2834c012ec210017e09c09a521f0779183ee6e4b","components":["healing","hp-assignment","save"],"candidateDependencies":["hp-assignment"],"review":"whole-description-required"},
+    {"id":"pain-split","name":"Pain Split","path":"shared-or-custom","starterPriority":false,"sourceHash":"e7ca77007841a5cf06d98e5c2834c012ec210017e09c09a521f0779183ee6e4b","components":["healing","hp-assignment","save"],"verification":"original-handbook-pokemon-only"},
     {"id":"parabolic-charge","name":"Parabolic Charge","path":"compiled-area","starterPriority":false,"sourceHash":"ee39c50a4ecdc62c583f23cc41f1720995afbbd24a04f6dbeedf315032be564a","components":["damage","damage-roll","healing","save","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"parting-shot","name":"Parting Shot","path":"pending","starterPriority":false,"sourceHash":"0954c60257ded8103dc15cd1e7181ffc39b9c12c9f0debfb7882e958c291eede","components":["damage","save","recall-lifecycle"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"pay-day","name":"Pay Day","path":"pending","starterPriority":false,"sourceHash":"e2fd8442219874da7aeac720b8f28f665403e0a5364e9526ebca060c1da7c970","components":["battle-reward","damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":["battle-reward"],"review":"whole-description-required"},

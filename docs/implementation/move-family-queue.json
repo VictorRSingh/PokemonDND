@@ -73,14 +73,6 @@
       "starter": false
     },
     {
-      "name": "Endeavor",
-      "id": "endeavor",
-      "range": "30ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Entrainment",
       "id": "entrainment",
       "range": "60ft",
@@ -172,14 +164,6 @@
       "name": "Nature's Madness",
       "id": "natures-madness",
       "range": "40ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Pain Split",
-      "id": "pain-split",
-      "range": "30ft",
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false

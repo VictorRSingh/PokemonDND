@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 408,
+    "automated": 410,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -458,14 +458,6 @@
       "range": "100ft",
       "duration": "Instantaneous",
       "starterMove": true
-    },
-    {
-      "id": "endeavor",
-      "name": "Endeavor",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
     },
     {
       "id": "entrainment",
@@ -1241,14 +1233,6 @@
       "timing": "1 action",
       "range": "Melee",
       "duration": "3 rounds, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "pain-split",
-      "name": "Pain Split",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
