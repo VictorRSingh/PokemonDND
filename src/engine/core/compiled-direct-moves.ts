@@ -2378,5 +2378,34 @@ export const compiledDirectMoves = {
       "kind": "chain",
       "moveBonus": true
     }
+  },
+  "electroweb": {
+    "range": 40,
+    "type": "electric",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "binding": "electroweb"
+  },
+  "glaciate": {
+    "range": 20,
+    "type": "ice",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "binding": "glaciate"
+  },
+  "toxic-thread": {
+    "range": 60,
+    "type": "poison",
+    "dice": [],
+    "statusOnly": true,
+    "binding": "toxic-thread"
   }
 } as const;

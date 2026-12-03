@@ -411,5 +411,12 @@
     "ability": "dex",
     "half": true,
     "selfDestruct": true
+  },
+  "Rapid Spin": {
+    "sourceHash": "b9cb977ae705c36cb5a6c7c1e59c06b4283e8dc4d40fbdffeb09f81f979317d3",
+    "ability": "dex",
+    "half": true,
+    "melee": true,
+    "releaseBindings": true
   }
 }

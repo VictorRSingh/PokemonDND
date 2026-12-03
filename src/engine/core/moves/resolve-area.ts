@@ -1,3 +1,4 @@
+import {releaseBindings,spinBindings} from './mechanics/bindings';
 import {applyAreaRider} from './mechanics/area-riders';
 import {grantTimed} from './mechanics/timed-effects';
 import { moveEffectiveness } from "../immunity-effects";
@@ -30,7 +31,7 @@ export function resolveAreaMove(context: MoveContext) {
 
   const rule=areaMoves[input.moveId];
   const used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
-  const caster:PokemonCombatant=rule.recharge?startRecharge(used,rule.recharge,input.moveId,s.turn!.round):used;
+  const caster:PokemonCombatant=rule.releaseBindings?releaseBindings(used,spinBindings):rule.recharge?startRecharge(used,rule.recharge,input.moveId,s.turn!.round):used;
   let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)};
   let targets=areaTargets(state,used,rule,registry,input.areaPoint);
   const messages:string[]=[],select=input.selectMoveReaction;

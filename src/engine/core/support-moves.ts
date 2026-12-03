@@ -32,6 +32,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ingrain:customSupportRules['ingrain'],
  yawn:customSupportRules['yawn'],
  'pain-split':customSupportRules['pain-split'],endeavor:customSupportRules['endeavor'],
+ 'slack-off':customSupportRules['slack-off'],
  'follow-me':customSupportRules['follow-me'],'flower-shield':customSupportRules['flower-shield'],
  'laser-focus':customSupportRules['laser-focus'],
  'flatter':customSupportRules['flatter'],

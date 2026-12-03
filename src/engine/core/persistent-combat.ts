@@ -6,7 +6,7 @@ import { switchBattlePokemon } from './battle-completion';
 import { trainerAction } from './trainer-prototype';
 import { manualPrototype } from './manual-prototype';
 import {cancelConcentration} from './concentration';
-import { supportedBattleMoves,escapeStringShot,standFromProne,clearMud,escapeWeb } from './battle';
+import { supportedBattleMoves,escapeStringShot,standFromProne,clearMud,escapeWeb,clearBinding } from './battle';
 import { prototypeAction } from './prototype';
 import { tacticalAction,tacticalRoute,type TerrainMap,type TacticalMode } from './tactical-prototype';
 import { decideEnemy,executeEnemy,type Difficulty } from './combat-ai';
@@ -14,7 +14,7 @@ import { setEnvironment } from './environment';
 import { withDice } from './random';
 import { combatModelVersion } from './combat-model';
 export type Selection={kind:'species';speciesId:string}|{kind:'roster';pokemonId:string};
-export type CombatAction={action:'remove-setup';actorId:string}|{action:'deploy-setup';actorId:string;reserve:boolean}|{action:'configure';difficulty?:'campaign'|Difficulty;dice?:'digital'|'physical'|'hybrid'}|{action:'map';terrain:TerrainMap}|{action:'place';actorId:string;position:Position}|{action:'environment';weather?:string;terrain?:string;rounds:number}|{action:'register';side:0|1;selection:Selection;reserve?:boolean}|{action:'start'}|{action:'attack';actorId:string;targetId:string;moveId:string;buffChoice?:import('./special-moves').BuffChoice;areaPoint?:Position}|{action:'end-turn';actorId:string}|{action:'dash'|'dodge'|'disengage';actorId:string}|{action:'escape-strings'|'end-concentration'|'stand'|'clear-mud'|'escape-web';actorId:string}|{action:'ai';actorId:string}|{action:'move';actorId:string;path:Position[];mode?:TacticalMode;reactions?:{actorId:string;moveId:string}[];decline?:boolean}|{action:'switch';actorId:string;incomingId:string}|{action:'trainer';actorId:string;targetId:string;kind:'attack'|'potion'|'help'}|{action:'ruling';actorId:string;targetId:string;moveId:string;amount:number;reason:string};
+export type CombatAction={action:'remove-setup';actorId:string}|{action:'deploy-setup';actorId:string;reserve:boolean}|{action:'configure';difficulty?:'campaign'|Difficulty;dice?:'digital'|'physical'|'hybrid'}|{action:'map';terrain:TerrainMap}|{action:'place';actorId:string;position:Position}|{action:'environment';weather?:string;terrain?:string;rounds:number}|{action:'register';side:0|1;selection:Selection;reserve?:boolean}|{action:'start'}|{action:'attack';actorId:string;targetId:string;moveId:string;buffChoice?:import('./special-moves').BuffChoice;areaPoint?:Position}|{action:'end-turn';actorId:string}|{action:'dash'|'dodge'|'disengage';actorId:string}|{action:'escape-strings'|'end-concentration'|'stand'|'clear-mud'|'escape-web'|'remove-web'|'warm-up'|'remove-threads';actorId:string}|{action:'ai';actorId:string}|{action:'move';actorId:string;path:Position[];mode?:TacticalMode;reactions?:{actorId:string;moveId:string}[];decline?:boolean}|{action:'switch';actorId:string;incomingId:string}|{action:'trainer';actorId:string;targetId:string;kind:'attack'|'potion'|'help'}|{action:'ruling';actorId:string;targetId:string;moveId:string;amount:number;reason:string};
 export function applyCombat(s:EncounterState,r:GameDataRegistry,c:CombatAction,roster:readonly RosterEntry[],difficulty:Difficulty,automated:boolean,faces:readonly (number|null)[]=[]){
  if(combatModelVersion(s)!==1)throw new Error('Unsupported legacy combat model');
  const manual=s.rules.rollMode==='manual';
@@ -74,6 +74,7 @@ export function applyCombat(s:EncounterState,r:GameDataRegistry,c:CombatAction,r
  if(c.action==='escape-strings')return escapeStringShot(s,r,c.actorId);
  if(c.action==='stand')return standFromProne(s,c.actorId);
  if(c.action==='clear-mud')return clearMud(s,c.actorId);
+ if(c.action==='remove-web'||c.action==='warm-up'||c.action==='remove-threads')return clearBinding(s,c.actorId,c.action);
  if(c.action==='escape-web')return escapeWeb(s,r,c.actorId);
  if(c.action==='attack')return prototypeAction(s,r,c.moveId,c.actorId,c.targetId,true,c.buffChoice,c.areaPoint);
  if(c.action==='end-turn')return prototypeAction(s,r,undefined,c.actorId);

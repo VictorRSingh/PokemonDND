@@ -10,8 +10,9 @@ import {PendingMoveReaction,type SelectMoveReaction} from '../move-reactions';
 import { prototypeAction } from '../prototype';
 import { withDice,restoreRandom,diceOwner } from '../random';
 import {rollD20} from '../d20';
+import {releaseBindings} from '../moves/mechanics/bindings';
 import {clearAcupressure} from '../advanced-modifiers';
-import {battlefieldDistance,escapeStringShot,standFromProne,clearMud,escapeWeb} from '../battle';
+import {battlefieldDistance,escapeStringShot,standFromProne,clearMud,escapeWeb,clearBinding} from '../battle';
 import {captureDifficulty} from '../handbook-capture';
 import {medicineHealing,medicines,medicineNames} from '../shop-items';
 import {captureAdvantage} from '../capture-status';
@@ -137,7 +138,7 @@ function activate(state: V2Encounter,incoming: V2Pokemon,position: Position,entr
 
 function recall(state: V2Encounter,actor: V2Pokemon): V2Encounter {
   return changedActor({...state,reactionAvailable:{...state.reactionAvailable,[actor.id]:false}},
-    {...clearAcupressure(actor),workUpActivity:false,deployment:'recalled',position:undefined,dodging:false,...(actor.modifiers?{modifiers:actor.modifiers.filter(m=>!m.expiresOnTurn)}:{})});
+    {...clearAcupressure(actor.modifiers?.some(m=>m.kind==='toxic-thread')?releaseBindings(actor,['toxic-thread']):actor),workUpActivity:false,deployment:'recalled',position:undefined,dodging:false,...(actor.modifiers?{modifiers:actor.modifiers.filter(m=>!m.expiresOnTurn)}:{})});
 }
 
 function teamReserve(state: V2Encounter,actor: V2Pokemon,id: string) {
@@ -148,6 +149,7 @@ function teamReserve(state: V2Encounter,actor: V2Pokemon,id: string) {
 
 function switchPokemon(state: V2Encounter,c: Extract<V2Command,{action:'switch'}>,context: Context,entries: EntryEvent[]) {
   const outgoing = currentActor(state,c.actorId);
+  if(outgoing.modifiers?.some(m=>m.kind==='slack-off'))throw Error('Slack Off prevents switching');
   if(outgoing.modifiers?.some(m=>m.kind==='ingrain'))throw Error('Ingrain prevents switching');
   if(outgoing.modifiers?.some(m=>m.kind==='anchor'||m.kind==='switch-lock'||m.kind==='mean-look'||m.kind==='spider-web'))throw Error('Trapped Pok?mon cannot switch');
   const incoming = teamReserve(state,outgoing,c.incomingId);
@@ -177,7 +179,7 @@ function deployAdditional(state: V2Encounter,c: Extract<V2Command,{action:'deplo
   return activate(payAction(state,actor),incoming,c.position,entries);
 }
 
-function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'attack'|'move'|'ai'|'end-turn'|'dash'|'dodge'|'disengage'|'ruling'|'escape-strings'|'end-concentration'|'stand'|'clear-mud'|'escape-web'}>,
+function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'attack'|'move'|'ai'|'end-turn'|'dash'|'dodge'|'disengage'|'ruling'|'escape-strings'|'end-concentration'|'stand'|'clear-mud'|'escape-web'|'remove-web'|'warm-up'|'remove-threads'}>,
   context:Context): {state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown} {
   const actor = currentActor(state,c.actorId);
   const view = battleView(state);
@@ -194,6 +196,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
     case 'escape-strings': effect=escapeStringShot(view,registry,actor.id);break;
     case 'stand': effect=standFromProne(view,actor.id);break;
     case 'clear-mud': effect=clearMud(view,actor.id);break;
+    case 'remove-web': case 'warm-up': case 'remove-threads': effect=clearBinding(view,actor.id,c.action);break;
     case 'escape-web': effect=escapeWeb(view,registry,actor.id);break;
     case 'ruling': effect = manualPrototype(view,c.actorId,c.targetId,c.moveId,c.amount,c.reason,false); break;
     case 'move': {
@@ -212,7 +215,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
       if (decision.kind === 'end') return {state:finishTurn(state,actor.id,registry),message:`AI: ${decision.reason}`};
       effect = decision.kind === 'move' ? tacticalRoute(view,registry,actor.id,decision.path,terrain,'walking',[],false,false,context.selectMoveReaction)
         : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint,context.selectMoveReaction)
-        : decision.kind==='escape-strings'?escapeStringShot(view,registry,actor.id):decision.kind==='stand'?standFromProne(view,actor.id):decision.kind==='clear-mud'?clearMud(view,actor.id):decision.kind==='escape-web'?escapeWeb(view,registry,actor.id):tacticalAction(view,actor.id,'dodge');
+        : decision.kind==='escape-strings'?escapeStringShot(view,registry,actor.id):decision.kind==='stand'?standFromProne(view,actor.id):decision.kind==='clear-mud'?clearMud(view,actor.id):decision.kind==='escape-web'?escapeWeb(view,registry,actor.id):decision.kind==='remove-web'||decision.kind==='warm-up'||decision.kind==='remove-threads'?clearBinding(view,actor.id,decision.kind):tacticalAction(view,actor.id,'dodge');
       return {...effect,state:resolvedState(state,effect.state),message:`AI: ${decision.reason} | ${effect.message}`};
     }
     default: effect = tacticalAction(view,actor.id,c.action);
@@ -247,7 +250,7 @@ function resolve(state: V2Encounter,c: V2Command,context: Context,entries: Entry
       if (view.version === state.version) throw Error('No environment changes');
       return {state:resolvedState(state,view),message:'Environment updated'};
     }
-    case 'attack': case 'move': case 'ai': case 'end-turn': case 'dash': case 'dodge': case 'disengage': case 'ruling': case 'escape-strings': case 'end-concentration': case 'stand': case 'clear-mud': case 'escape-web':
+    case 'attack': case 'move': case 'ai': case 'end-turn': case 'dash': case 'dodge': case 'disengage': case 'ruling': case 'escape-strings': case 'end-concentration': case 'stand': case 'clear-mud': case 'escape-web': case 'remove-web': case 'warm-up': case 'remove-threads':
       return resolvePokemonCommand(state,c,context);
     default: throw Error('Unsupported v2 combat command');
   }

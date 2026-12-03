@@ -1,0 +1,62 @@
+const assert=require('node:assert/strict');
+const {create,command,registry}=require('../scripts/move-sandbox.cjs');
+const {effectiveSpeed}=require('../src/engine/core/defensive-effects.ts');
+const {statusRestrictions,statusDisadvantages}=require('../src/engine/core/status-rules.ts');
+const {decideEnemy}=require('../src/engine/core/combat-ai.ts');
+const p=(s,id)=>s.combatants.find(c=>c.id===id);
+const at=(x,y=0)=>({x,y,elevation:0});
+const ready=(id,a={},b={},extra={})=>create({a:{species:'exeggcute',moves:[id],...a},b:{species:'rattata',speed:{walking:10,climbing:10},...b},...extra});
+const use=(s,moveId,faces,targetId='b',actorId='a')=>command(s,{action:'attack',actorId,targetId,moveId},{faces,policy:'min'});
+const end=(s,id,policy='max')=>command(s,{action:'end-turn',actorId:id},{policy}).result.state;
+const round=s=>end(end(s,'a'),'b');
+const has=(s,id,k)=>p(s,id).modifiers?.some(m=>m.kind===k);
+const clear=(s,id,action)=>command(s,{action,actorId:id}).result.state;
+const kind=(k,extra={})=>({kind:k,sourceId:'b',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true,...extra});
+for(const [i,level] of [1,5,10,17].entries()){
+ for(const [id,counts] of [['electroweb',[1,2,4,3]],['glaciate',[1,2,5,4]]]){
+  const s=ready(id,{level},{speed:{walking:15,climbing:15}});
+  const dice=Array(counts[i]).fill(2),r=use(s,id,[18,...dice]);
+  assert.equal(p(r.result.state,'b').currentHP,200-2*counts[i],id);
+  assert.equal(effectiveSpeed(p(r.result.state,'b')),10);assert(has(r.result.state,'b',id));
+  assert.equal(p(r.result.state,'a').pokemon.learnedMoves[0].pp.remaining,registry.getMove(id).pp.maximum-1);
+  assert(!has(use(s,id,[1]).result.state,'b',id));
+ }
+ const area=ready('rapid-spin',{level,species:'exeggcute',modifiers:[kind('grapple',{dc:10,reach:5}),kind('string-shot',{amount:10}),kind('electroweb'),kind('toxic-thread'),kind('cotton-spore'),kind('harden',{amount:3})],nonvolatile:{kind:'poisoned',sourceId:'b',appliedRound:1}}, {},{extra:[{id:'c',side:1,spec:{species:'rattata',position:at(0,5)}},{id:'d',side:1,spec:{species:'rattata',position:at(10)}}],initiative:[20,1,2,3]});
+ const count=[1,2,1,4][i],r=use(area,'rapid-spin',[1,20,...Array(count).fill(2)],'a').result.state;
+ assert.equal(p(r,'b').currentHP,200-2*count);assert.equal(p(r,'c').currentHP,200-count);assert.equal(p(r,'d').currentHP,200);
+ assert.equal(p(r,'a').nonvolatile,undefined);assert.deepEqual(p(r,'a').modifiers.map(m=>m.kind),['harden']);
+}
+let s=ready('electroweb');s=use(s,'electroweb',[18,2]).result.state;
+s=use(round(s),'electroweb',[18,2]).result.state;
+assert.equal(effectiveSpeed(p(s,'b')),0);assert(statusRestrictions(p(s,'b')).restrained);assert(statusDisadvantages(p(s,'b'),'attack').includes('Restrained'));
+s=end(s,'a');assert.equal(decideEnemy(s,registry,'b',{}, {minX:-20,maxX:60,minY:-20,maxY:60},'normal').kind,'remove-web');
+const freed=clear(s,'b','remove-web');assert.equal(effectiveSpeed(p(freed,'b')),10);assert(!statusRestrictions(p(freed,'b')).restrained);assert.equal(freed.turn.resources.actionAvailable,false);
+assert.throws(()=>clear(s,'b','warm-up'),/No matching binding/);
+assert.throws(()=>clear(freed,'b','remove-web'),/No matching binding|Action/);
+let ice=ready('glaciate');ice=use(ice,'glaciate',[18,2]).result.state;
+assert.equal(p(ice,'b').nonvolatile,undefined);
+const warm=clear(end(ice,'a'),'b','warm-up');assert.equal(effectiveSpeed(p(warm,'b')),10);
+ice=use(round(ice),'glaciate',[18,2]).result.state;
+assert.equal(p(ice,'b').nonvolatile.kind,'frozen');assert.throws(()=>clear(end(ice,'a'),'b','warm-up'),/Action unavailable|Incapacitated/);
+const toxic=ready('toxic-thread',{}, {hp:150,tempHP:7});
+const hit=use(toxic,'toxic-thread',[18]);assert.equal(hit.rolls.length,1);
+assert.equal(p(hit.result.state,'b').currentHP,150);assert.equal(p(hit.result.state,'b').temporaryHP,7);assert.equal(p(hit.result.state,'b').nonvolatile.kind,'poisoned');assert(statusRestrictions(p(hit.result.state,'b')).restrained);
+const clean=clear(end(hit.result.state,'a'),'b','remove-threads');assert.equal(p(clean,'b').nonvolatile,undefined);assert.equal(effectiveSpeed(p(clean,'b')),10);assert(!statusRestrictions(p(clean,'b')).restrained);
+const immune=use(ready('toxic-thread',{}, {species:'bulbasaur'}),'toxic-thread',[18]).result.state;assert(!p(immune,'b').nonvolatile);assert(has(immune,'b','toxic-thread'));
+const mist=use(ready('toxic-thread',{}, {modifiers:[kind('mist')]}),'toxic-thread',[18]).result.state;assert.equal(effectiveSpeed(p(mist,'b')),10);assert.equal(p(mist,'b').nonvolatile.kind,'poisoned');
+const safeguard=use(ready('toxic-thread',{}, {modifiers:[kind('safeguard')]}),'toxic-thread',[18]).result.state;assert(!p(safeguard,'b').nonvolatile);assert(statusRestrictions(p(safeguard,'b')).restrained);
+console.log('Electroweb, Glaciate, Toxic Thread, Rapid Spin: four tiers, stack, speed, freeze, poison, action removal, protection, AI and replay PASS');
+
+const rest=ready('slack-off',{hp:41,maxHP:101,moves:['slack-off','tackle'],modifiers:[kind('agility')]});
+let resting=use(rest,'slack-off',[],'a').result.state;
+assert(statusRestrictions(p(resting,'a')).incapacitated);assert(!has(resting,'a','agility'));assert.equal(p(resting,'a').currentHP,41);
+assert.equal(p(resting,'a').pokemon.learnedMoves[0].pp.remaining,4);
+resting=round(resting);assert.equal(p(resting,'a').modifiers.find(m=>m.kind==='slack-off').amount,2);
+assert.throws(()=>use(resting,'tackle',[18,2]),/Incapacitated/);
+assert.throws(()=>command(resting,{action:'dash',actorId:'a'}),/Incapacitated|Action unavailable/);
+assert.throws(()=>command(resting,{action:'switch',actorId:'a',incomingId:'reserve'}),/Slack Off prevents switching/);
+resting=round(resting);assert.equal(p(resting,'a').currentHP,41);assert.equal(p(resting,'a').modifiers.find(m=>m.kind==='slack-off').amount,1);
+resting=end(resting,'a');assert.equal(p(resting,'a').currentHP,91);assert(!has(resting,'a','slack-off'));assert(!statusRestrictions(p(resting,'a')).incapacitated);
+const full=ready('slack-off',{hp:180});
+assert.equal(p(round(round(round(use(full,'slack-off',[],'a').result.state))),'a').currentHP,200);
+console.log('Slack Off: immediate incapacitation, two future own turns, concentration cancellation, action rejection and capped half-max healing PASS');

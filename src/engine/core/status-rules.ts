@@ -7,11 +7,12 @@ import { getAbilityModifier } from './ability-scores';
 import { getProficiencyBonus } from './progression';
 import { battlefieldDistance } from './battle';
 
+function bindingRestrained(p:PokemonCombatant){return !!p.modifiers?.some(m=>m.kind==='electroweb'||m.kind==='toxic-thread'&&(m.amount??10)>0)&&Object.keys(p.speed).every(k=>effectiveSpeed(p,k as keyof typeof p.speed)===0);}
 /** Pure status queries; paralysis incapacitation requires a turn-specific roll. */
 export function statusRestrictions(p: PokemonCombatant, paralysisBlocked = p.paralysisBlocked ?? false) {
  const asleep=p.volatile.some(x=>x.kind==='asleep'), confused=p.volatile.some(x=>x.kind==='confused');
- const incapacitated=asleep||p.nonvolatile?.kind==='frozen'||paralysisBlocked;
- const restrained=incapacitated||stringsRestrained(p)||!!p.modifiers?.some(m=>m.kind==='cotton-spore')&&Object.keys(p.speed).every(k=>effectiveSpeed(p,k as keyof typeof p.speed)===0)||!!p.modifiers?.some(m=>m.kind==='restrain'||m.kind==='anchor'||m.kind==='spider-web');const grappled=!!p.modifiers?.some(m=>m.kind==='grapple');const prone=!!p.modifiers?.some(m=>m.kind==='prone');
+ const incapacitated=asleep||p.nonvolatile?.kind==='frozen'||paralysisBlocked||!!p.modifiers?.some(m=>m.kind==='slack-off');
+ const restrained=incapacitated||bindingRestrained(p)||stringsRestrained(p)||!!p.modifiers?.some(m=>m.kind==='cotton-spore')&&Object.keys(p.speed).every(k=>effectiveSpeed(p,k as keyof typeof p.speed)===0)||!!p.modifiers?.some(m=>m.kind==='restrain'||m.kind==='anchor'||m.kind==='spider-web');const grappled=!!p.modifiers?.some(m=>m.kind==='grapple');const prone=!!p.modifiers?.some(m=>m.kind==='prone');
  return Object.freeze({incapacitated, restrained, reactions:!incapacitated&&!confused, movementMultiplier:restrained||grappled?0:(confused||p.nonvolatile?.kind==='paralyzed'?0.5:1)*(prone?0.5:1)});
 }
 export function statusDisadvantages(p:PokemonCombatant, check:'attack'|'ability'|'save', ability?:AbilityKey):readonly string[] {
@@ -19,7 +20,7 @@ export function statusDisadvantages(p:PokemonCombatant, check:'attack'|'ability'
  if((check==='attack'||check==='ability')&&p.modifiers?.some(m=>m.kind==='flash-blind'))out.push('Blinded');
  if(check==='attack'&&p.modifiers?.some(m=>(m.kind==='attack-disadvantage'||m.kind==='play-nice')))out.push('Timed attack disadvantage');
  if(check==='save'&&ability==='dex'&&p.modifiers?.some(m=>m.kind==='hammer-slow'))out.push('Hammer Arm / Ice Hammer');
- if((stringsRestrained(p)||p.modifiers?.some(m=>m.kind==='restrain'||m.kind==='anchor'||m.kind==='spider-web'))&&(check==='attack'||check==='save'&&ability==='dex'))out.push('Restrained');
+ if((bindingRestrained(p)||stringsRestrained(p)||p.modifiers?.some(m=>m.kind==='restrain'||m.kind==='anchor'||m.kind==='spider-web'))&&(check==='attack'||check==='save'&&ability==='dex'))out.push('Restrained');
  if(check==='attack'&&p.modifiers?.some(m=>m.kind==='prone'))out.push('Prone attacker');
  if(p.volatile.some(x=>x.kind==='flinched'))out.push('Flinched');
  if(p.nonvolatile?.kind==='poisoned'&&check!=='save')out.push('Poisoned');

@@ -987,5 +987,19 @@
       "kind": "chain",
       "moveBonus": true
     }
+  },
+  "Electroweb": {
+    "sourceHash": "7e1953ea2d8fb87ebbec34896dc7686d4afa0b9116c35346efb8a25ea8287e91",
+    "binding": "electroweb"
+  },
+  "Glaciate": {
+    "sourceHash": "21b2a3152f5bd93d4c0c59e3300c0e21afbe00834039e07e95d7dc683830983b",
+    "binding": "glaciate"
+  },
+  "Toxic Thread": {
+    "sourceHash": "673c341db25230172d5a11f6eb7a0e35cdb554ce62bb209786cc7102f7f70da2",
+    "binding": "toxic-thread",
+    "statusOnly": true,
+    "threshold": 1
   }
 }

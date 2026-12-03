@@ -1,10 +1,11 @@
+import {bindingActions,bindingKind,bindingLabel} from './moves/mechanics/bindings';
 import type {SelectMoveReaction} from './move-reactions';
 import {concentrating,concentration,moveRestriction} from './concentration';
 import {attackApproachPath,moveApproach} from './special-moves';
 import {moveResourceAvailable} from './defensive-effects';
 import {supportMoves,battleMoveTargetEligible} from './support-moves';
 import {areaMoves,areaTargets,validAreaPoint,directionalArea} from './area-moves';
-import { battlefieldDistance,battleMoveRange,battleMoveTiming,moveBlockedByRecharge,escapeStringShot,standCost,standFromProne,clearMud,escapeWeb } from './battle';
+import { battlefieldDistance,battleMoveRange,battleMoveTiming,moveBlockedByRecharge,escapeStringShot,standCost,standFromProne,clearMud,escapeWeb,clearBinding } from './battle';
 import { tacticalRoutes,routeCandidates,tacticalRoute,tacticalAction,tacticalReactionMoves,type TerrainMap } from './tactical-prototype';
 import { tacticalCover,coverBonus } from './targeting';
 import { statusRestrictions } from './status-rules';
@@ -15,11 +16,12 @@ import type { GameDataRegistry } from '../data/registry';
 export type Difficulty='easy'|'normal'|'hard';
 type AttackOption={moveId:string;targetId:string;areaPoint?:Position;score:number};
 type Bounds={minX:number;maxX:number;minY:number;maxY:number};
-export type Decision={kind:'move';path:Position[];reason:string}|{kind:'attack';moveId:string;targetId:string;areaPoint?:Position;reason:string}|{kind:'dodge'|'end'|'escape-strings'|'stand'|'clear-mud'|'escape-web';reason:string};
+export type Decision={kind:'move';path:Position[];reason:string}|{kind:'attack';moveId:string;targetId:string;areaPoint?:Position;reason:string}|{kind:'dodge'|'end'|'escape-strings'|'stand'|'clear-mud'|'escape-web'|'remove-web'|'warm-up'|'remove-threads';reason:string};
 export function decideEnemy(s:EncounterState,r:GameDataRegistry,id:string,terrain:TerrainMap,bounds:Bounds,difficulty:Difficulty):Decision {
  const a=s.combatants.find(c=>c.id===id);const end:Decision={kind:'end',reason:'No remaining usable action'};
  if(s.status!=='active'||!s.turn||a?.kind!=='pokemon'||a.currentHP<=0||!s.initiative[s.turn.slotIndex].combatantIds.includes(id)||(!s.turn.resources.actionAvailable&&!s.turn.resources.bonusActionAvailable)||a.actionForfeited||statusRestrictions(a).incapacitated)return end;
  if(a.modifiers?.some(m=>m.kind==='prone')&&standCost(s,a)>0&&standCost(s,a)<=(s.turn.movementRemaining[id]??0))return {kind:'stand',reason:'Stand from prone'};
+ if(s.turn.resources.actionAvailable){const action=bindingActions.find(action=>a.modifiers?.some(m=>m.kind===bindingKind(action)));if(action)return {kind:action,reason:bindingLabel(action)};}
  if(s.turn.resources.actionAvailable&&a.modifiers?.some(m=>m.kind==='spider-web'))return {kind:'escape-web',reason:'Escape web'};
  if(s.turn.resources.actionAvailable&&(a.modifiers??[]).filter(m=>m.kind==='mud-slap').length>=3)return {kind:'clear-mud',reason:'Clear severe mud penalty'};
  const targets=s.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId!==a.sideId);
@@ -44,7 +46,7 @@ export function decideEnemy(s:EncounterState,r:GameDataRegistry,id:string,terrai
  if(now)return {kind:'attack',moveId:now.moveId,targetId:now.targetId,...(now.areaPoint?{areaPoint:now.areaPoint}:{}),reason:`${a.name??id} chose ${now.moveId} against ${s.combatants.find(t=>t.id===now.targetId)?.name??now.targetId}: highest available tactical score ${now.score.toFixed(2)} (${difficulty})`};
  return targets.length&&s.turn.resources.actionAvailable?{kind:'dodge',reason:'No legal attack; defend'}:end;
 }
-export function executeEnemy(s:EncounterState,r:GameDataRegistry,id:string,terrain:TerrainMap,d:Decision,selectMoveReaction?:SelectMoveReaction){const result=d.kind==='move'?tacticalRoute(s,r,id,d.path,terrain,'walking',[],false,true,selectMoveReaction):d.kind==='attack'?prototypeAction(s,r,d.moveId,id,d.targetId,true,undefined,d.areaPoint,selectMoveReaction):d.kind==='escape-strings'?escapeStringShot(s,r,id):d.kind==='stand'?standFromProne(s,id):d.kind==='clear-mud'?clearMud(s,id):d.kind==='escape-web'?escapeWeb(s,r,id):d.kind==='dodge'?tacticalAction(s,id,'dodge'):prototypeAction(s,r,undefined,id,undefined,true,undefined,undefined,selectMoveReaction);return {...result,message:`AI: ${d.reason} | ${result.message}`};}
+export function executeEnemy(s:EncounterState,r:GameDataRegistry,id:string,terrain:TerrainMap,d:Decision,selectMoveReaction?:SelectMoveReaction){const result=d.kind==='move'?tacticalRoute(s,r,id,d.path,terrain,'walking',[],false,true,selectMoveReaction):d.kind==='attack'?prototypeAction(s,r,d.moveId,id,d.targetId,true,undefined,d.areaPoint,selectMoveReaction):d.kind==='escape-strings'?escapeStringShot(s,r,id):d.kind==='stand'?standFromProne(s,id):d.kind==='clear-mud'?clearMud(s,id):d.kind==='escape-web'?escapeWeb(s,r,id):d.kind==='remove-web'||d.kind==='warm-up'||d.kind==='remove-threads'?clearBinding(s,id,d.kind):d.kind==='dodge'?tacticalAction(s,id,'dodge'):prototypeAction(s,r,undefined,id,undefined,true,undefined,undefined,selectMoveReaction);return {...result,message:`AI: ${d.reason} | ${result.message}`};}
 
 // Only automated enemy Pokémon may resolve reactions without a human decision.
 export function planReactions(s:EncounterState,r:GameDataRegistry,moverId:string,candidates:readonly string[],dmMode:string|undefined,enabled:boolean,difficulty:Difficulty){

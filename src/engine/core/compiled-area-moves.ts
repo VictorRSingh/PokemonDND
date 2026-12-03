@@ -807,6 +807,20 @@ export const compiledAreaMoves = {
       "8d12"
     ]
   },
+  "rapid-spin": {
+    "radius": 5,
+    "type": "normal",
+    "ability": "dex",
+    "half": true,
+    "melee": true,
+    "releaseBindings": true,
+    "dice": [
+      "1d4",
+      "2d4",
+      "1d12",
+      "4d4"
+    ]
+  },
   "acid": {
     "radius": 30,
     "type": "poison",

@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 474,
+    "automated": 479,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -348,14 +348,6 @@
       "starterMove": false
     },
     {
-      "id": "electroweb",
-      "name": "Electroweb",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "embargo",
       "name": "Embargo",
       "timing": "1 action",
@@ -505,14 +497,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "glaciate",
-      "name": "Glaciate",
-      "timing": "1 action",
-      "range": "20ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -1028,14 +1012,6 @@
       "starterMove": false
     },
     {
-      "id": "rapid-spin",
-      "name": "Rapid Spin",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "razor-wind",
       "name": "Razor Wind",
       "timing": "1 action, charge",
@@ -1209,14 +1185,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "slack-off",
-      "name": "Slack Off",
-      "timing": "1 action",
-      "range": "Self",
-      "duration": "2 rounds",
       "starterMove": false
     },
     {
@@ -1488,14 +1456,6 @@
       "name": "Toxic Spikes",
       "timing": "1 reaction",
       "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "toxic-thread",
-      "name": "Toxic Thread",
-      "timing": "1 action",
-      "range": "60ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

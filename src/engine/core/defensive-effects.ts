@@ -1,3 +1,4 @@
+import {bindingPenalty} from './moves/mechanics/bindings';
 import {acupuncture,powerSwap,stringPenalty} from './advanced-modifiers';
 import {barrierBonus,flowerShieldBonus,tailwindActive} from './concentration';
 import type {Combatant,EncounterState} from './types';
@@ -26,7 +27,7 @@ export function resetArmorChanges<T extends Combatant>(p:T,positiveOnly:boolean)
  });
  return {...p,modifiers};
 }
-export function effectiveSpeed(p:Combatant,mode:keyof Combatant['speed']='walking',s?:EncounterState){const base=p.speed[mode];return !base||p.modifiers?.some(m=>['ingrain','grapple','restrain','anchor','spider-web','mud-shot'].includes(m.kind))?0:Math.floor(Math.max(0,base+(p.modifiers??[]).reduce((n,m)=>n+(m.kind==='geomancy'?10:m.kind==='kinesis'&&['walking','flying','swimming'].includes(mode)?20:m.kind==='agility'?20:m.kind==='shift-gear'?10:m.kind==='flame-charge'?(m.amount??0):m.kind==='cotton-spore'?-10:mode==='walking'&&(m.kind==='speed-swap'||m.kind==='speed-swap-target')?(m.amount??0):defensiveMoves[m.kind]?.speed??0),0)-stringPenalty(p))*(tailwindActive(p,s)?2:1)*(p.modifiers?.some(m=>m.kind==='hammer-slow')?0.5:1))}
+export function effectiveSpeed(p:Combatant,mode:keyof Combatant['speed']='walking',s?:EncounterState){const base=p.speed[mode];return !base||p.modifiers?.some(m=>['ingrain','grapple','restrain','anchor','spider-web','mud-shot'].includes(m.kind))?0:Math.floor(Math.max(0,base+(p.modifiers??[]).reduce((n,m)=>n+(m.kind==='geomancy'?10:m.kind==='kinesis'&&['walking','flying','swimming'].includes(mode)?20:m.kind==='agility'?20:m.kind==='shift-gear'?10:m.kind==='flame-charge'?(m.amount??0):m.kind==='cotton-spore'?-10:mode==='walking'&&(m.kind==='speed-swap'||m.kind==='speed-swap-target')?(m.amount??0):defensiveMoves[m.kind]?.speed??0),0)-stringPenalty(p)-bindingPenalty(p))*(tailwindActive(p,s)?2:1)*(p.modifiers?.some(m=>m.kind==='hammer-slow')?0.5:1))}
 export function kingsShieldActive(p:Combatant){return !!p.modifiers?.some(m=>m.kind==='kings-shield');}
 /** Move damage only; unrelated status ticks, hazards and manual rulings remain separate. */
 export function moveDamageAfterDefense(p:Combatant,amount:number,type:DamageType='typeless',nativeMultiplier=1){
