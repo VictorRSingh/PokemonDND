@@ -15,15 +15,17 @@ The original handoff recorded `530fb79` on `feat/2d-rpg-overhaul`. That mileston
 
 [Coverage audit](move-automation-audit.json) · [Capability audit by move](move-capability-audit.json) · [Handbook parity ledger](verified-handbook-moves.json) · [Milestone decisions and acceptance](Move-Automation-Roadmap.md)
 
-## Resume with the pre-faint reaction window
+## Current reaction milestones
 
 Reflect and Light Screen add a before-damage stage using the existing pending command envelope. Their focused suite checks hit, miss, immunity, critical hits, multi-hit, save-based areas, PP, authorization, temporary HP and physical dice replay. The latest audit reports 374 executable moves, 299 pending, 73 of 84 starter moves and 10 individually verified moves.
 
-Protect and Detect add a target-or-save stage for targeted moves, area saves and riders, and harmful saves from ongoing or reactive moves. The latest audit reports 376 executable moves, 297 pending, and 12 individually verified moves. Endure is next. It needs the pre-faint HP threshold and encounter-wide repeat-use checking. It also uses an automatic first success and a later d20 threshold. Verify the exact handbook wording before sharing these rules.
+Protect and Detect add a target-or-save stage for targeted moves, area saves and riders, and harmful saves from ongoing or reactive moves. Endure shares the before-damage stage and offers a reaction on a hit that would otherwise consume both HP pools. All three track a first automatic success and subsequent attempts requiring a natural 16–20. The latest audit reports 377 executable moves, 296 pending, and 13 individually verified moves.
 
 Reaction hooks live in `src/engine/core/move-reactions.ts` and are integrated in `src/engine/core/battle.ts`. The saved V2 envelope lives in `src/engine/core/v2/combat.ts`, `types.ts`, `snapshot.ts`, and `access.ts`. The local selector and persistent prompt UI are in `src/components/campaign/BattleArena.tsx`. The existing tests include decline, authorization, action and PP accounting, replay across a physical dice prefix, and opportunity attacks.
 
-An earlier unverified Foresight, Odor Sleuth, and Miracle Eye implementation was set aside before the workflow audit. If the local temporary workspace is still present, its patch and new module are under `/tmp/pokemondnd-immunity-in-progress/`. Review them against the new capability plan and current code before reusing them. They were not counted or committed.
+An earlier unverified Foresight, Odor Sleuth, and Miracle Eye implementation was set aside before the workflow audit. The Windows handoff extras contain its patch and module in the sibling `PokemonDND-2D-Handoff-Extras` directory. Review the implementation against the current engine and complete handbook descriptions before reusing it. Those three moves remain pending.
+
+The saved patch fails its apply check on the current battle and AI files. Before adapting it, verify that removing a type immunity still uses the target's other type for resistance or vulnerability. The draft hard-codes a second type chart. The AC reset only inspects individual modifiers, so review how it should handle incoming Barrier bonuses and mixed effects that grant AC alongside other benefits. Verify when Foresight is consumed on misses and area moves, and how Odor Sleuth's concentration and range behave if its chosen target leaves combat.
 
 ## Verification workflow
 
@@ -43,4 +45,4 @@ npx --no-install tsc --noEmit --incremental false
 git diff --check
 ```
 
-Report each move in a verified batch with its mechanic, test result, executable total, remaining count, and percentage. Report the next capability and disclose the narrower original-handbook verification count. Continue immediately after the report. For local milestone commits, automatic approval review has allowed Git writes to the linked worktree metadata under `/home/victor/Apps/PokemonDND/.git`.
+Report each move in a verified batch with its mechanic, test result, executable total, remaining count, and percentage. Report the next capability and disclose the narrower original-handbook verification count. Continue immediately after the report. On Windows, request tool approval for local Git writes when the sandbox protects the checkout's Git metadata.

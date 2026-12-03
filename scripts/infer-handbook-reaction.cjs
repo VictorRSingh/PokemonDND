@@ -12,6 +12,10 @@ function inferReaction(move){
    &&/^(?:You|ou) sense incoming danger and are able to quickly avoid it\. (?:When|hen) targeted by a move, or forced to make a saving throw, you may automatically avoid the damage\/effects on the first instance of this reaction\. On future instances of this move in the same combat, you must roll higher than a 15 on a d20 roll for the reaction to be successful\.$/.test(text)){
   return {stage:'before-move-effect',target:'self',range:0,effect:'avoid',repeatThreshold:15};
  }
+ if(range==='Self'&&clean(move.move_power)==='None'&&clean(move.pp)==='3'
+   &&/^When damaged by an attack that would otherwise cause you to faint, you may instead fall to 1HP on the first instance of this reaction\. On future instances of this move in the same combat, you must roll higher than a 15 on a d20 roll for the reaction to be successful\.$/.test(text)){
+  return {stage:'before-attack-damage',target:'self',range:0,effect:'endure',repeatThreshold:15};
+ }
  if(range==='Self'&&/^You let out a stunning roar that intimidates a target\. When targeted by an attack, use this reaction to impose disadvantage on the attack roll\.$/i.test(text)){
   return {stage:'before-attack-roll',target:'self',range:0,effect:'disadvantage'};
  }

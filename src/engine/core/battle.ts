@@ -433,15 +433,12 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    const beforeDefense=amount;amount=handler?.ignoreDefense?amount:damageAfterDefense(updatedTarget,amount,handler?.type??'typeless',damage?.multiplier??1);defenseReduction=beforeDefense-amount;if(handler?.nonlethal)amount=Math.min(amount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));
    if(input.selectMoveReaction&&amount>0&&!continuation){
     const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount);
+    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng);
     next=reactions.state;
     updatedTarget=pokemon(next,updatedTarget.id);
-    if(reactions.effects.length){
-     const reduced=Math.floor(amount/2);
-     defenseReduction+=amount-reduced;
-     for(const moveId of reactions.effects)reactiveEvents.push(updatedTarget.name+' '+(registry.getMove(moveId)?.name??moveId)+': '+amount+' damage reduced to '+reduced);
-     amount=reduced;
-    }
+    if(reactions.message)reactiveEvents.push(reactions.message);
+    defenseReduction+=amount-reactions.amount;
+    amount=reactions.amount;
    }
    if(damage&&amount!==damage.amount)damage=Object.freeze({...damage,amount});
    updatedTarget=concentrationDamage(applyDamage(updatedTarget,amount,true),amount,rng,registry,currentState);

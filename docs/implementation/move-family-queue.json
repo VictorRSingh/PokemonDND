@@ -1319,14 +1319,6 @@
       "starter": true
     },
     {
-      "name": "Endure",
-      "id": "endure",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": true
-    },
-    {
       "name": "Grudge",
       "id": "grudge",
       "range": "50ft",

@@ -7,6 +7,8 @@ import type {EncounterState,PokemonCombatant} from './types';
 
 type ReactionMoveId=keyof typeof compiledReactionMoves;
 type ReactionRule=(typeof compiledReactionMoves)[ReactionMoveId];
+type RepeatDefenseMove=NonNullable<PokemonCombatant['attemptedDefensiveReactions']>[number];
+const repeatDefenseNames={protect:'Protect',detect:'Detect',endure:'Endure'} as const;
 type AttackKind='melee'|'ranged';
 export type MoveReactionChoice={key:string;actorId:string;moveId?:string};
 export type MoveReactionOffer={key:string;actorId:string;moveIds:readonly ReactionMoveId[];incomingDamage?:number;incomingMove?:string};
@@ -28,9 +30,22 @@ export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number){
- return resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-damage'&&rule.attack===attack,{incomingDamage:amount});
+ select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource):{state:EncounterState;amount:number;message?:string}{
+ const lethalThreshold=target.currentHP+target.temporaryHP;
+ const result=resolveMoveReactions(state,attacker,target,select,strike,
+  rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.attack===attack),
+  {incomingDamage:amount});
+ const chosen=result.effects[0];
+ if(chosen==='endure'){
+  const attempt=repeatDefense(result.state,target,chosen,rng);
+  return {state:attempt.state,amount:attempt.success?lethalThreshold-1:amount,
+   message:target.name+(attempt.success?' endured with 1 HP':' failed to endure')+attempt.detail};
+ }
+ if(chosen==='reflect'||chosen==='light-screen'){
+  const reduced=Math.floor(amount/2);
+  return {state:result.state,amount:reduced,message:target.name+' '+(chosen==='reflect'?'Reflect':'Light Screen')+': '+amount+' damage reduced to '+reduced};
+ }
+ return {state:result.state,amount};
 }
 
 export function beforeMoveEffect(state:EncounterState,source:PokemonCombatant,target:PokemonCombatant,
@@ -38,13 +53,19 @@ export function beforeMoveEffect(state:EncounterState,source:PokemonCombatant,ta
  const result=resolveMoveReactions(state,source,target,select,0,rule=>rule.stage==='before-move-effect',{incomingMove:moveName},scope);
  const chosen=result.effects[0];
  if(chosen!=='protect'&&chosen!=='detect')return {state:result.state,avoided:false};
+ const attempt=repeatDefense(result.state,target,chosen,rng);
+ const message=target.name+(attempt.success?' avoided ':' failed to avoid ')+moveName+' with '+repeatDefenseNames[chosen]+attempt.detail;
+ return {avoided:attempt.success,state:{...attempt.state,concentrationEvents:[...(attempt.state.concentrationEvents??[]),message]}};
+}
+
+function repeatDefense(state:EncounterState,target:PokemonCombatant,chosen:RepeatDefenseMove,rng:RandomSource){
  const prior=target.attemptedDefensiveReactions??[];
- const roll=prior.includes(chosen)?diceOwner(target.name,chosen==='protect'?'Protect check':'Detect check',()=>rng.nextInt(1,20)):undefined;
- const avoided=roll===undefined||roll>compiledReactionMoves[chosen].repeatThreshold;
- const message=target.name+(avoided?' avoided ':' failed to avoid ')+moveName+' with '+(chosen==='protect'?'Protect':'Detect')+(roll===undefined?'':' (d20 '+roll+')');
- return {avoided,state:{...result.state,
-  combatants:result.state.combatants.map(p=>p.id===target.id&&p.kind==='pokemon'?{...p,attemptedDefensiveReactions:prior.includes(chosen)?prior:[...prior,chosen]}:p),
-  concentrationEvents:[...(result.state.concentrationEvents??[]),message]}};
+ if(prior.includes(chosen)){
+  const roll=diceOwner(target.name,repeatDefenseNames[chosen]+' check',()=>rng.nextInt(1,20));
+  return {state,success:roll>compiledReactionMoves[chosen].repeatThreshold,detail:' (d20 '+roll+')'};
+ }
+ const combatants=state.combatants.map(p=>p.id===target.id?{...p,attemptedDefensiveReactions:[...prior,chosen]}:p);
+ return {state:{...state,combatants},success:true,detail:''};
 }
 
 function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,

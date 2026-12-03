@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 376,
-    "pending": 297,
-    "starterPending": 10,
-    "handbookVerifiedPokemonOnly": 12,
+    "automatedExecution": 377,
+    "pending": 296,
+    "starterPending": 9,
+    "handbookVerifiedPokemonOnly": 13,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -13,16 +13,16 @@
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 43,
+      "affectedMoves": 42,
       "possibleSingleDependencyMoves": 14,
-      "pendingStarters": 2
+      "pendingStarters": 1
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 47,
+      "affectedMoves": 46,
       "possibleSingleDependencyMoves": 9,
-      "pendingStarters": 3
+      "pendingStarters": 2
     },
     {
       "capability": "persistent-zone",
@@ -244,9 +244,9 @@
     {
       "capability": "roll-stage-choice",
       "state": "missing",
-      "affectedMoves": 14,
+      "affectedMoves": 13,
       "possibleSingleDependencyMoves": 0,
-      "pendingStarters": 2
+      "pendingStarters": 1
     },
     {
       "capability": "repeat-save",
@@ -432,7 +432,7 @@
     {"id":"ember","name":"Ember","path":"shared-or-custom","starterPriority":false,"sourceHash":"1cda4d16fee664282427876549dfe7f99d2ca602a9e156c0ebea028662affeb7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"encore","name":"Encore","path":"pending","starterPriority":true,"sourceHash":"0003c8442cfcf2a0e30304749ff0bee8e53979de74029ee1fd43b9723006e090","components":["save","reaction-window","action-selection-or-denial","level-scaling"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","action-selection-or-denial"],"review":"whole-description-required"},
     {"id":"endeavor","name":"Endeavor","path":"pending","starterPriority":false,"sourceHash":"0ad48d6a1d8cb3b128328e42909dd2938433b75273b9ff54620f02019cfc6ec5","components":["hp-assignment","save"],"candidateDependencies":["hp-assignment"],"review":"whole-description-required"},
-    {"id":"endure","name":"Endure","path":"pending","starterPriority":true,"sourceHash":"4441d160c7012d51b13b53e6e7d887ba80d7d46d937e2e53ee669790d3332494","components":["reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["damage-proposed","faint"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
+    {"id":"endure","name":"Endure","path":"compiled-reaction","starterPriority":false,"sourceHash":"4441d160c7012d51b13b53e6e7d887ba80d7d46d937e2e53ee669790d3332494","components":["reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["damage-proposed","faint"],"verification":"original-handbook-pokemon-only"},
     {"id":"energy-ball","name":"Energy Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"56b674a4e77e2e19d0576398a76c33dda68992ae1947dccec92a5209b4328ee4","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
     {"id":"entrainment","name":"Entrainment","path":"pending","starterPriority":false,"sourceHash":"e9cfe2c92eb0832891c4cb56b1d50a2d507211960f1ea6c5277891f475498ef7","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"eruption","name":"Eruption","path":"pending","starterPriority":false,"sourceHash":"75e96b6347d585802914cb8bf81578c0af6d3b38befb48abe04d372f5bc9b8cc","components":["damage","damage-roll","healing","save","save-half","conditional-stab","cone-targeting","level-scaling"],"candidateDependencies":["conditional-stab"],"review":"whole-description-required"},

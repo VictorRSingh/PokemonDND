@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 376,
+    "automated": 377,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
-    "starterMoves": 74
+    "starterMoves": 75
   },
   "pending": [
     {
@@ -506,14 +506,6 @@
       "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "endure",
-      "name": "Endure",
-      "timing": "1 reaction",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "entrainment",

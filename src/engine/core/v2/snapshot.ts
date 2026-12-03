@@ -39,7 +39,7 @@ export function assertPokemon(actor: V2Pokemon) {
       || !Array.isArray(actor.pokemon.learnedMoves)) throw Error('Invalid Pokémon combatant');
   const attempts=actor.attemptedDefensiveReactions;
   if(attempts!==undefined&&(!Array.isArray(attempts)||new Set(attempts).size!==attempts.length
-    ||attempts.some(id=>id!=='protect'&&id!=='detect')))throw Error('Invalid defensive reaction history');
+    ||attempts.some(id=>id!=='protect'&&id!=='detect'&&id!=='endure')))throw Error('Invalid defensive reaction history');
   validateAbilityScores(actor.abilityScores);
   validateLevel(actor.level);
   if (![actor.armorClass,actor.maximumHP,actor.currentHP,actor.temporaryHP].every(Number.isSafeInteger)

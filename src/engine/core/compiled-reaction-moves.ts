@@ -13,6 +13,13 @@ export const compiledReactionMoves = {
     "effect": "avoid",
     "repeatThreshold": 15
   },
+  "endure": {
+    "stage": "before-attack-damage",
+    "target": "self",
+    "range": 0,
+    "effect": "endure",
+    "repeatThreshold": 15
+  },
   "light-screen": {
     "stage": "before-attack-damage",
     "target": "self",
