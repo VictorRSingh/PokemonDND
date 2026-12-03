@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 400,
+    "automated": 402,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
     "starterMoves": 75
@@ -1828,14 +1828,6 @@
       "starterMove": false
     },
     {
-      "id": "spite",
-      "name": "Spite",
-      "timing": "1 reaction",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "splash",
       "name": "Splash",
       "timing": "1 action",
@@ -2031,14 +2023,6 @@
       "id": "topsy-turvy",
       "name": "Topsy-Turvy",
       "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "torment",
-      "name": "Torment",
-      "timing": "1 reaction",
       "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false

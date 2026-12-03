@@ -430,8 +430,9 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   let attack=automatic?strikes[0].attack:(guaranteed||continuation)?{hit:true,critical:false,ac:Math.max(1,effectiveAC(updatedTarget,currentState)+coverBonus(cover)),roll:{...recordManualD20(0,[10]),rolls:[],selectedIndex:-1}}:resolveAttack(s.rules.rollMode==='manual'?recordManualD20(stats.attackBonus+adjustment,input.manualAttack??[],sources):diceOwner(actor.name,multi?'Strike '+(i+1)+' attack roll':'Attack roll',()=>rollD20(stats.attackBonus+adjustment,rng,sources,s.rules.rollMode==='digital'?'digital':'automatic')),Math.max(1,effectiveAC(updatedTarget,currentState,handler?.ignoreACBoosts)+coverBonus(cover)+(!handler?.ignoreACBoosts&&definition.range.trim().toLowerCase()!=='melee'&&updatedTarget.modifiers?.some(m=>m.kind==='kinesis')?2:0)),(handler?.criticalThreshold??20)-Math.min(5,(updatedActor.modifiers??[]).filter(x=>x.kind==='focus-energy').length)-criticalBoost(updatedActor));
   if(attack.hit&&input.selectMoveReaction&&!automatic&&!continuation){
    const beforeResult={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-   const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,damagingAttack&&attackKind==='melee',rng);
+   const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,damagingAttack&&attackKind==='melee',rng,input.moveId,registry);
    next=reaction.state;
+   updatedActor=pokemon(next,updatedActor.id);
    updatedTarget=pokemon(next,updatedTarget.id);
    attack=reaction.attack;
    shield=reaction.shield??shield;

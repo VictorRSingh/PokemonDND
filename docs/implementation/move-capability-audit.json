@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 400,
-    "pending": 273,
+    "automatedExecution": 402,
+    "pending": 271,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 38,
+    "handbookVerifiedPokemonOnly": 40,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -13,7 +13,7 @@
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 35,
+      "affectedMoves": 33,
       "possibleSingleDependencyMoves": 12,
       "pendingStarters": 1
     },
@@ -97,7 +97,7 @@
     {
       "capability": "action-selection-or-denial",
       "state": "partial",
-      "affectedMoves": 7,
+      "affectedMoves": 6,
       "possibleSingleDependencyMoves": 3,
       "pendingStarters": 2
     },
@@ -111,7 +111,7 @@
     {
       "capability": "pp-effect",
       "state": "partial",
-      "affectedMoves": 5,
+      "affectedMoves": 4,
       "possibleSingleDependencyMoves": 3,
       "pendingStarters": 0
     },
@@ -244,7 +244,7 @@
     {
       "capability": "roll-stage-choice",
       "state": "missing",
-      "affectedMoves": 11,
+      "affectedMoves": 9,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 1
     },
@@ -827,7 +827,7 @@
     {"id":"spiky-shield","name":"Spiky Shield","path":"compiled-reaction","starterPriority":false,"sourceHash":"928cb73412f6e1bbb5aacf4207cb617d8267fbcb1aa46d0f98f28b535fff9bd4","components":["damage","damage-formula","attack-roll","reaction-window"],"reactionWindows":["confirmed-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"spirit-shackle","name":"Spirit Shackle","path":"compiled-direct","starterPriority":false,"sourceHash":"25d6bb48e24facaa180407a02a9517fd85960f63874d57eaac33c94e031762a4","components":["damage","damage-roll","attack-roll","recall-lifecycle","level-scaling"],"verification":"automated-execution"},
     {"id":"spit-up","name":"Spit Up","path":"compiled-direct","starterPriority":false,"sourceHash":"746f5b359586f02ba8b1f87ac9d83ad28a3ab509710ea00759cf06fd4d615464","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"spite","name":"Spite","path":"pending","starterPriority":false,"sourceHash":"29b80af68a0f14af18264c9a6cdbbd0d86711e98797e74b3c767049d2b9c577c","components":["save","reaction-window","roll-stage-choice","pp-effect","level-scaling"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window","roll-stage-choice","pp-effect"],"review":"whole-description-required"},
+    {"id":"spite","name":"Spite","path":"compiled-reaction","starterPriority":false,"sourceHash":"29b80af68a0f14af18264c9a6cdbbd0d86711e98797e74b3c767049d2b9c577c","components":["save","reaction-window","roll-stage-choice","pp-effect","level-scaling"],"reactionWindows":["confirmed-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"splash","name":"Splash","path":"pending","starterPriority":true,"sourceHash":"86f41a301c5aef093b71693225b222f85ec8bec6e6aa14703c3fc5c790a9994b","components":["damage","teleport-or-jump"],"candidateDependencies":["teleport-or-jump"],"review":"whole-description-required"},
     {"id":"spore","name":"Spore","path":"pending","starterPriority":false,"sourceHash":"1639a2e3a673fbcfb6bf1b00070e99314b5686911dc3a08afe929df345b0b26b","components":["save","attack-roll","conditions","reaction-window"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
     {"id":"spotlight","name":"Spotlight","path":"pending","starterPriority":false,"sourceHash":"17f4f03b0b60cd489ee06cbf66f0ce1ed3cc9062196d9f8afcb0079fa2673d2a","components":["save","advantage","concentration","persistent-zone"],"candidateDependencies":["persistent-zone"],"review":"whole-description-required"},
@@ -891,7 +891,7 @@
     {"id":"thunderbolt","name":"Thunderbolt","path":"shared-or-custom","starterPriority":false,"sourceHash":"6bb977f851e7a8c63eb3bbd3655705cc491ba086f5a2885864bb9e1244e510b4","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"tickle","name":"Tickle","path":"pending","starterPriority":false,"sourceHash":"54c16c27a1e2b87e6f8b3dd418a1d82f6db10b474238d72843bbdebc56a06d00","components":["save","attack-roll","conditions"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"topsy-turvy","name":"Topsy-Turvy","path":"pending","starterPriority":false,"sourceHash":"42c052cdfa0c5503604448865fe904af345c3fe4d5c6528925a68748009d6eb0","components":["save","stat-modifiers","stat-editing"],"candidateDependencies":["stat-editing"],"review":"whole-description-required"},
-    {"id":"torment","name":"Torment","path":"pending","starterPriority":false,"sourceHash":"0bec68b3c6531515c874dcfe8cc827f056224116c5e6e1d98836668344867631","components":["save","attack-roll","reaction-window","roll-stage-choice","action-selection-or-denial"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window","roll-stage-choice","action-selection-or-denial"],"review":"whole-description-required"},
+    {"id":"torment","name":"Torment","path":"compiled-reaction","starterPriority":false,"sourceHash":"0bec68b3c6531515c874dcfe8cc827f056224116c5e6e1d98836668344867631","components":["save","attack-roll","reaction-window","roll-stage-choice","action-selection-or-denial"],"reactionWindows":["confirmed-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"toxic","name":"Toxic","path":"compiled-area","starterPriority":false,"sourceHash":"c1c7e82cca925acaebb9eb26e19bf2456785ee9071490b90dc81e5f305d25e78","components":["damage","save","conditions","point-targeting","circle-targeting","weather-or-terrain"],"verification":"automated-execution"},
     {"id":"toxic-spikes","name":"Toxic Spikes","path":"pending","starterPriority":false,"sourceHash":"43c3fef5e2a00f757bf7d20af2b9cab1c08108e1abc59ca3809bfca2fd325b8b","components":["save","conditions","reaction-window","recall-lifecycle","optional-effect"],"reactionWindows":["switch-or-flee"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
     {"id":"toxic-thread","name":"Toxic Thread","path":"pending","starterPriority":false,"sourceHash":"cff07a5ef3ba8aebae226a7fe355d65fc15ecf1ee0fdc53e3cf3d31293e14ef9","components":["healing","attack-roll","conditions","stat-modifiers"],"candidateDependencies":[],"review":"whole-description-required"},

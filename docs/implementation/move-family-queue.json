@@ -773,14 +773,6 @@
       "starter": false
     },
     {
-      "name": "Spite",
-      "id": "spite",
-      "range": "30ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Spore",
       "id": "spore",
       "range": "Melee",
@@ -832,14 +824,6 @@
       "name": "Sucker Punch",
       "id": "sucker-punch",
       "range": "Melee",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Torment",
-      "id": "torment",
-      "range": "30ft",
       "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false

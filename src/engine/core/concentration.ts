@@ -31,6 +31,7 @@ export function linkedConcentration(s:EncounterState,targetId:string,kind:Concen
  return s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,kind)&&concentration(c)?.targetId===targetId);
 }
 export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,targetId?:string,damaging=true):string|undefined{
+ if(s.turn&&s.initiative[s.turn.slotIndex]?.combatantIds.includes(actor.id)&&actor.modifiers?.some(m=>m.kind==='torment'&&m.moveId===moveId&&m.expiresRound===s.turn!.round))return 'Blocked by Torment on this turn';
  if(['spit-up','swallow'].includes(moveId)&&!actor.modifiers?.some(m=>m.kind==='stockpile'))return 'Stockpile required';
  if(moveId==='aurora-veil'&&(!s.rules.weather||s.environment?.weather!=='hail'||s.environment.weatherUntil<=(s.turn?.round??0)))return 'Aurora Veil requires hail';
  if(['sunny-day','rain-dance'].includes(moveId)&&!s.rules.weather)return 'Weather disabled by campaign rules';

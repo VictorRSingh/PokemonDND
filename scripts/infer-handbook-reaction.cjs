@@ -14,6 +14,14 @@ function inferReaction(move){
    return {stage:'after-attack-roll',target:'self',range:0,effect:'raise-ac',bonus:2,tierLevel:10,tierBonus:3};
   }
  }
+ if(range==='30ft'&&clean(move.pp)==='3'){
+  if(clean(move.move_power)==='WIS'&&/^When hit with an attack, you can spend a reaction to attempt to drain the attacker[’']s PP, if they are in range\. Force the attacker to make a WIS save against your Move DC\. On a fail, roll a d4\. The PP of the move that attacked you is decreased by that number\.$/.test(text)&&tiers==='PP is drained by 1d6 at level 5, 1d8 at level 10, and 1d10 at level 17.'){
+   return {stage:'after-attack-roll',target:'self',range:30,effect:'drain-pp',sides:[4,6,8,10]};
+  }
+  if(clean(move.move_power)==='DEX/WIS'&&!tiers&&/^You send a dark energy to torment a creature in range that attacks you\. When hit by a melee or ranged attack, force the target to make a WIS saving throw against your Move DC\. On a failure, the target cannot use the same move that hit you on its next turn\.$/.test(text)){
+   return {stage:'after-attack-roll',target:'self',range:30,effect:'restrict-next-move'};
+  }
+ }
  if(tiers)return;
  if(clean(move.move_power)==='None'&&clean(move.pp)==='3'){
   if(range==='Self'&&/^Your body is cloaked with a protective shield that negates all damage to you\. When targeted by an attack, you may automatically avoid taking damage from this attack and any other damaging move until the beginning of your next turn\. On future instances of this move in the same combat, you must roll higher than a 15 on a d20 roll for the reaction to be successful\.$/.test(text)){

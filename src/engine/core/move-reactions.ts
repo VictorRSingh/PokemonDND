@@ -1,10 +1,16 @@
 import {compiledReactionMoves} from './compiled-reaction-moves';
-import {concentrating,withinField} from './concentration';
+import {concentrating,withinField,concentrationAdvantage,concentrationRollDice} from './concentration';
+import {effectiveScores,saveBoost} from './advanced-modifiers';
+import {getAbilityModifier} from './ability-scores';
+import {getProficiencyBonus} from './progression';
+import {getMoveStats} from './move-power';
+import {rollD20} from './d20';
+import type {GameDataRegistry} from '../data/registry';
 import {kingsShieldActive} from './defensive-effects';
 import {spendReaction} from './encounter';
 import {diceInputPrefix,diceOwner,type RandomSource} from './random';
 import {resolveAttack} from './resolution';
-import {statusRestrictions} from './status-rules';
+import {statusRestrictions,statusDisadvantages} from './status-rules';
 import type {EncounterState,PokemonCombatant} from './types';
 
 type ReactionMoveId=keyof typeof compiledReactionMoves;
@@ -61,14 +67,40 @@ export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,
 }
 
 export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:ReturnType<typeof resolveAttack>,moveName:string,damagingMelee:boolean,rng:RandomSource){
+ select:SelectMoveReaction,strike:number,attack:ReturnType<typeof resolveAttack>,moveName:string,damagingMelee:boolean,rng:RandomSource,moveId:string,registry:GameDataRegistry){
  const rule=compiledReactionMoves.withdraw;
  const raisedAC=attack.ac+(target.level>=rule.tierLevel?rule.tierBonus:rule.bonus);
  const wouldMiss=attack.roll.rolls.length>0&&attack.roll.natural!==20&&attack.roll.total<raisedAC;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:rule.effect==='grass-shield'?damagingMelee:wouldMiss),
+  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:rule.effect==='grass-shield'?damagingMelee:rule.effect==='drain-pp'?state.rules.trackPP&&attacker.pokemon.learnedMoves.some(m=>m.moveId===moveId&&m.pp.kind==='limited'&&m.pp.remaining>0)&&withinField(state,target,attacker,rule.range):rule.effect==='restrict-next-move'?withinField(state,target,attacker,rule.range):wouldMiss),
   {incomingMove:moveName},'attack-result');
  const chosen=result.effects[0];
+ if(chosen==='spite'||chosen==='torment'){
+  const source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
+  if(!source||!victim||!definition)throw Error('Unknown reaction species or move');
+  const dc=getMoveStats(target.level,effectiveScores(target),definition.movePower,source.types,chosen==='spite'?'ghost':'dark').saveDC;
+  const bonus=getAbilityModifier(effectiveScores(attacker).wis)+(victim.savingThrows.includes('wis')?getProficiencyBonus(attacker.level)*(concentrating(attacker,'meditate')?2:1):0)+saveBoost(attacker);
+  const label=definition.name;
+  const save=diceOwner(attacker.name,label+' WIS save vs DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(attacker,'save'),disadvantage:[...statusDisadvantages(attacker,'save','wis'),...(concentrating(target,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(attacker,'save',result.state)},'digital'));
+  let updated=attacker, detail=' resisted';
+  if(save.total<dc){
+   if(chosen==='spite'){
+    const sides=compiledReactionMoves.spite.sides[target.level>=17?3:target.level>=10?2:target.level>=5?1:0];
+    const drain=diceOwner(target.name,'Spite PP drain d'+sides,()=>rng.nextInt(1,sides));
+    const learned=attacker.pokemon.learnedMoves.find(m=>m.moveId===moveId);
+    const actual=learned?.pp.kind==='limited'?Math.min(drain,learned.pp.remaining):0;
+    updated={...attacker,pokemon:{...attacker.pokemon,learnedMoves:attacker.pokemon.learnedMoves.map(m=>m.moveId===moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:Math.max(0,m.pp.remaining-drain)}}:m)}};
+    detail=' lost '+actual+' additional PP';
+   }else{
+    const turn=state.turn!;
+    const index=state.initiative.findIndex(slot=>slot.combatantIds.includes(attacker.id));
+    const expiresRound=turn.round+(index>turn.slotIndex?0:1);
+    updated={...attacker,modifiers:[...(attacker.modifiers??[]).filter(m=>m.kind!=='torment'||m.moveId!==moveId),{kind:'torment',moveId,expiresRound,expiresOnTurn:true,expiresAtEnd:true}]};
+    detail=' cannot use '+moveName+' on its next turn';
+   }
+  }
+  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?updated:p)},attack,shield:undefined,message:label+': '+attacker.name+' WIS '+save.total+' vs DC '+dc+detail};
+ }
  if(chosen==='lucky-chant')return {state:result.state,attack:{...attack,critical:false},shield:undefined,message:target.name+' used Lucky Chant to prevent the critical hit'};
  if(chosen==='withdraw')return {state:result.state,attack:{...attack,ac:raisedAC,hit:false,critical:false},shield:undefined,message:target.name+' used Withdraw to turn the hit into a miss'};
  return {...resolveRetaliatoryShield(result.state,target,'spiky-shield',chosen==='spiky-shield',rng),attack};

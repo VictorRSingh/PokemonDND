@@ -16,7 +16,8 @@
     "tests/move-attack-history-family.test.cjs",
     "tests/move-shield-interaction.test.cjs",
     "tests/move-formula-damage-family.test.cjs",
-    "tests/move-opening-shields.test.cjs"
+    "tests/move-opening-shields.test.cjs",
+    "tests/move-pp-restriction-reactions.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -56,6 +57,8 @@
     "seismic-toss": "1f89495298f9150f13170012e1d672810651aa9aa5c92a42e23e3811c270455a",
     "night-shade": "6a4f633b46051c5a4be7eaff3f88eaf1467fd868d1fdbde23c41929461ae35d3",
     "kings-shield": "e09efaeb89eef8e39918d495cc9427fdd126c8fd39be01d439fcf593a5198a9c",
-    "quick-guard": "f90e1e605ffaf5559cbd28649af1f0bea2d47f79ff57bb513905f5ea0dc667f3"
+    "quick-guard": "f90e1e605ffaf5559cbd28649af1f0bea2d47f79ff57bb513905f5ea0dc667f3",
+    "spite": "29b80af68a0f14af18264c9a6cdbbd0d86711e98797e74b3c767049d2b9c577c",
+    "torment": "0bec68b3c6531515c874dcfe8cc827f056224116c5e6e1d98836668344867631"
   }
 }

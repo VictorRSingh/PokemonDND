@@ -80,6 +80,24 @@ export const compiledReactionMoves = {
     "effect": "grass-shield",
     "repeatThreshold": 15
   },
+  "spite": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 30,
+    "effect": "drain-pp",
+    "sides": [
+      4,
+      6,
+      8,
+      10
+    ]
+  },
+  "torment": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 30,
+    "effect": "restrict-next-move"
+  },
   "withdraw": {
     "stage": "after-attack-roll",
     "target": "self",
