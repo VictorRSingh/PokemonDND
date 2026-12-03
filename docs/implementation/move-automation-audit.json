@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 374,
-    "starterWithNativeMove": 155,
-    "starterFullyAutomated": 134,
-    "starterMoves": 73
+    "automated": 376,
+    "starterWithNativeMove": 156,
+    "starterFullyAutomated": 135,
+    "starterMoves": 74
   },
   "pending": [
     {
@@ -345,14 +345,6 @@
       "timing": "1 action",
       "range": "100ft",
       "duration": "Rest of encounter",
-      "starterMove": false
-    },
-    {
-      "id": "detect",
-      "name": "Detect",
-      "timing": "1 reaction",
-      "range": "Self",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -1554,14 +1546,6 @@
       "range": "50ft",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "protect",
-      "name": "Protect",
-      "timing": "1 reaction",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "psych-up",

@@ -23,6 +23,7 @@ import { activeCapacity, boardPosition, deployed, legalPlacement, replacementPos
 import { assertPokemon, readV2Snapshot, validateTerrain } from './snapshot';
 import { battleView, finishTurn, reservesFor, resolvedState, rollEntry, settleTurn, startV2 } from './turns';
 import type { V2Command, V2Encounter, V2Events, V2Pokemon, V2Team } from './types';
+import { isV2ReactionTrigger } from './types';
 
 type Registration = RosterEntry & {memberId:string};
 type Context = {
@@ -314,13 +315,13 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, reque
       const next={...spent,rngState:random.snapshot()};
       return {state:success?recall(next,target):next,message:success?target.name+' was caught! ('+roll.total+' / DC '+dc+')':target.name+' broke free! ('+roll.total+' / DC '+dc+')'};
     })():resolve(executionState,command,{...context,selectMoveReaction},entries);
-    const cleaned=resolvedState(result.state,normalizeConcentration(battleView(result.state)));const advanced = cleaned.status === 'active' ? settleTurn(cleaned,context.registry) : cleaned;
+    const cleaned=resolvedState(result.state,normalizeConcentration(battleView(result.state)));const advanced = cleaned.status === 'active' ? settleTurn(cleaned,context.registry,isV2ReactionTrigger(command)?selectMoveReaction:undefined) : cleaned;
     const rules = command.action === 'configure' && command.dice !== undefined ? advanced.rules : state.rules;
     const next = readV2Snapshot({...resolvedState(advanced,normalizeConcentration(battleView(advanced))),rules,version:expectedVersion+1});
     const ended=state.combatants.filter(c=>concentration(c)&&!concentration(next.combatants.find(x=>x.id===c.id)!)).map(c=>c.name+' ended concentration');
     return {state:next,message:[result.message,...(next.concentrationEvents??[]),...ended].join(' | '),events:{entries,...(result.attackBreakdown?{attackBreakdown:result.attackBreakdown}:{}),...(capture?{capture}:{}),...(item?{item}:{})} satisfies V2Events};
   });}catch(error){
-    if(!(error instanceof PendingMoveReaction)||(command.action!=='attack'&&command.action!=='ai'&&command.action!=='move'))throw error;
+    if(!(error instanceof PendingMoveReaction)||!isV2ReactionTrigger(command))throw error;
     const next=readV2Snapshot({...state,version:expectedVersion+1,pendingMoveReaction:{command,offer:error.offer,choices,faces:error.faces}});
     return {rolls:[],result:{state:next,message:findActor(state,error.offer.actorId).name+' may react',events:{entries:[]} as V2Events}};
   }

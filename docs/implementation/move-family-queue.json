@@ -1303,14 +1303,6 @@
       "starter": false
     },
     {
-      "name": "Detect",
-      "id": "detect",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Electrify",
       "id": "electrify",
       "range": "Melee",
@@ -1413,14 +1405,6 @@
       "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false
-    },
-    {
-      "name": "Protect",
-      "id": "protect",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": true
     },
     {
       "name": "Pursuit",

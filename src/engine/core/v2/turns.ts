@@ -5,6 +5,7 @@ import { resolveBattleTurnEnd, resolveBattleTurnStart } from '../battle';
 import { rollD20 } from '../d20';
 import { diceOwner, restoreRandom } from '../random';
 import type { EncounterState } from '../types';
+import type { SelectMoveReaction } from '../move-reactions';
 import { deployed, replacementPositions } from './placement';
 import { sharedRules } from './snapshot';
 import type { V2Encounter, V2Events, V2Pokemon } from './types';
@@ -71,7 +72,7 @@ function terminal(state: V2Encounter): V2Encounter {
 }
 
 /** Runs only bounded turn entry and advances past a cursor at most once per actor per round. */
-export function settleTurn(input: V2Encounter,registry?:GameDataRegistry): V2Encounter {
+export function settleTurn(input: V2Encounter,registry?:GameDataRegistry,selectMoveReaction?:SelectMoveReaction): V2Encounter {
   let state = terminal(refreshPending(input));
   while (state.status === 'active') {
     const currentId = state.turn && state.initiative[state.turn.slotIndex]?.id;
@@ -101,7 +102,7 @@ export function settleTurn(input: V2Encounter,registry?:GameDataRegistry): V2Enc
     const entered = {...state,nextIndex:cursor,turn,reactionAvailable:{...state.reactionAvailable,[actorId]:state.rules.reactions},
       combatants:state.combatants.map(actor => actor.id === actorId
         ? {...actor,dodging:false,entry:{...actor.entry!,lastTurnRound:state.round}} : actor)};
-    state = resolvedState(entered,resolveBattleTurnStart(battleView(entered),[actorId],{},registry));
+    state = resolvedState(entered,resolveBattleTurnStart(battleView(entered),[actorId],{},registry,selectMoveReaction));
     state = terminal(refreshPending(state));
   }
   return state;

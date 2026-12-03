@@ -2,9 +2,9 @@
 
 Continue the approved effort to implement and verify all 673 moves from the original Pokémon 5e Gen I–VII Player Handbook. Keep milestones local. The user authorized verified commits and prohibited pushes, deployments, and production changes. Start with `git status --short` and keep existing work. [Repository instructions](../../AGENTS.md) · [Original handbook](https://ru.scribd.com/document/499175611/Pokemon-5e-PHB-Gen-I-VII)
 
-## Baseline
+## Original handoff baseline
 
-The final code milestone is `530fb79` on `feat/2d-rpg-overhaul`. The capability audit passes its staleness check. The milestone passed 26 move checks, 14 engine suites, the V2 combat regression, 21 Phase 7a assertions, TypeScript, and `git diff --check`.
+The original handoff recorded `530fb79` on `feat/2d-rpg-overhaul`. That milestone passed the capability staleness check, 26 move checks, 14 engine suites, the V2 combat regression, 21 Phase 7a assertions, TypeScript, and `git diff --check`.
 
 - The live catalog contains **372 executable moves out of 673**, or **55.3%**, with **301 pending**. Starter coverage is **72 of 84**, with 12 pending.
 - The parity ledger has **8 individually verified original-handbook moves** in Pokémon-only combat. The previous 364 are executable and covered by automated checks, with individual parity review outstanding.
@@ -15,11 +15,11 @@ The final code milestone is `530fb79` on `feat/2d-rpg-overhaul`. The capability 
 
 [Coverage audit](move-automation-audit.json) · [Capability audit by move](move-capability-audit.json) · [Handbook parity ledger](verified-handbook-moves.json) · [Milestone decisions and acceptance](Move-Automation-Roadmap.md)
 
-## Resume with the target-or-save reaction window
+## Resume with the pre-faint reaction window
 
 Reflect and Light Screen add a before-damage stage using the existing pending command envelope. Their focused suite checks hit, miss, immunity, critical hits, multi-hit, save-based areas, PP, authorization, temporary HP and physical dice replay. The latest audit reports 374 executable moves, 299 pending, 73 of 84 starter moves and 10 individually verified moves.
 
-Protect and Detect need a target-or-save stage, including area saves and effects beyond damage. Endure needs the pre-faint HP threshold and encounter-wide repeat-use checking. Both families use an automatic first success and a later d20 threshold. Verify the exact handbook wording before sharing these rules.
+Protect and Detect add a target-or-save stage for targeted moves, area saves and riders, and harmful saves from ongoing or reactive moves. The latest audit reports 376 executable moves, 297 pending, and 12 individually verified moves. Endure is next. It needs the pre-faint HP threshold and encounter-wide repeat-use checking. It also uses an automatic first success and a later d20 threshold. Verify the exact handbook wording before sharing these rules.
 
 Reaction hooks live in `src/engine/core/move-reactions.ts` and are integrated in `src/engine/core/battle.ts`. The saved V2 envelope lives in `src/engine/core/v2/combat.ts`, `types.ts`, `snapshot.ts`, and `access.ts`. The local selector and persistent prompt UI are in `src/components/campaign/BattleArena.tsx`. The existing tests include decline, authorization, action and PP accounting, replay across a physical dice prefix, and opportunity attacks.
 

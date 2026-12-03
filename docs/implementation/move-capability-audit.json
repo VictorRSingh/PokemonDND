@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 374,
-    "pending": 299,
-    "starterPending": 11,
-    "handbookVerifiedPokemonOnly": 10,
+    "automatedExecution": 376,
+    "pending": 297,
+    "starterPending": 10,
+    "handbookVerifiedPokemonOnly": 12,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -13,16 +13,16 @@
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 45,
+      "affectedMoves": 43,
       "possibleSingleDependencyMoves": 14,
-      "pendingStarters": 3
+      "pendingStarters": 2
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 49,
+      "affectedMoves": 47,
       "possibleSingleDependencyMoves": 9,
-      "pendingStarters": 4
+      "pendingStarters": 3
     },
     {
       "capability": "persistent-zone",
@@ -244,9 +244,9 @@
     {
       "capability": "roll-stage-choice",
       "state": "missing",
-      "affectedMoves": 15,
+      "affectedMoves": 14,
       "possibleSingleDependencyMoves": 0,
-      "pendingStarters": 3
+      "pendingStarters": 2
     },
     {
       "capability": "repeat-save",
@@ -387,7 +387,7 @@
     {"id":"defense-curl","name":"Defense Curl","path":"shared-or-custom","starterPriority":false,"sourceHash":"ee11932359360ac1ef0a9016d42005ba3828b643a7275cefc1e17439d991f429","components":["attack-roll"],"verification":"automated-execution"},
     {"id":"defog","name":"Defog","path":"pending","starterPriority":false,"sourceHash":"68390e993ed226a76476afab5dbb596e3694f345465a0e9d603046e72c450239","components":["persistent-zone","circle-targeting","weather-or-terrain"],"candidateDependencies":["persistent-zone","weather-or-terrain"],"review":"whole-description-required"},
     {"id":"destiny-bond","name":"Destiny Bond","path":"pending","starterPriority":false,"sourceHash":"3c24485356816c89f62b5f90201de7b7103fa59e099f775e5bf41667c4fd97f1","components":["damage","damage-formula","save"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
-    {"id":"detect","name":"Detect","path":"pending","starterPriority":false,"sourceHash":"f8a11639a1222d9d654938714ba797b75d79a10e5f1ea64d765c61b6488c43cd","components":["damage","reaction-window","optional-effect"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
+    {"id":"detect","name":"Detect","path":"compiled-reaction","starterPriority":false,"sourceHash":"f8a11639a1222d9d654938714ba797b75d79a10e5f1ea64d765c61b6488c43cd","components":["damage","reaction-window","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
     {"id":"diamond-storm","name":"Diamond Storm","path":"pending","starterPriority":false,"sourceHash":"d0f95c925ae2f31e79ade2fae8e64763f1dad948fe8abfede5bf626d6caf2247","components":["damage","damage-roll","stat-modifiers","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":["area-entry-trigger"],"review":"whole-description-required"},
     {"id":"dig","name":"Dig","path":"pending","starterPriority":false,"sourceHash":"d09717ea7af4a0debedb9e06ed6a6a4195499a2f42a873bae4c3a3c7746b738c","components":["damage","damage-roll","attack-roll","advantage","charge-release","untargetability","level-scaling"],"candidateDependencies":["charge-release","untargetability"],"review":"whole-description-required"},
     {"id":"disable","name":"Disable","path":"shared-or-custom","starterPriority":false,"sourceHash":"781571f9ee1c6c97f70799a102cbf2ccfc5a7153a59800c3e872f9492154b9ed","components":["save","concentration"],"verification":"automated-execution"},
@@ -701,7 +701,7 @@
     {"id":"precipice-blades","name":"Precipice Blades","path":"pending","starterPriority":false,"sourceHash":"9a3e74bb701adece664099cf2f8e576459dc81ced47ca35170f0674a2b206259","components":["damage","damage-roll","attack-roll","multi-hit","select-multiple-targets","level-scaling"],"candidateDependencies":["multi-hit","select-multiple-targets"],"review":"whole-description-required"},
     {"id":"present","name":"Present","path":"pending","starterPriority":false,"sourceHash":"73ac710bd00e9e7fac02d4f502088520d965a127c63bcca4ad351b747fbb39cf","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"prismatic-laser","name":"Prismatic Laser","path":"compiled-area","starterPriority":false,"sourceHash":"b4aa522cd7a83eaf6fcbca7b1d3c6cf0de372bdf65c16c77a521188135f240fb","components":["damage","damage-roll","save","save-half","line-targeting","recharge","move-history","level-scaling"],"verification":"automated-execution"},
-    {"id":"protect","name":"Protect","path":"pending","starterPriority":true,"sourceHash":"23a34700f3892bd889d56dcc91d16ad8e21c05e5502082bef04133f576330797","components":["damage","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
+    {"id":"protect","name":"Protect","path":"compiled-reaction","starterPriority":false,"sourceHash":"23a34700f3892bd889d56dcc91d16ad8e21c05e5502082bef04133f576330797","components":["damage","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
     {"id":"psybeam","name":"Psybeam","path":"compiled-direct","starterPriority":false,"sourceHash":"0c2cf8b52e24d67ae108ee04cddc06578e1a7facea98cb1dc803db2fd47d01ec","components":["damage","damage-roll","save","save-half","conditions","untargetability","level-scaling"],"verification":"automated-execution"},
     {"id":"psych-up","name":"Psych Up","path":"pending","starterPriority":false,"sourceHash":"9bf7d1b67c332dc2768792982409b9ef39a12402bf578fa3bbc772ce22e503f1","components":["stat-modifiers","weather-or-terrain"],"candidateDependencies":["weather-or-terrain"],"review":"whole-description-required"},
     {"id":"psychic","name":"Psychic","path":"compiled-direct","starterPriority":false,"sourceHash":"793eb26e4fa4322490a264d88d5fa8fea8b8340201004617ad1263a29eae22cc","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},

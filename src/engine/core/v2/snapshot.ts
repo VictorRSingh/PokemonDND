@@ -8,6 +8,7 @@ import type { EncounterKind, EncounterState, RulesetSnapshot } from '../types';
 import { activeCapacity, boardPosition, deployed, validatePolicies } from './placement';
 import { terrainKey } from '../tactical-prototype';
 import type { PublicV2Encounter, V2Encounter, V2Pokemon, V2Rules } from './types';
+import { isV2ReactionTrigger } from './types';
 
 const kinds: EncounterKind[] = ['wild','trainer','gym','boss','raid','pvp','custom'];
 const statuses = ['setup','active','paused','completed'];
@@ -36,6 +37,9 @@ export function assertPokemon(actor: V2Pokemon) {
       || !['active','recalled'].includes(actor.deployment) || !actor.speed || !Array.isArray(actor.volatile)
       || !actor.pokemon || actor.pokemon.id !== actor.id || typeof actor.pokemon.speciesId !== 'string'
       || !Array.isArray(actor.pokemon.learnedMoves)) throw Error('Invalid Pokémon combatant');
+  const attempts=actor.attemptedDefensiveReactions;
+  if(attempts!==undefined&&(!Array.isArray(attempts)||new Set(attempts).size!==attempts.length
+    ||attempts.some(id=>id!=='protect'&&id!=='detect')))throw Error('Invalid defensive reaction history');
   validateAbilityScores(actor.abilityScores);
   validateLevel(actor.level);
   if (![actor.armorClass,actor.maximumHP,actor.currentHP,actor.temporaryHP].every(Number.isSafeInteger)
@@ -136,11 +140,13 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
   const offer=state.pendingMoveReaction;
   if(offer){
     const reactor=actors.get(offer.offer?.actorId);
-    if((state.status!=='active'&&state.status!=='paused')||!state.turn||!reactor||!deployed(reactor)
-      ||!state.reactionAvailable[reactor.id]||!['attack','ai','move'].includes(offer.command?.action)
-      ||!state.initiative[state.turn.slotIndex]?.combatantIds.includes(offer.command.actorId)
+    if((state.status!=='active'&&state.status!=='paused')||!reactor||!deployed(reactor)||!isV2ReactionTrigger(offer.command)
+      ||('actorId' in offer.command&&(!state.turn||!state.initiative[state.turn.slotIndex]?.combatantIds.includes(offer.command.actorId)))
+      ||('outgoingId' in offer.command&&!state.pendingReplacements.includes(offer.command.outgoingId))
+      ||(offer.offer.incomingMove===undefined&&(!state.reactionAvailable[reactor.id]||!['attack','ai','move'].includes(offer.command.action)))
       ||typeof offer.offer.key!=='string'||!Array.isArray(offer.offer.moveIds)||!offer.offer.moveIds.length
       ||(offer.offer.incomingDamage!==undefined&&!positiveInteger(offer.offer.incomingDamage))
+      ||(offer.offer.incomingMove!==undefined&&(typeof offer.offer.incomingMove!=='string'||!offer.offer.incomingMove))
       ||offer.offer.moveIds.some(id=>!reactionMoveIds.includes(id))||!Array.isArray(offer.choices)
       ||new Set(offer.choices.map(choice=>choice.key)).size!==offer.choices.length
       ||offer.choices.some(choice=>typeof choice.key!=='string'||!actors.has(choice.actorId)||choice.key===offer.offer.key

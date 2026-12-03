@@ -6,6 +6,13 @@ export const compiledReactionMoves = {
     "range": 30,
     "effect": "disadvantage"
   },
+  "detect": {
+    "stage": "before-move-effect",
+    "target": "self",
+    "range": 0,
+    "effect": "avoid",
+    "repeatThreshold": 15
+  },
   "light-screen": {
     "stage": "before-attack-damage",
     "target": "self",
@@ -18,6 +25,13 @@ export const compiledReactionMoves = {
     "target": "self",
     "range": 0,
     "effect": "disadvantage"
+  },
+  "protect": {
+    "stage": "before-move-effect",
+    "target": "self",
+    "range": 0,
+    "effect": "avoid",
+    "repeatThreshold": 15
   },
   "reflect": {
     "stage": "before-attack-damage",

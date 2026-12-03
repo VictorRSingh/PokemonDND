@@ -4,7 +4,7 @@ import {moveApproach,attackApproachPath,statAttackBonus,statDamageBonus,boostDam
 import {defensiveMoves,effectiveAC,effectiveSpeed,damageAfterDefense,moveResource,sportEffectiveness} from './defensive-effects';
 import {supportMoves,battleMoveTargetEligible} from './support-moves';
 import {pushAway} from './forced-movement';
-import {beforeAttackDamage,beforeAttackRoll,reactionMoveIds,type SelectMoveReaction} from './move-reactions';
+import {beforeAttackDamage,beforeAttackRoll,beforeMoveEffect,reactionMoveIds,type SelectMoveReaction} from './move-reactions';
 import {rollDice,recordManualRoll} from './dice';
 import { environmentAt,environmentMultiplier, environmentStatusImmune, tickEnvironment, setEnvironment } from './environment';
 import { tacticalCover, coverBonus } from './targeting';
@@ -85,7 +85,7 @@ export function applyNonvolatile(p:PokemonCombatant,kind:NonvolatileStatus,sourc
 export function battleOutcome(s:EncounterState){if(s.status==='completed'&&s.result)return {finished:true,winner:s.result.winner};const sides=[...new Set(s.combatants.filter(c=>c.kind==='pokemon').map(c=>c.sideId))];const alive=sides.filter(side=>s.combatants.some(c=>c.kind==='pokemon'&&c.sideId===side&&c.currentHP>0));return alive.length<=1?{finished:true,winner:alive[0]??null}:{finished:false,winner:null};}
 type BattleMoveInput={actorId:string;targetId:string;moveId:string;movePower?:AbilityKey;buffChoice?:BuffChoice;areaPoint?:Position;selectMoveReaction?:SelectMoveReaction;manualAttack?:readonly number[];manualDamage?:readonly (readonly number[])[];manualConfusion?:number;reaction?:boolean;manualSleep?:number;manualAbility?:number;declineAbility?:boolean;manualSequence?:readonly (number|null)[]};
 function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true){
- active(s,v);const actor=pokemon(s,input.actorId),target=pokemon(s,input.targetId);if(!battleMoveTargetEligible(actor,target,input.moveId))throw new Error('Invalid move target');
+ active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);if(!battleMoveTargetEligible(actor,target,input.moveId))throw new Error('Invalid move target');
  if(concentrating(actor,'uproar'))throw Error('Uproar prevents using other moves');
  const definition=registry.getMove(input.moveId),handler=handlers[input.moveId],struggle=input.moveId==='struggle';if(!definition||(!handler&&!struggle&&!debuffs[input.moveId]&&!statusSaves[input.moveId]&&!supportMoves[input.moveId]))throw new Error('Manual resolution required: unsupported move');
  const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&handler.dice.length>0&&!['string-shot','spider-web'].includes(input.moveId)||struggle);if(restriction)throw Error(restriction);
@@ -117,7 +117,17 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
   const caster:PokemonCombatant=rule.recharge?startRecharge(used,rule.recharge,input.moveId,s.turn!.round):used;
   let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)};
-  const targets=areaTargets(state,used,rule,registry,input.areaPoint),messages:string[]=[];
+  let targets=areaTargets(state,used,rule,registry,input.areaPoint);
+  const messages:string[]=[],select=input.selectMoveReaction;
+  const avoidEffect=(p:PokemonCombatant)=>{
+   if(!select||(p.id===caster.id&&!rule.ability))return false;
+   const reaction=beforeMoveEffect(state,caster,p,select,definition.name,rng,'area');
+   state=reaction.state;
+   return reaction.avoided;
+  };
+  if(select&&!rule.cloud&&!rule.sleepPool&&!rule.cure&&!rule.sport){
+   targets=targets.flatMap(p=>avoidEffect(p)?[]:[pokemon(state,p.id)]);
+  }
   if(rule.cloud){
    const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower);
    const expiresRound=s.turn!.round+(rule.cloud==='smog'?1:10);
@@ -145,9 +155,12 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
     :diceOwner(used.name,definition.name+' HP pool',()=>rollDice(expr,rng,'digital'));
    let remaining=roll.total;
    messages.push(definition.name+' rolled '+remaining+' HP');
-   for(const p of targets.sort((a,b)=>a.currentHP-b.currentHP||a.id.localeCompare(b.id))){
+   for(const candidate of targets.sort((a,b)=>a.currentHP-b.currentHP||a.id.localeCompare(b.id))){
+    let p=candidate;
     if(p.volatile.some(effect=>effect.kind==='asleep'))continue;
     if(p.currentHP>remaining)break;
+    if(avoidEffect(p))continue;
+    p=pokemon(state,p.id);
     const updated=inflictStatus(p,'asleep',used.id,state,registry);
     if(updated===p)continue;
     remaining-=p.currentHP;
@@ -204,13 +217,27 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    }
    if(rule.drain){
     const healed=Math.min(Math.floor(damageDealt/2),used.level*5,used.maximumHP-used.currentHP);
-    state={...state,combatants:state.combatants.map(c=>c.id===used.id?{...used,currentHP:used.currentHP+healed}:c)};
+    state={...state,combatants:state.combatants.map(c=>c.id===used.id?{...c,currentHP:used.currentHP+healed}:c)};
     messages.push(used.name+' restored '+healed+' HP');
    }
   }
   state=freeze(normalizeConcentration({...state,rngState:rng.snapshot()},s));const outcome=battleOutcome(state);
   if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
   return freeze({state,attack:undefined,damage:undefined,save:undefined,amount:0,supportMessage:messages.length?messages.join(' | '):'No creatures in area',outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
+ }
+ if(input.selectMoveReaction&&actor.id!==target.id){
+  const reaction=beforeMoveEffect(next,acting,target,input.selectMoveReaction,definition.name,rng);
+  next=reaction.state;
+  target=pokemon(next,target.id);
+  if(reaction.avoided){
+   let used:PokemonCombatant={...recordActivity(acting),...(!support&&!debuffs[input.moveId]&&!statusSaves[input.moveId]?{helped:false}:{}),
+    pokemon:{...acting.pokemon,learnedMoves:acting.pokemon.learnedMoves.map(move=>s.rules.trackPP&&!struggle&&move.moveId===input.moveId&&move.pp.kind==='limited'?{...move,pp:{kind:'limited' as const,remaining:move.pp.remaining-1}}:move)}};
+   if(handler?.recharge)used=startRecharge(used,handler.recharge,input.moveId,s.turn!.round);
+   if(support?.effect==='concentration'||input.moveId==='fire-spin')used=stopConcentration(used);
+   if(handler?.selfEffect){const kind=handler.selfEffect;used={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!==kind),{kind,expiresRound:kind==='v-create'?s.turn!.round+1:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]};}
+   const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===used.id?used:c)},s));
+   return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,supportMessage:'The target avoided '+definition.name,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
+  }
  }
  if(support){
   const used={...acting,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
@@ -450,11 +477,18 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    // Acid Armor triggers from the shield present at the instant of a melee hit.
    if(concentrating(before,'acid-armor')&&definition.range.trim().toLowerCase()==='melee'&&updatedActor.currentHP>0){
     const dc=concentration(before)!.dc!;
-    const reactiveState={...currentState,combatants:currentState.combatants.map(c=>c.id===updatedTarget.id?updatedTarget:c.id===updatedActor.id?updatedActor:c)};
+    let reactiveState:EncounterState={...next,combatants:next.combatants.map(c=>c.id===updatedTarget.id?updatedTarget:c.id===updatedActor.id?updatedActor:c)};
+    let avoided=false;
+    if(input.selectMoveReaction){
+     const reaction=beforeMoveEffect(reactiveState,before,updatedActor,input.selectMoveReaction,'Acid Armor',rng,'retaliation:'+i);
+     next=reactiveState=reaction.state;
+     updatedActor=pokemon(next,updatedActor.id);
+     avoided=reaction.avoided;
+    }
     const bonus=getAbilityModifier(effectiveScores(updatedActor).con)+(species.savingThrows.includes('con')?getProficiencyBonus(updatedActor.level)*(concentrating(updatedActor,'meditate')?2:1):0)+saveBoost(updatedActor);
-    const save=diceOwner(updatedActor.name,'Acid Armor CON save vs DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(updatedActor,'save'),disadvantage:statusDisadvantages(updatedActor,'save','con'),bonusDice:concentrationRollDice(updatedActor,'save',reactiveState)},'digital'));
+    const save=avoided?undefined:diceOwner(updatedActor.name,'Acid Armor CON save vs DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(updatedActor,'save'),disadvantage:statusDisadvantages(updatedActor,'save','con'),bonusDice:concentrationRollDice(updatedActor,'save',reactiveState)},'digital'));
     let acidAmount=0;
-    if(save.total<dc){
+    if(save&&save.total<dc){
      const mult=typeMultiplier('poison',species);
      const acid=diceOwner(before.name,'Acid Armor retaliation',()=>resolveDamage({count:before.level>=10?2:1,sides:6,modifier:0},0,mult,false,rng,{digital:true}));
      acidAmount=Math.floor(acid.amount*environmentMultiplier(reactiveState,before,updatedActor,'poison'));
@@ -462,7 +496,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
      acidAmount=damageAfterDefense(updatedActor,acidAmount,'poison',mult);
      updatedActor=concentrationDamage(applyDamage(updatedActor,acidAmount,true),acidAmount,rng,registry,reactiveState);
     }
-    reactiveEvents.push(before.name+' Acid Armor: '+updatedActor.name+' CON '+save.total+' vs DC '+dc+(save.total>=dc?' resisted':', '+acidAmount+' poison damage'));
+    if(save)reactiveEvents.push(before.name+' Acid Armor: '+updatedActor.name+' CON '+save.total+' vs DC '+dc+(save.total>=dc?' resisted':', '+acidAmount+' poison damage'));
    }
    for(const effect of evaluateAbility({hook:'after-damage',state:currentState,owner:before,counterpart:updatedActor,moveId:input.moveId,amount,melee:definition.range.trim().toLowerCase()==='melee',knockedOut:updatedTarget.currentHP===0},registry)){
     if(effect.kind!=='retaliation'||(effect.optional&&input.declineAbility))continue;
@@ -554,9 +588,9 @@ export function escapeStringShot(s:EncounterState,registry:GameDataRegistry,id:s
  return {state:reconcileMovement({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===id?freed:c)},s),message:p.name+' String Shot escape: STR '+roll.total+' vs DC '+dc+' - '+(success?'freed from strings':'failed')};
 }
 
-export function advanceBattleTurn(s:EncounterState,v:number,actorId:string,manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry){active(s,v);const slot=s.initiative[s.turn!.slotIndex];if(!slot.combatantIds.includes(actorId))throw new Error('Wrong turn');if(battleOutcome(s).finished)return completeEncounter(s,v);if(s.combatants.some(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP===0&&faintedReplacementOptions(s,c.id).length>0))throw new Error('Manual resolution required: fainted Pokémon replacement');
+export function advanceBattleTurn(s:EncounterState,v:number,actorId:string,manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction){active(s,v);const slot=s.initiative[s.turn!.slotIndex];if(!slot.combatantIds.includes(actorId))throw new Error('Wrong turn');if(battleOutcome(s).finished)return completeEncounter(s,v);if(s.combatants.some(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP===0&&faintedReplacementOptions(s,c.id).length>0))throw new Error('Manual resolution required: fainted Pokémon replacement');
  const statusIds=slot.combatantIds.filter(id=>!s.turn!.releasedIds?.includes(id));
- let state:EncounterState=resolveBattleTurnEnd(s,statusIds,manual,registry);if(battleOutcome(state).finished)return completeEncounter(state,v);state=endTurn(state,v,actorId);const ids=state.initiative[state.turn!.slotIndex].combatantIds;state=freeze({...state,combatants:state.combatants.map(c=>({...c,dodging:ids.includes(c.id)?false:c.dodging,modifiers:c.modifiers?.filter(x=>x.expiresOnTurn||x.expiresRound>state.turn!.round)}))});return initializeBattleTurn(state,manual,registry);}
+ let state:EncounterState=resolveBattleTurnEnd(s,statusIds,manual,registry);if(battleOutcome(state).finished)return completeEncounter(state,v);state=endTurn(state,v,actorId);const ids=state.initiative[state.turn!.slotIndex].combatantIds;state=freeze({...state,combatants:state.combatants.map(c=>({...c,dodging:ids.includes(c.id)?false:c.dodging,modifiers:c.modifiers?.filter(x=>x.expiresOnTurn||x.expiresRound>state.turn!.round)}))});return initializeBattleTurn(state,manual,registry,select);}
 /** Concentration is checked per damage instance; no save is needed when unconscious. */
 function concentrationDamage(p:PokemonCombatant,amount:number,rng:ReturnType<typeof restoreRandom>,registry:GameDataRegistry,s?:EncounterState):PokemonCombatant{
  if(!concentration(p))return p;
@@ -573,13 +607,19 @@ function concentrationTickDamage(before:EncounterState,after:EncounterState,regi
  const combatants=after.combatants.map(c=>{const old=before.combatants.find(x=>x.id===c.id);return c.kind==='pokemon'&&old?concentrationDamage(c,Math.max(0,old.currentHP-c.currentHP)+Math.max(0,old.temporaryHP-c.temporaryHP),rng,registry,after):c});
  return normalizeConcentration({...after,combatants,rngState:rng.snapshot()},before);
 }
-function uproarTurn(s:EncounterState,ids:readonly string[],registry?:GameDataRegistry):EncounterState{
+function uproarTurn(s:EncounterState,ids:readonly string[],registry?:GameDataRegistry,select?:SelectMoveReaction):EncounterState{
  if(!registry)return s;
  let state=wakeUproar(s);const rng=restoreRandom(state.rngState),sources=state.combatants.filter(c=>c.kind==='pokemon'&&concentrating(c,'uproar')).map(c=>c.id);
  for(const id of ids)for(const sourceId of sources){
   if(id===sourceId)continue;
-  const owner=state.combatants.find(c=>c.id===sourceId),target=state.combatants.find(c=>c.id===id);
+  const owner=state.combatants.find(c=>c.id===sourceId);let target=state.combatants.find(c=>c.id===id);
   if(owner?.kind!=='pokemon'||target?.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0||!withinUproar(state,owner,target))continue;
+  if(select){
+   const reaction=beforeMoveEffect(state,owner,target,select,'Uproar',rng,'turn-start');
+   state=reaction.state;
+   if(reaction.avoided)continue;
+   target=pokemon(state,id);
+  }
   const effect=concentration(owner)!,species=registry.getSpecies(target.pokemon.speciesId);if(!species)throw Error('Unknown species');
   const dc=effect.dc!,bonus=getAbilityModifier(effectiveScores(target).con)+(species.savingThrows.includes('con')?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
   const save=diceOwner(target.name,'Uproar CON save vs DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(target,'save'),disadvantage:statusDisadvantages(target,'save','con'),bonusDice:concentrationRollDice(target,'save',state)},'digital'));
@@ -646,10 +686,10 @@ function escapeLinkedTraps(s:EncounterState,ids:readonly string[],registry?:Game
  });
  return normalizeConcentration({...s,combatants,rngState:rng.snapshot(),...(events.length?{concentrationEvents:events}:{})},s);
 }
-function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:GameDataRegistry){
+function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:GameDataRegistry,select?:SelectMoveReaction){
  if(!s.poisonClouds?.length)return s;
  const active=activePoisonClouds(s).filter(cloud=>!ids.includes(cloud.ownerId)||cloud.expiresRound>s.turn!.round);
- let state={...s,poisonClouds:active};
+ let state:EncounterState={...s,poisonClouds:active};
  if(!registry||!active.length)return state;
  const rng=restoreRandom(s.rngState);
  const events=[...(s.concentrationEvents??[])];
@@ -657,11 +697,18 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
   const rule=areaMoves[cloud.moveId];
   for(const id of ids){
    if(!activePoisonClouds(state).includes(cloud))break;
-   const target=state.combatants.find(p=>p.id===id);
+   let target=state.combatants.find(p=>p.id===id);
    if(target?.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0||!insidePoisonCloud(state,cloud,target.position))continue;
    const defender=registry.getSpecies(target.pokemon.speciesId);
    if(!defender)throw Error('Unknown species');
    const label=registry.getMove(cloud.moveId)!.name;
+   const source=state.combatants.find(p=>p.id===cloud.ownerId);
+   if(select&&source?.kind==='pokemon'){
+    const reaction=beforeMoveEffect(state,source,target,select,label,rng,'turn-start');
+    state=reaction.state;
+    if(reaction.avoided)continue;
+    target=pokemon(state,id);
+   }
    const bonus=getAbilityModifier(effectiveScores(target).con)+(defender.savingThrows.includes('con')?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
    const save=diceOwner(target.name,label+' CON saving throw',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(target,'save'),disadvantage:statusDisadvantages(target,'save','con'),bonusDice:concentrationRollDice(target,'save',state)},'digital'));
    const [count,sides]=cloud.dice.split('d').map(Number);
@@ -675,13 +722,13 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
    events.push(label+': '+target.name+' CON '+save.total+' vs '+cloud.dc+', '+amount+' poison damage');
   }
  }
- return {...state,rngState:rng.snapshot(),concentrationEvents:events};
+ return {...state,rngState:rng.snapshot(),concentrationEvents:[...(state.concentrationEvents??[]),...events.slice(s.concentrationEvents?.length??0)]};
 }
-export function resolveBattleTurnStart(s:EncounterState,ids:readonly string[],manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry){
- const expired=expireTurnDefenses({...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&concentrating(c,'charge')&&concentration(c)!.expiresRound<=s.turn!.round?{...c,modifiers:c.modifiers!.map(m=>m.kind==='charge'?{...m,amount:1}:m)}:c)},ids);const clouded=resolvePoisonClouds(expired,ids,registry);const burned=concentrationTickDamage(clouded,tickStatus(clouded,ids,'burned'),registry);const started=escapeLinkedTraps(uproarTurn(normalizeConcentration(resolveStatusTurn(burned,ids,'start',manual,registry)),ids,registry),ids,registry);return {...started,combatants:started.combatants.map(c=>c.kind==='pokemon'&&statusRestrictions(c).incapacitated?withoutWorkUp(c):c)};
+export function resolveBattleTurnStart(s:EncounterState,ids:readonly string[],manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction){
+ const expired=expireTurnDefenses({...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&concentrating(c,'charge')&&concentration(c)!.expiresRound<=s.turn!.round?{...c,modifiers:c.modifiers!.map(m=>m.kind==='charge'?{...m,amount:1}:m)}:c)},ids);const clouded=resolvePoisonClouds(expired,ids,registry,select);const burned=concentrationTickDamage(clouded,tickStatus(clouded,ids,'burned'),registry);const started=escapeLinkedTraps(uproarTurn(normalizeConcentration(resolveStatusTurn(burned,ids,'start',manual,registry)),ids,registry,select),ids,registry);return {...started,combatants:started.combatants.map(c=>c.kind==='pokemon'&&statusRestrictions(c).incapacitated?withoutWorkUp(c):c)};
 }
 /** Internal turn-entry processing, shared by encounter start and turn advancement. */
-export function initializeBattleTurn(s:EncounterState,manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry):EncounterState{if(s.status!=='active'||!s.turn)throw new Error('Active turn required');const ids=s.initiative[s.turn.slotIndex].combatantIds;const state=resolveBattleTurnStart(s,ids,manual,registry);if(battleOutcome(state).finished)return freeze({...completeEncounter(state,state.version),version:s.version});return state;}
+export function initializeBattleTurn(s:EncounterState,manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction):EncounterState{if(s.status!=='active'||!s.turn)throw new Error('Active turn required');const ids=s.initiative[s.turn.slotIndex].combatantIds;const state=resolveBattleTurnStart(s,ids,manual,registry,select);if(battleOutcome(state).finished)return freeze({...completeEncounter(state,state.version),version:s.version});return state;}
 
 export function campaignBattleRules(settings:{defaultActivePokemonLimit:number},preset:RulesetPreset='classic',overrides:RulesetOverrides={}){return createRulesetSnapshot(preset,{activePokemonLimit:settings.defaultActivePokemonLimit,...overrides});}
 

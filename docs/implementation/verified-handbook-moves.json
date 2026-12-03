@@ -5,7 +5,8 @@
   "checks": [
     "tests/move-inferred-area.test.cjs",
     "tests/move-attack-reaction-family.test.cjs",
-    "tests/move-damage-reaction-family.test.cjs"
+    "tests/move-damage-reaction-family.test.cjs",
+    "tests/move-avoidance-reaction-family.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -17,6 +18,8 @@
     "baby-doll-eyes": "758d3d9e07c28f6c4ee142904f91978a4c4e00c0869deef9c1366315c1032bd6",
     "noble-roar": "231f3287e512b2a4b004de452dac8706be0b8fa2c0dde96f13fcd010dd3156fd",
     "light-screen": "05d9ee1d19c3b0e00becbfedf0a80a9a104daeab02f062f9bc7d7583568e6a6d",
-    "reflect": "0c2e18c45f2e0c760f454be045937f33c7b8f4394d63f55cd5e52cd40649c15b"
+    "reflect": "0c2e18c45f2e0c760f454be045937f33c7b8f4394d63f55cd5e52cd40649c15b",
+    "protect": "23a34700f3892bd889d56dcc91d16ad8e21c05e5502082bef04133f576330797",
+    "detect": "f8a11639a1222d9d654938714ba797b75d79a10e5f1ea64d765c61b6488c43cd"
   }
 }
