@@ -1755,5 +1755,27 @@ export const compiledDirectMoves = {
     "type": "dark",
     "dice": [],
     "itemEffect": "swap-on-failed-save"
+  },
+  "echoed-voice": {
+    "range": 40,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ],
+    "repeatDamage": "echoed-voice"
+  },
+  "power-up-punch": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "1d6",
+      "2d6",
+      "3d6",
+      "4d6"
+    ],
+    "repeatDamage": "power-up-punch"
   }
 } as const;

@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 333,
+    "automated": 335,
     "starterWithNativeMove": 154,
-    "starterFullyAutomated": 124,
-    "starterMoves": 65
+    "starterFullyAutomated": 125,
+    "starterMoves": 66
   },
   "pending": [
     {
@@ -530,14 +530,6 @@
       "range": "Self (20ft circle)",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "echoed-voice",
-      "name": "Echoed Voice",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "eerie-impulse",
@@ -1742,14 +1734,6 @@
     {
       "id": "power-trip",
       "name": "Power Trip",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "power-up-punch",
-      "name": "Power-Up Punch",
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",

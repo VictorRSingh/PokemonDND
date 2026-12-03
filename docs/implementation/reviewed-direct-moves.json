@@ -720,5 +720,13 @@
   "Switcheroo": {
     "sourceHash": "0c8a1a43823108b86573a52f9f24af7d1f86ea7559a99f83981fd1ef3ff4e96a",
     "itemEffect": "swap-on-failed-save"
+  },
+  "Echoed Voice": {
+    "sourceHash": "e4f361e540253e70ee81f91f36d24a59155630f12bf3e232fdc29c4229596a93",
+    "repeatDamage": "echoed-voice"
+  },
+  "Power-Up Punch": {
+    "sourceHash": "2a3beab1564d32592ba5f42a717d9a31bca37dca62cb415586b53c5d918a68cd",
+    "repeatDamage": "power-up-punch"
   }
 }

@@ -1463,14 +1463,6 @@
       "starter": false
     },
     {
-      "name": "Echoed Voice",
-      "id": "echoed-voice",
-      "range": "40ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": true
-    },
-    {
       "name": "Feint",
       "id": "feint",
       "range": "Melee",
@@ -1753,14 +1745,6 @@
     {
       "name": "Power Trip",
       "id": "power-trip",
-      "range": "Melee",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Power-Up Punch",
-      "id": "power-up-punch",
       "range": "Melee",
       "timing": "1 action",
       "duration": "Instantaneous",
