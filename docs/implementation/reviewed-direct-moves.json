@@ -1024,5 +1024,9 @@
   "High Horsepower": {
     "sourceHash": "a3249574ed0a6e2ed38fa1ecb6a005d746df0d2769fd2cfc0287f450692eaa98",
     "reconciledTiers": ["2d10", "3d10", "4d12"]
+  },
+  "Pollen Puff": {
+    "pollenPuff": true,
+    "sourceHash": "65a343cd83f20f5af56acb46fef8999e8b554ac13671ed5e1adb654b2dc66942"
   }
 }

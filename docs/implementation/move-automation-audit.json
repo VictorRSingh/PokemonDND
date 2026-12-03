@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 493,
+    "automated": 494,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -832,14 +832,6 @@
       "name": "Pluck",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "pollen-puff",
-      "name": "Pollen Puff",
-      "timing": "1 action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

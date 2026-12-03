@@ -2471,5 +2471,16 @@ export const compiledDirectMoves = {
       "3d10",
       "4d12"
     ]
+  },
+  "pollen-puff": {
+    "range": 30,
+    "type": "bug",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ],
+    "pollenPuff": true
   }
 } as const;

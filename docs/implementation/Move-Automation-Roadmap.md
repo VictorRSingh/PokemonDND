@@ -414,3 +414,7 @@ Explosion uses a selected target to identify a point in an 80-foot range and a 5
 ### Snore continuation
 
 Snore is a 50-foot caster-centred automatic area attack with source-scaled Normal damage, including the sleeping user and allies. Only an asleep user can activate it, and the effect preserves the user's sleep. Focused regression covers four level bands, boundary/outside range, friendly fire, PP, action use, sleep retention and enemy AI. Full verification passed: 59/59 move automation checks, 1,908 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, diff check and parity for all 5,769 prior cases and 492 prior IDs. Coverage is 493/673 (73.3%), with 180 pending.
+
+### Pollen Puff continuation
+
+Pollen Puff makes its normal ranged attack against an enemy, or heals an ally on a hit by the calculated Bug damage amount. Ally healing uses the same attack roll, damage tiers, type multiplier and critical damage dice, capped at maximum HP; it does not apply damage, defenses, or damage retaliation. The AI can select a wounded ally for healing. Focused tests cover all four tiers, hit/miss, ally/enemy targeting, range, PP/action and AI selection. Full verification passed: 60/60 move automation checks, 1,912 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, diff check and parity for all 5,781 prior cases and 493 prior IDs. Coverage is 494/673 (73.4%), with 179 pending.

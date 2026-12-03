@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 493,
-    "pending": 180,
+    "automatedExecution": 494,
+    "pending": 179,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 131,
+    "handbookVerifiedPokemonOnly": 132,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -638,7 +638,7 @@
     {"id":"poison-powder","name":"Poison Powder","path":"shared-or-custom","starterPriority":false,"sourceHash":"8392d11cb8dd037dac9f16bdd53e309e299ba246100479a7fc6a9e479d259366","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"poison-sting","name":"Poison Sting","path":"shared-or-custom","starterPriority":false,"sourceHash":"61a0da148b7fd0ee3c14ccbb3fcbc069932087d7398c4ed540bf3213dab9ae6d","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"poison-tail","name":"Poison Tail","path":"compiled-direct","starterPriority":false,"sourceHash":"1622c762ef9b1a0b7e4926c7d2a1023152c2607739791b5a885073b2b2386900","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"pollen-puff","name":"Pollen Puff","path":"pending","starterPriority":false,"sourceHash":"1ea85359336ebd05e5cecd07ec4a12d866cf0942278997f56c91885c4e43a16a","components":["damage","damage-roll","healing","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"pollen-puff","name":"Pollen Puff","path":"compiled-direct","starterPriority":false,"sourceHash":"1ea85359336ebd05e5cecd07ec4a12d866cf0942278997f56c91885c4e43a16a","components":["damage","damage-roll","healing","attack-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"pound","name":"Pound","path":"shared-or-custom","starterPriority":false,"sourceHash":"b77b069aaced5bcc832be4e11625c7858cd0d93dd6ee3be014b8efe4b449f460","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"powder","name":"Powder","path":"pending","starterPriority":false,"sourceHash":"bf970d288bedfcd5d3642ff095c7e6f3dbcf34e7d207ad18d06ed8a612f757fc","components":["damage","damage-roll","reaction-window","damage-type-change","optional-effect","level-scaling"],"reactionWindows":["move-activated"],"candidateDependencies":["reaction-window","damage-type-change","optional-effect"],"review":"whole-description-required"},
     {"id":"powder-snow","name":"Powder Snow","path":"shared-or-custom","starterPriority":false,"sourceHash":"b8575930fa84ca7bcdc0186655c908c0b37d5ee69b706130b29a63556fd7e799","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},

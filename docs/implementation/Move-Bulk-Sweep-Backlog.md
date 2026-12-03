@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 53 newly executable, 180 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 54 newly executable, 179 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
 
-Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze, High Horsepower, Explosion, Snore.
+Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze, High Horsepower, Explosion, Snore, Pollen Puff.
 
 ## turn-switch-delegation (16)
 
@@ -224,14 +224,13 @@ Spatial area ownership, lifetime, movement entry/start/end events and terrain or
 - Smokescreen (smokescreen) — starter priority
 - Thousand Arrows (thousand-arrows)
 
-## special-state (6)
+## special-state (5)
 
 Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics.
 
 - Double Team (double-team)
 - Leech Seed (leech-seed)
 - Memento (memento)
-- Pollen Puff (pollen-puff)
 - Substitute (substitute)
 - Thousand Waves (thousand-waves)
 

@@ -157,6 +157,12 @@ Snore is a 50-foot caster-centred automatic Normal damage area. Its shared damag
 
 Manual acceptance: use Snore only while asleep; verify the 50-foot boundary, damage to caster and allies, damage tiers, continued sleep and PP/action cost. Confirm all other actions remain blocked while asleep.
 
+### Pollen Puff continuation checkpoint - 2026-12-03
+
+Pollen Puff uses the normal ranged attack roll and Bug damage calculation against enemies. On a hit against an ally, it heals by the calculated damage amount instead, capped at maximum HP; defenses and damage retaliation do not apply to the healing. Critical damage dice and Bug type effectiveness still determine the amount. AI can target an injured ally. Focused tests cover four tiers, hit/miss, friendly/enemy targeting, range, PP/action and AI support selection. Full automation, engine, V2, lifecycle, typecheck, parity and final gates are in progress. Coverage: 494/673 executable (73.4%), 179 pending, 132 individually reviewed, 362 executable awaiting individual review.
+
+Manual acceptance: use Pollen Puff on an enemy and a wounded ally; verify a hit damages the enemy or restores the ally by the calculated Bug damage, critical doubling, type effectiveness, maximum HP cap, missed attack, 30-foot range and PP/action cost.
+
 
 ## Codex continuation - 2026-12-03
 

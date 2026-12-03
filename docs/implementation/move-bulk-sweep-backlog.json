@@ -139,6 +139,10 @@
       "name": "Play Nice"
     },
     {
+      "id": "pollen-puff",
+      "name": "Pollen Puff"
+    },
+    {
       "id": "present",
       "name": "Present"
     },
@@ -228,7 +232,7 @@
     "choice-copy-history": 18,
     "source-reconciliation": 8,
     "persistent-area": 17,
-    "special-state": 6,
+    "special-state": 5,
     "multi-target-selection": 11,
     "manual-review": 2
   },
@@ -2025,24 +2029,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "pollen-puff",
-      "name": "Pollen Puff",
-      "starterPriority": false,
-      "sourceHash": "1ea85359336ebd05e5cecd07ec4a12d866cf0942278997f56c91885c4e43a16a",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "healing",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "special-state",
-      "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
     },
     {
       "id": "powder",

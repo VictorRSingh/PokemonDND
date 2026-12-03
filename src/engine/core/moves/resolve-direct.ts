@@ -144,6 +144,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   if(attack.critical&&criticalImmune)reactiveEvents.push(updatedTarget.name+' is immune to extra critical damage');
   if(!automatic&&!guaranteed&&!continuation){if(snarl)updatedActor={...updatedActor,modifiers:updatedActor.modifiers?.filter(m=>m.kind!=='snarl')};const consumed=consumeNextAttack(updatedActor,updatedTarget);updatedActor=consumed.actor;updatedTarget=consumed.target;if(updatedActor.modifiers?.some(m=>m.kind==='crush-claw'&&m.targetId===updatedTarget.id))updatedActor={...updatedActor,modifiers:updatedActor.modifiers.filter(m=>m.kind!=='crush-claw'||m.targetId!==updatedTarget.id)};}
   const before=updatedTarget;
+  const pollenHealing=!!handler?.pollenPuff&&updatedActor.sideId===updatedTarget.sideId;
   let damage:ReturnType<typeof resolveDamage>|undefined,afterType=0,amount=0,defenseReduction=0;
   if(presentHeal){const expr={count:1,sides:6,modifier:stats.modifier};const heal=s.rules.rollMode==='manual'?recordManualRoll(expr,input.manualDamage?.[0]??[]):diceOwner(actor.name,'Present healing',()=>rollDice(expr,rng,'digital'));const restored=Math.min(updatedTarget.maximumHP-updatedTarget.currentHP,Math.max(0,heal.total));updatedTarget={...updatedTarget,currentHP:updatedTarget.currentHP+restored};reactiveEvents.push(updatedTarget.name+' restored '+restored+' HP from Present');}
   if(attack.hit){
@@ -185,10 +186,10 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
     if(amount!==damage.amount)damage=Object.freeze({...damage,amount});
    }
    if(leafPenalty)amount=Math.floor(amount/2);
-   const beforeDefense=amount;amount=matBlockActive(updatedTarget,currentState)?0:handler?.ignoreDefense?amount:guarded?0:moveDamageAfterDefense(updatedTarget,amount,handler?.type??'typeless',damage?.multiplier??1,currentState);defenseReduction=beforeDefense-amount;if(handler?.nonlethal)amount=Math.min(amount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));
+   const beforeDefense=amount;amount=pollenHealing?amount:matBlockActive(updatedTarget,currentState)?0:handler?.ignoreDefense?amount:guarded?0:moveDamageAfterDefense(updatedTarget,amount,handler?.type??'typeless',damage?.multiplier??1,currentState);defenseReduction=beforeDefense-amount;if(handler?.nonlethal)amount=Math.min(amount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));
    if(handler?.ignoreDefense&&(guarded||kingsShieldActive(updatedTarget)))reactiveEvents.push(definition.name+' ignored damage prevention');
    if(shield&&handler?.ignoreDefense)reactiveEvents.push(definition.name+' ignored '+shield+' damage prevention');
-   if(shield&&!handler?.ignoreDefense){
+   if(shield&&!handler?.ignoreDefense&&!pollenHealing){
     const prevented=amount;
     defenseReduction+=prevented;
     amount=0;
@@ -208,7 +209,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
       reactiveEvents.push(updatedActor.name+' took '+retaliation+' Grass damage from Spiky Shield');
      }
     }
-   }else if(input.selectMoveReaction&&amount>0&&!continuation){
+   }else if(!pollenHealing&&input.selectMoveReaction&&amount>0&&!continuation){
     const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
     const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,handler?.ignoreDefense||input.moveId==='psychic-fangs');
     next=reactions.state;
@@ -218,7 +219,8 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
     amount=reactions.amount;
    }
    if(damage&&amount!==damage.amount)damage=Object.freeze({...damage,amount});
-   updatedTarget=concentrationDamage(applyDamage(updatedTarget,amount,true,currentState,updatedActor.id),amount,rng,registry,currentState);
+   if(pollenHealing){const restored=Math.min(updatedTarget.maximumHP-updatedTarget.currentHP,Math.max(0,amount));updatedTarget={...updatedTarget,currentHP:updatedTarget.currentHP+restored};reactiveEvents.push(updatedTarget.name+' restored '+restored+' HP from Pollen Puff');amount=0;}
+   else updatedTarget=concentrationDamage(applyDamage(updatedTarget,amount,true,currentState,updatedActor.id),amount,rng,registry,currentState);
    if(handler?.recoil){const recoil=Math.floor(amount*handler.recoil);recoilDamage+=recoil;updatedActor=concentrationDamage(applyDamage(updatedActor,recoil,true,currentState),recoil,rng,registry,{...currentState,combatants:currentState.combatants.map(c=>c.id===updatedTarget.id?updatedTarget:c)});}
    if(handler?.drain){const dealt=before.currentHP-updatedTarget.currentHP+before.temporaryHP-updatedTarget.temporaryHP;updatedActor={...updatedActor,currentHP:Math.min(updatedActor.maximumHP,updatedActor.currentHP+Math.floor(dealt*(typeof handler.drain==='number'?handler.drain:0.5)))};}
   }
@@ -262,7 +264,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   }
   if(handler?.wakeTarget&&attack.hit&&before.volatile.some(x=>x.kind==='asleep'))updatedTarget=recover(updatedTarget,'asleep');
   if(!presentHeal&&!handler?.preserveSleep&&!handler?.statusOnly&&handler?.itemEffect!=='swap-on-hit'&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler?.randomStatus||before.volatile.some(x=>x.kind==='asleep'))&&(!multi||attack.hit&&amount>0)&&updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
-  if(attack.hit&&!['string-shot','spider-web'].includes(input.moveId)){
+  if(attack.hit&&!pollenHealing&&!['string-shot','spider-web'].includes(input.moveId)){
    // Acid Armor triggers from the shield present at the instant of a melee hit.
    if(concentrating(before,'acid-armor')&&(input.moveId==='fire-lash'||definition.range.trim().toLowerCase()==='melee')&&updatedActor.currentHP>0){
     const dc=concentration(before)!.dc!;
