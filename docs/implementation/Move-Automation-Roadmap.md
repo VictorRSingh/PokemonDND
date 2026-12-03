@@ -202,3 +202,35 @@ Coverage is 358/673 executable moves, with 315 pending. Starter coverage is 71/8
 Blast Burn, Frenzy Plant, and Rock Wrecker share Hydro Cannon's restriction on attacking until the end of the next turn. Giga Impact, Hyper Beam, and Prismatic Laser restrict only the move that triggered recharge. Activation spends normal PP and the recharge still applies on a miss. Recovery uses the caster's turn scheduler and support moves remain available. Roar of Time also requires conditional follow-up actions and still has conflicting range text in the local record.
 
 Coverage is 364/673 executable moves, with 309 pending. Starter coverage remains 71/84. For manual acceptance, use Giga Impact and verify the caster can attack with another move on its next turn. Repeat with Rock Wrecker and verify attacks are blocked for that turn while a support move is available.
+
+### Capability audit and automatic handbook parsing
+
+The capability audit joins all 673 local handbook records to the live registry, both generated handler tables, and the move coverage audit. Each row records its execution path, source hash, mechanical components, and candidate dependencies. Reaction rows also carry candidate timing windows. The generated ranking is a triage estimate. Whole-description review is required before removing a dependency or claiming that a capability fully unlocks a move. The parity ledger records edition, source hash, test suite, and combat scope separately from executable coverage. [Original Pokémon 5e Gen I–VII Player Handbook](https://ru.scribd.com/document/499175611/Pokemon-5e-PHB-Gen-I-VII)
+
+| Priority | Missing or incomplete capability | Pending references | Possible single dependency |
+| --- | --- | ---: | ---: |
+| 1 | Player-controlled reaction windows | 49 | 16 |
+| 2 | Persistent area lifecycle and entry triggers | 17 | 8 |
+| 3 | Next-move modifiers that affect attacks and saving throws | 8 | 8 |
+| 4 | History-dependent damage and move conditions | 10 | 7 |
+| 5 | Damage based on HP, level, or other formulas | 12 | 6 |
+| 6 | Item or inventory interaction | 12 | 5 |
+| 7 | Charged moves and release or untargetability | 16 charge, 13 untargetability | 4 each |
+
+Optional choices and roll-stage declarations cut across these groups. They are recorded as dependencies without treating all optional text as one engine capability. The next reaction batch starts with targeted moves and confirmed-hit or damage windows. It needs an authorized pause, decline or reaction choice, and deterministic replay in both shared combat paths. Protect, Detect, Reflect, Light Screen, and Baby-Doll Eyes share parts of that flow. Each move still needs whole-text review before it enters the parity ledger.
+
+The first automatically compiled group uses a complete-description grammar for instantaneous directional saving-throw cones. Acid, Dragon Breath, Flamethrower, Heat Wave, Steam Eruption, and Surf share targeting, a save, shared damage, half damage on success, and optional failure or margin effects. Unknown sentences, timing, duration, or scaling leave the move pending. The original handbook uses DEX for Surf. Cone width grows with distance according to the 5e cone rule. The engine retains the project's grid range convention. [5e cone geometry](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spellcasting)
+
+From the repository root, regenerate the definitions and audits in this order after adding a verified family.
+
+```sh
+node scripts/compile-handbook-moves.cjs --write
+node tests/move-coverage.test.cjs --audit
+node scripts/compile-handbook-moves.cjs --report
+node scripts/audit-move-capabilities.cjs --write
+node scripts/test-move-automation.cjs
+```
+
+The inferred-area test suite creates cases from each applicable compiled rule at levels 1, 5, 10, and 17. It checks source scaling, separate saves, half damage, exact status margins, immunity where applicable, geometry, PP, action debit, deterministic replay, and rejection of unparsed riders. A move that needs a new effect or choice requires a focused boundary test in addition to generated cases. Capability audit staleness fails the regression runner.
+
+Coverage is 370/673 executable, with 303 pending, including 13 starter moves. Six moves are individually checked against the original handbook in Pokémon-only combat. The previous 364 await the same parity review. For manual acceptance, aim Flamethrower at a nearby cell, then confirm the preview extends and widens beyond that cell and excludes the caster. Resolve Surf against two targets and confirm only the failed save target falls prone. Browser interaction was not exercised in this checkpoint.

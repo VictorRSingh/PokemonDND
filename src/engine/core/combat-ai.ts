@@ -2,7 +2,7 @@ import {concentrating,concentration,moveRestriction} from './concentration';
 import {attackApproachPath,moveApproach} from './special-moves';
 import {moveResourceAvailable} from './defensive-effects';
 import {supportMoves,battleMoveTargetEligible} from './support-moves';
-import {areaMoves,areaTargets,validAreaPoint} from './area-moves';
+import {areaMoves,areaTargets,validAreaPoint,directionalArea} from './area-moves';
 import { battlefieldDistance,battleMoveRange,battleMoveTiming,moveBlockedByRecharge,escapeStringShot,standCost,standFromProne,clearMud,escapeWeb } from './battle';
 import { tacticalRoutes,routeCandidates,tacticalRoute,tacticalAction,tacticalReactionMoves,type TerrainMap } from './tactical-prototype';
 import { tacticalCover,coverBonus } from './targeting';
@@ -30,7 +30,7 @@ export function decideEnemy(s:EncounterState,r:GameDataRegistry,id:string,terrai
   if(!pos)return [];
   return targets.flatMap(enemy=>{
    const point=enemy.position;
-   if(!point||!validAreaPoint(s,pos,point,rule.pointRange!,!!rule.lineWidth))return [];
+   if(!point||!validAreaPoint(s,pos,point,rule.pointRange!,directionalArea(rule)))return [];
    const affected=areaTargets(s,{...a,position:pos},rule,r,point);
    const score=affected.reduce((n,p)=>n+(p.sideId===a.sideId?-5:5),0);
    return score>0?[{moveId,targetId:a.id,areaPoint:point,score}]:[];

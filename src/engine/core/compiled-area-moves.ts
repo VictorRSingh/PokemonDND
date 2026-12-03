@@ -549,5 +549,98 @@ export const compiledAreaMoves = {
       "6d8",
       "6d12"
     ]
+  },
+  "acid": {
+    "radius": 30,
+    "type": "poison",
+    "pointRange": 30,
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ]
+  },
+  "dragon-breath": {
+    "radius": 40,
+    "type": "dragon",
+    "pointRange": 40,
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "status": "paralyzed",
+    "margin": 5,
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ]
+  },
+  "flamethrower": {
+    "radius": 40,
+    "type": "fire",
+    "pointRange": 40,
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5,
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "heat-wave": {
+    "radius": 15,
+    "type": "fire",
+    "pointRange": 15,
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5,
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "steam-eruption": {
+    "radius": 20,
+    "type": "water",
+    "pointRange": 20,
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5,
+    "dice": [
+      "3d6",
+      "3d8",
+      "6d6",
+      "7d8"
+    ]
+  },
+  "surf": {
+    "radius": 30,
+    "type": "water",
+    "pointRange": 30,
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "status": "prone",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
   }
 } as const;

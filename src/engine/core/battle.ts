@@ -14,7 +14,7 @@ import type { GameDataRegistry } from '../data/registry';
 import type { MultiHitRule } from './multi-hit';
 import {multiHitMoves} from './multi-hit';
 import {compiledDirectMoves} from './compiled-direct-moves';
-import {activePoisonClouds,areaMoves,areaTargets,insidePoisonCloud,insideSmog,validAreaPoint} from './area-moves';
+import {activePoisonClouds,areaMoves,areaTargets,insidePoisonCloud,insideSmog,validAreaPoint,directionalArea} from './area-moves';
 import {conditionalDamage,type ConditionalDamage} from './conditional-damage';
 import {nextAttackSources,consumeNextAttack,grantNextRoll,type NextRollKind} from './next-attack-effects';
 import type { AbilityKey, DamageType } from '../data/types';
@@ -98,7 +98,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(moveBlockedByRecharge(actor,input.moveId))throw Error('Recharging prevents attacks');
  const areaPointRange=currentAreaRule?.pointRange;
  if(areaPointRange!==undefined&&s.rules.battlefield==='grid'){
-  if(!actor.position||!input.areaPoint||!validAreaPoint(s,actor.position,input.areaPoint,areaPointRange,!!currentAreaRule.lineWidth))throw Error('Choose a legal area point in range');
+  if(!actor.position||!input.areaPoint||!validAreaPoint(s,actor.position,input.areaPoint,areaPointRange,directionalArea(currentAreaRule)))throw Error('Choose a legal area point in range');
  }else if(input.areaPoint)throw Error('Unexpected area point');
  const meleeReach=species.size==='huge'||species.size==='gargantuan'?10:5;
  const approach=moveApproach(input.moveId);
@@ -163,7 +163,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower),ability=rule.ability!;
    const saves=targets.map(p=>{
     const targetSpecies=registry.getSpecies(p.pokemon.speciesId);if(!targetSpecies)throw Error('Unknown species');
-    const origin=rule.lineWidth?used.position:input.areaPoint??used.position;
+    const origin=directionalArea(rule)?used.position:input.areaPoint??used.position;
     const cover=origin&&p.position?tacticalCover(state,origin,p.position):'none';
     const bonus=getAbilityModifier(effectiveScores(p)[ability])+(targetSpecies.savingThrows.includes(ability)?getProficiencyBonus(p.level)*(concentrating(p,'meditate')?2:1):0)+saveBoost(p)+(ability==='dex'?coverBonus(cover):0);
     const save=diceOwner(p.name,definition.name+' '+ability.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(p,'save'),disadvantage:[...statusDisadvantages(p,'save',ability),...(ability==='wis'&&concentrating(used,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(p,'save',state)},'digital'));

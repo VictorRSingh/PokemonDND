@@ -13,20 +13,12 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 364,
+    "automated": 370,
     "starterWithNativeMove": 155,
     "starterFullyAutomated": 131,
     "starterMoves": 71
   },
   "pending": [
-    {
-      "id": "acid",
-      "name": "Acid",
-      "timing": "1 action",
-      "range": "Self (30ft cone)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
     {
       "id": "acid-spray",
       "name": "Acid Spray",
@@ -436,14 +428,6 @@
       "starterMove": false
     },
     {
-      "id": "dragon-breath",
-      "name": "Dragon Breath",
-      "timing": "1 action",
-      "range": "Self (40ft cone)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "dragon-hammer",
       "name": "Dragon Hammer",
       "timing": "1 action",
@@ -656,14 +640,6 @@
       "name": "Flame Wheel",
       "timing": "1 action",
       "range": "Self (10ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "flamethrower",
-      "name": "Flamethrower",
-      "timing": "1 action",
-      "range": "Self (40ft cone)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -960,14 +936,6 @@
       "name": "Heart Swap",
       "timing": "1 action",
       "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "heat-wave",
-      "name": "Heat Wave",
-      "timing": "1 action",
-      "range": "Self (15ft cone)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -2116,14 +2084,6 @@
       "starterMove": false
     },
     {
-      "id": "steam-eruption",
-      "name": "Steam Eruption",
-      "timing": "1 action",
-      "range": "Self (20ft cone)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "sticky-web",
       "name": "Sticky Web",
       "timing": "1 reaction",
@@ -2200,14 +2160,6 @@
       "name": "Super Fang",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "surf",
-      "name": "Surf",
-      "timing": "1 action",
-      "range": "Self (30ft cone)",
       "duration": "Instantaneous",
       "starterMove": false
     },
