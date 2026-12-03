@@ -752,5 +752,23 @@
   "Rock Wrecker": {
     "sourceHash": "cffb6e299e59a3662fb7da50dbee3d0f641cdbc627eb5461a0d1f15dac5d88cf",
     "recharge": "attacks"
+  },
+  "Leaf Tornado": {
+    "sourceHash": "62dcfd1994920b280a816f08fcd2bb11a3fa50e2c434811de1ea20d7b5e91ede",
+    "nextRoll": "next-offense-penalty",
+    "nextThreshold": 15
+  },
+  "Mud Bomb": {
+    "sourceHash": "934f8d4b9375c5340b84a7a264365dff07ebe3a091de7f287fbffefecdab72ff",
+    "save": {
+      "ability": "con",
+      "kind": "next-offense-penalty",
+      "mode": "on-hit"
+    }
+  },
+  "Night Daze": {
+    "sourceHash": "62222b04646e7d030053fefda7019c4c17c7c9807fde965f73f0346a0a818f44",
+    "nextRoll": "next-offense-penalty",
+    "nextThreshold": 13
   }
 }

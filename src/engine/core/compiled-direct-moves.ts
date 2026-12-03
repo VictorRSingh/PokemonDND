@@ -1843,5 +1843,44 @@ export const compiledDirectMoves = {
       "7d12"
     ],
     "recharge": "attacks"
+  },
+  "leaf-tornado": {
+    "range": 40,
+    "type": "grass",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "nextRoll": "next-offense-penalty",
+    "nextThreshold": 15
+  },
+  "mud-bomb": {
+    "range": 40,
+    "type": "ground",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "save": {
+      "ability": "con",
+      "kind": "next-offense-penalty",
+      "mode": "on-hit"
+    }
+  },
+  "night-daze": {
+    "range": 40,
+    "type": "dark",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "nextRoll": "next-offense-penalty",
+    "nextThreshold": 13
   }
 } as const;

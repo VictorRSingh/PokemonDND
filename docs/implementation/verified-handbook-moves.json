@@ -10,7 +10,8 @@
     "tests/move-endure-reaction.test.cjs",
     "tests/move-attack-result-reactions.test.cjs",
     "tests/move-retaliatory-shields.test.cjs",
-    "tests/move-next-offense-family.test.cjs"
+    "tests/move-next-offense-family.test.cjs",
+    "tests/move-target-offense-penalty.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -33,6 +34,9 @@
     "draco-meteor": "db6b8d1f7cef6bcf91dd8c13e7086f5c88aee7436de4a086499ec940f3e41ed5",
     "fleur-cannon": "ca9d5ed518f40f1a905613ca35a73a201054a7facd86bf03fb8aa3be7b8618fa",
     "overheat": "2c5c39d362d9d0a93bd2764102e5d7d70dec89d22c4e9817700a544e949c432a",
-    "psycho-boost": "2572732a8191e2f586a73db39f8890f7b2ae593250836fcd01de1c8990200427"
+    "psycho-boost": "2572732a8191e2f586a73db39f8890f7b2ae593250836fcd01de1c8990200427",
+    "leaf-tornado": "aa04a7d3fd23056da3a67fd074ef5b86304b0cf55000449b05523c2bbcc700fe",
+    "mud-bomb": "eb1040d94e080f074aa32a5afdb50a22c8cba79e71ba78618571e04db237e5d9",
+    "night-daze": "d916613808c0f7b341495764198ea2549ba6ae7bd8671cb6f3b0134d4a2c5784"
   }
 }

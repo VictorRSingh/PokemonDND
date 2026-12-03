@@ -161,14 +161,6 @@
       "starter": false
     },
     {
-      "name": "Leaf Tornado",
-      "id": "leaf-tornado",
-      "range": "40 feet",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Magnetic Flux",
       "id": "magnetic-flux",
       "range": "40ft",
@@ -193,24 +185,8 @@
       "starter": false
     },
     {
-      "name": "Mud Bomb",
-      "id": "mud-bomb",
-      "range": "40ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Nature's Madness",
       "id": "natures-madness",
-      "range": "40ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Night Daze",
-      "id": "night-daze",
       "range": "40ft",
       "timing": "1 action",
       "duration": "Instantaneous",

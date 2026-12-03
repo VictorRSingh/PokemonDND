@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 385,
+    "automated": 388,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
     "starterMoves": 75
@@ -1044,14 +1044,6 @@
       "starterMove": false
     },
     {
-      "id": "leaf-tornado",
-      "name": "Leaf Tornado",
-      "timing": "1 action",
-      "range": "40 feet",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "leech-seed",
       "name": "Leech Seed",
       "timing": "1 action",
@@ -1260,14 +1252,6 @@
       "starterMove": false
     },
     {
-      "id": "mud-bomb",
-      "name": "Mud Bomb",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "mud-shot",
       "name": "Mud Shot",
       "timing": "1 action",
@@ -1310,14 +1294,6 @@
     {
       "id": "natures-madness",
       "name": "Nature's Madness",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "night-daze",
-      "name": "Night Daze",
       "timing": "1 action",
       "range": "40ft",
       "duration": "Instantaneous",

@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 385,
-    "pending": 288,
+    "automatedExecution": 388,
+    "pending": 285,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 21,
+    "handbookVerifiedPokemonOnly": 24,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -90,13 +90,6 @@
     {
       "capability": "ability-interaction",
       "state": "missing",
-      "affectedMoves": 4,
-      "possibleSingleDependencyMoves": 4,
-      "pendingStarters": 0
-    },
-    {
-      "capability": "save-or-attack-next-roll",
-      "state": "partial",
       "affectedMoves": 4,
       "possibleSingleDependencyMoves": 4,
       "pendingStarters": 0
@@ -237,6 +230,13 @@
     {
       "capability": "conditional-stab",
       "state": "missing",
+      "affectedMoves": 1,
+      "possibleSingleDependencyMoves": 1,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "save-or-attack-next-roll",
+      "state": "partial",
       "affectedMoves": 1,
       "possibleSingleDependencyMoves": 1,
       "pendingStarters": 0
@@ -586,7 +586,7 @@
     {"id":"lava-plume","name":"Lava Plume","path":"compiled-area","starterPriority":false,"sourceHash":"6f67e5cf005ce7f7d60ee0b71a98c927bbb0134ca4e8c3000a784c46efc8b59d","components":["damage","damage-roll","save","save-half","conditions","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"leaf-blade","name":"Leaf Blade","path":"compiled-direct","starterPriority":false,"sourceHash":"ffdc79afd8f2060abab1b56365781f2557dfe59ae75a922740ed1a8f3efb4021","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"leaf-storm","name":"Leaf Storm","path":"pending","starterPriority":false,"sourceHash":"41f2bab5d1581149aa6c670f613aba85c1025df8afc0d11e5c1bfd25c4ec4059","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"leaf-tornado","name":"Leaf Tornado","path":"pending","starterPriority":false,"sourceHash":"aa04a7d3fd23056da3a67fd074ef5b86304b0cf55000449b05523c2bbcc700fe","components":["damage","damage-roll","attack-roll","advantage","disadvantage","save-or-attack-next-roll","level-scaling"],"candidateDependencies":["save-or-attack-next-roll"],"review":"whole-description-required"},
+    {"id":"leaf-tornado","name":"Leaf Tornado","path":"compiled-direct","starterPriority":false,"sourceHash":"aa04a7d3fd23056da3a67fd074ef5b86304b0cf55000449b05523c2bbcc700fe","components":["damage","damage-roll","attack-roll","advantage","disadvantage","save-or-attack-next-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"leafage","name":"Leafage","path":"shared-or-custom","starterPriority":false,"sourceHash":"655831f19ff5fb2873fab4d6404a3a1e3647c4eefd263a7f14bc0e0a31d04bac","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"leech-life","name":"Leech Life","path":"shared-or-custom","starterPriority":false,"sourceHash":"d304c1475c3155adb9f96d2cd9b49956d407ad061d531540943fa45b58eb14b4","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"leech-seed","name":"Leech Seed","path":"pending","starterPriority":false,"sourceHash":"92e96b3453ab68c6e3716c10707907a78af3af11ff41f0bc1c0c6c10a783523a","components":["damage","damage-roll","attack-roll","turn-boundary","recall-lifecycle","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
@@ -641,7 +641,7 @@
     {"id":"moongeist-beam","name":"Moongeist Beam","path":"pending","starterPriority":false,"sourceHash":"4ddf67b39301d995d9f667f356f10728fcdfc2a1c231e9dc3bb0d14b2a7a80d9","components":["damage","damage-roll","save","save-half","line-targeting","ability-interaction","level-scaling"],"candidateDependencies":["ability-interaction"],"review":"whole-description-required"},
     {"id":"moonlight","name":"Moonlight","path":"shared-or-custom","starterPriority":false,"sourceHash":"19567d7aab7623e665bea638fc8030bfe16ddeade276b304528f31900aa5ab11","components":["healing","level-scaling"],"verification":"automated-execution"},
     {"id":"morning-sun","name":"Morning Sun","path":"shared-or-custom","starterPriority":false,"sourceHash":"1b574e3774646ef75b7cdad9dc1b6fa64ec406d3a4979c2983816103d19c402e","components":["healing","level-scaling"],"verification":"automated-execution"},
-    {"id":"mud-bomb","name":"Mud Bomb","path":"pending","starterPriority":false,"sourceHash":"eb1040d94e080f074aa32a5afdb50a22c8cba79e71ba78618571e04db237e5d9","components":["damage","damage-roll","save","attack-roll","advantage","disadvantage","save-or-attack-next-roll","level-scaling"],"candidateDependencies":["save-or-attack-next-roll"],"review":"whole-description-required"},
+    {"id":"mud-bomb","name":"Mud Bomb","path":"compiled-direct","starterPriority":false,"sourceHash":"eb1040d94e080f074aa32a5afdb50a22c8cba79e71ba78618571e04db237e5d9","components":["damage","damage-roll","save","attack-roll","advantage","disadvantage","save-or-attack-next-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"mud-shot","name":"Mud Shot","path":"pending","starterPriority":false,"sourceHash":"1fb8ab6fb789fed86534d8e1bde92c925c1767638ec242e42a2b1f4e709fa59b","components":["damage","damage-roll","attack-roll","turn-boundary","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"mud-sport","name":"Mud Sport","path":"compiled-area","starterPriority":false,"sourceHash":"853d75894c56363dff33a0b6eee86c6f17b548ee3fafaa5eb24b89b0b17a6d00","components":["damage","circle-targeting"],"verification":"automated-execution"},
     {"id":"mud-slap","name":"Mud-Slap","path":"compiled-direct","starterPriority":false,"sourceHash":"88ea8b671a3f93723a345a2ce414821bc4d67a4ac82bd402de6655a5175039b1","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
@@ -653,7 +653,7 @@
     {"id":"nature-power","name":"Nature Power","path":"pending","starterPriority":false,"sourceHash":"07f680fc499e34bb5713c8982f6e11bcd7af41a833e5b34409b65b39e9f68aeb","components":["persistent-zone"],"candidateDependencies":["persistent-zone"],"review":"whole-description-required"},
     {"id":"natures-madness","name":"Nature's Madness","path":"pending","starterPriority":false,"sourceHash":"deaa65b09127c1210411d84c1add03c5b60ac7c4f42c7a407ada00f859e17c7f","components":["damage","save"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"needle-arm","name":"Needle Arm","path":"compiled-direct","starterPriority":false,"sourceHash":"f611909a8f9b8d29c4653ed319588a5460bf13a2d85b01614fa1001501e44661","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"night-daze","name":"Night Daze","path":"pending","starterPriority":false,"sourceHash":"d916613808c0f7b341495764198ea2549ba6ae7bd8671cb6f3b0134d4a2c5784","components":["damage","damage-roll","attack-roll","advantage","disadvantage","save-or-attack-next-roll","level-scaling"],"candidateDependencies":["save-or-attack-next-roll"],"review":"whole-description-required"},
+    {"id":"night-daze","name":"Night Daze","path":"compiled-direct","starterPriority":false,"sourceHash":"d916613808c0f7b341495764198ea2549ba6ae7bd8671cb6f3b0134d4a2c5784","components":["damage","damage-roll","attack-roll","advantage","disadvantage","save-or-attack-next-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"night-shade","name":"Night Shade","path":"pending","starterPriority":false,"sourceHash":"6a4f633b46051c5a4be7eaff3f88eaf1467fd868d1fdbde23c41929461ae35d3","components":["damage","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"night-slash","name":"Night Slash","path":"shared-or-custom","starterPriority":false,"sourceHash":"139a2001c8ffe4b247851edad6dc5226e99a9410a3348818d81a239ecd8dff7f","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"nightmare","name":"Nightmare","path":"pending","starterPriority":false,"sourceHash":"dd8335bedcb0f67ae152cd458c0d1d444ccaf4c6a78d9539437ecfa5e6e13ff7","components":["damage","damage-roll","condition-cure","circle-targeting","level-scaling"],"candidateDependencies":["condition-cure"],"review":"whole-description-required"},
