@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 379,
+    "automated": 381,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
     "starterMoves": 75
@@ -88,14 +88,6 @@
       "name": "Avalanche",
       "timing": "1 action",
       "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "baneful-bunker",
-      "name": "Baneful Bunker",
-      "timing": "1 reaction",
-      "range": "Self",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1968,14 +1960,6 @@
       "name": "Spikes",
       "timing": "1 reaction",
       "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "spiky-shield",
-      "name": "Spiky Shield",
-      "timing": "1 reaction",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

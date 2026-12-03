@@ -66,7 +66,7 @@ export interface PokemonCombatant extends CombatantBase {
   readonly paralysisBlocked?: boolean;
   readonly actionForfeited?: boolean;
   readonly statusGrace?: Readonly<Partial<Record<NonvolatileStatus | VolatileStatus, number>>>;
-  readonly attemptedDefensiveReactions?: readonly ('detect'|'protect'|'endure')[];
+  readonly attemptedDefensiveReactions?: readonly ('detect'|'protect'|'endure'|'baneful-bunker'|'spiky-shield')[];
   readonly volatile: readonly StatusEffect<VolatileStatus>[];
 }
 export type Combatant = TrainerCombatant | PokemonCombatant;

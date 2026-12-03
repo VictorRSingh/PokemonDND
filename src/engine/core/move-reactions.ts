@@ -9,7 +9,11 @@ import type {EncounterState,PokemonCombatant} from './types';
 type ReactionMoveId=keyof typeof compiledReactionMoves;
 type ReactionRule=(typeof compiledReactionMoves)[ReactionMoveId];
 type RepeatDefenseMove=NonNullable<PokemonCombatant['attemptedDefensiveReactions']>[number];
-const repeatDefenseNames={protect:'Protect',detect:'Detect',endure:'Endure'} as const;
+const repeatDefenseNames={protect:'Protect',detect:'Detect',endure:'Endure','baneful-bunker':'Baneful Bunker','spiky-shield':'Spiky Shield'} as const;
+export function isRepeatDefenseMove(id:string):id is RepeatDefenseMove{
+ return Object.prototype.hasOwnProperty.call(repeatDefenseNames,id);
+}
+type RetaliatoryShield='baneful-bunker'|'spiky-shield';
 type AttackKind='melee'|'ranged';
 export type MoveReactionChoice={key:string;actorId:string;moveId?:string};
 export type MoveReactionOffer={key:string;actorId:string;moveIds:readonly ReactionMoveId[];incomingDamage?:number;incomingMove?:string};
@@ -25,23 +29,33 @@ export class PendingMoveReaction extends Error {
 export const reactionMoveIds=Object.keys(compiledReactionMoves) as ReactionMoveId[];
 
 export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number){
- return resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-roll'&&(rule.target==='self'||strike===0));
+ select:SelectMoveReaction,strike:number,rolled:boolean,damaging:boolean,rng:RandomSource){
+ const result=resolveMoveReactions(state,attacker,target,select,strike,
+  rule=>rule.stage==='before-attack-roll'&&(rule.effect==='poison-shield'?damaging:rolled&&(rule.target==='self'||strike===0)));
+ return {...resolveRetaliatoryShield(result.state,target,'baneful-bunker',result.effects.includes('baneful-bunker'),rng),
+  effects:result.effects.filter(id=>id!=='baneful-bunker')};
 }
 
 export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:ReturnType<typeof resolveAttack>,moveName:string){
+ select:SelectMoveReaction,strike:number,attack:ReturnType<typeof resolveAttack>,moveName:string,damagingMelee:boolean,rng:RandomSource){
  const rule=compiledReactionMoves.withdraw;
  const raisedAC=attack.ac+(target.level>=rule.tierLevel?rule.tierBonus:rule.bonus);
- const wouldMiss=attack.roll.natural!==20&&attack.roll.total<raisedAC;
+ const wouldMiss=attack.roll.rolls.length>0&&attack.roll.natural!==20&&attack.roll.total<raisedAC;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:wouldMiss),
+  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:rule.effect==='grass-shield'?damagingMelee:wouldMiss),
   {incomingMove:moveName},'attack-result');
  const chosen=result.effects[0];
- if(chosen==='lucky-chant')return {state:result.state,attack:{...attack,critical:false},message:target.name+' used Lucky Chant to prevent the critical hit'};
- if(chosen==='withdraw')return {state:result.state,attack:{...attack,ac:raisedAC,hit:false,critical:false},message:target.name+' used Withdraw to turn the hit into a miss'};
- return {state:result.state,attack};
+ if(chosen==='lucky-chant')return {state:result.state,attack:{...attack,critical:false},shield:undefined,message:target.name+' used Lucky Chant to prevent the critical hit'};
+ if(chosen==='withdraw')return {state:result.state,attack:{...attack,ac:raisedAC,hit:false,critical:false},shield:undefined,message:target.name+' used Withdraw to turn the hit into a miss'};
+ return {...resolveRetaliatoryShield(result.state,target,'spiky-shield',chosen==='spiky-shield',rng),attack};
+}
+
+function resolveRetaliatoryShield(state:EncounterState,target:PokemonCombatant,moveId:RetaliatoryShield,selected:boolean,rng:RandomSource):
+ {state:EncounterState;shield?:RetaliatoryShield;message?:string}{
+ if(!selected)return {state};
+ const attempt=repeatDefense(state,target,moveId,rng);
+ return {state:attempt.state,...(attempt.success?{shield:moveId}:{}),
+  message:target.name+(attempt.success?' used ':' failed to use ')+repeatDefenseNames[moveId]+attempt.detail};
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,

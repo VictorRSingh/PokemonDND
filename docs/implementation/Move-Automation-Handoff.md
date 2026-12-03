@@ -17,7 +17,7 @@ The original handoff recorded `530fb79` on `feat/2d-rpg-overhaul`. That mileston
 
 ## Current reaction milestones
 
-Lucky Chant and Withdraw use a shared window after the attack roll and before damage. The latest audit reports 379 executable moves, 294 pending and 15 individually verified. Continue with single-hit damage prevention and retaliation, starting with Baneful Bunker and Spiky Shield. King's Shield also needs protection through turn start and across damage paths.
+Lucky Chant and Withdraw use a shared window after the attack roll and before damage. Baneful Bunker and Spiky Shield use the existing targeting and confirmed-hit windows for damage prevention and retaliation. The latest audit reports 381 executable moves, 292 pending and 17 individually verified. King's Shield needs ongoing protection through turn start and across damage paths. The next-roll capability also identifies the stat-penalty attacks Draco Meteor, Fleur Cannon, Overheat and Psycho Boost as candidates for a shared self-penalty rule.
 
 Reflect and Light Screen add a before-damage stage using the existing pending command envelope. Their focused suite checks hit, miss, immunity, critical hits, multi-hit, save-based areas, PP, authorization, temporary HP and physical dice replay. The latest audit reports 374 executable moves, 299 pending, 73 of 84 starter moves and 10 individually verified moves.
 

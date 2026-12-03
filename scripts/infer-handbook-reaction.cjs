@@ -15,6 +15,14 @@ function inferReaction(move){
   }
  }
  if(tiers)return;
+ if(clean(move.move_power)==='None'&&clean(move.pp)==='3'){
+  if(range==='Self'&&/^You sense incoming danger and are able to quickly create a barrier to avoid it\. When targeted by an attack, you may automatically avoid taking damage on the first instance of this reaction\. If Baneful Bunker was successful in avoiding a melee attack, the attacker becomes poisoned\. On future instances of this move in the same combat, you must roll higher than a 15 on a d20 roll for the reaction to be successful\.$/.test(text)){
+   return {stage:'before-attack-roll',target:'self',range:0,effect:'poison-shield',repeatThreshold:15};
+  }
+  if(range==='Melee'&&/^You quickly raise a spiked shield to protect yourself from damage\. When you are hit by a melee attack, use your reaction to ignore damage, dealing grass damage equal to your proficiency modifier to the attacker instead\. On future instances of this reaction in the same combat, you must roll higher than a 15 on a d20 roll for the reaction to be successful\.$/.test(text)){
+   return {stage:'after-attack-roll',target:'self',range:0,effect:'grass-shield',repeatThreshold:15};
+  }
+ }
  const screen=text.match(/^When you are subject to a (melee|ranged) attack, use your reaction to take half the damage dealt\.$/i);
  if(range==='Self'&&clean(move.move_power)==='None'&&clean(move.pp)==='3'&&screen){
   return {stage:'before-attack-damage',target:'self',range:0,effect:'half-damage',attack:screen[1].toLowerCase()};

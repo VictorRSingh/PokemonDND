@@ -6,6 +6,13 @@ export const compiledReactionMoves = {
     "range": 30,
     "effect": "disadvantage"
   },
+  "baneful-bunker": {
+    "stage": "before-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "poison-shield",
+    "repeatThreshold": 15
+  },
   "detect": {
     "stage": "before-move-effect",
     "target": "self",
@@ -52,6 +59,13 @@ export const compiledReactionMoves = {
     "range": 0,
     "effect": "half-damage",
     "attack": "melee"
+  },
+  "spiky-shield": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "grass-shield",
+    "repeatThreshold": 15
   },
   "withdraw": {
     "stage": "after-attack-roll",

@@ -1263,14 +1263,6 @@
       "starter": false
     },
     {
-      "name": "Baneful Bunker",
-      "id": "baneful-bunker",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Block",
       "id": "block",
       "range": "50ft",
@@ -1442,14 +1434,6 @@
       "name": "Spikes",
       "id": "spikes",
       "range": "80ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Spiky Shield",
-      "id": "spiky-shield",
-      "range": "Melee",
       "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false

@@ -384,17 +384,23 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const reactiveEvents:string[]=[];
  const attackKind=definition.description.match(/\bmake (?:an? |two |three )?(melee|ranged) attacks?\b/i)?.[1].toLowerCase()
   ?? (definition.range.trim().toLowerCase()==='melee'?'melee':'ranged');
+ const damagingAttack=!continuation&&(struggle||!!handler?.dice.length&&!['string-shot','spider-web'].includes(input.moveId));
+ let shield:ReturnType<typeof beforeAttackRoll>['shield'];
+ let retaliated=false;
  for(let i=0;i<planned;i++){
   if(updatedActor.currentHP<=0||updatedTarget.currentHP<=0)break;
   const currentState:EncounterState={...s,combatants:s.combatants.map(c=>c.id===actor.id?updatedActor:c.id===target.id?updatedTarget:c)};
   const bonusDice=handler?.boostDice?boostDamageDice(handler.boostDice,handler.boostDice==='punishment'?updatedTarget:updatedActor,currentState):0;
   const automatic=i>0&&multi?.kind!=='fixed';
+  if(!automatic){shield=undefined;retaliated=false;}
   const reactionEffects:string[]=[];
-  if(input.selectMoveReaction&&!automatic&&!handler?.guaranteed&&!continuation){
+  if(input.selectMoveReaction&&!automatic&&!continuation){
    const beforeRoll={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-   const reactions=beforeAttackRoll(beforeRoll,updatedActor,updatedTarget,input.selectMoveReaction,i);
+   const reactions=beforeAttackRoll(beforeRoll,updatedActor,updatedTarget,input.selectMoveReaction,i,!handler?.guaranteed,damagingAttack,rng);
    next=reactions.state;
    updatedTarget=pokemon(next,updatedTarget.id);
+   shield=reactions.shield;
+   if(reactions.message)reactiveEvents.push(reactions.message);
    for(const moveId of reactions.effects)reactionEffects.push(registry.getMove(moveId)?.name??moveId);
   }
   const doubled=concentrating(updatedActor,'meditate')||concentrating(updatedActor,'dragon-dance');
@@ -402,12 +408,13 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   const adjustment=(updatedActor.volatile.find(m=>m.kind==='confused')?.attackBonus??0)+oneShot.bonus+((updatedTarget.modifiers??[]).some(x=>x.kind==='fake-tears'||x.kind==='metal-sound')?5:0)+(linkedConcentration(currentState,updatedActor.id,'feather-dance').length? -stats.proficiency:doubled?stats.proficiency:0)+statAttackBonus(updatedActor)+(updatedActor.modifiers??[]).reduce((n,x)=>n+(x.kind==='howl'?1:x.kind==='persistent-attack-penalty'?-(x.amount??1):x.kind==='growl'||x.kind==='sand-attack'||x.kind==='mud-slap'?-1:x.kind==='charm'&&x.sourceId===updatedTarget.id?-(x.amount??2):0),0)+(updatedTarget.modifiers??[]).filter(x=>x.kind==='leer'||x.kind==='tail-whip').length;
   const sources={bonusDice:concentrationRollDice(updatedActor,'attack',currentState),disadvantage:[...oneShot.disadvantage,...reactionEffects,...(insideSmog(currentState,updatedActor.position)?['Smog']:[]),...(updatedTarget.modifiers?.some(m=>m.kind==='prone')&&!(attackPosition&&updatedTarget.position?battlefieldDistance(attackPosition,updatedTarget.position)<=5:definition.range.trim().toLowerCase()==='melee')?['Prone target at distance']:[]),...(handler?.weatherRoll&&environmentAt(currentState).weather==='sun'?['Harsh sunlight']:[]),...statusDisadvantages(updatedActor,'attack'),...(updatedTarget.dodging&&!statusRestrictions(updatedTarget).incapacitated?['Dodge']:[])],advantage:[...oneShot.advantage,...(updatedTarget.modifiers?.some(m=>m.kind==='prone')&&(attackPosition&&updatedTarget.position?battlefieldDistance(attackPosition,updatedTarget.position)<=5:definition.range.trim().toLowerCase()==='melee')?['Prone target within 5 ft']:[]),...(concentrating(updatedActor,'geomancy')?['Geomancy']:[]),...(handler?.weatherRoll&&environmentAt(currentState).weather==='rain'?['Rain']:[]),...(input.moveId==='feint-attack'?['Feint Attack']:[]),...(stats.ability==='wis'&&concentrating(updatedActor,'nasty-plot')?['Nasty Plot']:[]),...(statusRestrictions(updatedTarget).restrained?['Restrained target']:[]),...(i===0&&actor.helped?['Help']:[])]};
   let attack=automatic?strikes[0].attack:(handler?.guaranteed||continuation)?{hit:true,critical:false,ac:Math.max(1,effectiveAC(updatedTarget,currentState)+coverBonus(cover)),roll:{...recordManualD20(0,[10]),rolls:[],selectedIndex:-1}}:resolveAttack(s.rules.rollMode==='manual'?recordManualD20(stats.attackBonus+adjustment,input.manualAttack??[],sources):diceOwner(actor.name,multi?'Strike '+(i+1)+' attack roll':'Attack roll',()=>rollD20(stats.attackBonus+adjustment,rng,sources,s.rules.rollMode==='digital'?'digital':'automatic')),Math.max(1,effectiveAC(updatedTarget,currentState,handler?.ignoreACBoosts)+coverBonus(cover)+(!handler?.ignoreACBoosts&&definition.range.trim().toLowerCase()!=='melee'&&updatedTarget.modifiers?.some(m=>m.kind==='kinesis')?2:0)),(handler?.criticalThreshold??20)-Math.min(5,(updatedActor.modifiers??[]).filter(x=>x.kind==='focus-energy').length)-criticalBoost(updatedActor));
-  if(attack.hit&&input.selectMoveReaction&&!automatic&&!handler?.guaranteed&&!continuation){
+  if(attack.hit&&input.selectMoveReaction&&!automatic&&!continuation){
    const beforeResult={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-   const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name);
+   const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,damagingAttack&&attackKind==='melee',rng);
    next=reaction.state;
    updatedTarget=pokemon(next,updatedTarget.id);
    attack=reaction.attack;
+   shield=reaction.shield??shield;
    if(reaction.message)reactiveEvents.push(reaction.message);
   }
   const critical=attack.critical&&(!automatic||multi?.kind==='barrage');
@@ -439,7 +446,27 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
     if(amount!==damage.amount)damage=Object.freeze({...damage,amount});
    }
    const beforeDefense=amount;amount=handler?.ignoreDefense?amount:damageAfterDefense(updatedTarget,amount,handler?.type??'typeless',damage?.multiplier??1);defenseReduction=beforeDefense-amount;if(handler?.nonlethal)amount=Math.min(amount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));
-   if(input.selectMoveReaction&&amount>0&&!continuation){
+   if(shield){
+    const prevented=amount;
+    defenseReduction+=prevented;
+    amount=0;
+    if(prevented>0&&attackKind==='melee'&&!retaliated){
+     retaliated=true;
+     const shieldState={...next,combatants:next.combatants.map(c=>c.id===updatedTarget.id?updatedTarget:c.id===updatedActor.id?updatedActor:c)};
+     if(shield==='baneful-bunker'){
+      const poisoned=inflictStatus(updatedActor,'poisoned',updatedTarget.id,shieldState,registry);
+      if(poisoned!==updatedActor)reactiveEvents.push(updatedActor.name+' was poisoned by Baneful Bunker');
+      updatedActor=poisoned;
+     }else{
+      const multiplier=typeMultiplier('grass',species);
+      let retaliation=Math.floor(getProficiencyBonus(updatedTarget.level)*multiplier*environmentMultiplier(shieldState,updatedTarget,updatedActor,'grass'));
+      for(const effect of evaluateAbility({hook:'before-damage',state:shieldState,owner:updatedActor,counterpart:updatedTarget,moveId:shield,damageType:'grass',amount:retaliation},registry))if(effect.kind==='damage-multiplier')retaliation=Math.floor(retaliation*effect.multiplier);
+      retaliation=damageAfterDefense(updatedActor,retaliation,'grass',multiplier);
+      updatedActor=concentrationDamage(applyDamage(updatedActor,retaliation,true),retaliation,rng,registry,shieldState);
+      reactiveEvents.push(updatedActor.name+' took '+retaliation+' Grass damage from Spiky Shield');
+     }
+    }
+   }else if(input.selectMoveReaction&&amount>0&&!continuation){
     const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
     const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng);
     next=reactions.state;

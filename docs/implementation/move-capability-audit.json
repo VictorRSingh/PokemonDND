@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 379,
-    "pending": 294,
+    "automatedExecution": 381,
+    "pending": 292,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 15,
+    "handbookVerifiedPokemonOnly": 17,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -13,14 +13,14 @@
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 40,
+      "affectedMoves": 38,
       "possibleSingleDependencyMoves": 13,
       "pendingStarters": 1
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 45,
+      "affectedMoves": 44,
       "possibleSingleDependencyMoves": 9,
       "pendingStarters": 2
     },
@@ -48,7 +48,7 @@
     {
       "capability": "damage-formula",
       "state": "partial",
-      "affectedMoves": 12,
+      "affectedMoves": 11,
       "possibleSingleDependencyMoves": 6,
       "pendingStarters": 0
     },
@@ -244,7 +244,7 @@
     {
       "capability": "roll-stage-choice",
       "state": "missing",
-      "affectedMoves": 13,
+      "affectedMoves": 12,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 1
     },
@@ -305,7 +305,7 @@
     {"id":"autotomize","name":"Autotomize","path":"shared-or-custom","starterPriority":false,"sourceHash":"dcf1f403997e6aa8420e1b0fc6c74056ccb2c06ef083e9ce5dcb0a395acafe3f","components":["stat-modifiers"],"verification":"automated-execution"},
     {"id":"avalanche","name":"Avalanche","path":"pending","starterPriority":false,"sourceHash":"35f4a8fe680208a173f878605f5bf8f4a1ee7a71e0c1ff7ea9eed441c0beeeb2","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"candidateDependencies":["move-history"],"review":"whole-description-required"},
     {"id":"baby-doll-eyes","name":"Baby-Doll Eyes","path":"compiled-reaction","starterPriority":false,"sourceHash":"758d3d9e07c28f6c4ee142904f91978a4c4e00c0869deef9c1366315c1032bd6","components":["attack-roll","disadvantage","reaction-window","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
-    {"id":"baneful-bunker","name":"Baneful Bunker","path":"pending","starterPriority":false,"sourceHash":"da0c7ecf45d65f5eef2da27b62cf3ebe5ec8f5611424a6eba72c78b34229d075","components":["damage","attack-roll","conditions","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
+    {"id":"baneful-bunker","name":"Baneful Bunker","path":"compiled-reaction","starterPriority":false,"sourceHash":"da0c7ecf45d65f5eef2da27b62cf3ebe5ec8f5611424a6eba72c78b34229d075","components":["damage","attack-roll","conditions","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
     {"id":"barrage","name":"Barrage","path":"shared-or-custom","starterPriority":false,"sourceHash":"648a8a85f42bbe753bdae404a955f3863158a26dbe5ab441760957fc0a797ac1","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},
     {"id":"barrier","name":"Barrier","path":"shared-or-custom","starterPriority":false,"sourceHash":"18f6e22c7987d12070b7cda2c385be5e83d640884da157638dc5cc9ace1ab7cb","components":["concentration","circle-targeting"],"verification":"automated-execution"},
     {"id":"baton-pass","name":"Baton Pass","path":"pending","starterPriority":false,"sourceHash":"5b4f615f3de0d5f0737260b8141d6bec39dfc1ec6f755b372bcb16e0ece7e4e5","components":["stat-modifiers","concentration","recall-lifecycle","optional-effect"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
@@ -824,7 +824,7 @@
     {"id":"spider-web","name":"Spider Web","path":"shared-or-custom","starterPriority":false,"sourceHash":"14aba948e25a2c827b37d26f68d7a34af2bca29bf1d7ce536bc4fd1ae6fdc126","components":["save","attack-roll","conditions","flee-or-force-switch","recall-lifecycle"],"verification":"automated-execution"},
     {"id":"spike-cannon","name":"Spike Cannon","path":"shared-or-custom","starterPriority":false,"sourceHash":"c4954856573c04f9a2f8ac65b4ac788b1ec0dbe992215dbc48a33d1f3385ae84","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"spikes","name":"Spikes","path":"pending","starterPriority":false,"sourceHash":"5a32f873dea6b4e24861c43ca0b0bfc920c68b851282075892b98fb5fb5a3c08","components":["damage","damage-roll","attack-roll","reaction-window","recall-lifecycle","level-scaling"],"reactionWindows":["switch-or-flee"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
-    {"id":"spiky-shield","name":"Spiky Shield","path":"pending","starterPriority":false,"sourceHash":"928cb73412f6e1bbb5aacf4207cb617d8267fbcb1aa46d0f98f28b535fff9bd4","components":["damage","damage-formula","attack-roll","reaction-window"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["damage-formula","reaction-window"],"review":"whole-description-required"},
+    {"id":"spiky-shield","name":"Spiky Shield","path":"compiled-reaction","starterPriority":false,"sourceHash":"928cb73412f6e1bbb5aacf4207cb617d8267fbcb1aa46d0f98f28b535fff9bd4","components":["damage","damage-formula","attack-roll","reaction-window"],"reactionWindows":["confirmed-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"spirit-shackle","name":"Spirit Shackle","path":"compiled-direct","starterPriority":false,"sourceHash":"25d6bb48e24facaa180407a02a9517fd85960f63874d57eaac33c94e031762a4","components":["damage","damage-roll","attack-roll","recall-lifecycle","level-scaling"],"verification":"automated-execution"},
     {"id":"spit-up","name":"Spit Up","path":"compiled-direct","starterPriority":false,"sourceHash":"746f5b359586f02ba8b1f87ac9d83ad28a3ab509710ea00759cf06fd4d615464","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"spite","name":"Spite","path":"pending","starterPriority":false,"sourceHash":"29b80af68a0f14af18264c9a6cdbbd0d86711e98797e74b3c767049d2b9c577c","components":["save","reaction-window","roll-stage-choice","pp-effect","level-scaling"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window","roll-stage-choice","pp-effect"],"review":"whole-description-required"},
