@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 487,
-    "pending": 186,
+    "automatedExecution": 488,
+    "pending": 185,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 125,
+    "handbookVerifiedPokemonOnly": 126,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -95,13 +95,6 @@
       "pendingStarters": 1
     },
     {
-      "capability": "stat-editing",
-      "state": "missing",
-      "affectedMoves": 4,
-      "possibleSingleDependencyMoves": 3,
-      "pendingStarters": 0
-    },
-    {
       "capability": "select-multiple-targets",
       "state": "missing",
       "affectedMoves": 7,
@@ -139,6 +132,13 @@
     {
       "capability": "pp-effect",
       "state": "partial",
+      "affectedMoves": 3,
+      "possibleSingleDependencyMoves": 2,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "stat-editing",
+      "state": "missing",
       "affectedMoves": 3,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 0
@@ -332,7 +332,7 @@
     {"id":"cut","name":"Cut","path":"shared-or-custom","starterPriority":false,"sourceHash":"c0d62d091f6d4a1cf3c0fc84ee03791cb7ad865c6d1b69cc9449353589e05ada","components":["damage","level-scaling"],"verification":"automated-execution"},
     {"id":"dark-pulse","name":"Dark Pulse","path":"shared-or-custom","starterPriority":false,"sourceHash":"b9186a0be9299d56bcf6d49e85f535da2455ad03d235b62329169a70a74343ea","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"dark-void","name":"Dark Void","path":"compiled-area","starterPriority":false,"sourceHash":"bea6bc568fc76bdd4d16098a4bf8ae5e93acf7f5bf009546a9b9b4c92707ecff","components":["damage","damage-roll","save","save-half","conditions","circle-targeting","level-scaling"],"verification":"automated-execution"},
-    {"id":"darkest-lariat","name":"Darkest Lariat","path":"pending","starterPriority":false,"sourceHash":"b3b513aa0ae39f74a83b1749ab32c09f9867c0b48ad62b135485f4bb71b48d8c","components":["damage","damage-roll","attack-roll","stat-modifiers","stat-editing","level-scaling"],"candidateDependencies":["stat-editing"],"review":"whole-description-required"},
+    {"id":"darkest-lariat","name":"Darkest Lariat","path":"compiled-direct","starterPriority":false,"sourceHash":"b3b513aa0ae39f74a83b1749ab32c09f9867c0b48ad62b135485f4bb71b48d8c","components":["damage","damage-roll","attack-roll","stat-modifiers","stat-editing","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"dazzling-gleam","name":"Dazzling Gleam","path":"compiled-area","starterPriority":false,"sourceHash":"10225ca34dc3d81e1e47d45734c11fad460dc64556e4237c0662e592f5d33775","components":["damage","damage-roll","save","save-half","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"defend-order","name":"Defend Order","path":"shared-or-custom","starterPriority":false,"sourceHash":"bb5a38b65696562baadf7b24237a07c8fe793a0a3fd18d184ccf9dad6c32078d","components":["stat-modifiers","concentration","level-scaling"],"verification":"automated-execution"},
     {"id":"defense-curl","name":"Defense Curl","path":"shared-or-custom","starterPriority":false,"sourceHash":"ee11932359360ac1ef0a9016d42005ba3828b643a7275cefc1e17439d991f429","components":["attack-roll"],"verification":"automated-execution"},

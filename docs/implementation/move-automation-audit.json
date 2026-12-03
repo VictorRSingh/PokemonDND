@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 487,
+    "automated": 488,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -226,14 +226,6 @@
       "range": "10ft",
       "duration": "1 minute, Concentration",
       "starterMove": true
-    },
-    {
-      "id": "darkest-lariat",
-      "name": "Darkest Lariat",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
     },
     {
       "id": "defog",

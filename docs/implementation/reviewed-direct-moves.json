@@ -1013,5 +1013,9 @@
   "Storm Throw": {
     "sourceHash": "0ab3d9131841f01fb2abe660efb510ab92df8c4f571e328dc6dfc92c4f59873a",
     "stormThrow": true
+  },
+  "Darkest Lariat": {
+    "sourceHash": "a9a5a8864b1e55709e74538a0ff0bc6b14711266f91fbd6bd96c13963b5bc501",
+    "ignoreACBoosts": true
   }
 }

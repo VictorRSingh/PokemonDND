@@ -11,6 +11,10 @@
       "name": "Crush Grip"
     },
     {
+      "id": "darkest-lariat",
+      "name": "Darkest Lariat"
+    },
+    {
       "id": "disarming-voice",
       "name": "Disarming Voice"
     },
@@ -19,8 +23,16 @@
       "name": "Eerie Impulse"
     },
     {
+      "id": "electroweb",
+      "name": "Electroweb"
+    },
+    {
       "id": "eruption",
       "name": "Eruption"
+    },
+    {
+      "id": "final-gambit",
+      "name": "Final Gambit"
     },
     {
       "id": "fire-lash",
@@ -39,12 +51,32 @@
       "name": "Flatter"
     },
     {
+      "id": "flower-shield",
+      "name": "Flower Shield"
+    },
+    {
+      "id": "follow-me",
+      "name": "Follow Me"
+    },
+    {
+      "id": "gear-up",
+      "name": "Gear Up"
+    },
+    {
+      "id": "glaciate",
+      "name": "Glaciate"
+    },
+    {
       "id": "guard-split",
       "name": "Guard Split"
     },
     {
       "id": "guard-swap",
       "name": "Guard Swap"
+    },
+    {
+      "id": "infestation",
+      "name": "Infestation"
     },
     {
       "id": "laser-focus",
@@ -67,12 +99,44 @@
       "name": "Magnet Rise"
     },
     {
+      "id": "magnetic-flux",
+      "name": "Magnetic Flux"
+    },
+    {
+      "id": "mat-block",
+      "name": "Mat Block"
+    },
+    {
       "id": "moongeist-beam",
       "name": "Moongeist Beam"
     },
     {
+      "id": "perish-song",
+      "name": "Perish Song"
+    },
+    {
+      "id": "petal-dance",
+      "name": "Petal Dance"
+    },
+    {
       "id": "play-nice",
       "name": "Play Nice"
+    },
+    {
+      "id": "present",
+      "name": "Present"
+    },
+    {
+      "id": "psychic-fangs",
+      "name": "Psychic Fangs"
+    },
+    {
+      "id": "rage-powder",
+      "name": "Rage Powder"
+    },
+    {
+      "id": "rapid-spin",
+      "name": "Rapid Spin"
     },
     {
       "id": "roost",
@@ -95,12 +159,20 @@
       "name": "Shock Wave"
     },
     {
+      "id": "slack-off",
+      "name": "Slack Off"
+    },
+    {
       "id": "snarl",
       "name": "Snarl"
     },
     {
       "id": "speed-swap",
       "name": "Speed Swap"
+    },
+    {
+      "id": "storm-throw",
+      "name": "Storm Throw"
     },
     {
       "id": "sunsteel-strike",
@@ -111,91 +183,23 @@
       "name": "Tearful Look"
     },
     {
-      "id": "tri-attack",
-      "name": "Tri Attack"
-    },
-    {
-      "id": "final-gambit",
-      "name": "Final Gambit"
-    },
-    {
-      "id": "present",
-      "name": "Present"
-    },
-    {
-      "id": "psychic-fangs",
-      "name": "Psychic Fangs"
-    },
-    {
       "id": "thrash",
       "name": "Thrash"
-    },
-    {
-      "id": "flower-shield",
-      "name": "Flower Shield"
-    },
-    {
-      "id": "follow-me",
-      "name": "Follow Me"
-    },
-    {
-      "id": "electroweb",
-      "name": "Electroweb"
-    },
-    {
-      "id": "glaciate",
-      "name": "Glaciate"
     },
     {
       "id": "toxic-thread",
       "name": "Toxic Thread"
     },
     {
-      "id": "rapid-spin",
-      "name": "Rapid Spin"
-    },
-    {
-      "id": "slack-off",
-      "name": "Slack Off"
-    },
-    {
-      "id": "petal-dance",
-      "name": "Petal Dance"
-    },
-    {
-      "id": "infestation",
-      "name": "Infestation"
-    },
-    {
-      "id": "mat-block",
-      "name": "Mat Block"
-    },
-    {
-      "id": "rage-powder",
-      "name": "Rage Powder"
-    },
-    {
-      "id": "storm-throw",
-      "name": "Storm Throw"
-    },
-    {
-      "id": "gear-up",
-      "name": "Gear Up"
-    },
-    {
-      "id": "magnetic-flux",
-      "name": "Magnetic Flux"
-    },
-    {
-      "id": "perish-song",
-      "name": "Perish Song"
+      "id": "tri-attack",
+      "name": "Tri Attack"
     }
   ],
-  "remaining": 186,
+  "remaining": 185,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
-    "ready-follow-up": 8,
+    "ready-follow-up": 7,
     "reaction-extension": 30,
     "charge-release": 23,
     "inventory-consent": 11,
@@ -653,25 +657,6 @@
       ],
       "category": "source-reconciliation",
       "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
-    },
-    {
-      "id": "darkest-lariat",
-      "name": "Darkest Lariat",
-      "starterPriority": false,
-      "sourceHash": "b3b513aa0ae39f74a83b1749ab32c09f9867c0b48ad62b135485f4bb71b48d8c",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "stat-modifiers",
-        "stat-editing",
-        "level-scaling"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "defog",

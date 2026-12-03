@@ -2440,5 +2440,16 @@ export const compiledDirectMoves = {
       "7d8"
     ],
     "stormThrow": true
+  },
+  "darkest-lariat": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "ignoreACBoosts": true
   }
 } as const;

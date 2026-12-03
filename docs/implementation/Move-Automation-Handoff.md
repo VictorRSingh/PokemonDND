@@ -121,6 +121,12 @@ Defensive, ability and delayed-faint follow-up: Mat Block grants a dynamic 15-fo
 
 Manual acceptance: Mat Block allies move in/out of aura and status riders, Rage Powder cone/target selection and end-turn recovery, Storm Throw versus critical immune and suppressed abilities, Gear Up concentration and attack advantage, Magnetic Flux caster-turn expiry and suppression, Perish Song caster/target saves, countdown, switch escape and faint scheduler.
 
+### Darkest Lariat continuation checkpoint - 2026-12-03
+
+Darkest Lariat is executable through the reviewed direct-move compiler and existing attack resolver. It ignores positive AC changes for its attack while retaining negative AC changes; it does not remove the target's modifiers. The complete handbook description and scaling are source-hash pinned. A stable registry additions list keeps newly added move IDs after the existing registry sequence. Focused regression verifies the AC behavior and retained state. All 54/54 move automation checks passed, including 1,888 smoke executions; 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and `git diff --check` passed. Deterministic parity preserved all 5,709 old response hashes and the previous 487-ID order (5,721 cases captured after the addition). Coverage: **488/673 executable (72.5%)**, **185 pending**, **126 individually reviewed**, **362 executable awaiting individual review**. Browser/database acceptance remains unverified.
+
+Manual acceptance: attack a target with an active positive AC change and verify Darkest Lariat ignores that AC bonus for the roll; repeat with a negative AC change and confirm the penalty remains, then confirm all target effects remain after resolution. Next, continue the reset/sound/save capability group. Haze, Amnesia, Wonder Room, Telekinesis and Destiny Bond remain deferred pending their shared reset, validated choice, save remapping, raised-state or lethal provenance support.
+
 
 ## Codex continuation - 2026-12-03
 

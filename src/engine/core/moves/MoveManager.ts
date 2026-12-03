@@ -11,6 +11,7 @@ import type { GameDataRegistry } from "../../data/registry";
 import { areaMoves } from "../area-moves";
 import type { Combatant, EncounterState, PokemonCombatant } from "../types";
 import { handlers, statusSaves, debuffs } from './definitions';
+import { moveRegistryAdditions } from './registry-additions';
 
 export function battleMoveRange(registry:GameDataRegistry,actor:PokemonCombatant,moveId:string):number|undefined {
  const plan=getMovePlan(moveId),definition=registry.getMove(moveId),species=registry.getSpecies(actor.pokemon.speciesId);if(!definition||!species||plan.kind==='unsupported'||plan.kind==='reaction')return undefined;
@@ -42,7 +43,9 @@ let registered: {ids:readonly string[];plans:ReadonlyMap<string,MovePlan>;unsupp
 // Lazily initialize after the engine's legacy imports have completed.
 function moveRegistry(){
  if(!registered){
-  const ids=Object.freeze([...Object.keys(handlers),...Object.keys(debuffs),...Object.keys(statusSaves),...Object.keys(supportMoves),...reactionMoveIds,'struggle']);
+  const registeredIds=[...Object.keys(handlers),...Object.keys(debuffs),...Object.keys(statusSaves),...Object.keys(supportMoves),...reactionMoveIds,'struggle'];
+  const additions=new Set<string>(moveRegistryAdditions);
+  const ids=Object.freeze([...registeredIds.filter(id=>!additions.has(id)),...moveRegistryAdditions.filter(id=>registeredIds.includes(id))]);
   const plans=new Map(ids.map(id=>[id,buildMovePlan(id)]));
   if(plans.size!==ids.length)throw Error('Duplicate registered move ID');
   registered={ids,plans,unsupported:buildMovePlan('')};
