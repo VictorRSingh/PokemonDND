@@ -1,7 +1,7 @@
 # Zones worker report
 
-Branch: `feat/move-zones`  
-Base: `9dbcfba`  
+Branch: `feat/move-zones`
+Base: `9dbcfba`
 Status: no move IDs completed; all assigned IDs remain pending.
 
 ## Completed and pending IDs
@@ -35,4 +35,4 @@ Reviewed normalized records and raw handbook descriptions for Diamond Storm, Hai
 
 After the persistent-zone record and scheduler are integrated, verify point/line geometry at range boundaries, overlapping zones, first-entry-per-turn deduplication, turn-start ticks, successful and failed saves, damage/healing/damage reduction, deterministic replay, expiration, caster concentration cleanup, recall/faint cleanup, movement with opportunity reactions, and serialization/reload. Then implement only this worker's assigned IDs and re-run the worker regression gates.
 
-Commit: pending (report-only checkpoint is not a verified implementation commit).
+Report-only commit: `73c287e` (not an implementation checkpoint).
