@@ -29,7 +29,7 @@ const areaOut={};
 for(const [name,review] of Object.entries(areaManifest)){
  const x=raw.find(x=>x.name===name);if(!x||digest(x)!==review.sourceHash)throw Error('Area source changed: '+name);
  const range=normalize(x.range).match(review.sleepPool?/^(\d+)\s*ft$/i:/^Self\s*\((\d+)\s*ft circle\)$/i);
- if(!range||normalize(x.move_time)!=='1 action'||normalize(x.duration)!=='Instantaneous')throw Error('Unsupported circle shape: '+name);
+ if(!range||normalize(x.move_time)!=='1 action'||normalize(x.duration)!==(review.sport?'1 minute':'Instantaneous'))throw Error('Unsupported circle shape: '+name);
  const type=normalize(x.type).toLowerCase(),{sourceHash,...rule}=review;
  let dice;
  if(rule.sleepPool){
@@ -37,7 +37,7 @@ for(const [name,review] of Object.entries(areaManifest)){
   const scales=normalize(x.higher_levels).match(/^The number of hit points affected changes to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17\.$/i);
   if(!base||!scales||normalize(x.move_power)!=='None')throw Error('Unsupported sleep pool: '+name);
   dice=[base[1],...scales.slice(1)];
- }else if(!rule.cure&&!rule.statusOnly&&!rule.fixed){
+ }else if(!rule.sport&&!rule.cure&&!rule.statusOnly&&!rule.fixed){
   const base=normalize(x.description).match(/(\d+d\d+)\s*\+\s*MOVE\s+(\w+)\s+damage/i);
   const scales=normalize(x.higher_levels).match(/^The damage dice rolls? for this move changes? to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17\.?$/i);
   if(!base||!scales||base[2].toLowerCase()!==type)throw Error('Unsupported area damage: '+name);

@@ -108,5 +108,13 @@
   "Sing": {
     "sourceHash": "c824101b297f604ca640027bff49202e1d57b7399799feb6ba0c04a7f85fb50c",
     "sleepPool": true
+  },
+  "Mud Sport": {
+    "sourceHash": "8ebc6d1e0f83f7c05fae71a2170c284822c559b25b2ffeb7003faedb0d3868cc",
+    "sport": "mud-sport"
+  },
+  "Water Sport": {
+    "sourceHash": "00ee26f3e9b72abd7296cbfd32cab145c4ce00d37eaeef43a945d9283c3db77c",
+    "sport": "water-sport"
   }
 }

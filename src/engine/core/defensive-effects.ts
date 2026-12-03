@@ -2,6 +2,11 @@ import {acupuncture,powerSwap,stringPenalty} from './advanced-modifiers';
 import {barrierBonus,tailwindActive} from './concentration';
 import type {Combatant,EncounterState} from './types';
 import type {DamageType} from '../data/types';
+export function sportEffectiveness(p:Combatant,type:DamageType,multiplier:number){
+ const sport=type==='fire'?'water-sport':type==='electric'?'mud-sport':undefined;
+ if(!sport||!p.modifiers?.some(effect=>effect.kind===sport))return multiplier;
+ return multiplier>=1?multiplier/2:0;
+}
 export const defensiveMoves:Readonly<Record<string,{ac:number;speed:number;rounds:number;stacks:number;bonus?:boolean;dice?:readonly number[]}>>=Object.freeze({
  harden:{ac:0,speed:0,rounds:1,stacks:1,bonus:true,dice:[4,6,10,12]},
  'defense-curl':{ac:4,speed:0,rounds:1,stacks:1},

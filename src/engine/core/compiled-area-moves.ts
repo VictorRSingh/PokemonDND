@@ -225,5 +225,15 @@ export const compiledAreaMoves = {
       "6d12",
       "11d8"
     ]
+  },
+  "mud-sport": {
+    "radius": 5,
+    "type": "ground",
+    "sport": "mud-sport"
+  },
+  "water-sport": {
+    "radius": 5,
+    "type": "water",
+    "sport": "water-sport"
   }
 } as const;

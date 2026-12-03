@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 326,
-    "starterWithNativeMove": 153,
-    "starterFullyAutomated": 118,
-    "starterMoves": 62
+    "automated": 328,
+    "starterWithNativeMove": 154,
+    "starterFullyAutomated": 123,
+    "starterMoves": 64
   },
   "pending": [
     {
@@ -1516,14 +1516,6 @@
       "starterMove": false
     },
     {
-      "id": "mud-sport",
-      "name": "Mud Sport",
-      "timing": "1 action",
-      "range": "Self (5ft circle)",
-      "duration": "1 minute",
-      "starterMove": true
-    },
-    {
       "id": "multi-attack",
       "name": "Multi-Attack",
       "timing": "1 action",
@@ -2706,14 +2698,6 @@
       "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "water-sport",
-      "name": "Water Sport",
-      "timing": "1 action",
-      "range": "Self (5ft circle)",
-      "duration": "1 minute",
-      "starterMove": true
     },
     {
       "id": "waterfall",

@@ -393,14 +393,6 @@
       "starter": false
     },
     {
-      "name": "Mud Sport",
-      "id": "mud-sport",
-      "range": "Self (5ft circle)",
-      "timing": "1 action",
-      "duration": "1 minute",
-      "starter": true
-    },
-    {
       "name": "Nightmare",
       "id": "nightmare",
       "range": "Self (60ft circle)",
@@ -663,14 +655,6 @@
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
-    },
-    {
-      "name": "Water Sport",
-      "id": "water-sport",
-      "range": "Self (5ft circle)",
-      "timing": "1 action",
-      "duration": "1 minute",
-      "starter": true
     },
     {
       "name": "Waterfall",

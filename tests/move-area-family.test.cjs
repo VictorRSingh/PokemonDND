@@ -9,7 +9,7 @@ const p=(x,y)=>({x,y,elevation:0});
 const actor=(s,id)=>s.combatants.find(c=>c.id===id);
 const condition=(s,id,kind)=>kind==='next-attack-disadvantage'?!!actor(s,id).modifiers?.some(m=>m.kind===kind):actor(s,id).nonvolatile?.kind===kind||actor(s,id).volatile.some(m=>m.kind===kind);
 const use=(s,id,faces)=>command(s,{action:'attack',actorId:'a',targetId:'a',moveId:id},{faces});
-const saveAndCureAreas=Object.entries(compiledAreaMoves).filter(([,rule])=>!rule.sleepPool);
+const saveAndCureAreas=Object.entries(compiledAreaMoves).filter(([,rule])=>!rule.sleepPool&&!rule.sport);
 for(const [id,r] of saveAndCureAreas)for(const [i,level] of [1,5,10,17].entries()){
  const ailment={kind:'poisoned',appliedRound:1};
  const s=create({a:{level,moves:[{id,pp:3}],...(r.cure?{nonvolatile:ailment}:{})},b:{position:p(5,0),...(r.cure?{nonvolatile:ailment}:{})},extra:[{id:'c',side:0,spec:{position:p(0,5),...(r.cure?{nonvolatile:ailment}:{})}},{id:'d',side:1,spec:{position:p(40,40)}}],initiative:[20,1,2,3]});
@@ -106,3 +106,44 @@ for (const [level, count, sides] of [[1, 5, 8], [5, 7, 8], [10, 6, 12], [17, 11,
  assert.throws(()=>command(state,sing,{faces:[sides+1]}));
 }
 console.log('Sing HP pool: four tiers, allies and enemies, exact depletion, range, PP and deterministic replay PASS');
+
+const {sportEffectiveness}=require('../src/engine/core/defensive-effects.ts');
+for(const [moveId,type,attack,species] of [
+ ['mud-sport','electric','thunder-shock','squirtle'],
+ ['water-sport','fire','ember','exeggcute']
+]){
+ const initial=create({
+  a:{species,moves:[moveId]},
+  b:{moves:[attack]},
+  extra:[
+   {id:'ally',side:0,spec:{position:p(0,5)}},
+   {id:'distant',side:0,spec:{position:p(0,10)}}
+  ],
+  initiative:[20,19,2,3]
+ });
+ const cast=use(initial,moveId,[]).result.state;
+ const affected=id=>actor(cast,id).modifiers?.some(effect=>effect.kind===moveId)??false;
+ assert(affected('a')&&affected('ally'));
+ assert(!affected('b')&&!affected('distant'));
+ assert.equal(summary(cast).pokemon.a.pp[moveId],registry.getMove(moveId).pp.maximum-1);
+ assert.equal(cast.turn.resources.actionAvailable,false);
+ for(const [native,adjusted] of [[0,0],[0.5,0],[1,0.5],[2,1]]){
+  assert.equal(sportEffectiveness(actor(cast,'a'),type,native),adjusted);
+  assert.equal(sportEffectiveness(actor(cast,'b'),type,native),native);
+  assert.equal(sportEffectiveness(actor(cast,'a'),'normal',native),native);
+ }
+ let enemyTurn=cast;
+ while(enemyTurn.initiative[enemyTurn.turn.slotIndex].combatantIds[0]!=='b'){
+  const actorId=enemyTurn.initiative[enemyTurn.turn.slotIndex].combatantIds[0];
+  enemyTurn=command(enemyTurn,{action:'end-turn',actorId}).result.state;
+ }
+ const result=command(enemyTurn,{action:'attack',actorId:'b',targetId:'a',moveId:attack},{policy:'hit'}).result;
+ assert.equal(result.events.attackBreakdown.damage.typeMultiplier,1);
+ let state=cast;
+ while(state.turn.round<11){
+  const actorId=state.initiative[state.turn.slotIndex].combatantIds[0];
+  state=command(state,{action:'end-turn',actorId}).result.state;
+  assert.equal(actor(state,'ally').modifiers.some(effect=>effect.kind===moveId),state.turn.round<11);
+ }
+}
+console.log('Mud Sport and Water Sport: cast-time allies, duration, all effectiveness transitions and replay PASS');

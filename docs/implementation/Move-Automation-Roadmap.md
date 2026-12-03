@@ -154,3 +154,9 @@ The grid uses the existing area cover and Pokémon eligibility rules. Equal HP t
 Coverage after this family is 326/673 executable moves, with 347 pending. Starter coverage is 62/84, with 22 pending.
 
 Manual acceptance: use Sing with two nearby low-HP Pokémon on opposite sides and a third just beyond 30 ft. Enter a physical HP pool equal to the two nearby Pokémon's combined current HP. Confirm both fall asleep, the third stays awake, and the caster spends one action and one PP.
+
+### Starter move family — cast-time area resistance
+
+Mud Sport and Water Sport share the caster-centred area path. The caster and active allied Pokémon within 5 ft receive ten rounds of protection based on the handbook's four damage outcomes. Neutral damage is halved, vulnerability becomes neutral, resistance becomes immunity, and immunity stays in effect. The eligible allies are fixed when the move is cast. Recasting refreshes the duration. The typed damage path applies the new effectiveness before damage is rounded. The implementation uses the existing battle grid and cover rules. [Pokémon 5e Player Handbook](https://anyflip.com/eafzx/ndrz/basic/101-143) · [Pokémon 5e Mud Sport reference](https://poke5e.app/moves/mud-sport)
+
+Coverage is 328/673 executable moves, with 345 pending. Starter coverage is 64/84, with 20 pending. Manual acceptance: use Water Sport with an ally within 5 ft, then move the ally away. Verify the ally still takes reduced Fire damage and a second ally entering the original area gains no protection.
