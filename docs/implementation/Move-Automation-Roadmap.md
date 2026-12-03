@@ -258,3 +258,9 @@ Coverage is 376/673 executable with 297 pending. Twelve moves have individual ha
 Endure shares the before-damage offer with Reflect and Light Screen. It becomes available if an attack hit would exhaust both current and temporary HP after defenses. On success it limits that hit's damage to leave 1 HP after temporary HP is absorbed. Later hits resolve separately. The first attempt succeeds automatically and repeat attempts require a natural 16–20 in the same encounter. Save-only damage and ongoing damage retain their ordinary paths. [Original Gen I–VII handbook](https://www.scribd.com/document/499175611/Pokemon-5e-PHB-Gen-I-VII)
 
 Coverage is 377/673 executable with 296 pending. Thirteen moves have individual handbook verification. For manual acceptance, land a lethal hit against a Pokémon with both temporary HP and Endure. Confirm the reaction spends one PP, empties temporary HP, and leaves 1 HP. Repeat with a two-hit move and verify that its second hit can still cause fainting.
+
+### Attack-result reaction windows
+
+Lucky Chant downgrades a confirmed critical hit to a normal hit before damage dice are requested. Withdraw raises AC against the triggering roll by 2, or by 3 starting at level 10, if the increase makes the attack miss. A natural 20 still hits. Automatic hits without an attack roll cannot trigger either reaction. [Original Gen I–VII handbook](https://www.scribd.com/document/499175611/Pokemon-5e-PHB-Gen-I-VII)
+
+Coverage is 379/673 executable with 294 pending. Fifteen moves have individual handbook verification. For manual acceptance, enter a natural 20 and use Lucky Chant. Confirm that the damage prompt requests normal dice. Use Withdraw against a hit on the AC boundary and confirm the miss spends one reaction and one PP and leaves the displayed base AC intact.

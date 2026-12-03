@@ -1351,14 +1351,6 @@
       "starter": false
     },
     {
-      "name": "Lucky Chant",
-      "id": "lucky-chant",
-      "range": "Self",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Magic Coat",
       "id": "magic-coat",
       "range": "50ft",
@@ -1546,14 +1538,6 @@
       "name": "Wide Guard",
       "id": "wide-guard",
       "range": "50ft",
-      "timing": "1 reaction",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Withdraw",
-      "id": "withdraw",
-      "range": "Self",
       "timing": "1 reaction",
       "duration": "Instantaneous",
       "starter": false

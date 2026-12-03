@@ -17,6 +17,8 @@ The original handoff recorded `530fb79` on `feat/2d-rpg-overhaul`. That mileston
 
 ## Current reaction milestones
 
+Lucky Chant and Withdraw use a shared window after the attack roll and before damage. The latest audit reports 379 executable moves, 294 pending and 15 individually verified. Continue with single-hit damage prevention and retaliation, starting with Baneful Bunker and Spiky Shield. King's Shield also needs protection through turn start and across damage paths.
+
 Reflect and Light Screen add a before-damage stage using the existing pending command envelope. Their focused suite checks hit, miss, immunity, critical hits, multi-hit, save-based areas, PP, authorization, temporary HP and physical dice replay. The latest audit reports 374 executable moves, 299 pending, 73 of 84 starter moves and 10 individually verified moves.
 
 Protect and Detect add a target-or-save stage for targeted moves, area saves and riders, and harmful saves from ongoing or reactive moves. Endure shares the before-damage stage and offers a reaction on a hit that would otherwise consume both HP pools. All three track a first automatic success and subsequent attempts requiring a natural 16–20. The latest audit reports 377 executable moves, 296 pending, and 13 individually verified moves.

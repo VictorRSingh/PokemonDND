@@ -2,8 +2,19 @@
 const clean=text=>String(text??'').replace(/\s+/g,' ').trim();
 
 function inferReaction(move){
- if(clean(move.move_time)!=='1 reaction'||clean(move.duration)!=='Instantaneous'||clean(move.higher_levels))return;
+ if(clean(move.move_time)!=='1 reaction'||clean(move.duration)!=='Instantaneous')return;
  const text=clean(move.description),range=clean(move.range);
+ const tiers=clean(move.higher_levels);
+ if(range==='Self'&&clean(move.move_power)==='None'&&clean(move.pp)==='3'){
+  if(!tiers&&/^When a creature scores a critical hit on you, you may use your reaction to quickly recite a magical incantation that treats the attack like a normal hit, preventing the extra damage\.$/.test(text)){
+   return {stage:'after-attack-roll',target:'self',range:0,effect:'normal-hit'};
+  }
+  if(/^When subject to a melee or ranged attack, you can spend your reaction to increase your AC by \+2 if it would cause the attack to miss\.$/.test(text)
+    &&tiers==='Increase your AC by +3 at level 10 and above.'){
+   return {stage:'after-attack-roll',target:'self',range:0,effect:'raise-ac',bonus:2,tierLevel:10,tierBonus:3};
+  }
+ }
+ if(tiers)return;
  const screen=text.match(/^When you are subject to a (melee|ranged) attack, use your reaction to take half the damage dealt\.$/i);
  if(range==='Self'&&clean(move.move_power)==='None'&&clean(move.pp)==='3'&&screen){
   return {stage:'before-attack-damage',target:'self',range:0,effect:'half-damage',attack:screen[1].toLowerCase()};

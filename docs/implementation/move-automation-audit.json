@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 377,
+    "automated": 379,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 135,
     "starterMoves": 75
@@ -1096,14 +1096,6 @@
       "name": "Lock-On",
       "timing": "1 action",
       "range": "60ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "lucky-chant",
-      "name": "Lucky Chant",
-      "timing": "1 reaction",
-      "range": "Self",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -2353,14 +2345,6 @@
       "timing": "1 action, charge",
       "range": "50ft",
       "duration": "1 round",
-      "starterMove": false
-    },
-    {
-      "id": "withdraw",
-      "name": "Withdraw",
-      "timing": "1 reaction",
-      "range": "Self",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

@@ -27,6 +27,12 @@ export const compiledReactionMoves = {
     "effect": "half-damage",
     "attack": "ranged"
   },
+  "lucky-chant": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "normal-hit"
+  },
   "noble-roar": {
     "stage": "before-attack-roll",
     "target": "self",
@@ -46,5 +52,14 @@ export const compiledReactionMoves = {
     "range": 0,
     "effect": "half-damage",
     "attack": "melee"
+  },
+  "withdraw": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "raise-ac",
+    "bonus": 2,
+    "tierLevel": 10,
+    "tierBonus": 3
   }
 } as const;

@@ -7,7 +7,8 @@
     "tests/move-attack-reaction-family.test.cjs",
     "tests/move-damage-reaction-family.test.cjs",
     "tests/move-avoidance-reaction-family.test.cjs",
-    "tests/move-endure-reaction.test.cjs"
+    "tests/move-endure-reaction.test.cjs",
+    "tests/move-attack-result-reactions.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -22,6 +23,8 @@
     "reflect": "0c2e18c45f2e0c760f454be045937f33c7b8f4394d63f55cd5e52cd40649c15b",
     "protect": "23a34700f3892bd889d56dcc91d16ad8e21c05e5502082bef04133f576330797",
     "detect": "f8a11639a1222d9d654938714ba797b75d79a10e5f1ea64d765c61b6488c43cd",
-    "endure": "4441d160c7012d51b13b53e6e7d887ba80d7d46d937e2e53ee669790d3332494"
+    "endure": "4441d160c7012d51b13b53e6e7d887ba80d7d46d937e2e53ee669790d3332494",
+    "lucky-chant": "fccd222289cdd4d3b38c3c467b124aa46edd14179b5834e173e585e91a5c6710",
+    "withdraw": "7d56dd0a2364244b9d33557e00e3151db28be50e82ba99b1dc09a63c3a74864b"
   }
 }

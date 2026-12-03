@@ -2,6 +2,7 @@ import {compiledReactionMoves} from './compiled-reaction-moves';
 import {concentrating,withinField} from './concentration';
 import {spendReaction} from './encounter';
 import {diceInputPrefix,diceOwner,type RandomSource} from './random';
+import {resolveAttack} from './resolution';
 import {statusRestrictions} from './status-rules';
 import type {EncounterState,PokemonCombatant} from './types';
 
@@ -27,6 +28,20 @@ export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,
  select:SelectMoveReaction,strike:number){
  return resolveMoveReactions(state,attacker,target,select,strike,
   rule=>rule.stage==='before-attack-roll'&&(rule.target==='self'||strike===0));
+}
+
+export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
+ select:SelectMoveReaction,strike:number,attack:ReturnType<typeof resolveAttack>,moveName:string){
+ const rule=compiledReactionMoves.withdraw;
+ const raisedAC=attack.ac+(target.level>=rule.tierLevel?rule.tierBonus:rule.bonus);
+ const wouldMiss=attack.roll.natural!==20&&attack.roll.total<raisedAC;
+ const result=resolveMoveReactions(state,attacker,target,select,strike,
+  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:wouldMiss),
+  {incomingMove:moveName},'attack-result');
+ const chosen=result.effects[0];
+ if(chosen==='lucky-chant')return {state:result.state,attack:{...attack,critical:false},message:target.name+' used Lucky Chant to prevent the critical hit'};
+ if(chosen==='withdraw')return {state:result.state,attack:{...attack,ac:raisedAC,hit:false,critical:false},message:target.name+' used Withdraw to turn the hit into a miss'};
+ return {state:result.state,attack};
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,

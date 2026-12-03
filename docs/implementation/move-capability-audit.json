@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 377,
-    "pending": 296,
+    "automatedExecution": 379,
+    "pending": 294,
     "starterPending": 9,
-    "handbookVerifiedPokemonOnly": 13,
+    "handbookVerifiedPokemonOnly": 15,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -13,14 +13,14 @@
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 42,
-      "possibleSingleDependencyMoves": 14,
+      "affectedMoves": 40,
+      "possibleSingleDependencyMoves": 13,
       "pendingStarters": 1
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 46,
+      "affectedMoves": 45,
       "possibleSingleDependencyMoves": 9,
       "pendingStarters": 2
     },
@@ -599,7 +599,7 @@
     {"id":"lovely-kiss","name":"Lovely Kiss","path":"shared-or-custom","starterPriority":false,"sourceHash":"e07ace39f968c6660515a3f3f7759182f5630621383562a232dd447754778563","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"low-kick","name":"Low Kick","path":"shared-or-custom","starterPriority":false,"sourceHash":"d0402fa7c5fb4f3ae586a7b2f54c81bf74b91e2d023e9331def84a044a66936e","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"low-sweep","name":"Low Sweep","path":"compiled-direct","starterPriority":false,"sourceHash":"48afae8370fe977f426eafbf7a332a19516f6f05da0f189e14d49e90f9a8713b","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"lucky-chant","name":"Lucky Chant","path":"pending","starterPriority":false,"sourceHash":"fccd222289cdd4d3b38c3c467b124aa46edd14179b5834e173e585e91a5c6710","components":["damage","reaction-window","optional-effect"],"reactionWindows":["critical-hit"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
+    {"id":"lucky-chant","name":"Lucky Chant","path":"compiled-reaction","starterPriority":false,"sourceHash":"fccd222289cdd4d3b38c3c467b124aa46edd14179b5834e173e585e91a5c6710","components":["damage","reaction-window","optional-effect"],"reactionWindows":["critical-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"lunar-dance","name":"Lunar Dance","path":"pending","starterPriority":false,"sourceHash":"e27dca3861812998e5a02f6f883b61d4da2ecb094374503c5fa6171c20fafcf7","components":["healing","condition-cure"],"candidateDependencies":["condition-cure"],"review":"whole-description-required"},
     {"id":"lunge","name":"Lunge","path":"pending","starterPriority":false,"sourceHash":"24c6bd01cd3a7a155975b0add1bbc8ccd911f2ebc1c8587266d5931bdec62911","components":["damage","damage-roll","attack-roll","disadvantage","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"luster-purge","name":"Luster Purge","path":"pending","starterPriority":false,"sourceHash":"75bba8ee8b29f6a8a21328950254fb0d6514f9109238b7ec96a4dc8a39068ec1","components":["damage","damage-roll","save","save-half","advantage","turn-boundary","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
@@ -932,7 +932,7 @@
     {"id":"will-o-wisp","name":"Will-O-Wisp","path":"pending","starterPriority":false,"sourceHash":"fe4f019ffc10097d1562af6e4e5d37c96a6ddff7c8c60fa1c42f8bcbf02d8911","components":["attack-roll"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"wing-attack","name":"Wing Attack","path":"shared-or-custom","starterPriority":false,"sourceHash":"6dc5362e5be96ba8d455c52e8937c13e420207b92f2708e54002aff7d4cb9d24","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"wish","name":"Wish","path":"pending","starterPriority":false,"sourceHash":"d42b7edde310ea22698d66dfb522968490034fbe5138f06627cebf412d269ad1","components":["healing","turn-boundary","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"withdraw","name":"Withdraw","path":"pending","starterPriority":false,"sourceHash":"7d56dd0a2364244b9d33557e00e3151db28be50e82ba99b1dc09a63c3a74864b","components":["attack-roll","stat-modifiers","reaction-window","level-scaling"],"reactionWindows":["move-targeted","confirmed-hit"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
+    {"id":"withdraw","name":"Withdraw","path":"compiled-reaction","starterPriority":false,"sourceHash":"7d56dd0a2364244b9d33557e00e3151db28be50e82ba99b1dc09a63c3a74864b","components":["attack-roll","stat-modifiers","reaction-window","level-scaling"],"reactionWindows":["move-targeted","confirmed-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"wonder-room","name":"Wonder Room","path":"pending","starterPriority":false,"sourceHash":"4e2e44cb94b98a479bb2fd954a20a839a23e79b626a160e4a3cba1cdf9243ab9","components":["save","concentration","circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"wood-hammer","name":"Wood Hammer","path":"compiled-direct","starterPriority":false,"sourceHash":"77c5749bb28d79b5ffc207991ecd6898c0fcfd11c58d22075d5bf6d54d86524c","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"automated-execution"},
     {"id":"work-up","name":"Work Up","path":"shared-or-custom","starterPriority":false,"sourceHash":"3cabd0be0780fa899d8b7b3aeaf7f8125a9689c6edbad5c4c8ff8f4b09b498b7","components":["damage","attack-roll","move-history"],"verification":"automated-execution"},
