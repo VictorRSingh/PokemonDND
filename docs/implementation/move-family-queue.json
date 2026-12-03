@@ -9,38 +9,6 @@
       "starter": false
     },
     {
-      "name": "Aeroblast",
-      "id": "aeroblast",
-      "range": "Self (50ft line)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Blizzard",
-      "id": "blizzard",
-      "range": "100ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Blue Flare",
-      "id": "blue-flare",
-      "range": "Self (50ft line)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Bolt Strike",
-      "id": "bolt-strike",
-      "range": "50ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Burn Up",
       "id": "burn-up",
       "range": "Self (15ft circle)",
@@ -100,14 +68,6 @@
       "name": "Dragon Hammer",
       "id": "dragon-hammer",
       "range": "Self (25ft line)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Dragon Rage",
-      "id": "dragon-rage",
-      "range": "Self (100ft line)",
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
@@ -265,22 +225,6 @@
       "starter": false
     },
     {
-      "name": "Hydro Pump",
-      "id": "hydro-pump",
-      "range": "Self (80ft line)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Ice Beam",
-      "id": "ice-beam",
-      "range": "Self (80ft line)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Ice Burn",
       "id": "ice-burn",
       "range": "Self (30ft circle)",
@@ -300,22 +244,6 @@
       "name": "Judgment",
       "id": "judgment",
       "range": "100ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Land's Wrath",
-      "id": "land-s-wrath",
-      "range": "100ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Lava Plume",
-      "id": "lava-plume",
-      "range": "40ft",
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
@@ -417,14 +345,6 @@
       "starter": false
     },
     {
-      "name": "Photon Geyser",
-      "id": "photon-geyser",
-      "range": "100ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Poison Gas",
       "id": "poison-gas",
       "range": "40ft",
@@ -447,14 +367,6 @@
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
-    },
-    {
-      "name": "Psywave",
-      "id": "psywave",
-      "range": "Self (40ft line)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": true
     },
     {
       "name": "Rage Powder",
@@ -593,14 +505,6 @@
       "starter": false
     },
     {
-      "name": "Stone Edge",
-      "id": "stone-edge",
-      "range": "60ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Surf",
       "id": "surf",
       "range": "Self (30ft cone)",
@@ -641,25 +545,9 @@
       "starter": false
     },
     {
-      "name": "Toxic",
-      "id": "toxic",
-      "range": "30ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Tri Attack",
       "id": "tri-attack",
       "range": "Self (30ft cone)",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
-      "name": "Waterfall",
-      "id": "waterfall",
-      "range": "80ft",
       "timing": "1 action",
       "duration": "Instantaneous",
       "starter": false
@@ -803,16 +691,8 @@
       "starter": false
     },
     {
-      "name": "Flame Burst",
-      "id": "flame-burst",
-      "range": "40ft",
-      "timing": "1 action",
-      "duration": "Instantaneous",
-      "starter": false
-    },
-    {
       "name": "Forest's Curse",
-      "id": "forest-s-curse",
+      "id": "forests-curse",
       "range": "30ft",
       "timing": "1 action",
       "duration": "3 rounds",
@@ -892,7 +772,7 @@
     },
     {
       "name": "Nature's Madness",
-      "id": "nature-s-madness",
+      "id": "natures-madness",
       "range": "40ft",
       "timing": "1 action",
       "duration": "Instantaneous",
@@ -2066,7 +1946,7 @@
     },
     {
       "name": "King's Shield",
-      "id": "king-s-shield",
+      "id": "kings-shield",
       "range": "Self",
       "timing": "1 reaction",
       "duration": "Instantaneous",

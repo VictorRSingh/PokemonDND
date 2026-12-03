@@ -235,5 +235,208 @@ export const compiledAreaMoves = {
     "radius": 5,
     "type": "water",
     "sport": "water-sport"
+  },
+  "blizzard": {
+    "radius": 30,
+    "type": "ice",
+    "pointRange": 100,
+    "ability": "dex",
+    "half": true,
+    "status": "frozen",
+    "margin": 5,
+    "dice": [
+      "3d6",
+      "3d8",
+      "6d6",
+      "7d8"
+    ]
+  },
+  "bolt-strike": {
+    "radius": 20,
+    "type": "electric",
+    "pointRange": 50,
+    "ability": "dex",
+    "half": true,
+    "status": "paralyzed",
+    "margin": 5,
+    "dice": [
+      "5d4",
+      "3d10",
+      "5d8",
+      "8d8"
+    ]
+  },
+  "flame-burst": {
+    "radius": 5,
+    "type": "fire",
+    "pointRange": 40,
+    "ability": "dex",
+    "half": true,
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ]
+  },
+  "lands-wrath": {
+    "radius": 40,
+    "type": "ground",
+    "pointRange": 100,
+    "ability": "dex",
+    "half": true,
+    "dice": [
+      "5d6",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "stone-edge": {
+    "radius": 10,
+    "type": "rock",
+    "pointRange": 60,
+    "ability": "dex",
+    "half": true,
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ]
+  },
+  "waterfall": {
+    "radius": 10,
+    "type": "water",
+    "pointRange": 80,
+    "ability": "dex",
+    "half": true,
+    "status": "prone",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "toxic": {
+    "radius": 5,
+    "type": "poison",
+    "pointRange": 30,
+    "ability": "con",
+    "statusOnly": true,
+    "status": "poisoned",
+    "doublePoison": true
+  },
+  "lava-plume": {
+    "radius": 5,
+    "type": "fire",
+    "pointRange": 40,
+    "ability": "dex",
+    "half": true,
+    "height": 40,
+    "status": "burned",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "photon-geyser": {
+    "radius": 20,
+    "type": "psychic",
+    "pointRange": 100,
+    "ability": "dex",
+    "half": true,
+    "height": 80,
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ]
+  },
+  "aeroblast": {
+    "radius": 50,
+    "type": "flying",
+    "pointRange": 50,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "dice": [
+      "3d10",
+      "6d6",
+      "8d6",
+      "7d12"
+    ]
+  },
+  "blue-flare": {
+    "radius": 50,
+    "type": "fire",
+    "pointRange": 50,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5,
+    "dice": [
+      "5d4",
+      "3d10",
+      "5d8",
+      "8d8"
+    ]
+  },
+  "dragon-rage": {
+    "radius": 100,
+    "type": "dragon",
+    "pointRange": 100,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ]
+  },
+  "hydro-pump": {
+    "radius": 80,
+    "type": "water",
+    "pointRange": 80,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "dice": [
+      "3d6",
+      "3d8",
+      "6d6",
+      "7d8"
+    ]
+  },
+  "ice-beam": {
+    "radius": 80,
+    "type": "ice",
+    "pointRange": 80,
+    "lineWidth": 5,
+    "ability": "dex",
+    "half": true,
+    "status": "frozen",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "psywave": {
+    "radius": 40,
+    "type": "psychic",
+    "pointRange": 40,
+    "lineWidth": 5,
+    "ability": "wis",
+    "statusOnly": true,
+    "status": "confused"
   }
 } as const;

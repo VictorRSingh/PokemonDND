@@ -1,14 +1,34 @@
 import type {GameDataRegistry} from '../data/registry';
 import {compiledAreaMoves} from './compiled-area-moves';
 import type {AbilityKey,DamageType} from '../data/types';
-import type {EncounterState,PokemonCombatant,NonvolatileStatus,VolatileStatus} from './types';
+import type {EncounterState,PokemonCombatant,Position,NonvolatileStatus,VolatileStatus} from './types';
+import {boardPosition} from './v2/placement';
 import {areaPreview,tacticalCover} from './targeting';
-export type AreaRule={radius:number;type:DamageType;ability?:AbilityKey;dice?:readonly string[];fixed?:number;half?:boolean;cure?:boolean;sleepPool?:boolean;sport?:'mud-sport'|'water-sport';statusOnly?:boolean;status?:NonvolatileStatus|VolatileStatus|'next-attack-disadvantage';margin?:number;doubleMoveMargin?:number;cureBurn?:boolean;sharedType?:boolean;drain?:boolean};
+export type AreaRule={radius:number;pointRange?:number;height?:number;lineWidth?:number;type:DamageType;ability?:AbilityKey;dice?:readonly string[];fixed?:number;half?:boolean;cure?:boolean;sleepPool?:boolean;sport?:'mud-sport'|'water-sport';statusOnly?:boolean;status?:NonvolatileStatus|VolatileStatus|'next-attack-disadvantage'|'prone';margin?:number;doubleMoveMargin?:number;cureBurn?:boolean;sharedType?:boolean;drain?:boolean;doublePoison?:boolean};
 export const areaMoves:Readonly<Record<string,AreaRule>>=compiledAreaMoves;
-export function areaTargets(s:EncounterState,actor:PokemonCombatant,rule:AreaRule,registry:GameDataRegistry):PokemonCombatant[]{
+export function validAreaPoint(s:EncounterState,from:Position,point:Position,range:number,directional=false){
+ return (!directional||from.x!==point.x||from.y!==point.y||from.elevation!==point.elevation)&&boardPosition(point,100)&&Math.max(Math.abs(from.x-point.x),Math.abs(from.y-point.y),Math.abs(from.elevation-point.elevation))<=range
+  &&s.battlefieldTerrain?.[point.x+','+point.y]!=='wall'&&tacticalCover(s,from,point)!=='full';
+}
+export function areaContains(caster:Position,point:Position|undefined,target:Position,rule:AreaRule){
+ if(rule.lineWidth!==undefined&&point){
+  const dx=point.x-caster.x,dy=point.y-caster.y,dz=point.elevation-caster.elevation;
+  const lengthSquared=dx*dx+dy*dy+dz*dz;
+  const x=target.x-caster.x,y=target.y-caster.y,z=target.elevation-caster.elevation;
+  const projection=(x*dx+y*dy+z*dz)/lengthSquared;
+  if(!(projection>0)||projection*Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz))>rule.radius)return false;
+  return Math.hypot(x-projection*dx,y-projection*dy,z-projection*dz)<=rule.lineWidth/2;
+ }
+ const origin=point??caster;
+ if(rule.height===undefined)return areaPreview(origin,target,rule.radius);
+ return target.elevation>=origin.elevation&&target.elevation<=origin.elevation+rule.height
+  &&areaPreview(origin,{...target,elevation:origin.elevation},rule.radius);
+}
+export function areaTargets(s:EncounterState,actor:PokemonCombatant,rule:AreaRule,registry:GameDataRegistry,point?:Position):PokemonCombatant[]{
+ const origin=rule.lineWidth?actor.position:point??actor.position;
  const types=rule.sharedType?registry.getSpecies(actor.pokemon.speciesId)?.types:undefined;
  return s.combatants.filter((p):p is PokemonCombatant=>p.kind==='pokemon'&&p.deployment==='active'&&p.currentHP>0&&
- (rule.cure||rule.sport?p.sideId===actor.sideId:p.id!==actor.id)&&
+ (rule.cure||rule.sport?p.sideId===actor.sideId:rule.pointRange!==undefined&&!rule.lineWidth||p.id!==actor.id)&&
  (!rule.sharedType||registry.getSpecies(p.pokemon.speciesId)?.types.some(type=>types?.includes(type))===true)&&
- (s.rules.battlefield!=='grid'||!!actor.position&&!!p.position&&areaPreview(actor.position,p.position,rule.radius)&&tacticalCover(s,actor.position,p.position)!=='full')).sort((a,b)=>a.id.localeCompare(b.id));
+ (s.rules.battlefield!=='grid'||!!actor.position&&!!origin&&!!p.position&&areaContains(actor.position,point,p.position,rule)&&tacticalCover(s,origin,p.position)!=='full')).sort((a,b)=>a.id.localeCompare(b.id));
 }

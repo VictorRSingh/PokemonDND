@@ -185,7 +185,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
     case 'end-turn': return {state:finishTurn(state,actor.id,registry),message:`${actor.name} ended its turn`};
     case 'attack':
       findActor(state,c.targetId);
-      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice);
+      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint);
       break;
     case 'end-concentration': effect=cancelConcentration(view,actor.id);break;
     case 'escape-strings': effect=escapeStringShot(view,registry,actor.id);break;
@@ -208,7 +208,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
       const decision = decideEnemy(view,registry,actor.id,terrain,v2Bounds,difficulty);
       if (decision.kind === 'end') return {state:finishTurn(state,actor.id,registry),message:`AI: ${decision.reason}`};
       effect = decision.kind === 'move' ? tacticalRoute(view,registry,actor.id,decision.path,terrain,'walking',[],false,false)
-        : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false)
+        : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint)
         : decision.kind==='escape-strings'?escapeStringShot(view,registry,actor.id):decision.kind==='stand'?standFromProne(view,actor.id):decision.kind==='clear-mud'?clearMud(view,actor.id):decision.kind==='escape-web'?escapeWeb(view,registry,actor.id):tacticalAction(view,actor.id,'dodge');
       return {...effect,state:resolvedState(state,effect.state),message:`AI: ${decision.reason} | ${effect.message}`};
     }

@@ -5,7 +5,7 @@ if(!require.extensions['.ts'])require.extensions['.ts']=(m,f)=>m._compile(ts.tra
 const core=p=>require(path.join(root,'src/engine/core',p+'.ts'));
 const {createGameDataRegistry}=require(path.join(root,'src/engine/data/registry.ts'));
 const registry=createGameDataRegistry(...['pokemon_master_list','move_list','nature_list'].map(n=>require(path.join(root,'public/data',n+'.json'))));
-const {createV2Encounter,readV2Snapshot}=core('v2/snapshot'),{applyV2Combat}=core('v2/combat'),{createRulesetSnapshot}=core('rules'),{PendingDice}=core('random'),{supportedBattleMoves}=core('battle'),{battleTargetMode}=core('support-moves'),{effectiveAC,effectiveSpeed}=core('defensive-effects');
+const {createV2Encounter,readV2Snapshot}=core('v2/snapshot'),{applyV2Combat}=core('v2/combat'),{createRulesetSnapshot}=core('rules'),{PendingDice}=core('random'),{supportedBattleMoves}=core('battle'),{battleTargetMode}=core('support-moves'),{effectiveAC,effectiveSpeed}=core('defensive-effects'),{areaMoves}=core('area-moves');
 const defaults={str:10,dex:10,con:10,int:10,wis:10,cha:10};
 const clone=x=>JSON.parse(JSON.stringify(x));
 function makeActor(id,side,spec={}){
@@ -59,6 +59,7 @@ function run(spec){
  for(const [i,step] of (spec.steps??[]).entries()){
   const cmd={...step.command},actor=state.initiative[state.turn?.slotIndex]?.id;
   if(cmd.actorId==='current')cmd.actorId=actor;
+  if(cmd.action==='attack'&&areaMoves[cmd.moveId]?.pointRange!==undefined&&state.rules.battlefield==='grid'&&!cmd.areaPoint)cmd.areaPoint=state.combatants.find(p=>p.kind==='pokemon'&&p.id!==cmd.actorId&&p.position)?.position;
   if(cmd.action==='attack'&&!cmd.targetId){const mode=battleTargetMode(cmd.moveId);cmd.targetId=['self','any','ally'].includes(mode)?cmd.actorId:cmd.actorId==='a'?'b':'a';}
   const before=clone(state);
   if(step.error){

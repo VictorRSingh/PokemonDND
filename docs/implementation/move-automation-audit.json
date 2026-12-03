@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 338,
-    "starterWithNativeMove": 154,
+    "automated": 353,
+    "starterWithNativeMove": 155,
     "starterFullyAutomated": 126,
-    "starterMoves": 67
+    "starterMoves": 68
   },
   "pending": [
     {
@@ -33,14 +33,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "1 minute",
-      "starterMove": false
-    },
-    {
-      "id": "aeroblast",
-      "name": "Aeroblast",
-      "timing": "1 action",
-      "range": "Self (50ft line)",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -188,33 +180,9 @@
       "starterMove": false
     },
     {
-      "id": "blizzard",
-      "name": "Blizzard",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "block",
       "name": "Block",
       "timing": "1 reaction",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "blue-flare",
-      "name": "Blue Flare",
-      "timing": "1 action",
-      "range": "Self (50ft line)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "bolt-strike",
-      "name": "Bolt Strike",
-      "timing": "1 action",
       "range": "50ft",
       "duration": "Instantaneous",
       "starterMove": false
@@ -492,14 +460,6 @@
       "starterMove": false
     },
     {
-      "id": "dragon-rage",
-      "name": "Dragon Rage",
-      "timing": "1 action",
-      "range": "Self (100ft line)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "dragon-tail",
       "name": "Dragon Tail",
       "timing": "1 action",
@@ -688,14 +648,6 @@
       "name": "Fissure",
       "timing": "1 action",
       "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "flame-burst",
-      "name": "Flame Burst",
-      "timing": "1 action",
-      "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1100,14 +1052,6 @@
       "starterMove": false
     },
     {
-      "id": "hydro-pump",
-      "name": "Hydro Pump",
-      "timing": "1 action",
-      "range": "Self (80ft line)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "hyper-beam",
       "name": "Hyper Beam",
       "timing": "1 action, recharge",
@@ -1128,14 +1072,6 @@
       "name": "Hyperspace Hole",
       "timing": "1 action",
       "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "ice-beam",
-      "name": "Ice Beam",
-      "timing": "1 action",
-      "range": "Self (80ft line)",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1204,14 +1140,6 @@
       "starterMove": false
     },
     {
-      "id": "lands-wrath",
-      "name": "Land's Wrath",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "laser-focus",
       "name": "Laser Focus",
       "timing": "1 action",
@@ -1224,14 +1152,6 @@
       "name": "Last Resort",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "lava-plume",
-      "name": "Lava Plume",
-      "timing": "1 action",
-      "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1660,14 +1580,6 @@
       "starterMove": false
     },
     {
-      "id": "photon-geyser",
-      "name": "Photon Geyser",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "play-nice",
       "name": "Play Nice",
       "timing": "1 action",
@@ -1802,14 +1714,6 @@
       "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "psywave",
-      "name": "Psywave",
-      "timing": "1 action",
-      "range": "Self (40ft line)",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "pursuit",
@@ -2316,14 +2220,6 @@
       "starterMove": false
     },
     {
-      "id": "stone-edge",
-      "name": "Stone Edge",
-      "timing": "1 action",
-      "range": "60ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "storm-throw",
       "name": "Storm Throw",
       "timing": "1 action",
@@ -2508,14 +2404,6 @@
       "starterMove": false
     },
     {
-      "id": "toxic",
-      "name": "Toxic",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "toxic-spikes",
       "name": "Toxic Spikes",
       "timing": "1 reaction",
@@ -2616,14 +2504,6 @@
       "name": "Water Pledge",
       "timing": "1 action",
       "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "waterfall",
-      "name": "Waterfall",
-      "timing": "1 action",
-      "range": "80ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

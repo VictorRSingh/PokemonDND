@@ -13,7 +13,7 @@ import type { GameDataRegistry } from '../data/registry';
 import type { MultiHitRule } from './multi-hit';
 import {multiHitMoves} from './multi-hit';
 import {compiledDirectMoves} from './compiled-direct-moves';
-import {areaMoves,areaTargets} from './area-moves';
+import {areaMoves,areaTargets,validAreaPoint} from './area-moves';
 import {conditionalDamage,type ConditionalDamage} from './conditional-damage';
 import {nextAttackSources,consumeNextAttack,grantNextRoll,type NextRollKind} from './next-attack-effects';
 import type { AbilityKey, DamageType } from '../data/types';
@@ -70,7 +70,7 @@ export function supportedBattleMoves(){return Object.freeze([...Object.keys(hand
 export function applyDamage(p:PokemonCombatant,amount:number,alreadyAdjusted=false):PokemonCombatant {if(!alreadyAdjusted)amount=damageAfterDefense(p,amount);if(!Number.isSafeInteger(amount)||amount<0)throw new Error('Invalid damage');const absorbed=Math.min(p.temporaryHP,amount);const next={...p,temporaryHP:p.temporaryHP-absorbed,currentHP:Math.max(0,p.currentHP-(amount-absorbed))};return freeze(amount>0?(next.currentHP===0?withoutWorkUp(recordActivity(next)):recordActivity(next)):next);}
 export function applyNonvolatile(p:PokemonCombatant,kind:NonvolatileStatus,sourceId:string,round:number,registry:GameDataRegistry,state?:EncounterState){if(protectedBy(p,'safeguard')||state&&(environmentStatusImmune(state,p,kind)||passiveStatusImmune(state,p,kind,registry)))return p;const species=registry.getSpecies(p.pokemon.speciesId);if(!species)throw new Error('Unknown species');const immune=kind==='burned'?['fire']:kind==='poisoned'?['poison','steel']:kind==='frozen'?['ice']:['electric'];if(p.nonvolatile||((p.statusGrace?.[kind]??0)>0)||species.types.some(t=>immune.includes(t)))return p;const next={...p,nonvolatile:{kind,sourceId,appliedRound:round}};return freeze(kind==='frozen'?stopConcentration(withoutWorkUp(next)):next);}
 export function battleOutcome(s:EncounterState){if(s.status==='completed'&&s.result)return {finished:true,winner:s.result.winner};const sides=[...new Set(s.combatants.filter(c=>c.kind==='pokemon').map(c=>c.sideId))];const alive=sides.filter(side=>s.combatants.some(c=>c.kind==='pokemon'&&c.sideId===side&&c.currentHP>0));return alive.length<=1?{finished:true,winner:alive[0]??null}:{finished:false,winner:null};}
-type BattleMoveInput={actorId:string;targetId:string;moveId:string;movePower?:AbilityKey;buffChoice?:BuffChoice;manualAttack?:readonly number[];manualDamage?:readonly (readonly number[])[];manualConfusion?:number;reaction?:boolean;manualSleep?:number;manualAbility?:number;declineAbility?:boolean;manualSequence?:readonly (number|null)[]};
+type BattleMoveInput={actorId:string;targetId:string;moveId:string;movePower?:AbilityKey;buffChoice?:BuffChoice;areaPoint?:Position;manualAttack?:readonly number[];manualDamage?:readonly (readonly number[])[];manualConfusion?:number;reaction?:boolean;manualSleep?:number;manualAbility?:number;declineAbility?:boolean;manualSequence?:readonly (number|null)[]};
 function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true){
  active(s,v);const actor=pokemon(s,input.actorId),target=pokemon(s,input.targetId);if(!battleMoveTargetEligible(actor,target,input.moveId))throw new Error('Invalid move target');
  if(concentrating(actor,'uproar'))throw Error('Uproar prevents using other moves');
@@ -82,6 +82,11 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(input.moveId==='bulk-up'&&(input.buffChoice!=='attack'&&input.buffChoice!=='ac'))throw new Error('Choose Bulk Up attack or AC');
  if(input.moveId==='power-trick'&&!powerChoices.some(k=>k===input.buffChoice))throw new Error('Choose a non-Constitution ability score');
  if(input.moveId!=='bulk-up'&&input.moveId!=='power-trick'&&input.buffChoice!==undefined)throw new Error('Invalid buff choice');
+ const currentAreaRule=areaMoves[input.moveId];
+ const areaPointRange=currentAreaRule?.pointRange;
+ if(areaPointRange!==undefined&&s.rules.battlefield==='grid'){
+  if(!actor.position||!input.areaPoint||!validAreaPoint(s,actor.position,input.areaPoint,areaPointRange,!!currentAreaRule.lineWidth))throw Error('Choose a legal area point in range');
+ }else if(input.areaPoint)throw Error('Unexpected area point');
  const meleeReach=species.size==='huge'||species.size==='gargantuan'?10:5;
  const approach=moveApproach(input.moveId);
  const quickPath=approach?attackApproachPath(s,actor,target,meleeReach,approach):[];
@@ -96,7 +101,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(support&&areaMoves[input.moveId]){
   const rule=areaMoves[input.moveId],used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
   let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===used.id?used:c)};
-  const targets=areaTargets(state,used,rule,registry),messages:string[]=[];
+  const targets=areaTargets(state,used,rule,registry,input.areaPoint),messages:string[]=[];
   if(rule.sport){
    const kind=rule.sport;
    const affected=new Set(targets.map(p=>p.id));
@@ -132,7 +137,8 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower),ability=rule.ability!;
    const saves=targets.map(p=>{
     const targetSpecies=registry.getSpecies(p.pokemon.speciesId);if(!targetSpecies)throw Error('Unknown species');
-    const cover=used.position&&p.position?tacticalCover(state,used.position,p.position):'none';
+    const origin=rule.lineWidth?used.position:input.areaPoint??used.position;
+    const cover=origin&&p.position?tacticalCover(state,origin,p.position):'none';
     const bonus=getAbilityModifier(effectiveScores(p)[ability])+(targetSpecies.savingThrows.includes(ability)?getProficiencyBonus(p.level)*(concentrating(p,'meditate')?2:1):0)+saveBoost(p)+(ability==='dex'?coverBonus(cover):0);
     const save=diceOwner(p.name,definition.name+' '+ability.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(p,'save'),disadvantage:[...statusDisadvantages(p,'save',ability),...(ability==='wis'&&concentrating(used,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(p,'save',state)},'digital'));
     return {p,targetSpecies,save,success:save.total>=stats.saveDC};
@@ -160,7 +166,11 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
     }
     if(rule.cureBurn&&updated.nonvolatile?.kind==='burned')updated=recover(updated,'burned');
     damageDealt+=p.currentHP-updated.currentHP+p.temporaryHP-updated.temporaryHP;
-    if(rule.status&&!success&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0)updated=rule.status==='next-attack-disadvantage'?protectedBy(updated,'mist')?updated:grantNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
+    if(rule.status&&!success&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0){
+     const previousStatus=updated.nonvolatile;
+     updated=rule.status==='prone'?knockProne(updated):rule.status==='next-attack-disadvantage'?protectedBy(updated,'mist')?updated:grantNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
+     if(rule.doublePoison&&!previousStatus&&updated.nonvolatile?.kind==='poisoned')updated={...updated,nonvolatile:{...updated.nonvolatile,poisonDamageMultiplier:2}};
+    }
     messages.push(p.name+' '+ability.toUpperCase()+' '+save.total+' vs '+stats.saveDC+(success?' success':' failed')+', '+amount+' damage');
     state={...state,combatants:state.combatants.map(c=>c.id===p.id?updated:c)};
    }

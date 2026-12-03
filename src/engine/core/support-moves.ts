@@ -5,7 +5,7 @@ import type {Combatant,EncounterState} from './types';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
 type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff';grassy?:boolean};
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
- ...Object.fromEntries(Object.keys(areaMoves).map(id=>[id,{range:0,target:'self' as const}])),
+ ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'heal-order':{range:0,target:'self',heal:['4d4','3d6','5d6','8d6']},rest:{range:0,target:'self',heal:['4d6','6d6','8d6','8d10']},swallow:{range:0,target:'self',heal:['1d6','1d12','2d8','4d6']},
  stockpile:{range:0,target:'self',effect:'stockpile'},'rain-dance':{range:0,target:'self',effect:'weather'},'sunny-day':{range:0,target:'self',effect:'weather'},kinesis:{range:0,target:'self',effect:'timed-buff'},'aurora-veil':{range:0,target:'self',effect:'timed-buff'},
  recover:{range:30,target:'any',heal:['1d6','2d6','4d6','6d6']},

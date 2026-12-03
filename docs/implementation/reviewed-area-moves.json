@@ -116,5 +116,109 @@
   "Water Sport": {
     "sourceHash": "00ee26f3e9b72abd7296cbfd32cab145c4ce00d37eaeef43a945d9283c3db77c",
     "sport": "water-sport"
+  },
+  "Blizzard": {
+    "sourceHash": "14b45aa49e50b1f83f282ad5fcec4a90be30c392526e75c0916364d0de949823",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "status": "frozen",
+    "margin": 5
+  },
+  "Bolt Strike": {
+    "sourceHash": "e1407f892119a1210bfdb08190f81ccaf2c0e436d9da9369ac17f6611a990467",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "status": "paralyzed",
+    "margin": 5
+  },
+  "Flame Burst": {
+    "sourceHash": "d7a17f71f78a1b00ef563f5d20e3e13315107e8e20cf8977044551b5eefbb8b6",
+    "point": true,
+    "ability": "dex",
+    "half": true
+  },
+  "Land's Wrath": {
+    "sourceHash": "042451a0cddbf97e6f7ce0e277580608111d40dfb71313dc95b2c41bc46f0c55",
+    "point": true,
+    "ability": "dex",
+    "half": true
+  },
+  "Stone Edge": {
+    "sourceHash": "43416528cbb610e9dce5df8ddfd2328b9ef8eb0d02724e4313dd3beb305da1e6",
+    "point": true,
+    "ability": "dex",
+    "half": true
+  },
+  "Waterfall": {
+    "sourceHash": "a4c36402df2a141902949828092ec93a1a71beac5682413ea298650fcb4938fc",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "status": "prone"
+  },
+  "Toxic": {
+    "sourceHash": "ada49ae6dbc7812f277abfced400ebf93b46b966cff44bd904927304e8143c43",
+    "point": true,
+    "ability": "con",
+    "statusOnly": true,
+    "status": "poisoned",
+    "doublePoison": true
+  },
+  "Lava Plume": {
+    "sourceHash": "9478c9e7610943e396e8237a48021c33e247ae29a5849b5b5be7336333a26bb0",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "height": 40,
+    "status": "burned"
+  },
+  "Photon Geyser": {
+    "sourceHash": "4858834bc95b00f58e5b55f9a0cf61bafbfb518b9ec113c7d772cebe46286602",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "height": 80
+  },
+  "Aeroblast": {
+    "sourceHash": "3927ffda6da47c9adf0e3e4b205a65b1e73af604c19d499e5929ff6a269c9227",
+    "line": true,
+    "ability": "dex",
+    "half": true
+  },
+  "Blue Flare": {
+    "sourceHash": "7cded714743a196de1aba4da9753d2a10201cdb330549b643a85de6bb2d5f87e",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5
+  },
+  "Dragon Rage": {
+    "sourceHash": "4c989c9337a55ce421baaa9ab584c225fcf9ffb98258bbb1d5786a1f6cc11193",
+    "line": true,
+    "ability": "dex",
+    "half": true
+  },
+  "Hydro Pump": {
+    "sourceHash": "b340a2bad1bd7072a8b3669253d6cd5eeade059435ee08d3e86a147b9d575581",
+    "line": true,
+    "ability": "dex",
+    "half": true
+  },
+  "Ice Beam": {
+    "sourceHash": "4ab25e53c5edb61db9bf4aec594cb7e99478dd3e35363c4ebc10c95488984a6b",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "status": "frozen"
+  },
+  "Psywave": {
+    "sourceHash": "b418a52f43181e5660b19f2e6b88fb9d1f9b33eab941360bf5e2b39f4a12c66d",
+    "line": true,
+    "ability": "wis",
+    "statusOnly": true,
+    "status": "confused"
   }
 }
