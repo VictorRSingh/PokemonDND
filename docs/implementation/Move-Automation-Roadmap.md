@@ -410,3 +410,7 @@ The source row splits the base damage sentence and level 17 dice across two fiel
 ### Explosion continuation
 
 Explosion uses a selected target to identify a point in an 80-foot range and a 5-foot radius. A natural 20 directly faints all creatures in the blast, including user and allies; a target at least 10 levels higher prevents the roll. Direct fainting bypasses damage systems. Focused tests cover success/failure, target-level gate, radius, friendly fire, PP and AI target-point selection. Full verification passed: 58/58 move automation checks, 1,904 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, diff check and parity for all 5,709 prior cases and 487 prior IDs. Coverage is 492/673 (73.1%), with 181 pending.
+
+### Snore continuation
+
+Snore is a 50-foot caster-centred automatic area attack with source-scaled Normal damage, including the sleeping user and allies. Only an asleep user can activate it, and the effect preserves the user's sleep. Focused regression covers four level bands, boundary/outside range, friendly fire, PP, action use, sleep retention and enemy AI. Full verification passed: 59/59 move automation checks, 1,908 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, diff check and parity for all 5,769 prior cases and 492 prior IDs. Coverage is 493/673 (73.3%), with 180 pending.

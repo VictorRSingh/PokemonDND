@@ -12,6 +12,21 @@ export const compiledAreaMoves = {
     "pointRange": 80,
     "explosion": true
   },
+  "snore": {
+    "radius": 50,
+    "type": "normal",
+    "casterRange": true,
+    "automatic": true,
+    "requiresSleep": true,
+    "preserveSleep": true,
+    "includeCaster": true,
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ]
+  },
   "boomburst": {
     "radius": 20,
     "type": "normal",

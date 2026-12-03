@@ -19,7 +19,7 @@ const {areaMoves}=require(path.join(root,'src/engine/core/area-moves.ts'));
 const ids=supportedBattleMoves(),hashes={};
 function hash(key,value){assert(!Object.hasOwnProperty.call(hashes,key));hashes[key]=crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')}
 function fixture(id,level){
- return {a:{moves:id==='struggle'?[{id:'tackle',pp:0}]:[{id,pp:3}],hp:100,level,...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{}),...(id==='dream-eater'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{})};
+ return {a:{moves:id==='struggle'?[{id:'tackle',pp:0}]:[{id,pp:3}],hp:100,level,...(id==='snore'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{}),...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{}),...(id==='dream-eater'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{})};
 }
 for(const level of [1,5,10,17]){
  for(const id of ids.filter(id=>!reactionMoveIds.includes(id))){

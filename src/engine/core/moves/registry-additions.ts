@@ -1,2 +1,2 @@
 /** New registrations stay after the preexisting registry sequence. Append verified IDs here. */
-export const moveRegistryAdditions = ['darkest-lariat','clear-smog','haze','high-horsepower','explosion'] as const;
+export const moveRegistryAdditions = ['darkest-lariat','clear-smog','haze','high-horsepower','explosion','snore'] as const;

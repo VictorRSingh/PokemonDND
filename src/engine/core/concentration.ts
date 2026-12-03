@@ -60,6 +60,7 @@ export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,t
  if(moveId==='aurora-veil'&&(!s.rules.weather||s.environment?.weather!=='hail'||s.environment.weatherUntil<=(s.turn?.round??0)))return 'Aurora Veil requires hail';
  if(['sunny-day','rain-dance'].includes(moveId)&&!s.rules.weather)return 'Weather disabled by campaign rules';
  if(moveId==='dream-eater'&&targetId&&!s.combatants.some(p=>p.id===targetId&&p.kind==='pokemon'&&p.volatile.some(m=>m.kind==='asleep')))return 'Dream Eater requires a sleeping target';
+ if(moveId==='snore'&&(actor.kind!=='pokemon'||!actor.volatile.some(effect=>effect.kind==='asleep')))return 'Snore requires the user to be asleep';
  if(moveId==='endeavor'&&(s.turn?.round??0)<=1)return 'Endeavor cannot be used in round one';
  if(moveId==='first-impression'&&actor.kind==='pokemon'&&(actor.lastFinishedTurn??0)>=(actor.enteredTurn??1))return 'First Impression requires first turn after entering';
  if(moveId==='fake-out'&&s.turn?.round!==1)return 'Fake Out is only usable in round one';

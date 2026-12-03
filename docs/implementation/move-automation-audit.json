@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 492,
+    "automated": 493,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -1128,14 +1128,6 @@
       "name": "Snatch",
       "timing": "1 reaction",
       "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "snore",
-      "name": "Snore",
-      "timing": "1 action",
-      "range": "50ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

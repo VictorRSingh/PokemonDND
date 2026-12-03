@@ -151,6 +151,12 @@ Explosion now uses the shared point-area path with an 80-foot selected-target ra
 
 Manual acceptance: select a target and matching point inside 80 feet; verify natural 20 succeeds, 19 fails, a target 10 or more levels higher auto-fails, all creatures within 5 feet (including user/allies) faint, creatures outside survive, and PP/action are spent on either outcome.
 
+### Snore continuation checkpoint - 2026-12-03
+
+Snore is a 50-foot caster-centred automatic Normal damage area. Its shared damage uses the handbook tiers; the sleeping caster, allies and opponents in range are affected. Snore can be activated only while the user is asleep and does not wake the user. The narrow sleep exception leaves other moves and other incapacitating states blocked. Focused tests cover levels 1/5/10/17, in/out-of-range creatures, caster/allied damage, sleep retention, PP/action, awake rejection and AI selection. Full verification passed: 59/59 move automation checks, 1,908 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript and `git diff --check`. Parity preserved all 5,769 prior hashes and the previous 492-ID order; the expanded capture contains 5,781 cases across 493 moves. Coverage: **493/673 executable (73.3%)**, **180 pending**, **131 individually reviewed**, **362 executable awaiting individual review**. Browser/database acceptance remains unverified.
+
+Manual acceptance: use Snore only while asleep; verify the 50-foot boundary, damage to caster and allies, damage tiers, continued sleep and PP/action cost. Confirm all other actions remain blocked while asleep.
+
 
 ## Codex continuation - 2026-12-03
 

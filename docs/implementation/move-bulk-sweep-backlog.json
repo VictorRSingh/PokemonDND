@@ -183,6 +183,10 @@
       "name": "Snarl"
     },
     {
+      "id": "snore",
+      "name": "Snore"
+    },
+    {
       "id": "speed-swap",
       "name": "Speed Swap"
     },
@@ -224,7 +228,7 @@
     "choice-copy-history": 18,
     "source-reconciliation": 8,
     "persistent-area": 17,
-    "special-state": 7,
+    "special-state": 6,
     "multi-target-selection": 11,
     "manual-review": 2
   },
@@ -2678,24 +2682,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "snore",
-      "name": "Snore",
-      "starterPriority": false,
-      "sourceHash": "b2a7329da954d5ca0e64a09ba9cd91b787f729da1dc549591b5b24793fdeb47c",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "conditions",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "special-state",
-      "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
     },
     {
       "id": "soak",

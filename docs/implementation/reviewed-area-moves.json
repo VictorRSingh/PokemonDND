@@ -9,6 +9,14 @@
     "explosion": true,
     "sourceHash": "7e8534302172411b950d7fd59c9e74f36d9680491ce747a1838c555a7e77a47a"
   },
+  "Snore": {
+    "casterRange": true,
+    "automatic": true,
+    "requiresSleep": true,
+    "preserveSleep": true,
+    "includeCaster": true,
+    "sourceHash": "a32f6578725f79139a2abe9fe90782061630ecacc3bc81250bbdafa6cb74b1be"
+  },
   "Boomburst": {
     "ability": "con",
     "half": true,

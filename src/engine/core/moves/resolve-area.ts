@@ -136,7 +136,7 @@ export function resolveAreaMove(context: MoveContext) {
      for(const effect of rule.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
      amount=moveDamageAfterDefense(p,amount,rule.type,mult,state);
      updated=concentrationDamage(applyDamage(p,amount,true,state,used.id),amount,rng,registry,state);
-     if(amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
+    if(!rule.preserveSleep&&amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
     }
     if(rule.cureBurn&&updated.nonvolatile?.kind==='burned')updated=recover(updated,'burned');
     damageDealt+=p.currentHP-updated.currentHP+p.temporaryHP-updated.temporaryHP;

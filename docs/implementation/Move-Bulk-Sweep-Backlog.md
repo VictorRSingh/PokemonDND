@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 52 newly executable, 181 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 53 newly executable, 180 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
 
-Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze, High Horsepower, Explosion.
+Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze, High Horsepower, Explosion, Snore.
 
 ## turn-switch-delegation (16)
 
@@ -224,16 +224,14 @@ Spatial area ownership, lifetime, movement entry/start/end events and terrain or
 - Smokescreen (smokescreen) — starter priority
 - Thousand Arrows (thousand-arrows)
 
-## special-state (8)
+## special-state (6)
 
 Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics.
 
 - Double Team (double-team)
-- Explosion (explosion)
 - Leech Seed (leech-seed)
 - Memento (memento)
 - Pollen Puff (pollen-puff)
-- Snore (snore)
 - Substitute (substitute)
 - Thousand Waves (thousand-waves)
 
@@ -260,4 +258,4 @@ Complete description requires individual review; no unsupported-subsystem claim 
 - Fusion Bolt (fusion-bolt)
 - Fusion Flare (fusion-flare)
 
-Throat Chop requires a handbook-verified sound-move classification. Clear Smog and Haze need exact reset semantics, including linked effects. Amnesia requires an explicit learned-move selection; Destiny Bond requires source-typed lethal-damage provenance. Wonder Room needs a shared save-ability remapping path; Telekinesis needs Raised-state and non-escapable restraint support. Darkest Lariat needs a reviewed positive-stat bypass. Machine-readable companion: move-bulk-sweep-backlog.json. Keep source reconciliation separate from engineering blockers. Do not claim partial behavior as automation.
+Throat Chop requires a handbook-verified sound-move classification. Amnesia requires an explicit learned-move selection; Destiny Bond requires source-typed lethal-damage provenance. Wonder Room needs a shared save-ability remapping path; Telekinesis needs Raised-state and non-escapable restraint support. Machine-readable companion: move-bulk-sweep-backlog.json. Keep source reconciliation separate from engineering blockers. Do not claim partial behavior as automation.

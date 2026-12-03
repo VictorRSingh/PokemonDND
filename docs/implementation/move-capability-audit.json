@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 492,
-    "pending": 181,
+    "automatedExecution": 493,
+    "pending": 180,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 130,
+    "handbookVerifiedPokemonOnly": 131,
     "executableAwaitingParityReview": 362
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -25,18 +25,18 @@
       "pendingStarters": 1
     },
     {
-      "capability": "optional-effect",
-      "state": "partial",
-      "affectedMoves": 37,
-      "possibleSingleDependencyMoves": 5,
-      "pendingStarters": 2
-    },
-    {
       "capability": "inventory-interaction",
       "state": "partial",
       "affectedMoves": 12,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 0
+    },
+    {
+      "capability": "optional-effect",
+      "state": "partial",
+      "affectedMoves": 36,
+      "possibleSingleDependencyMoves": 4,
+      "pendingStarters": 2
     },
     {
       "capability": "charge-release",
@@ -761,7 +761,7 @@
     {"id":"smokescreen","name":"Smokescreen","path":"pending","starterPriority":true,"sourceHash":"8edc6433b29699013f1f50f32923d0445e69233a67494949b04b1462d0577640","components":["save","attack-roll","disadvantage","blinded-or-deafened","condition-cure","concentration","turn-boundary","persistent-zone","precise-shape","repeat-save"],"candidateDependencies":["blinded-or-deafened","condition-cure","persistent-zone","precise-shape","repeat-save"],"review":"whole-description-required"},
     {"id":"snarl","name":"Snarl","path":"compiled-direct","starterPriority":false,"sourceHash":"4b4879261ef8fa25013a096a8cfeb5b0d55cfc131badca6818d3486c5155e4a1","components":["damage","damage-roll","save","disadvantage","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"snatch","name":"Snatch","path":"pending","starterPriority":false,"sourceHash":"f376366bc115368224710d1db7c20ee08790380be17819ab5ea9bd0894a26ac5","components":["save","reaction-window"],"reactionWindows":["recovery-or-buff"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
-    {"id":"snore","name":"Snore","path":"pending","starterPriority":false,"sourceHash":"b2a7329da954d5ca0e64a09ba9cd91b787f729da1dc549591b5b24793fdeb47c","components":["damage","damage-roll","conditions","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
+    {"id":"snore","name":"Snore","path":"compiled-area","starterPriority":false,"sourceHash":"b2a7329da954d5ca0e64a09ba9cd91b787f729da1dc549591b5b24793fdeb47c","components":["damage","damage-roll","conditions","optional-effect","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"soak","name":"Soak","path":"pending","starterPriority":false,"sourceHash":"8cba2ba03748e54d9be084a985b20ad007bc44c6a5830d70034b45b67b0ca624","components":["save","damage-type-change"],"candidateDependencies":["damage-type-change"],"review":"whole-description-required"},
     {"id":"soft-boiled","name":"Soft-Boiled","path":"shared-or-custom","starterPriority":false,"sourceHash":"964b7ae266aecd0a4259deef69e4a5b9122f9daec3862ab60cdef705e77113ae","components":["healing","level-scaling"],"verification":"automated-execution"},
     {"id":"solar-beam","name":"Solar Beam","path":"pending","starterPriority":false,"sourceHash":"39f12f27c309e07f7409b0c41d95ac078784fa9f0637888c82952a1c7b3521ad","components":["damage","damage-roll","save","save-half","concentration","line-targeting","charge-release","weather-or-terrain","level-scaling"],"candidateDependencies":["charge-release","weather-or-terrain"],"review":"whole-description-required"},
