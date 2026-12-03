@@ -2482,5 +2482,27 @@ export const compiledDirectMoves = {
       "4d12"
     ],
     "pollenPuff": true
+  },
+  "return": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ],
+    "loyaltyBonus": "positive"
+  },
+  "frustration": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d10",
+      "2d8",
+      "5d4"
+    ],
+    "loyaltyBonus": "negative"
   }
 } as const;

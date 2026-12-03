@@ -1,0 +1,181 @@
+# Unimplemented Pokémon Moves
+
+Pending moves: **177 of 673**. Source: move-automation-audit.json.
+
+- After You
+- Ally Switch
+- Amnesia
+- Assist
+- Attract
+- Baton Pass
+- Beak Blast
+- Beat Up
+- Belch
+- Belly Drum
+- Bestow
+- Bide
+- Block
+- Bounce
+- Bug Bite
+- Burn Up
+- Camouflage
+- Captivate
+- Circle Throw
+- Conversion
+- Conversion 2
+- Copycat
+- Counter
+- Crafty Shield
+- Curse
+- Defog
+- Destiny Bond
+- Diamond Storm
+- Dig
+- Dive
+- Doom Desire
+- Double Team
+- Dragon Ascent
+- Dragon Hammer
+- Dragon Tail
+- Dual Chop
+- Earthquake
+- Electric Terrain
+- Electrify
+- Embargo
+- Encore
+- Entrainment
+- Fairy Lock
+- Fire Blast
+- Fissure
+- Fling
+- Fly
+- Flying Press
+- Focus Punch
+- Forest's Curse
+- Freeze Shock
+- Fusion Bolt
+- Fusion Flare
+- Future Sight
+- Gear Grind
+- Grassy Terrain
+- Gravity
+- Grudge
+- Hail
+- Happy Hour
+- Heal Block
+- Healing Wish
+- Heart Swap
+- Helping Hand
+- Hidden Power
+- Hold Hands
+- Horn Attack
+- Hyperspace Fury
+- Hyperspace Hole
+- Ice Burn
+- Incinerate
+- Instruct
+- Ion Deluge
+- Judgment
+- Last Resort
+- Leech Seed
+- Lunar Dance
+- Lunge
+- Magic Coat
+- Magic Room
+- Magma Storm
+- Magnitude
+- Me First
+- Megahorn
+- Memento
+- Metal Burst
+- Metronome
+- Mimic
+- Mirror Coat
+- Mirror Move
+- Misty Terrain
+- Multi-Attack
+- Natural Gift
+- Nature Power
+- Nightmare
+- Origin Pulse
+- Outrage
+- Parting Shot
+- Pay Day
+- Phantom Force
+- Pluck
+- Powder
+- Power Split
+- Power Swap
+- Precipice Blades
+- Psych Up
+- Psychic Terrain
+- Psycho Shift
+- Pursuit
+- Quash
+- Razor Wind
+- Recycle
+- Reflect Type
+- Retaliate
+- Revelation Dance
+- Revenge
+- Roar of Time
+- Role Play
+- Rototiller
+- Round
+- Sandstorm
+- Shadow Force
+- Shell Trap
+- Signal Beam
+- Simple Beam
+- Sketch
+- Skill Swap
+- Skull Bash
+- Sky Attack
+- Sky Drop
+- Sky Uppercut
+- Sleep Talk
+- Sludge Bomb
+- Smack Down
+- Smokescreen
+- Snatch
+- Soak
+- Solar Beam
+- Solar Blade
+- Spacial Rend
+- Spectral Thief
+- Spikes
+- Splash
+- Spore
+- Stealth Rock
+- Sticky Web
+- Strength Sap
+- Struggle Bug
+- Stun Spore
+- Substitute
+- Sucker Punch
+- Super Fang
+- Swift
+- Swords Dance
+- Techno Blast
+- Telekinesis
+- Teleport
+- Thousand Arrows
+- Thousand Waves
+- Throat Chop
+- Tickle
+- Topsy-Turvy
+- Toxic Spikes
+- Transform
+- Trick Room
+- Trick-or-Treat
+- Twineedle
+- U-Turn
+- Vital Throw
+- Volt Switch
+- Weather Ball
+- Whirlwind
+- Wide Guard
+- Wish
+- Wonder Room
+- Worry Seed
+- Zing Zap

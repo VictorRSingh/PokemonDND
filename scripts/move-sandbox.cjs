@@ -14,7 +14,7 @@ function makeActor(id,side,spec={}){
  const learnedMoves=(spec.moves??['tackle']).map(entry=>{const opt=typeof entry==='string'?{id:entry}:entry,m=registry.getMove(opt.id);if(!m)throw Error('Unknown move '+opt.id);return {moveId:m.id,pp:opt.pp===undefined&&m.pp.kind==='unlimited'?{kind:'unlimited'}:{kind:'limited',remaining:opt.pp??(m.pp.maximum??3)}};});
  if(new Set(learnedMoves.map(m=>m.moveId)).size!==learnedMoves.length)throw Error('Duplicate moves');
  const abilityId=spec.ability;if(abilityId&&!registry.getSpeciesAbility(species.id,abilityId))throw Error('Unknown species ability');
- const pokemon={id,speciesId:species.id,level,xp:0,abilityScores,armorClass,maximumHP,currentHP,learnedMoves,...(abilityId?{abilityId}:{}),...(spec.heldItemId?{heldItemId:spec.heldItemId}:{})};
+ const pokemon={id,speciesId:species.id,level,xp:0,abilityScores,armorClass,maximumHP,currentHP,learnedMoves,...(abilityId?{abilityId}:{}),...(spec.heldItemId?{heldItemId:spec.heldItemId}:{}),...(spec.loyalty!==undefined?{loyalty:spec.loyalty}:{})};
  return {...pokemon,kind:'pokemon',name:species.name,sideId:'side-'+side,...(side===0?{teamId:'lab-team'}:{}),deployment:'active',speed:{...species.speed,...spec.speed},temporaryHP:spec.tempHP??0,position:spec.position??{x:side*5,y:0,elevation:0},volatile:spec.volatile??[],...(spec.nonvolatile?{nonvolatile:spec.nonvolatile}:{}),...(spec.modifiers?{modifiers:spec.modifiers}:{}),pokemon};
 }
 function command(state,cmd,options={}){

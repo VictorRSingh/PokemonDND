@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 54 newly executable, 179 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 56 newly executable, 177 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
 
-Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze, High Horsepower, Explosion, Snore, Pollen Puff.
+Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze, High Horsepower, Explosion, Snore, Pollen Puff, Frustration, Return.
 
 ## turn-switch-delegation (16)
 
@@ -134,10 +134,8 @@ Held-item metadata, berry identification/effects, consent, restorative history o
 Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement.
 
 - Belly Drum (belly-drum)
-- Frustration (frustration)
 - Happy Hour (happy-hour)
 - Pay Day (pay-day)
-- Return (return)
 
 ## type-ability-mutation (21)
 

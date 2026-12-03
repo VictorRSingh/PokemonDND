@@ -1023,10 +1023,22 @@
   },
   "High Horsepower": {
     "sourceHash": "a3249574ed0a6e2ed38fa1ecb6a005d746df0d2769fd2cfc0287f450692eaa98",
-    "reconciledTiers": ["2d10", "3d10", "4d12"]
+    "reconciledTiers": [
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
   },
   "Pollen Puff": {
     "pollenPuff": true,
     "sourceHash": "65a343cd83f20f5af56acb46fef8999e8b554ac13671ed5e1adb654b2dc66942"
+  },
+  "Return": {
+    "sourceHash": "073898fce7404df119e96bdfa4a90144412b030c275d93ca090754be04797c9a",
+    "loyaltyBonus": "positive"
+  },
+  "Frustration": {
+    "sourceHash": "838f317fed3085b32499cd1a79b092f38a2b9045fe557ea104e849c89ea64d10",
+    "loyaltyBonus": "negative"
   }
 }

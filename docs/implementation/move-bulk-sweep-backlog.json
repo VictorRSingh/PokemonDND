@@ -67,6 +67,10 @@
       "name": "Follow Me"
     },
     {
+      "id": "frustration",
+      "name": "Frustration"
+    },
+    {
       "id": "gear-up",
       "name": "Gear Up"
     },
@@ -159,6 +163,10 @@
       "name": "Rapid Spin"
     },
     {
+      "id": "return",
+      "name": "Return"
+    },
+    {
       "id": "roost",
       "name": "Roost"
     },
@@ -219,7 +227,7 @@
       "name": "Tri Attack"
     }
   ],
-  "remaining": 181,
+  "remaining": 177,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
@@ -227,7 +235,7 @@
     "reaction-extension": 30,
     "charge-release": 23,
     "inventory-consent": 11,
-    "economy-loyalty": 5,
+    "economy-loyalty": 3,
     "type-ability-mutation": 21,
     "choice-copy-history": 18,
     "source-reconciliation": 8,
@@ -1129,24 +1137,6 @@
       ],
       "category": "charge-release",
       "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "frustration",
-      "name": "Frustration",
-      "starterPriority": false,
-      "sourceHash": "dc4b834e6e3175b4e08f35b694f753e71fb9680358985f10fc0edfdfd1bdbc34",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "damage-formula",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "economy-loyalty",
-      "reason": "Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement."
     },
     {
       "id": "fusion-bolt",
@@ -2248,23 +2238,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "return",
-      "name": "Return",
-      "starterPriority": false,
-      "sourceHash": "daa5cfb2857b67cb34963eff46e9185ab3fccfbf5a92e20c12448ab34f65b333",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-formula",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "economy-loyalty",
-      "reason": "Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement."
     },
     {
       "id": "revelation-dance",

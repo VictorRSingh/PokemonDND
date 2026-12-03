@@ -12,6 +12,14 @@ const normalize=x=>String(x??'').replace(/\s+/g,' ').trim();
 const validTypes=new Set('normal fire water electric grass ice fighting poison ground flying psychic bug rock ghost dragon dark steel fairy'.split(' '));
 function compile(x,review){
  if(digest(x)!==review.sourceHash)throw Error('Source changed: '+x.name);
+ if(review.loyaltyBonus){
+  const below=review.loyaltyBonus==='negative';
+  const phrase=below?/equal to the number of levels you are below zero on the Loyalty Chart\./i:/equal to the number of levels you are above zero on the Loyalty Chart\./i;
+  const base=normalize(x.description).match(/doing (\d+d\d+) \+ MOVE(?: normal)?(?: damage)? on a hit\./i);
+  const tiers=normalize(x.higher_levels).match(/^The damage dice roll for this move changes to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17\.$/i);
+  if(!['Return','Frustration'].includes(x.name)||!phrase.test(x.description)||!base||!tiers||normalize(x.range)!=='Melee'||normalize(x.move_time)!=='1 action'||normalize(x.duration)!=='Instantaneous'||normalize(x.type)!=='Normal')throw Error('Unsupported loyalty attack: '+x.name);
+  return {range:5,type:'normal',dice:[base[1],...tiers.slice(1)],loyaltyBonus:review.loyaltyBonus};
+ }
  const range=normalize(x.range),d=normalize(x.description),higher=normalize(x.higher_levels);
  const matchText=review.reconciledTiers?d.replace(/ground 4d12 at level 17\.$/i,'ground damage on a hit.'):d;
  const match=[...matchText.matchAll(review.noMoveBonus?/([0-9]+d[0-9]+)\s+(\w+)\s+damage/gi:/(\d+d\d+)\s*\+\s*MOVE\s+(\w+)\s+damage/gi)];

@@ -213,3 +213,9 @@ Skip difficult items temporarily if they need a bigger capability. After exhaust
 ### Handoff limitations
 
 Do not claim all executable moves are individually handbook-verified. Existing documented partial interactions (e.g. optional Thrash continuation, Rapid Spin/Leech Seed, Plus/Minus recurring damage and AI scoring, browser/database acceptance) remain on the review list. Perish Song's line width is a documented 5-foot interpretation. Existing parity cases are not exhaustive rule correctness proofs. No new deployment or remote sync authorized.
+
+### Return and Frustration continuation - 2026-12-03
+
+Return and Frustration use the existing direct attack resolver and the Pokémon's signed Loyalty Chart value. Return adds positive loyalty levels; Frustration adds the magnitude of negative loyalty levels. The same bonus is added to attack and damage rolls; the opposite sign contributes nothing. Source hashes are pinned in the reviewed direct-move manifest and the compiler checks each handbook sentence and all four damage tiers. Focused tests cover both moves at levels 1/5/10/17, loyalty signs, PP and action debit. Full regression passed: 61/61 move automation checks, 1,920 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, normalized catalog validation and `git diff --check`. Deterministic parity preserved all 5,709 scenarios and the previous 487-move registry order. Coverage: **496/673 executable (73.7%)**, **177 pending**, **134 individually handbook-reviewed**, **362 executable awaiting individual parity review**. Browser/database acceptance remains unverified.
+
+Manual acceptance: use Return with loyalty 0 and +3 and Frustration with loyalty 0 and -3. Confirm the matching move gains +3 to both attack and damage, opposite-sign loyalty adds nothing, damage tiers are 1d6/1d12/2d8/4d6 and 1d6/1d10/2d8/5d4 respectively, and each use spends one action and PP.

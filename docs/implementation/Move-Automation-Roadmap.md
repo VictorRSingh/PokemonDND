@@ -418,3 +418,7 @@ Snore is a 50-foot caster-centred automatic area attack with source-scaled Norma
 ### Pollen Puff continuation
 
 Pollen Puff makes its normal ranged attack against an enemy, or heals an ally on a hit by the calculated Bug damage amount. Ally healing uses the same attack roll, damage tiers, type multiplier and critical damage dice, capped at maximum HP; it does not apply damage, defenses, or damage retaliation. The AI can select a wounded ally for healing. Focused tests cover all four tiers, hit/miss, ally/enemy targeting, range, PP/action and AI selection. Full verification passed: 60/60 move automation checks, 1,912 smoke executions, 14/14 engine suites, V2 combat, 21 lifecycle assertions, TypeScript, diff check and parity for all 5,781 prior cases and 493 prior IDs. Coverage is 494/673 (73.4%), with 179 pending.
+
+### Return and Frustration
+
+Both use a source-hash-pinned direct attack rule. Return adds positive Loyalty Chart levels to accuracy and damage; Frustration adds the magnitude of negative levels. Opposite-sign loyalty has no effect. The four level tiers and resource costs match the handbook entries. Focused tests cover sign, magnitude, tiers and PP/action use. Coverage is 496/673 executable (73.7%), with 177 pending. Deterministic parity preserved all 5,709 existing responses and the prior 487-move registry order.

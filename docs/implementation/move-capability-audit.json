@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 494,
-    "pending": 179,
+    "automatedExecution": 496,
+    "pending": 177,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 132,
-    "executableAwaitingParityReview": 362
+    "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -44,13 +44,6 @@
       "affectedMoves": 16,
       "possibleSingleDependencyMoves": 4,
       "pendingStarters": 1
-    },
-    {
-      "capability": "damage-formula",
-      "state": "partial",
-      "affectedMoves": 8,
-      "possibleSingleDependencyMoves": 4,
-      "pendingStarters": 0
     },
     {
       "capability": "flee-or-force-switch",
@@ -98,6 +91,13 @@
       "capability": "select-multiple-targets",
       "state": "missing",
       "affectedMoves": 7,
+      "possibleSingleDependencyMoves": 2,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "damage-formula",
+      "state": "partial",
+      "affectedMoves": 6,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 0
     },
@@ -437,7 +437,7 @@
     {"id":"freeze-dry","name":"Freeze-Dry","path":"compiled-direct","starterPriority":false,"sourceHash":"d5361c16bb126e3f0a8530a9a73e4b9269b1a8b592342f756dd1e03877c1f8c5","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"frenzy-plant","name":"Frenzy Plant","path":"compiled-area","starterPriority":false,"sourceHash":"1bfce48698d789186fa2ed8c34b6ecbaa728079e47e7d3555fe1bfaf094c9e7f","components":["damage","damage-roll","save","save-half","turn-boundary","circle-targeting","recharge","level-scaling"],"verification":"automated-execution"},
     {"id":"frost-breath","name":"Frost Breath","path":"compiled-direct","starterPriority":false,"sourceHash":"28075becdee9b1da69b9dc00021639aef3035bc22e12f233c11e6666a0d6f96e","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"frustration","name":"Frustration","path":"pending","starterPriority":false,"sourceHash":"dc4b834e6e3175b4e08f35b694f753e71fb9680358985f10fc0edfdfd1bdbc34","components":["damage","damage-roll","damage-formula","attack-roll","level-scaling"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
+    {"id":"frustration","name":"Frustration","path":"compiled-direct","starterPriority":false,"sourceHash":"dc4b834e6e3175b4e08f35b694f753e71fb9680358985f10fc0edfdfd1bdbc34","components":["damage","damage-roll","damage-formula","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"fury-attack","name":"Fury Attack","path":"shared-or-custom","starterPriority":false,"sourceHash":"c644f43daa75f1823e458b7d8c6ba09347931c9609d12d6b651b636c82150ae2","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"fury-cutter","name":"Fury Cutter","path":"compiled-direct","starterPriority":false,"sourceHash":"ac3c8af431b36b407c068a7776c3b0ee078d81a2c84367441e8ab27c3cbbafb6","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"automated-execution"},
     {"id":"fury-swipes","name":"Fury Swipes","path":"shared-or-custom","starterPriority":false,"sourceHash":"2b69edeaea482eeff2afd045283c0eaa8a0d43553743f5b1ac7bd764312441ae","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},
@@ -686,7 +686,7 @@
     {"id":"relic-song","name":"Relic Song","path":"compiled-area","starterPriority":false,"sourceHash":"b593751515e65b153940eb7918345466c21725eb90a9a38a28ecb37ef1dd04b9","components":["damage","damage-roll","save","save-margin","conditions","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"rest","name":"Rest","path":"shared-or-custom","starterPriority":false,"sourceHash":"f714e64395f5c14a0f835d03e2d7d10278f12171262ae9a22ea75bd74daf598a","components":["healing","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"retaliate","name":"Retaliate","path":"pending","starterPriority":false,"sourceHash":"d3c10ed3a406cd3e47acfd41ea666d669153f7c913ccb6ad102c2cd3eb9b9b53","components":["damage","damage-roll","attack-roll","reaction-window","optional-effect","level-scaling"],"reactionWindows":["faint"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
-    {"id":"return","name":"Return","path":"pending","starterPriority":false,"sourceHash":"daa5cfb2857b67cb34963eff46e9185ab3fccfbf5a92e20c12448ab34f65b333","components":["damage","damage-formula","attack-roll","level-scaling"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
+    {"id":"return","name":"Return","path":"compiled-direct","starterPriority":false,"sourceHash":"daa5cfb2857b67cb34963eff46e9185ab3fccfbf5a92e20c12448ab34f65b333","components":["damage","damage-formula","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"revelation-dance","name":"Revelation Dance","path":"pending","starterPriority":false,"sourceHash":"83544a10ab10b0161197788db0004f22b01881c6c159ba2d86ae3d31e6b48c14","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"revenge","name":"Revenge","path":"pending","starterPriority":false,"sourceHash":"27a182ec050d8301a997dd3f69c1f103c09cf5245562233f42210f3ef25203ba","components":["damage","attack-roll","disadvantage","reaction-window","level-scaling"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
     {"id":"reversal","name":"Reversal","path":"compiled-direct","starterPriority":false,"sourceHash":"d38e9e3fc8d723d5a336e587d321f254b4d4e50a2392e10677fabca0dcb0efc7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
