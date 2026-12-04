@@ -38,7 +38,7 @@ Charge-worker integration contract: a charge move should use `applyRaisedState` 
 - `npx.cmd --no-install tsc --noEmit --incremental false` — passed.
 - `git diff --check` — passed.
 - Expanded parity: 5,817 existing deterministic responses compared, 0 mismatches; 496 registered IDs retained and no new move IDs.
-- Commit: `1157794` (`feat(moves): add grounding state contract`).
+- Commit: `14d1f72` (`feat(moves): add grounding state contract`).
 
 ## Manual acceptance checklist
 
@@ -48,3 +48,18 @@ Charge-worker integration contract: a charge move should use `applyRaisedState` 
 - [ ] Roost's temporary Flying immunity removal and Miracle Eye behavior retain their prior results.
 - [ ] Future charge state expiry removes only the modifier whose move ID and source match; release target exceptions follow the assigned move's exact rules.
 - [ ] Each of the 11 assigned moves receives full sandbox and V2 command coverage before being marked executable.
+
+## Resume plan and dependencies
+
+1. **Smack Down** - add a direct-hit rider that checks raised state before the hit, applies prone and grounded state, suppresses Flying movement and Ground immunity, and clears the effect when the target next gets to move. Verify target turn ordering and command validation so grounding does not expire before movement.
+2. **Thousand Arrows** - add a point-centered 30-foot area with one DEX save per target. Bypass only raised/Ground immunity for this move; on failed saves call `groundUntilNextTurn` with target-next-turn expiry. Test Flying types, Magnet Rise, dual types, both save outcomes, allies, walls/cover and V1/V2 replay.
+3. **Telekinesis** - add a custom support definition and three-round concentration entry. A failed CON save links source, move ID and expiry to grapple, restraint and raised state. Add concentration cancellation/recall cleanup and prevent self-escape while the source remains concentrating. Verify move targeting and AI against the state.
+4. **Earthquake / Magnitude** - implement caster-centered save areas, burrowed/Dig damage exception and difficult-terrain mutation. Terrain mutation needs a shared persistence/expiry contract; do not add a second zone store.
+5. **Fissure** - implement the level gate, natural-20 faint and Flying-target restriction. Resolve when difficult terrain appears before registering the move.
+6. **Sky Uppercut** - wait for charge worker untargetable-state integration; then allow only Fly, Bounce or Sky Drop stage targeting, with source and range checks.
+7. **Spacial Rend** - needs an area CON save plus serialized Ethereal state that prevents interaction and returns the target to its same location at the beginning of its next turn.
+8. **Splash** - implement the 50-foot leap only after legal vertical placement/movement is supported; do not register an effectless move.
+9. **Teleport** - implement unoccupied legal placement and wild-battle group DEX flee success. Keep pending unless both grid placement and wild flee semantics are available.
+10. **Hyperspace Hole** - implement target selection and legal placement at the target, guaranteed damage, and bypass only damage-negating reactions.
+
+Assignment status remains 11 pending, 0 completed. Terrain mutation needs a shared persistence/zone design; untargetable stage entry/exit belongs with charge worker using `applyRaisedState` and matching move/source cleanup. Target attack eligibility must be enforced in authoritative validation and AI candidate selection. Every move needs deterministic replay and V1/V2 command tests before registration.
