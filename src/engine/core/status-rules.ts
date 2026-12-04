@@ -9,6 +9,9 @@ import { getProficiencyBonus } from './progression';
 import { battlefieldDistance } from './battle';
 
 function bindingRestrained(p:PokemonCombatant){return !!p.modifiers?.some(m=>m.kind==='electroweb'||m.kind==='toxic-thread'&&(m.amount??10)>0)&&Object.keys(p.speed).every(k=>effectiveSpeed(p,k as keyof typeof p.speed)===0);}
+export function webEscapeEffect(p:PokemonCombatant){
+ return p.modifiers?.filter(m=>m.kind==='spider-web'||m.kind==='grapple'&&m.moveId==='sky-drop').sort((a,b)=>(b.dc??0)-(a.dc??0))[0];
+}
 /** Pure status queries; paralysis incapacitation requires a turn-specific roll. */
 export function statusRestrictions(p: PokemonCombatant, paralysisBlocked = p.paralysisBlocked ?? false) {
  const asleep=p.volatile.some(x=>x.kind==='asleep'), confused=p.volatile.some(x=>x.kind==='confused');

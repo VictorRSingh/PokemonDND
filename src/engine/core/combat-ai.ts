@@ -12,7 +12,7 @@ import {areaMoves,areaTargets,validAreaPoint,directionalArea} from './area-moves
 import { battlefieldDistance,battleMoveRange,battleMoveTiming,moveBlockedByRecharge,escapeStringShot,standCost,standFromProne,clearMud,escapeWeb,clearBinding } from './battle';
 import { tacticalRoutes,routeCandidates,tacticalRoute,tacticalAction,tacticalReactionMoves,type TerrainMap } from './tactical-prototype';
 import { tacticalCover,coverBonus } from './targeting';
-import { statusRestrictions } from './status-rules';
+import { statusRestrictions, webEscapeEffect } from './status-rules';
 import { moveEffectiveness } from './immunity-effects';
 import {activeHeldItem} from './item-suppression';
 import {currentAttackTypes,revelationDanceType,judgmentType,dynamicAreaType} from './moves/mechanics/dynamic-typing';
@@ -30,7 +30,8 @@ export function decideEnemy(s:EncounterState,r:GameDataRegistry,id:string,terrai
  if(s.status!=='active'||!s.turn||a?.kind!=='pokemon'||a.currentHP<=0||!s.initiative[s.turn.slotIndex].combatantIds.includes(id)||(!s.turn.resources.actionAvailable&&!s.turn.resources.bonusActionAvailable)||a.actionForfeited||statusRestrictions(a).incapacitated&&!canSnoreWhileAsleep)return end;
  if(a.modifiers?.some(m=>m.kind==='prone')&&standCost(s,a)>0&&standCost(s,a)<=(s.turn.movementRemaining[id]??0))return {kind:'stand',reason:'Stand from prone'};
  if(s.turn.resources.actionAvailable){const action=bindingActions.find(action=>a.modifiers?.some(m=>m.kind===bindingKind(action)));if(action)return {kind:action,reason:bindingLabel(action)};}
- if(s.turn.resources.actionAvailable&&a.modifiers?.some(m=>m.kind==='spider-web'))return {kind:'escape-web',reason:'Escape web'};
+ const binding=webEscapeEffect(a);
+ if(s.turn.resources.actionAvailable&&binding)return {kind:'escape-web',reason:binding.moveId==='sky-drop'?'Escape Sky Drop':'Escape web'};
  if(s.turn.resources.actionAvailable&&(a.modifiers??[]).filter(m=>m.kind==='mud-slap').length>=3)return {kind:'clear-mud',reason:'Clear severe mud penalty'};
  const targets=s.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId!==a.sideId);
  const moves=concentrating(a,'uproar')?[]:a.volatile.some(effect=>effect.kind==='asleep')?a.pokemon.learnedMoves.filter(m=>m.moveId==='snore'&&(!s.rules.trackPP||m.pp.kind!=='limited'||m.pp.remaining>0)).map(m=>m.moveId):[...a.pokemon.learnedMoves.filter(m=>!s.rules.trackPP||m.pp.kind!=='limited'||m.pp.remaining>0||chargedMoveReady(a,m.moveId)).map(m=>m.moveId),'struggle'];

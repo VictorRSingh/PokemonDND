@@ -2,7 +2,7 @@ import type {EncounterState,PokemonCombatant} from './types';
 import type {GameDataRegistry} from '../data/registry';
 import type {SelectMoveReaction} from './move-reactions';
 import {compiledReactionMoves} from './compiled-reaction-moves';
-import {withinField,concentrating,concentrationAdvantage,concentrationRollDice,normalizeConcentration,ragePowderSources} from './concentration';
+import {withinField,concentrating,concentrationAdvantage,concentrationRollDice,normalizeConcentration,ragePowderSources,imprisonBlocksMove} from './concentration';
 import {statusRestrictions,statusDisadvantages} from './status-rules';
 import {effectiveScores,saveBoost} from './advanced-modifiers';
 import {getAbilityModifier} from './ability-scores';
@@ -35,7 +35,7 @@ export function switchReactions(s:EncounterState,targetId:string,stage:'departur
   const cover=p.position&&t.position?tacticalCover(next,p.position,t.position):'none';
   const choices=ids.filter(id=>{
    const rule=compiledReactionMoves[id],learned=p.pokemon.learnedMoves.find(m=>m.moveId===id);
-   return cover!=='full'&&withinField(next,p,t,rule.range)&&!!learned&&(!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
+   return cover!=='full'&&withinField(next,p,t,rule.range)&&!!learned&&!imprisonBlocksMove(next,p,id)&&(!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
   });
   if(!choices.length)continue;
   const choice=select({key:JSON.stringify(['switch',stage,t.id,p.id,s.turnNumber]),actorId:p.id,moveIds:choices,incomingMove:stage==='departure'?'Switch departure':'Switch entry'});

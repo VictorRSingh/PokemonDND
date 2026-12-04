@@ -53,6 +53,9 @@ export function chargeReady(p:Combatant,s:EncounterState){return concentrating(p
 export function linkedConcentration(s:EncounterState,targetId:string,kind:ConcentrationMove){
  return s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,kind)&&concentration(c)?.targetId===targetId);
 }
+export function imprisonBlocksMove(s:EncounterState,actor:Combatant,moveId:string){
+ return linkedConcentration(s,actor.id,'imprison').some(c=>c.kind==='pokemon'&&c.pokemon.learnedMoves.some(m=>m.moveId===moveId));
+}
 export function odorBlocksMove(s:EncounterState,actor:Combatant,moveId:string,buffChoice?:string){
  const boosts=(defensiveMoves[moveId]?.ac??0)>0||['cotton-guard','minimize','acid-armor','charge','coil','quiver-dance','defend-order','barrier','stockpile','kinesis','withdraw','acupressure'].includes(moveId)||moveId==='bulk-up'&&buffChoice==='ac'||moveId==='power-trick'&&Object.prototype.hasOwnProperty.call(actor.abilityScores,buffChoice??'')&&actor.abilityScores[buffChoice as keyof Combatant['abilityScores']]>actor.armorClass;
  return boosts&&linkedConcentration(s,actor.id,'odor-sleuth').length>0;
@@ -81,7 +84,7 @@ export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,t
  if(moveId==='tickle'&&(actor.kind!=='pokemon'||actor.lastMeleeAttackTurn!==(s.turnNumber??1)))return 'Tickle requires a melee attack this turn';
  if(moveId==='last-resort'&&actor.kind==='pokemon'){const required=actor.pokemon.learnedMoves.map(m=>m.moveId).filter(id=>id!=='last-resort');if(required.some(id=>!actor.usedMoveIds?.includes(id)))return 'Last Resort requires using every other known move this combat';}
  if(linkedConcentration(s,actor.id,'disable').some(c=>concentration(c)?.moveId===moveId))return 'Disabled by Disable';
- if(linkedConcentration(s,actor.id,'imprison').some(c=>c.kind==='pokemon'&&c.pokemon.learnedMoves.some(m=>m.moveId===moveId)))return 'Blocked by Imprison';
+ if(imprisonBlocksMove(s,actor,moveId))return 'Blocked by Imprison';
  const tauntSources=linkedConcentration(s,actor.id,'taunt');
  // If multiple Taunts name different attackers, any one of those casters is a legal target.
  if(tauntSources.length&&(!damaging||targetId===undefined||!tauntSources.some(c=>targetId===c.id)))return 'Taunt requires a damaging attack against one of its casters';
@@ -112,9 +115,13 @@ export function cancelConcentration(s:EncounterState,id:string){
 export function withinUproar(s:EncounterState,owner:Combatant,target:Combatant){return owner.kind==='pokemon'&&owner.deployment==='active'&&owner.currentHP>0&&concentrating(owner,'uproar')&&(s.rules.battlefield!=='grid'||!!owner.position&&!!target.position&&Math.max(Math.abs(owner.position.x-target.position.x),Math.abs(owner.position.y-target.position.y),Math.abs(owner.position.elevation-target.position.elevation))<=30)}
 export function uproarPreventsSleep(s:EncounterState,p:Combatant){return s.combatants.some(c=>withinUproar(s,c,p))}
 export function wakeUproar(s:EncounterState):EncounterState{return {...s,combatants:s.combatants.map(c=>c.kind==='pokemon'&&c.volatile.some(x=>x.kind==='asleep')&&uproarPreventsSleep(s,c)?{...c,volatile:c.volatile.filter(x=>x.kind!=='asleep')}:c)}}
+function lostSkyDropTarget(s:EncounterState,owner:Combatant){
+ const charge=concentration(owner);
+ return charge?.moveId==='sky-drop'&&!s.combatants.some(target=>target.id===charge.targetId&&target.kind==='pokemon'&&target.deployment==='active'&&target.currentHP>0&&target.modifiers?.some(m=>m.kind==='grapple'&&m.moveId==='sky-drop'&&m.sourceId===owner.id&&withinField(s,owner,target,m.reach??5)));
+}
 export function normalizeConcentration(s:EncounterState,before:EncounterState=s):EncounterState{
  if(s.combatants.some(c=>c.kind==='pokemon'&&c.destinyBondFaint))s=resolveDestinyBonds(s);
- const combatants=s.combatants.map(c=>c.kind==='pokemon'&&concentration(c)&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||s.status==='completed'||(concentrating(c,'curse')||concentrating(c,'fire-spin')||concentrating(c,'odor-sleuth')||concentrating(c,'spotlight')||concentrating(c,'guard-split')||concentrating(c,'guard-swap')||concentrating(c,'speed-swap'))&&!s.combatants.some(t=>t.id===concentration(c)?.targetId&&t.kind==='pokemon'&&t.deployment==='active'&&t.currentHP>0))?stopConcentration(c):c);
+ const combatants=s.combatants.map(c=>c.kind==='pokemon'&&concentration(c)&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||s.status==='completed'||lostSkyDropTarget(s,c)||(concentrating(c,'curse')||concentrating(c,'fire-spin')||concentrating(c,'odor-sleuth')||concentrating(c,'spotlight')||concentrating(c,'guard-split')||concentrating(c,'guard-swap')||concentrating(c,'speed-swap'))&&!s.combatants.some(t=>t.id===concentration(c)?.targetId&&t.kind==='pokemon'&&t.deployment==='active'&&t.currentHP>0))?stopConcentration(c):c);
  const cleaned=combatants.map(c=>{const old=before.combatants.find(p=>p.id===c.id);return c.kind==='pokemon'&&c.currentHP>0&&old&&concentrating(old,'outrage')&&!concentrating(c,'outrage')&&!c.volatile.some(m=>m.kind==='confused')?{...c,volatile:[...c.volatile,{kind:'confused' as const,sourceId:c.id,appliedRound:s.turn?.round??1,remainingRounds:3}]}:c;}).map(cleanupMimic).map(cleanupTransform).map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>m.kind==='damage-chain')&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||c.modifiers?.some(m=>m.kind==='damage-chain'&&m.moveId==='rollout')&&effectiveSpeed(c,'walking',s)===0)?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='damage-chain')}:c);
  const curseCleaned=cleaned.map(c=>c.modifiers?.some(m=>m.kind==='curse-target')?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='curse-target'||(()=>{const owner=cleaned.find(o=>o.id===m.sourceId);return !!owner&&concentrating(owner,'curse')&&concentration(owner)?.targetId===c.id&&(s.turn?.round??0)<m.expiresRound})())}:c);
  const speedCleaned=curseCleaned.map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>m.kind==='flame-charge')&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep'))?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='flame-charge')}:c);
@@ -123,6 +130,7 @@ export function normalizeConcentration(s:EncounterState,before:EncounterState=s)
  if(!['grapple','restrain','anchor','switch-lock'].includes(m.kind)&&!(m.kind==='raised'&&m.moveId==='telekinesis'))return true;
  if(m.kind==='switch-lock'&&m.moveId==='fairy-lock')return c.currentHP>0&&c.deployment==='active';
  const owner=cleaned.find(p=>p.id===m.sourceId);
+ if(m.kind==='restrain'&&m.moveId==='sticky-web')return c.currentHP>0&&c.deployment==='active';
  if(m.moveId==='sky-drop'&&concentration(owner??c)?.moveId!=='sky-drop')return false;
  return c.currentHP>0&&c.deployment==='active'&&owner?.kind==='pokemon'&&owner.currentHP>0&&owner.deployment==='active'&&(m.moveId!=='telekinesis'||concentration(owner)?.kind==='telekinesis')&&(m.kind!=='grapple'||m.moveId==='telekinesis'||!owner.paralysisBlocked&&owner.nonvolatile?.kind!=='frozen'&&!owner.volatile.some(x=>x.kind==='asleep')&&withinField(s,owner,c,m.reach??5));
  })}:c);

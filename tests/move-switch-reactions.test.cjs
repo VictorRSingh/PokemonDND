@@ -18,5 +18,11 @@ for(const [move,tiers] of [['pursuit',[[1,6],[1,12],[2,8],[4,6]]],['spikes',[[1,
 }
 const lethal=ready('pursuit',1,{hp:1}),lp=sw(lethal).state,lr=react(lp,'pursuit',[19,6]);assert.equal(get(lr.state,'a').currentHP,0);assert.equal(get(lr.state,'c').deployment,'recalled');assert.ok(lr.state.pendingReplacements.includes('a'));
 const web=ready('sticky-web'),wp=sw(web).state,wr=react(wp,'sticky-web',[19]);assert.ok(get(wr.state,'c').modifiers.some(m=>m.kind==='restrain'&&m.moveId==='sticky-web'&&m.dc>0));
+const {normalizeConcentration}=require('../src/engine/core/concentration.ts');
+const sourceGone=normalizeConcentration({...wr.state,combatants:wr.state.combatants.map(p=>p.id==='b'?{...p,deployment:'recalled',position:undefined}:p)},wr.state);
+assert(get(sourceGone,'c').modifiers.some(m=>m.moveId==='sticky-web'),'The web remains after its caster leaves');
+const endWebTurn=face=>command(wr.state,{action:'end-turn',actorId:'b'},{faces:[face]}).result.state;
+assert(get(endWebTurn(1),'c').modifiers.some(m=>m.moveId==='sticky-web'),'Failed STR save keeps the web');
+assert(!get(endWebTurn(20),'c').modifiers.some(m=>m.moveId==='sticky-web'),'Successful STR save at turn start clears the web');
 const poison=ready('toxic-spikes'),pp=sw(poison).state,pr=react(pp,'toxic-spikes',[1]);assert.equal(get(pr.state,'c').nonvolatile.kind,'poisoned');assert.equal(get(react(pp,'toxic-spikes',[20]).state,'c').nonvolatile,undefined);
 console.log('Switch reactions: six moves, twelve tiered damage cases, misses, blocked/lethal departure, entry restraint/status, PP and deterministic replay PASS');
