@@ -36,6 +36,7 @@ check('Sky Drop initial grapple, automatic release, PP only once',()=>{
 check('Future Sight immediate damage and delayed charge/release',()=>{
  const s=create({a:{moves:['future-sight']},b:{}}),r=cast(s,'a','future-sight','b',[19,5,5]);assert.ok(get(r,'b').currentHP<200);
  const a=cast(s,'a','future-sight','b',[],{buffChoice:'delay'});assert.equal(get(a,'b').currentHP,200);assert.ok(has(a,'a','move-charge'));const n=nextRound(a),z=cast(n,'a','future-sight','b',[19,5,5]);assert.ok(get(z,'b').currentHP<200);assert.equal(z.turn.resources.actionAvailable,true);assert.equal(pp(z,'a','future-sight'),pp(s,'a','future-sight')-1);
+ let offTurn=end(a,'a');const opponentTurn=offTurn.turn.resources;const offTurnRelease=cast(offTurn,'a','future-sight','b',[19,5,5]);assert.ok(get(offTurnRelease,'b').currentHP<200);assert.deepEqual(offTurnRelease.turn.resources,opponentTurn);assert.equal(pp(offTurnRelease,'a','future-sight'),pp(s,'a','future-sight')-1);
 });
 check('Swords Dance +1 AC while charged, releases with bonus action and one PP',()=>{
  let s=create({a:{moves:['swords-dance']}}),r=cast(s,'a','swords-dance','a');assert.equal(get(r,'a').modifiers.find(m=>m.kind==='move-charge').damageBonus,1);r=nextRound(r);r=cast(r,'a','swords-dance','b',[19,3,3]);assert.ok(get(r,'b').currentHP<200);assert.ok(!has(r,'a','move-charge'));assert.equal(r.turn.resources.actionAvailable,true);assert.equal(r.turn.resources.bonusActionAvailable,false);assert.equal(pp(r,'a','swords-dance'),pp(s,'a','swords-dance')-1);

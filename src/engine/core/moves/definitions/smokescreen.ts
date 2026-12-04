@@ -21,7 +21,7 @@ export const smokescreen:CustomSupportDefinition={id:'smokescreen',rule:{range:3
   if(c.kind!=='pokemon'||c.deployment!=='active'||c.currentHP<=0||!c.position||phaseState(c)||!smokeContains(zone,c.position))return c;
   const saved=smokeSave(next,c,dc,registry,rng);
   if(saved||protectedBy(c,'safeguard')){messages.push(c.name+' avoided blindness');return c;}
-  const blinded={...c,modifiers:[...(c.modifiers??[]),{kind:'flash-blind' as const,moveId:'smokescreen',sourceId:actor.id,targetId:id,dc,expiresRound}]};
+  const blinded={...c,modifiers:[...(c.modifiers??[]),{kind:'flash-blind' as const,moveId:'smokescreen',sourceId:actor.id,targetId:id,dc,expiresRound:Number.MAX_SAFE_INTEGER}]};
   messages.push(c.name+' blinded');if(c.id===caster.id)caster=blinded;return blinded;
  })};
  return {next,caster,recipient:caster,message:'Smokescreen created a 60-foot by 5-foot '+direction+' smoke wall'+(messages.length?'; '+messages.join('; '):'')};

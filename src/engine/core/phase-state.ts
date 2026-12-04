@@ -3,7 +3,7 @@ import {tacticalCover} from './targeting';
 export const phaseMoveIds=['bounce','dig','dive','fly','phantom-force','shadow-force'] as const;
 export function isPhaseMove(id:string){return phaseMoveIds.some(x=>x===id);}
 export function phaseState(p:Combatant){return p.modifiers?.find(m=>m.kind==='phase-charge');}
-export function phaseTargetAllowed(p:Combatant,moveId:string){if(p.modifiers?.some(m=>m.kind==='ethereal'))return false;const phase=phaseState(p);return !phase||moveId==='swift'||moveId==='sky-uppercut'&&['fly','bounce','sky-drop'].includes(phase.moveId??'');}
+export function phaseTargetAllowed(p:Combatant,moveId:string){if(p.modifiers?.some(m=>m.kind==='ethereal'))return false;if(p.modifiers?.some(m=>m.kind==='burrowed')&&!['earthquake','magnitude'].includes(moveId))return false;const phase=phaseState(p);return !phase||moveId==='swift'||moveId==='sky-uppercut'&&['fly','bounce','sky-drop'].includes(phase.moveId??'');}
 export function clearPhase<T extends Combatant>(p:T):T{return phaseState(p)?{...p,modifiers:p.modifiers!.filter(m=>m.kind!=='phase-charge')}:p;}
 export function preparePhaseTurn(s:EncounterState,ids:readonly string[]):EncounterState{if(!s.combatants.some(p=>ids.includes(p.id)&&phaseState(p)))return s;return {...s,combatants:s.combatants.map(p=>ids.includes(p.id)&&phaseState(p)?{...p,modifiers:p.modifiers!.map(m=>m.kind==='phase-charge'?{...m,amount:1}:m)}:p)};}
 const distance=(a:Position,b:Position)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.elevation-b.elevation));

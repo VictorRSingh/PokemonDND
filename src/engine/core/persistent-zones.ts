@@ -33,11 +33,16 @@ export type PersistentZone = {
 export function activeZones(s:EncounterState):readonly PersistentZone[]{
  const round=s.turn?.round??0;
  return (s.zones??[]).filter(z=>{
-  if(round>=z.expiresRound)return false;
+  if(z.kind==='sludge-bomb'?round>z.expiresRound:z.kind!=='smokescreen'&&round>=z.expiresRound)return false;
   if(!z.concentration)return true;
   const owner=s.combatants.find(c=>c.id===z.ownerId);
   return !!owner&&owner.currentHP>0&&(owner.kind!=='pokemon'||owner.deployment==='active')&&(!z.concentration||!!owner.modifiers?.some(m=>m.kind===z.kind));
  });
+}
+
+export function expireSludgeAtTurnStart(s:EncounterState,ids:readonly string[]):EncounterState{
+ const zones=s.zones?.filter(z=>z.kind!=='sludge-bomb'||z.expiresRound>(s.turn?.round??0)||!ids.includes(z.ownerId));
+ return zones?.length===s.zones?.length?s:{...s,zones};
 }
 
 export function zoneContains(s:EncounterState,z:PersistentZone,position:Position|undefined):boolean{
@@ -82,6 +87,7 @@ export function triggerZones(s:EncounterState,combatantId:string,registry:GameDa
  const turn=s.turnNumber??1,rng=restoreRandom(s.rngState);let state=s;
  const zones=[...activeZones(s)].sort((a,b)=>a.id.localeCompare(b.id));
  for(const zone of zones){
+  if(zone.kind==='smokescreen')continue;
   const current=state.combatants.find(c=>c.id===combatantId);if(!current||current.currentHP<=0)break;
   if(!zoneContains(state,zone,current.position)||zoneAlreadyTriggered(zone,combatantId,turn))continue;
   const nextZone=markZoneTrigger(zone,combatantId,turn);

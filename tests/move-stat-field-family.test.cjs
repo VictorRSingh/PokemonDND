@@ -90,12 +90,16 @@ assert(!gravityActive(outside,get(outside,'b')));
 assert.equal(effectiveSpeed(get(outside,'b'),'flying',outside),40);
 for(const [level,dice] of [[1,[12]],[5,[8,8]],[10,[12,12]],[17,[6,6,6,6,6,6]]]){
  const s=create({a:{species:'machop',level,moves:[{id:'vital-throw',pp:1}]},b:{maxHP:500}});
- const held=cast(s,'a','vital-throw','a').state;
+ const immediate=cast(s,'a','vital-throw','b',[19,...Array(dice.length).fill(4)]).state;
+ assert(get(immediate,'b').currentHP<500,'Vital Throw can attack immediately when not held');
+ const held=cast(s,'a','vital-throw','b',[],{buffChoice:'hold'}).state;
  assert.equal(pp(held,'a','vital-throw'),0);
  assert.equal(get(held,'a').modifiers.find(m=>m.kind==='vital-throw').amount,0);
  const ready=end(end(held,'a'),'b');assert.equal(get(ready,'a').modifiers.find(m=>m.kind==='vital-throw').amount,1);
  const r=cast(ready,'a','vital-throw','b',dice);
  assert(r.events.attackBreakdown.automaticHit);assert(!has(r.state,'a','vital-throw'));assert.equal(pp(r.state,'a','vital-throw'),0);
+ const moved={...ready,combatants:ready.combatants.map(p=>p.id==='b'?{...p,position:{x:20,y:0,elevation:0}}:p)};
+ assert.throws(()=>cast(moved,'a','vital-throw','b',dice),/Target out of range/,'the held target must remain in melee range');
  const expired=end(ready,'a');assert(!has(expired,'a','vital-throw'));
 }
 console.log('Stat and field family: six moves, score scopes, expiry, HP cost, potion restriction, persistent seed, Rapid Spin, gravity/Levitate and zero-PP Vital Throw release PASS');

@@ -73,7 +73,7 @@ export function canThawWithMove(actor:Combatant,moveId:string){
 
 /** Called only after common command validation, resource reservation and applicable target reactions. */
 export function resolveMove(plan:MovePlan,context:DirectMoveContext){
- if(plan!==getMovePlan(context.input.moveId))throw Error('Move plan does not match the validated command');
+ if(plan!==getMovePlan(context.input.moveId)&&!(context.input.moveId==='vital-throw'&&plan.kind==='direct'&&plan.handler?.charge===false))throw Error('Move plan does not match the validated command');
  if(context.input.moveId==='natural-gift'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:naturalGiftType(activeHeldItem(context.s,context.actor))}});
  if(context.input.moveId==='multi-attack'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:multiAttackType(context.actor,context.registry,context.input.damageTypeChoice)}});
  if(context.input.moveId==='revelation-dance'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:revelationDanceType(context.actor)}});

@@ -9,8 +9,9 @@ function cast(state,moveId){return command(state,{action:'attack',actorId:'a',ta
 function poke(state,id){return state.combatants.find(c=>c.id===id);}
 
 let electric=create({rules:{terrain:true,battlefield:'grid'},a:{moves:[{id:'electric-terrain',pp:5}],position:{x:-30,y:0,elevation:0}},b:{position:{x:10,y:0,elevation:0},volatile:[{kind:'asleep',sourceId:'fixture',appliedRound:1,remainingRounds:3}]},extra:[
- {id:'c',side:0,spec:{species:'gastly',ability:'levitate',position:{x:-20,y:0,elevation:0}}},
- {id:'d',side:0,spec:{position:{x:15,y:0,elevation:0},volatile:[{kind:'asleep',sourceId:'fixture',appliedRound:1,remainingRounds:3}]}}
+ {id:'c',side:0,spec:{species:'gastly',ability:'levitate',speed:{flying:0},position:{x:-20,y:0,elevation:0}}},
+ {id:'d',side:0,spec:{position:{x:15,y:0,elevation:0},volatile:[{kind:'asleep',sourceId:'fixture',appliedRound:1,remainingRounds:3}]}},
+ {id:'flier',side:1,spec:{speed:{flying:20},position:{x:5,y:0,elevation:0},volatile:[{kind:'asleep',sourceId:'fixture',appliedRound:1,remainingRounds:3}]}}
 ]});
 electric=cast(electric,'electric-terrain');
 assert.equal(electric.zones.length,1);
@@ -26,6 +27,11 @@ assert.equal(environmentStatusImmune(electric,poke(electric,'d'),'asleep',regist
 assert.equal(environmentStatusImmune(electric,poke(electric,'c'),'asleep',registry),false,'Levitate bypasses terrain effects');
 assert.equal(terrainMovePowerMultiplier(electric,poke(electric,'b'),'electric',registry),2,'grounded users double the MOVE modifier for electric attacks');
 assert.equal(terrainMovePowerMultiplier(electric,poke(electric,'b'),'water',registry),1,'other move types are unchanged');
+assert.equal(terrainMovePowerMultiplier(electric,poke(electric,'b'),'electric',registry,-2),1,'optional doubling does not penalize a negative MOVE');
+assert(poke(electric,'flier').volatile.some(v=>v.kind==='asleep'),'flying speed alone excludes a creature from the wake effect');
+assert.equal(environmentStatusImmune(electric,poke(electric,'flier'),'asleep',registry),false);
+const groundedFlier={...poke(electric,'flier'),modifiers:[{kind:'grounded',expiresRound:3}]};
+assert.equal(environmentStatusImmune(electric,groundedFlier,'asleep',registry),true);
 const suppressed={...poke(electric,'c'),modifiers:[{kind:'ability-suppression',expiresRound:9}]};
 assert.equal(isGrounded(electric,suppressed,registry),true,'suppressed Levitate no longer raises its user');
 assert.equal(environmentStatusImmune(electric,suppressed,'asleep',registry),true,'suppressed Levitate permits terrain effects');

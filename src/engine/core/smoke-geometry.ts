@@ -8,7 +8,10 @@ export function smokeCoordinates(z:PersistentZone,p:Position){
  return {along:(dx*x+dy*y)/length,side:(dy*x-dx*y)/length};
 }
 export function smokeContains(z:PersistentZone,p:Position){if(z.kind!=='smokescreen'||!z.direction||z.point.elevation!==p.elevation)return false;const {along,side}=smokeCoordinates(z,p);return along>=0&&along<=60&&Math.abs(side)<=2.5;}
-export function activeSmokeWalls(s:EncounterState){return (s.zones??[]).filter(z=>z.kind==='smokescreen'&&z.direction&&(s.turn?.round??0)<z.expiresRound&&s.combatants.some(c=>c.id===z.ownerId&&c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.modifiers?.some(m=>m.kind==='smokescreen')));}
+export function activeSmokeWalls(s:EncounterState){
+ // The owner's concentration expires at the start of its turn in the expiry round.
+ return (s.zones??[]).filter(z=>z.kind==='smokescreen'&&z.direction&&s.combatants.some(c=>c.id===z.ownerId&&c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.modifiers?.some(m=>m.kind==='smokescreen')));
+}
 export function smokeObscures(s:EncounterState,a?:Position,b?:Position){
  if(!a||!b)return false;
  return activeSmokeWalls(s).some(z=>{

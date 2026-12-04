@@ -9,8 +9,8 @@ import { linkedSaveAdvantage, concentrationAdvantage, concentrationRollDice, wit
 import { effectiveScores, saveBoost, recordActivity, clearAcupressure } from "../advanced-modifiers";
 import { defensiveMoves, effectiveAC, effectiveSpeed } from "../defensive-effects";
 import { rollDice, recordManualRoll } from "../dice";
-import { environmentAt, setEnvironment } from "../environment";
-import { createZone, clearZonesInRadius, zoneContains } from '../persistent-zones';
+import { environmentAt, grassyTerrainAt, groundedForElectricTerrain, setEnvironment } from "../environment";
+import { activeZones, createZone, clearZonesInRadius, zoneContains } from '../persistent-zones';
 import { areaMoves } from '../area-moves';
 import {effectivePokemonTypes} from '../effective-types';
 import { getAbilityModifier } from "../ability-scores";
@@ -27,7 +27,6 @@ import type { SupportRule } from '../support-moves';
 import { beginChargedMove } from './mechanics/charged-move';
 import {isPhaseMove} from '../phase-state';
 import { throughNextTurn } from './mechanics/timed-effects';
-import { isGrounded } from '../grounding';
 
 export function resolveSupportMove(context: MoveContext, support: SupportRule) {
  let { s, next, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight } = context;
@@ -47,7 +46,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    recipient=caster;
    message='Wish will restore HP to '+target.name+' at the end of your next turn';
   }else if(support.effect==='charge'){
-   caster=beginChargedMove(used,input.moveId,s.turn!.round,support.chargeAcBonus??0);
+   caster=beginChargedMove(used,input.moveId,s.turn!.round,support.chargeAcBonus??0,input.moveId==='vital-throw'?target.id:undefined);
    if(input.moveId==='bide')caster={...caster,modifiers:caster.modifiers?.map(m=>m.kind==='move-charge'&&m.moveId==='bide'?{...m,kind:'bide' as const,expiresRound:s.turn!.round+(actor.level>=10?3:2),expiresOnTurn:false,expiresAtEnd:false,appliedRound:s.turn!.round}:m)};
    recipient=caster;
    message=input.moveId==='vital-throw'?'Vital Throw held until your next turn':isPhaseMove(input.moveId)?definition.name+' phased; reappear and attack on your next turn':definition.name+' charged; release it as an action on your next turn while concentration holds';
@@ -99,7 +98,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    if(!s.rules.terrain)throw Error('Terrain disabled by campaign rules');
    const zone={id:`${actor.id}:${kind}:${s.turnNumber??1}`,kind,ownerId:actor.id,point,radius:support.radius,expiresRound:s.turn!.round+support.rounds,createdTurn:s.turnNumber??1,concentration:false,triggered:[]} as const;
    next=createZone(next,zone);
-   if(kind==='electric-terrain')next={...next,combatants:next.combatants.map(c=>c.kind==='pokemon'&&isGrounded(next,c,registry)&&zoneContains(next,zone,c.position)?recover(c,'asleep'):c)};
+   if(kind==='electric-terrain')next={...next,combatants:next.combatants.map(c=>c.kind==='pokemon'&&groundedForElectricTerrain(next,c,registry)&&zoneContains(next,zone,c.position)?recover(c,'asleep'):c)};
    message=definition.name+' covered a '+support.radius+' ft area for '+support.rounds+' rounds';
   }else if(support.effect==='clear-zones'){
    const center=actor.position??{x:0,y:0,elevation:0},radius=support.radius??0;
@@ -143,7 +142,9 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
   }else if(support.heal){
    const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
    const [baseCount,sides]=support.heal[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);const count=baseCount*(input.moveId==='swallow'?recipient.modifiers?.filter(m=>m.kind==='stockpile').length??0:1);
-   const expr={count,sides,modifier:stats.modifier*(support.grassy&&environmentAt(s).terrain==='grassy'||input.moveId==='shore-up'&&environmentAt(s).weather==='sandstorm'?2:1)};
+   const sandstorm=input.moveId==='shore-up'&&(environmentAt(s).weather==='sandstorm'||activeZones(s).some(zone=>zone.kind==='sandstorm'&&zoneContains(s,zone,actor.position)));
+   const doubleMove=support.grassy&&grassyTerrainAt(s,actor)||sandstorm;
+   const expr={count,sides,modifier:stats.modifier*(doubleMove?2:1)};
    const heal=s.rules.rollMode==='manual'?recordManualRoll(expr,input.manualDamage?.[0]??[]):diceOwner(actor.name,'Healing roll',()=>diceLabel('Healing '+count+'d'+sides+' ('+expr.modifier+')',()=>rollDice(expr,rng,s.rules.rollMode==='digital'?'digital':'automatic')));
    recipient={...recipient,currentHP:Math.min(recipient.maximumHP,recipient.currentHP+Math.max(0,heal.total))};if(input.moveId==='roost')recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!=='roost'),{kind:'roost',expiresRound:s.turn!.round+1,expiresOnTurn:true}]};if(input.moveId==='swallow')recipient={...recipient,modifiers:recipient.modifiers?.filter(m=>m.kind!=='stockpile')};if(input.moveId==='rest')recipient=applyVolatile(recipient,'asleep',actor.id,s.turn!.round,s,registry);
    message=recipient.name+' restored '+(recipient.currentHP-before)+' HP (rolled '+heal.rolls.join(' + ')+'; MOVE '+expr.modifier+'; total '+heal.total+')';

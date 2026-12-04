@@ -83,6 +83,18 @@ for (const [tier, level] of [1, 5, 10, 17].entries()) {
 }
 console.log('Fiery Dance margin, Sparkling Aria burn cure, Synchronoise shared typing, and capped Parabolic Charge drain PASS');
 
+{
+ const shift=types=>[{kind:'type-shift',types,expiresRound:4}];
+ const state=create({
+  a:{moves:['synchronoise'],modifiers:shift(['water'])},
+  b:{species:'bulbasaur',modifiers:shift(['water'])},
+  extra:[{id:'c',side:1,spec:{species:'bulbasaur',position:p(0,5)}}],initiative:[20,1,2]
+ });
+ const result=use(state,'synchronoise',[1,2,2]).result.state;
+ assert.equal(actor(result,'b').currentHP,196);
+ assert.equal(actor(result,'c').currentHP,200);
+}
+
 for (const [level, count, sides] of [[1, 5, 8], [5, 7, 8], [10, 6, 12], [17, 11, 8]]) {
  const state=create({
   initiative:[20,1,2,3,4],

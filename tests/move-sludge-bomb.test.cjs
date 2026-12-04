@@ -33,4 +33,16 @@ for(const [con,shouldPoison] of [[8,true],[30,false]]){
  assert.equal(s.zones?.length??0,0,'zone clears when the round reaches the caster next turn');
 }
 
+let late=digital(create({
+ initiative:[1,20],a:{moves:['sludge-bomb']},b:{ac:1,scores:{con:1}}
+}));
+late=command(late,{action:'end-turn',actorId:'b'}).result.state;
+late=cast(late).result.state;
+late=command(late,{action:'end-turn',actorId:'a'},{policy:'min'}).result.state;
+assert.equal(late.turn.round,2);
+assert.equal(late.zones.length,1);
+assert.equal(summary(late).pokemon.b.nonvolatile,'poisoned','sludge still affects the earlier actor in the next round');
+late=command(late,{action:'end-turn',actorId:'b'}).result.state;
+assert.equal(late.zones.length,0,'sludge expires before any triggers on the caster turn');
+
 console.log('Sludge Bomb: hit/miss placement, target-centered radius, PP, CON outcomes, entry/turn-start deduplication, expiry and V2 replay PASS');
