@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 525,
+    "automated": 526,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -352,14 +352,6 @@
       "name": "Fly",
       "timing": "1 action",
       "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "flying-press",
-      "name": "Flying Press",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

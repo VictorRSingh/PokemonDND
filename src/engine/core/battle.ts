@@ -63,6 +63,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(input.moveId==='bulk-up'&&(input.buffChoice!=='attack'&&input.buffChoice!=='ac'))throw new Error('Choose Bulk Up attack or AC');
  if(input.moveId==='power-trick'&&!powerChoices.some(k=>k===input.buffChoice))throw new Error('Choose a non-Constitution ability score');
  if(input.moveId!=='bulk-up'&&input.moveId!=='power-trick'&&input.buffChoice!==undefined&&(input.moveId!=='strength'||input.buffChoice!=='no-push'))throw new Error('Invalid buff choice');
+ if(input.moveId==='flying-press'?(input.damageTypeChoice!=='fighting'&&input.damageTypeChoice!=='flying'):input.damageTypeChoice!==undefined)throw new Error('Choose Flying Press fighting or flying damage');
  const currentAreaRule=plan.area;
  if(moveBlockedByRecharge(actor,input.moveId))throw Error('Recharging prevents attacks');
  const areaPointRange=currentAreaRule?.pointRange??(plan.support?.effect==='zone'?plan.support.pointRange:undefined);

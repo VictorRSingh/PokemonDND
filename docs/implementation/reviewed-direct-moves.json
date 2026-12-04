@@ -1099,5 +1099,9 @@
   "Weather Ball": {
     "sourceHash": "ddbdac241b64fe0fc81cbe08249c15e460136e533d712f627fcbfae78826c953",
     "weatherBall": true
+  },
+  "Flying Press": {
+    "sourceHash": "cea579183d7ccdec50f929a1938227df3e64cd5c65405dd6eda0c018552c5345",
+    "flyingPress": true
   }
 }

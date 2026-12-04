@@ -2,19 +2,19 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 525,
-    "pending": 148,
+    "automatedExecution": 526,
+    "pending": 147,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 368
+    "executableAwaitingParityReview": 369
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 33,
-      "possibleSingleDependencyMoves": 12,
+      "affectedMoves": 32,
+      "possibleSingleDependencyMoves": 11,
       "pendingStarters": 1
     },
     {
@@ -410,7 +410,7 @@
     {"id":"floral-healing","name":"Floral Healing","path":"shared-or-custom","starterPriority":false,"sourceHash":"a3b21dc838ddfa361b0491b2b67cd57393140459832d1b41b8df7d86f4f9c765","components":["damage","healing","persistent-zone","level-scaling"],"verification":"automated-execution"},
     {"id":"flower-shield","name":"Flower Shield","path":"shared-or-custom","starterPriority":false,"sourceHash":"387a818e40874d0999f7eb1cbb747f413c1cc78b3d9cf9d199a74c21b42c63a8","components":["concentration","circle-targeting"],"verification":"original-handbook-pokemon-only"},
     {"id":"fly","name":"Fly","path":"pending","starterPriority":false,"sourceHash":"a1285d2962d496ea7d32695fbaed5f061a196704e026bbfac6df5a1ad03c1e44","components":["damage","damage-roll","attack-roll","advantage","charge-release","untargetability","level-scaling"],"candidateDependencies":["untargetability"],"review":"whole-description-required"},
-    {"id":"flying-press","name":"Flying Press","path":"pending","starterPriority":false,"sourceHash":"3c56250721cc29a0176d253141af20e08d6e3c96abb77a554988e868a3787ec7","components":["damage","attack-roll","reaction-window","level-scaling"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
+    {"id":"flying-press","name":"Flying Press","path":"compiled-direct","starterPriority":false,"sourceHash":"3c56250721cc29a0176d253141af20e08d6e3c96abb77a554988e868a3787ec7","components":["damage","attack-roll","reaction-window","level-scaling"],"verification":"automated-execution"},
     {"id":"focus-blast","name":"Focus Blast","path":"compiled-direct","starterPriority":false,"sourceHash":"a414f444384083a41d30333432e576c9827ea7584e26942c5912fda9876d71cb","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
     {"id":"focus-energy","name":"Focus Energy","path":"shared-or-custom","starterPriority":false,"sourceHash":"9fb47ce0020e41577d6223c0cdfae8621702b1b2af19d29251baf812805c5249","components":["handbook-review"],"verification":"automated-execution"},
     {"id":"focus-punch","name":"Focus Punch","path":"compiled-direct","starterPriority":false,"sourceHash":"9eab2feeea2604226492815f15cd2fb274d34f90c617b0ccf13708d8f37529ca","components":["damage","damage-roll","attack-roll","concentration","charge-release","level-scaling"],"verification":"original-handbook-pokemon-only"},

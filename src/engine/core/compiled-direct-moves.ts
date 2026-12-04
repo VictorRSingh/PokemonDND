@@ -2649,5 +2649,16 @@ export const compiledDirectMoves = {
       "3d10"
     ],
     "weatherBall": true
+  },
+  "flying-press": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "flyingPress": true
   }
 } as const;

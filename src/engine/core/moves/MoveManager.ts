@@ -68,6 +68,7 @@ export function canThawWithMove(actor:Combatant,moveId:string){
 export function resolveMove(plan:MovePlan,context:DirectMoveContext){
  if(plan!==getMovePlan(context.input.moveId))throw Error('Move plan does not match the validated command');
  if(context.input.moveId==='weather-ball'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:weatherBallType(environmentAt(context.s).weather)}});
+ if(context.input.moveId==='flying-press'&&plan.handler){const type=context.input.damageTypeChoice;if(type!=='fighting'&&type!=='flying')throw Error('Choose Flying Press fighting or flying damage');return resolveDirectMove({...context,handler:{...plan.handler,type}});}
  if(plan.support?.effect==='charge'){
   const ready=chargedMoveReady(context.actor,context.input.moveId);
   const sunnyInstant=!chargedMove(context.actor,context.input.moveId)&&['solar-beam','solar-blade'].includes(context.input.moveId)&&environmentAt(context.s).weather==='sun';
