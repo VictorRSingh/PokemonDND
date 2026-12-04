@@ -1,0 +1,68 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {create,command,registry}=require('../scripts/move-sandbox.cjs');
+const get=(s,id)=>s.combatants.find(c=>c.id===id);
+const pp=(s,id,m)=>get(s,id).pokemon.learnedMoves.find(x=>x.moveId===m)?.pp.remaining;
+const cast=(s,actorId,moveId,targetId,faces=[],extra={})=>command(s,{action:'attack',actorId,moveId,targetId,...extra},{faces,policy:'hit'}).result.state;
+const end=(s,actorId)=>command(s,{action:'end-turn',actorId},{policy:'seeded'}).result.state;
+const reaction=(s,actorId,moveId,faces=[])=>command(s,{action:'move-reaction',actorId,moveId},{faces,policy:'hit'}).result.state;
+const has=(s,id,kind)=>get(s,id).modifiers?.some(m=>m.kind===kind);
+const reserve={id:'c',side:0,reserve:true,spec:{species:'machop'}};
+let pass=0,fail=0;
+function check(name,fn){try{fn();pass++;console.log('PASS',name);}catch(e){fail++;console.error('FAIL',name,e.stack);}}
+for(const m of ['u-turn','volt-switch','parting-shot'])check(m+' switches to eligible reserve',()=>{
+ const s=create({a:{species:'machop',moves:[m]},b:{species:'machop'},extra:[reserve]});
+ const r=cast(s,'a',m,'b',[m==='parting-shot'?1:19]);assert.equal(get(r,'a').deployment,'recalled');assert.equal(get(r,'c').deployment,'active');assert.equal(pp(r,'a',m),pp(s,'a',m)-1);
+ if(m==='parting-shot')assert.ok(has(r,'b','parting-shot'));
+});
+for(const m of ['circle-throw','dragon-tail'])check(m+' forces opponent replacement',()=>{
+ const s=create({a:{species:'machop'},b:{species:'machop',moves:[m]},extra:[reserve],initiative:[1,20]});
+ const r=cast(s,'b',m,'a',[m==='dragon-tail'?1:19]);assert.equal(get(r,'a').deployment,'recalled');assert.equal(get(r,'c').deployment,'active');
+});
+check('Baton Pass transfers substitute and conditions',()=>{
+ const s=create({a:{moves:['baton-pass','substitute']},extra:[reserve]});
+ const armed=cast(s,'a','substitute','a');const amount=get(armed,'a').modifiers.find(m=>m.kind==='substitute').amount;
+ const r=cast(armed,'a','baton-pass','a');assert.equal(get(r,'c').deployment,'active');assert.equal(get(r,'c').modifiers.find(m=>m.kind==='substitute').amount,amount);assert.ok(!has(r,'a','substitute'));
+ const poisoned=create({a:{moves:['baton-pass'],nonvolatile:{kind:'poisoned',sourceId:'b',appliedRound:1}},extra:[reserve]});
+ const z=cast(poisoned,'a','baton-pass','a');assert.equal(get(z,'c').nonvolatile.kind,'poisoned');assert.equal(get(z,'a').nonvolatile,undefined);
+});
+check('Whirlwind failed save knocks prone and adds AC',()=>{
+ const s=create({a:{moves:['whirlwind']},b:{species:'machop'}});const r=cast(s,'a','whirlwind','a',[1]);assert.ok(has(r,'b','prone'));assert.ok(has(r,'a','whirlwind'));
+});
+check('Simple Beam failed WIS save changes ability; successful save preserves it',()=>{
+ const s=create({a:{moves:['simple-beam']},b:{species:'squirtle',ability:'torrent'}});
+ const r=cast(s,'a','simple-beam','b',[1]);assert.equal(get(r,'b').modifiers.find(m=>m.kind==='ability-shift').abilityId,'simple');const z=cast(s,'a','simple-beam','b',[20]);assert.ok(!has(z,'b','ability-shift'));
+});
+check('Round ally reaction adds damage die and consumes ally PP',()=>{
+ let s=create({a:{moves:['round']},b:{species:'machop'},extra:[{id:'c',side:0,spec:{moves:['round'],position:{x:0,y:5,elevation:0}}}],initiative:[10,1,20]});s=end(s,'c');let p=cast(s,'a','round','b',[1]);assert.ok(p.pendingMoveReaction.offer.moveIds.includes('round'));
+ const r=reaction(p,'c','round',[5,5]);assert.equal(pp(r,'c','round'),pp(s,'c','round')-1);assert.equal(get(r,'b').currentHP,190);
+});
+check('Spacial Rend failed save margin makes target ethereal',()=>{
+ const s=create({a:{moves:['spacial-rend'],scores:{wis:20,str:20,cha:20,dex:20,con:20}},b:{species:'machop'}});const r=cast(s,'a','spacial-rend','a',[1]);assert.ok(get(r,'b').currentHP<200);assert.ok(has(r,'b','ethereal'));
+});
+for(const m of ['dragon-ascent','dragon-hammer'])check(m+' damages primary and splash targets',()=>{
+ const s=create({a:{species:'machop',moves:[m]},b:{species:'machop'},extra:[{id:'c',side:1,spec:{species:'machop',position:{x:10,y:0,elevation:0}}}],initiative:[20,10,1]});
+ const r=cast(s,'a',m,'b',m==='dragon-hammer'?[19,4,4,1]:[19,3,3,3,3,3,20]);assert.ok(get(r,'b').currentHP<200);assert.ok(get(r,'c').currentHP<200);if(m==='dragon-ascent')assert.ok(has(r,'a','hyperspace-fury'));
+});
+check('Metronome d100 index 24 delegates Thunderbolt',()=>{
+ const s=create({a:{moves:['metronome']},b:{species:'machop'}}),r=cast(s,'a','metronome','b',[24]);assert.ok(get(r,'b').currentHP<200);assert.equal(pp(r,'a','metronome'),pp(s,'a','metronome')-1);assert.equal(get(r,'a').pokemon.learnedMoves.length,1);
+});
+check('Captivate opposite gender reaction negates hit',()=>{
+ let s=create({a:{moves:['captivate']},b:{moves:['tackle']}});s={...s,combatants:s.combatants.map(p=>({...p,pokemon:{...p.pokemon,gender:p.id==='a'?'female':'male'}}))};s=end(s,'a');let p=cast(s,'b','tackle','a',[19]);assert.ok(p.pendingMoveReaction.offer.moveIds.includes('captivate'));const r=reaction(p,'a','captivate',[1]);assert.equal(get(r,'a').currentHP,200);assert.equal(pp(r,'a','captivate'),pp(s,'a','captivate')-1);
+});
+check('Shell Trap arm, detonate without second PP, damage adjacent attacker',()=>{
+ let s=create({a:{moves:['shell-trap']},b:{species:'machop',moves:['tackle']}});const armed=cast(s,'a','shell-trap','a');assert.ok(has(armed,'a','shell-trap'));s=end(armed,'a');const p=cast(s,'b','tackle','a',[19]);assert.ok(p.pendingMoveReaction.offer.moveIds.includes('shell-trap'));const r=reaction(p,'a','shell-trap');assert.ok(get(r,'b').currentHP<200);assert.ok(!has(r,'a','shell-trap'));assert.equal(pp(r,'a','shell-trap'),pp(armed,'a','shell-trap'));
+});
+check('Me First preemptive copy uses own reaction and PP',()=>{
+ let s=create({a:{species:'machop',moves:['me-first']},b:{species:'machop',moves:['tackle']}});s=end(s,'a');const p=cast(s,'b','tackle','a');assert.ok(p.pendingMoveReaction.offer.moveIds.includes('me-first'));const r=reaction(p,'a','me-first',[19,19,5,5]);assert.ok(get(r,'b').currentHP<200);assert.equal(pp(r,'a','me-first'),pp(s,'a','me-first')-1);assert.equal(pp(r,'a','tackle'),undefined);
+});
+check('Retaliate prompts surviving ally and damages creature responsible for faint',()=>{
+ let s=create({a:{moves:['retaliate'],position:{x:0,y:5,elevation:0}},b:{species:'machop',moves:['tackle']},extra:[{id:'c',side:0,spec:{species:'machop',hp:1,position:{x:0,y:0,elevation:0}}}],initiative:[20,10,1]});s=end(s,'a');const p=cast(s,'b','tackle','c',[19,6]);assert.ok(p.pendingMoveReaction.offer.moveIds.includes('retaliate'));const r=reaction(p,'a','retaliate');assert.ok(get(r,'b').currentHP<200);assert.equal(get(r,'c').currentHP,0);assert.equal(pp(r,'a','retaliate'),pp(s,'a','retaliate')-1);
+});
+check('Snatch steals positive self healing after failed save',()=>{
+ let s=create({a:{moves:['snatch'],hp:100},b:{moves:['recover'],hp:100}});s=end(s,'a');let p=cast(s,'b','recover','b');assert.ok(p.pendingMoveReaction.offer.moveIds.includes('snatch'));let r=reaction(p,'a','snatch',[1]);assert.equal(get(r,'b').currentHP,100);assert.ok(get(r,'a').currentHP>100);assert.equal(pp(r,'a','snatch'),pp(s,'a','snatch')-1);
+});
+check('Roar of Time grants constrained extra action on large save failure',()=>{
+ let s=create({a:{moves:['roar-of-time','tackle'],scores:{str:20,wis:20}},b:{species:'machop'}});let r=cast(s,'a','roar-of-time','a',[1]);assert.ok(get(r,'a').roarOfTime?.targetIds.includes('b'));assert.ok(has(r,'a','attack-recharge'));const n=cast(r,'a','tackle','b');assert.ok(get(n,'b').currentHP<get(r,'b').currentHP);assert.equal(get(n,'a').roarOfTime,undefined);
+});
+console.log(pass+'/'+(pass+fail)+' focused interaction checks passed');process.exitCode=fail?1:0;

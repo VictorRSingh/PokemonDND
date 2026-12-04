@@ -19,8 +19,9 @@ export type SavedSnapshot = {
   canManage?: boolean;
   updatedAt?: string;
   archivedAt?: string | null;
-  events?: { version: number; kind: string; details?: { attackBreakdown?:import('@/engine/core/attack-breakdown').AttackBreakdown;message?: string; rolls?: DicePrompt[] } | null }[];
+  events?: { version: number; kind: string; details?: { attackBreakdown?:import('@/engine/core/attack-breakdown').AttackBreakdown;targetResults?:import('@/engine/core/attack-breakdown').MoveTargetResolution[];message?: string; rolls?: DicePrompt[] } | null }[];
   attackBreakdown?:import('@/engine/core/attack-breakdown').AttackBreakdown;
+  targetResults?:import('@/engine/core/attack-breakdown').MoveTargetResolution[];
   message?: string;
   rolls?: DicePrompt[];
 };

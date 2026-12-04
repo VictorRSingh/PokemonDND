@@ -752,5 +752,404 @@
   "Rock Wrecker": {
     "sourceHash": "cffb6e299e59a3662fb7da50dbee3d0f641cdbc627eb5461a0d1f15dac5d88cf",
     "recharge": "attacks"
+  },
+  "Leaf Tornado": {
+    "sourceHash": "62dcfd1994920b280a816f08fcd2bb11a3fa50e2c434811de1ea20d7b5e91ede",
+    "nextRoll": "next-offense-penalty",
+    "nextThreshold": 15
+  },
+  "Mud Bomb": {
+    "sourceHash": "934f8d4b9375c5340b84a7a264365dff07ebe3a091de7f287fbffefecdab72ff",
+    "save": {
+      "ability": "con",
+      "kind": "next-offense-penalty",
+      "mode": "on-hit"
+    }
+  },
+  "Night Daze": {
+    "sourceHash": "62222b04646e7d030053fefda7019c4c17c7c9807fde965f73f0346a0a818f44",
+    "nextRoll": "next-offense-penalty",
+    "nextThreshold": 13
+  },
+  "Assurance": {
+    "sourceHash": "d2e545bddee5786424da2ac1666f3d47109acc2201f89bbbd9aa8bf9db40e09c",
+    "damageHistory": "same-round"
+  },
+  "Avalanche": {
+    "sourceHash": "ad5493c773a3f93872f0f978324c621983510dbf491a8bbf3abb0c2b7d9f797a",
+    "damageHistory": "since-last-turn"
+  },
+  "Payback": {
+    "sourceHash": "8c6f86aed0b0549fba3cf2659c58dd32c5b1536c11acc7ff351d6c13518437d0",
+    "damageHistory": "previous-turn"
+  },
+  "Fire Pledge": {
+    "sourceHash": "6dc2202b160125945f5ed61841977fc8f1a4e135bd7c73358c2e3957e30b81c3"
+  },
+  "Grass Pledge": {
+    "sourceHash": "8807d02f1569ffefcbcfc7aa8f099c22244cb538ff54540d5ac20d43c1d3c756"
+  },
+  "Water Pledge": {
+    "sourceHash": "cc780bff3a133bd3673f6b875174cde08860865201c0ccebd007de654410ad0d"
+  },
+  "Stomping Tantrum": {
+    "sourceHash": "fb567fa1d5a5eafbb6ad84265b6755c323048512315dfca4a9d30077db7d737a",
+    "damageHistory": "last-attack-missed"
+  },
+  "Feint": {
+    "sourceHash": "3d129af4be78cba75ba20019a0d3459f79cadfa4b0ecfd2c90f08b018b0eb154",
+    "bypassAvoidance": true
+  },
+  "Seismic Toss": {
+    "sourceHash": "215011350674559c28d1f7aaf743e16007ed945a698138e5f3151fa90967c2c4",
+    "damageFormula": "target-level",
+    "crit": 19
+  },
+  "Night Shade": {
+    "sourceHash": "f8615472543a5410e2bfdf96dc92b79acc014746ff0ec69cc330cd3adeb28d03",
+    "damageFormula": "user-level-dice",
+    "reconciledTier17": "4d4"
+  },
+  "Confuse Ray": {
+    "sourceHash": "8e39251cc605818606ed361cde69938b425e4a5dfe7f2e720c6360611b9a2e37",
+    "statusOnly": true,
+    "status": "confused",
+    "threshold": 1
+  },
+  "Will-O-Wisp": {
+    "sourceHash": "d527e52a883e4df1369624b303f0b5b3427ed8a29e9ec96da70c673225558b9d",
+    "statusOnly": true,
+    "status": "burned",
+    "threshold": 1
+  },
+  "Ominous Wind": {
+    "sourceHash": "7dd9988c45e50db10dcc9af619be7a72d70450cf8a5d1f2b7bfd508c8045218a",
+    "allScoreBoost": true,
+    "allScoreRounds": 3
+  },
+  "Flare Blitz": {
+    "sourceHash": "dc819bbf93aada13d783c86e2fd7441cd3870b011df257bf62f309d709b2058b",
+    "recoil": 0.25,
+    "status": "burned",
+    "threshold": 19,
+    "thawUser": true
+  },
+  "Dream Eater": {
+    "sourceHash": "0078093e3f31e4bb638214858c76ff0cc5724d111f56e84422c6e7435173375d",
+    "guaranteed": true,
+    "drain": true,
+    "requiresSleep": true,
+    "preserveSleep": true
+  },
+  "Volt Tackle": {
+    "sourceHash": "eafd48775fd66bee09ce6aef1be53fbcf6b3ce246d6eb84f7225a477f3ea21bb",
+    "approach": {
+      "distance": 15,
+      "targetRange": 15
+    },
+    "recoil": 0.25
+  },
+  "Hammer Arm": {
+    "sourceHash": "58dd998647e9c22f389ef52f977666c08140ae1c0b7f8b468a999997f4288863",
+    "selfEffect": "hammer-slow"
+  },
+  "Ice Hammer": {
+    "sourceHash": "3286fb22c2e670810d7c91dcac89253c8baab52390ffcdef26c7ba95d4084f91",
+    "selfEffect": "hammer-slow"
+  },
+  "Close Combat": {
+    "sourceHash": "2bf15e7af5de6551b156d991f28cea8608f1446b7ce9886060e578e3b7374fdd",
+    "selfEffect": "close-combat"
+  },
+  "Shadow Ball": {
+    "sourceHash": "55081f05108938256f506b72af8d9eea32312eedebf22e2d0f0ac731208d2f18",
+    "timedHit": "shadow-ball"
+  },
+  "Mist Ball": {
+    "sourceHash": "77eea806130a2e6bc71db4f2292dc2cf319d187a73399ef2b5ddbf70d1230d1c",
+    "timedHit": "attack-disadvantage",
+    "timedThreshold": 11
+  },
+  "Mystical Fire": {
+    "sourceHash": "fbf562b43d9fa5931da48e83741573658f2216fc163fd95fdced1c8f6169c3d5",
+    "timedHit": "attack-disadvantage"
+  },
+  "Mud Shot": {
+    "sourceHash": "36e41e01a58f475a604e45fa3fc0bb670a5da70e5606e2547cfbc82421616fe6",
+    "timedHit": "mud-shot",
+    "timedThreshold": 16
+  },
+  "Crush Claw": {
+    "sourceHash": "92b24b831aec589e4849d46a424623418dc21f33b28ac4223bcee9bb9001a50a",
+    "timedHit": "crush-claw",
+    "timedThreshold": 15
+  },
+  "Flame Charge": {
+    "sourceHash": "2cc7d2ececb2faeda179907dc6aa451a46dafd18cefe7e74b8d76e8830abce34",
+    "timedHit": "flame-charge"
+  },
+  "Fell Stinger": {
+    "sourceHash": "7ab11c235173133eada7cb5497340b35f2ee1a2f708e61fa2b0d63315ddc22c5",
+    "timedHit": "fell-stinger"
+  },
+  "Trump Card": {
+    "sourceHash": "463f0ce43708da20e1d0ab3da6e6f1eee142702cd1788a97231aa7ae634b1051",
+    "ppDamage": true
+  },
+  "Foul Play": {
+    "sourceHash": "b2f95ae3d6c1b4fb282e385e0748f7b39b7a6f5fc54efc28b71bc9f9a25265f9",
+    "targetMovePower": true
+  },
+  "Poison Fang": {
+    "sourceHash": "3ee1645f881e6201de316feaf04ef84dcdf37cc0af72cf0c28742c0e95aed5d0",
+    "save": {
+      "ability": "con",
+      "kind": "poisoned",
+      "mode": "on-hit"
+    },
+    "doublePoison": true
+  },
+  "Acid Spray": {
+    "sourceHash": "bfb380b4d7734bb46df9b991081e2bdc0712ac15b6c2020b1fb572124a9a2b2b",
+    "save": {
+      "ability": "con",
+      "kind": "acid-spray",
+      "mode": "on-hit"
+    },
+    "timedDuration": true
+  },
+  "Core Enforcer": {
+    "sourceHash": "80d4d785f61b830db5351578b79abf2af63354d61eceb3ca11bea8b1e51c961e",
+    "save": {
+      "ability": "con",
+      "kind": "ability-suppression",
+      "mode": "on-hit"
+    }
+  },
+  "Gastro Acid": {
+    "sourceHash": "030c8a6956659434cf977639cc1751de8c1ea0e38a1dd871be2c3eb05afe3281",
+    "statusOnly": true,
+    "status": "ability-suppression",
+    "threshold": 1,
+    "timedDuration": true
+  },
+  "Freeze-Dry": {
+    "sourceHash": "04be754bdfd7617a8925527fe2fb7bcf9d2b117d92b83d076c849c0907196801",
+    "freezeDry": true,
+    "status": "frozen",
+    "threshold": 19
+  },
+  "First Impression": {
+    "sourceHash": "043dfe239b01a07bebe5a2d7bffa368213c7f21b5c56bc9fb86e3e0136d1f77d",
+    "bonusAction": true
+  },
+  "Sunsteel Strike": {
+    "sourceHash": "80fe5314cbc31e807f3322e540d66dd0b6e505cba5c8f0fb6b10a6070978e7ae",
+    "ignoreAbilities": true
+  },
+  "Snarl": {
+    "sourceHash": "f45180e443b09697396eb0cd7ed46f0cc420b080b32ab81486b8c7d1331a83ab",
+    "save": {
+      "ability": "wis",
+      "kind": "snarl",
+      "mode": "damage"
+    },
+    "saveNoHalf": true
+  },
+  "Crush Grip": {
+    "sourceHash": "0ffcb66053faab102170034ea0246c9b14375b0bc0cf68f38b610c1c09bd97db",
+    "trap": "grapple",
+    "highHpProficiency": true
+  },
+  "Fire Lash": {
+    "sourceHash": "67ad1e3fe03a9087db49136d07a08af2b40eb3d4fce643ca66e843f57c57ff6c",
+    "timedDuration": true,
+    "save": {
+      "ability": "con",
+      "kind": "fire-lash",
+      "mode": "on-hit"
+    }
+  },
+  "Final Gambit": {
+    "sourceHash": "3f3879d2d3bd1b965e789dc7c6e84163b337ef178dc7ea6189dbcd48d3edefc0",
+    "damageFormula": "actor-hp"
+  },
+  "Present": {
+    "sourceHash": "6b772c7d489a82f9d4ed0831205bdfb2d07671c7c338f2052ced37ed0b1cb637",
+    "present": true
+  },
+  "Psychic Fangs": {
+    "sourceHash": "28e61f8ba4da4bab73f915ad53ab2eab40ed1fdcab3d32b5d1ac6c9a7110832b"
+  },
+  "Thrash": {
+    "sourceHash": "395de9ad649303801c552f164bfa37f829c3076fbf3f486fa2cdc1fb25ffff94",
+    "multi": {
+      "kind": "chain",
+      "moveBonus": true
+    }
+  },
+  "Electroweb": {
+    "sourceHash": "7e1953ea2d8fb87ebbec34896dc7686d4afa0b9116c35346efb8a25ea8287e91",
+    "binding": "electroweb"
+  },
+  "Glaciate": {
+    "sourceHash": "21b2a3152f5bd93d4c0c59e3300c0e21afbe00834039e07e95d7dc683830983b",
+    "binding": "glaciate"
+  },
+  "Toxic Thread": {
+    "sourceHash": "673c341db25230172d5a11f6eb7a0e35cdb554ce62bb209786cc7102f7f70da2",
+    "binding": "toxic-thread",
+    "statusOnly": true,
+    "threshold": 1
+  },
+  "Petal Dance": {
+    "sourceHash": "a8a69ed21e6d8eaa9e9160271bc90f2b4c430e9ae39217769c0d74572d331b48",
+    "petalDance": true
+  },
+  "Infestation": {
+    "sourceHash": "080c613a6e36243c462a079dd922062e0a3d97354c86b8419914900eb3488ac4",
+    "infestation": true
+  },
+  "Storm Throw": {
+    "sourceHash": "0ab3d9131841f01fb2abe660efb510ab92df8c4f571e328dc6dfc92c4f59873a",
+    "stormThrow": true
+  },
+  "Darkest Lariat": {
+    "sourceHash": "a9a5a8864b1e55709e74538a0ff0bc6b14711266f91fbd6bd96c13963b5bc501",
+    "ignoreACBoosts": true
+  },
+  "Clear Smog": {
+    "sourceHash": "07f98f69cb38eca4267aaaca7449df2c141e3dae770e168044879d1120df4ca0"
+  },
+  "High Horsepower": {
+    "sourceHash": "a3249574ed0a6e2ed38fa1ecb6a005d746df0d2769fd2cfc0287f450692eaa98",
+    "reconciledTiers": [
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "Pollen Puff": {
+    "pollenPuff": true,
+    "sourceHash": "65a343cd83f20f5af56acb46fef8999e8b554ac13671ed5e1adb654b2dc66942"
+  },
+  "Return": {
+    "sourceHash": "073898fce7404df119e96bdfa4a90144412b030c275d93ca090754be04797c9a",
+    "loyaltyBonus": "positive"
+  },
+  "Dual Chop": {
+    "sourceHash": "8bc98f15aff7f6a8992e52c5fa6d4fcb685f8a5dfa15b9dbd489f25ef384244e"
+  },
+  "Fire Blast": {
+    "sourceHash": "93a759d8a4ff3319b1d3626827f692c76b1d5bbbe8312e7856dd8cad4f6c3728",
+    "save": {
+      "ability": "dex",
+      "kind": "burned",
+      "mode": "damage"
+    }
+  },
+  "Gear Grind": {
+    "sourceHash": "2a6229683f242b21672a0374159632ea9e5a3f561477214bc2b365c59dd2bf50"
+  },
+  "Origin Pulse": {
+    "sourceHash": "a8e4777599f8ab97e7057a41ed69c4f36efd5a4ae91f632cf378c590c07b0395"
+  },
+  "Precipice Blades": {
+    "sourceHash": "501affd2da41c570ae8713d468745655f9d5187ef19395a3b453cb956be676d0"
+  },
+  "Twineedle": {
+    "sourceHash": "8df32eb23a8aaf83620c81f06fcdd499a1bfffa23ce8a577e9592b6d7ca0b57c",
+    "status": "poisoned",
+    "threshold": 19,
+    "onMiss": true
+  },
+  "Zing Zap": {
+    "sourceHash": "1e178b1283537f9e8b96dbc37e7a4cd0fb4b992f7ade2e4eaa19537ba26ced19",
+    "status": "flinched",
+    "threshold": 18,
+    "onMiss": true
+  },
+  "Frustration": {
+    "sourceHash": "838f317fed3085b32499cd1a79b092f38a2b9045fe557ea104e849c89ea64d10",
+    "loyaltyBonus": "negative"
+  },
+  "Focus Punch": {
+    "sourceHash": "b66570dbf5d8d29c3ada68a3968b88f692a2eb9d09be76c8fddd6f4bad28369e",
+    "charge": true,
+    "chargeTiming": "1 action"
+  },
+  "Freeze Shock": {
+    "sourceHash": "46cb71a9e9757bbe3e848f28101aacd9d2867e900ec3b46efd2ddbeb552ff7f2",
+    "charge": true,
+    "status": "paralyzed",
+    "threshold": 15
+  },
+  "Solar Blade": {
+    "sourceHash": "cdf6e3bb18ab4bcf31e6255ff589e74867372ae6784363bc6ae09dc2dc4e0a4a",
+    "charge": true,
+    "sunDoubleMove": true
+  },
+  "Lunge": {
+    "sourceHash": "2486646774792746d085f03be7a685f80e17c3c0510e889149832d8991196f82",
+    "damageType": "water",
+    "timedHit": "attack-disadvantage",
+    "timedThreshold": 15,
+    "timedOnRoll": true
+  },
+  "Weather Ball": {
+    "sourceHash": "ddbdac241b64fe0fc81cbe08249c15e460136e533d712f627fcbfae78826c953",
+    "weatherBall": true
+  },
+  "Flying Press": {
+    "sourceHash": "cea579183d7ccdec50f929a1938227df3e64cd5c65405dd6eda0c018552c5345",
+    "flyingPress": true
+  },
+  "Beak Blast": {
+    "beakBlast": true,
+    "charge": true,
+    "sourceHash": "dfeeacca67b5087dc3b1723ec49d6d38ff7e8ab95794b8361a88680284999309"
+  },
+  "Sky Attack": {
+    "sourceHash": "6d0e976b2dac7f23cff9e374248cd53ec6d9fdc3dcb558f55df0adf3e5e49475",
+    "charge": true,
+    "approach": {
+      "distance": 80,
+      "targetRange": 5
+    }
+  },
+  "Skull Bash": {
+    "sourceHash": "b67a8c77ae18aa9a0555ff40982fc35299cb2b0294e621693d19e1ef2150def5",
+    "charge": true,
+    "approach": {
+      "distance": 50,
+      "targetRange": 5
+    },
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-hit"
+    }
+  },
+  "Last Resort": {
+    "sourceHash": "516d795ef8779d29dffa21abfb3e38419a50610e67f5374b937f19c06ceda110"
+  },
+  "Horn Attack": {
+    "sourceHash": "c764653911a7b0c0cb4406d519970a68abc8704e70a4ade553bbda20acd29dc9",
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-approach"
+    }
+  },
+  "Megahorn": {
+    "sourceHash": "faa49c202ec03669544f7a97ebdd2fdb81ca70b90985971f1ea86ae172f887de",
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-approach"
+    }
+  },
+  "Throat Chop": {
+    "sourceHash": "86d674350a58359eb71d35d2e99552808fb63769b12c1bc6628e181860a63b53"
   }
 }

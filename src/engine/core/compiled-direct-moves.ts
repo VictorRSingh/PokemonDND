@@ -1843,5 +1843,918 @@ export const compiledDirectMoves = {
       "7d12"
     ],
     "recharge": "attacks"
+  },
+  "leaf-tornado": {
+    "range": 40,
+    "type": "grass",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "nextRoll": "next-offense-penalty",
+    "nextThreshold": 15
+  },
+  "mud-bomb": {
+    "range": 40,
+    "type": "ground",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "save": {
+      "ability": "con",
+      "kind": "next-offense-penalty",
+      "mode": "on-hit"
+    }
+  },
+  "night-daze": {
+    "range": 40,
+    "type": "dark",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "nextRoll": "next-offense-penalty",
+    "nextThreshold": 13
+  },
+  "assurance": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "damageHistory": "same-round"
+  },
+  "avalanche": {
+    "range": 30,
+    "type": "ice",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "damageHistory": "since-last-turn"
+  },
+  "payback": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "damageHistory": "previous-turn"
+  },
+  "fire-pledge": {
+    "range": 40,
+    "type": "fire",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "grass-pledge": {
+    "range": 40,
+    "type": "grass",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "water-pledge": {
+    "range": 40,
+    "type": "water",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "stomping-tantrum": {
+    "range": 5,
+    "type": "ground",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ],
+    "damageHistory": "last-attack-missed"
+  },
+  "feint": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d10",
+      "2d8",
+      "5d4"
+    ],
+    "bypassAvoidance": true
+  },
+  "seismic-toss": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [],
+    "damageFormula": "target-level",
+    "criticalThreshold": 19
+  },
+  "night-shade": {
+    "range": 60,
+    "type": "ghost",
+    "dice": [
+      "1d6",
+      "2d4",
+      "1d12",
+      "4d4"
+    ],
+    "damageFormula": "user-level-dice"
+  },
+  "confuse-ray": {
+    "range": 40,
+    "type": "ghost",
+    "dice": [],
+    "statusOnly": true,
+    "status": {
+      "kind": "confused",
+      "threshold": 1
+    }
+  },
+  "will-o-wisp": {
+    "range": 30,
+    "type": "fire",
+    "dice": [],
+    "statusOnly": true,
+    "status": {
+      "kind": "burned",
+      "threshold": 1
+    }
+  },
+  "ominous-wind": {
+    "range": 40,
+    "type": "ghost",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "allScoreRounds": 3,
+    "allScoreBoost": true
+  },
+  "flare-blitz": {
+    "range": 5,
+    "type": "fire",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "thawUser": true,
+    "recoil": 0.25,
+    "status": {
+      "kind": "burned",
+      "threshold": 19
+    }
+  },
+  "dream-eater": {
+    "range": 30,
+    "type": "psychic",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "requiresSleep": true,
+    "preserveSleep": true,
+    "guaranteed": true,
+    "drain": true
+  },
+  "volt-tackle": {
+    "range": 15,
+    "type": "electric",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "approach": {
+      "distance": 15,
+      "targetRange": 15
+    },
+    "recoil": 0.25
+  },
+  "hammer-arm": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "selfEffect": "hammer-slow"
+  },
+  "ice-hammer": {
+    "range": 5,
+    "type": "ice",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "selfEffect": "hammer-slow"
+  },
+  "close-combat": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "selfEffect": "close-combat"
+  },
+  "shadow-ball": {
+    "range": 60,
+    "type": "ghost",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "timedHit": "shadow-ball"
+  },
+  "mist-ball": {
+    "range": 100,
+    "type": "psychic",
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ],
+    "timedHit": "attack-disadvantage",
+    "timedThreshold": 11
+  },
+  "mystical-fire": {
+    "range": 30,
+    "type": "fire",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ],
+    "timedHit": "attack-disadvantage"
+  },
+  "mud-shot": {
+    "range": 60,
+    "type": "ground",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "timedHit": "mud-shot",
+    "timedThreshold": 16
+  },
+  "crush-claw": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ],
+    "timedHit": "crush-claw",
+    "timedThreshold": 15
+  },
+  "flame-charge": {
+    "range": 5,
+    "type": "fire",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "timedHit": "flame-charge"
+  },
+  "fell-stinger": {
+    "range": 5,
+    "type": "bug",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "timedHit": "fell-stinger"
+  },
+  "trump-card": {
+    "range": 30,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d8",
+      "2d6",
+      "4d6"
+    ],
+    "ppDamage": true
+  },
+  "foul-play": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ],
+    "targetMovePower": true
+  },
+  "poison-fang": {
+    "range": 5,
+    "type": "poison",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "doublePoison": true,
+    "save": {
+      "ability": "con",
+      "kind": "poisoned",
+      "mode": "on-hit"
+    }
+  },
+  "acid-spray": {
+    "range": 30,
+    "type": "poison",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ],
+    "save": {
+      "ability": "con",
+      "kind": "acid-spray",
+      "mode": "on-hit"
+    }
+  },
+  "core-enforcer": {
+    "range": 45,
+    "type": "dragon",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "save": {
+      "ability": "con",
+      "kind": "ability-suppression",
+      "mode": "on-hit"
+    }
+  },
+  "gastro-acid": {
+    "range": 20,
+    "type": "poison",
+    "dice": [],
+    "statusOnly": true,
+    "status": {
+      "kind": "ability-suppression",
+      "threshold": 1
+    }
+  },
+  "freeze-dry": {
+    "range": 20,
+    "type": "ice",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ],
+    "freezeDry": true,
+    "status": {
+      "kind": "frozen",
+      "threshold": 19
+    }
+  },
+  "first-impression": {
+    "range": 5,
+    "type": "bug",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "sunsteel-strike": {
+    "range": 5,
+    "type": "steel",
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ],
+    "ignoreAbilities": true
+  },
+  "snarl": {
+    "range": 30,
+    "type": "dark",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "saveNoHalf": true,
+    "save": {
+      "ability": "wis",
+      "kind": "snarl",
+      "mode": "damage"
+    }
+  },
+  "crush-grip": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "trap": "grapple",
+    "highHpProficiency": true
+  },
+  "fire-lash": {
+    "range": 10,
+    "type": "fire",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "save": {
+      "ability": "con",
+      "kind": "fire-lash",
+      "mode": "on-hit"
+    }
+  },
+  "final-gambit": {
+    "range": 30,
+    "type": "fighting",
+    "dice": [],
+    "damageFormula": "actor-hp",
+    "save": {
+      "ability": "con",
+      "kind": "none",
+      "mode": "damage"
+    }
+  },
+  "present": {
+    "range": 50,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "2d4",
+      "1d12",
+      "4d4"
+    ],
+    "present": true
+  },
+  "psychic-fangs": {
+    "range": 30,
+    "type": "psychic",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "thrash": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d10",
+      "2d8",
+      "2d10",
+      "4d6"
+    ],
+    "multi": {
+      "kind": "chain",
+      "moveBonus": true
+    }
+  },
+  "electroweb": {
+    "range": 40,
+    "type": "electric",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "binding": "electroweb"
+  },
+  "glaciate": {
+    "range": 20,
+    "type": "ice",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "binding": "glaciate"
+  },
+  "toxic-thread": {
+    "range": 60,
+    "type": "poison",
+    "dice": [],
+    "statusOnly": true,
+    "binding": "toxic-thread"
+  },
+  "petal-dance": {
+    "range": 80,
+    "type": "grass",
+    "dice": [
+      "1d10",
+      "2d6",
+      "3d6",
+      "4d6"
+    ],
+    "petalDance": true
+  },
+  "infestation": {
+    "range": 30,
+    "type": "bug",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d8",
+      "2d6"
+    ],
+    "infestation": true
+  },
+  "storm-throw": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "stormThrow": true
+  },
+  "darkest-lariat": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "ignoreACBoosts": true
+  },
+  "clear-smog": {
+    "range": 20,
+    "type": "poison",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ]
+  },
+  "high-horsepower": {
+    "range": 5,
+    "type": "ground",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
+  },
+  "pollen-puff": {
+    "range": 30,
+    "type": "bug",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ],
+    "pollenPuff": true
+  },
+  "return": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ],
+    "loyaltyBonus": "positive"
+  },
+  "dual-chop": {
+    "range": 5,
+    "type": "dragon",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ]
+  },
+  "fire-blast": {
+    "range": 40,
+    "type": "fire",
+    "dice": [
+      "3d6",
+      "3d8",
+      "6d6",
+      "7d8"
+    ],
+    "save": {
+      "ability": "dex",
+      "kind": "burned",
+      "mode": "damage"
+    }
+  },
+  "gear-grind": {
+    "range": 40,
+    "type": "steel",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ]
+  },
+  "origin-pulse": {
+    "range": 100,
+    "type": "water",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ]
+  },
+  "precipice-blades": {
+    "range": 100,
+    "type": "ground",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ]
+  },
+  "twineedle": {
+    "range": 40,
+    "type": "bug",
+    "dice": [
+      "1d4",
+      "2d4",
+      "1d12",
+      "4d4"
+    ],
+    "status": {
+      "kind": "poisoned",
+      "threshold": 19
+    }
+  },
+  "zing-zap": {
+    "range": 30,
+    "type": "electric",
+    "dice": [
+      "1d10",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "status": {
+      "kind": "flinched",
+      "threshold": 18
+    }
+  },
+  "frustration": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d6",
+      "1d10",
+      "2d8",
+      "5d4"
+    ],
+    "loyaltyBonus": "negative"
+  },
+  "focus-punch": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "charge": true
+  },
+  "freeze-shock": {
+    "range": 50,
+    "type": "ice",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "charge": true,
+    "status": {
+      "kind": "paralyzed",
+      "threshold": 15
+    }
+  },
+  "solar-blade": {
+    "range": 5,
+    "type": "grass",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "charge": true,
+    "sunDoubleMove": true
+  },
+  "lunge": {
+    "range": 15,
+    "type": "water",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "timedHit": "attack-disadvantage",
+    "timedThreshold": 15,
+    "timedOnRoll": true
+  },
+  "weather-ball": {
+    "range": 30,
+    "type": "normal",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "weatherBall": true
+  },
+  "flying-press": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "flyingPress": true
+  },
+  "beak-blast": {
+    "range": 5,
+    "type": "flying",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "charge": true
+  },
+  "sky-attack": {
+    "range": 80,
+    "type": "flying",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "charge": true,
+    "approach": {
+      "distance": 80,
+      "targetRange": 5
+    }
+  },
+  "skull-bash": {
+    "range": 50,
+    "type": "normal",
+    "dice": [
+      "5d4",
+      "3d10",
+      "5d8",
+      "8d8"
+    ],
+    "charge": true,
+    "approach": {
+      "distance": 50,
+      "targetRange": 5
+    },
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-hit"
+    }
+  },
+  "last-resort": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "2d12",
+      "3d10",
+      "7d6",
+      "8d8"
+    ]
+  },
+  "horn-attack": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-approach"
+    }
+  },
+  "megahorn": {
+    "range": 5,
+    "type": "bug",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-approach"
+    }
+  },
+  "throat-chop": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
   }
 } as const;

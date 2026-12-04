@@ -1,4 +1,6 @@
 import {registeredTrainersEligible,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
+import {adventureTrainerProfile} from './adventure-trainers';
+import {moveId as normalizeMoveId} from '@/engine/data/normalize/pokemon';
 import {recordCompletion} from './persistent-history';
 import {encounterProgressionContext,recordProgressionCombat,releaseProgressionRoster,verifyProgressionLaunch,finishProgressionHealth} from './encounter-progression';
 import {assertPokemonFree} from './travelling-team';
@@ -40,12 +42,14 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   if(!v2&&['ruling','configure','map','place','environment'].includes(command.action)&&!campaignPermissions(access).owner&&!campaignPermissions(access).dm)throw new ApiError(403,'DM permission required');
   if(access.campaign.status!=='active')throw new ApiError(409,'Campaign must be active');
   if(row.version!==version)throw new ApiError(409,'Stale encounter version');
-  const roster=command.action==='register'&&command.selection.kind==='roster'?await tx.select({id:campaignPokemon.id,memberId:campaignMembers.id,trainerId:campaignCharacters.id,trainerName:campaignCharacters.name,name:campaignPokemon.name,number:campaignPokemon.number,data:campaignPokemon.data}).from(campaignPokemon).innerJoin(campaignCharacters,eq(campaignPokemon.characterId,campaignCharacters.id)).innerJoin(campaignMembers,eq(campaignCharacters.memberId,campaignMembers.id)).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true),eq(campaignPokemon.id,command.selection.pokemonId))):[];
+  const rosterRows=command.action==='register'&&command.selection.kind==='roster'?await tx.select({id:campaignPokemon.id,memberId:campaignMembers.id,trainerId:campaignCharacters.id,trainerName:campaignCharacters.name,skillProfile:campaignCharacters.skillProfile,name:campaignPokemon.name,number:campaignPokemon.number,data:campaignPokemon.data}).from(campaignPokemon).innerJoin(campaignCharacters,eq(campaignPokemon.characterId,campaignCharacters.id)).innerJoin(campaignMembers,eq(campaignCharacters.memberId,campaignMembers.id)).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true),eq(campaignPokemon.id,command.selection.pokemonId))):[];
+  const roster=rosterRows.map(({skillProfile,...r})=>({...r,trainerControlLevel:adventureTrainerProfile(skillProfile).level}));
   let lobby=row.lobby;
   let state:StoredCombat;
   let message:string;
   let rolls:readonly DicePrompt[]=[];
   let entryEvents:V2Events|undefined;
+  let legacyTargetResults:import('@/engine/core/attack-breakdown').MoveTargetResolution[]|undefined;
   let caughtPokemonId:string|null=null;
 
   if(v2){
@@ -110,6 +114,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
     state=result.result.state;
     message=result.result.message;
     rolls=result.rolls;
+    legacyTargetResults='targetResults' in result.result?result.result.targetResults as import('@/engine/core/attack-breakdown').MoveTargetResolution[]:undefined;
     if(lobby&&legacy.action==='register'&&legacy.side===0&&roster[0]){
      const member=roster[0].memberId;const owners={...lobby.owners};
      for(const c of state.combatants)if(c.id===roster[0].id||c.id===`trainer-${roster[0].trainerId}`)owners[c.id]=member;
@@ -133,17 +138,28 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   if(command.action==='start'&&previous.status==='setup'&&state.status==='active') {
    await recordDirectBattleStart(tx,access.campaign,user,id);
   }
+  // Sketch changes a real roster slot only after the encounter command and its reactions resolve.
+  if(isV2Combat(previous)&&isV2Combat(state)){
+   for(const actor of state.combatants){
+    if(!actor.teamId||!actor.sketchedMoveId||previous.combatants.find(p=>p.id===actor.id)?.sketchedMoveId===actor.sketchedMoveId)continue;
+    const learned=gameData().getMove(actor.sketchedMoveId);
+    const [saved]=await tx.select({data:campaignPokemon.data}).from(campaignPokemon).where(and(eq(campaignPokemon.id,actor.id),eq(campaignPokemon.characterId,actor.teamId))).for('update');
+    const moves=saved?.data.selected_moves;
+    if(!saved||!moves||!learned||!moves.some(m=>normalizeMoveId(m)==='sketch')||moves.some(m=>normalizeMoveId(m)===actor.sketchedMoveId))throw new ApiError(409,'Sketch roster slot changed; review the saved Pokemon.');
+    await tx.update(campaignPokemon).set({data:{...saved.data,selected_moves:moves.map(m=>normalizeMoveId(m)==='sketch'?learned.name:m)},updatedAt:new Date()}).where(and(eq(campaignPokemon.id,actor.id),eq(campaignPokemon.characterId,actor.teamId)));
+   }
+  }
   const [updated]=await tx.update(encounters).set({state,lobby,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId),eq(encounters.version,version))).returning();
   if(!updated)throw new ApiError(409,'Stale encounter version');
   const moneyReward=isV2Combat(state)&&previous.status!=='completed'&&state.status==='completed'?await finishBattleMoney(tx,access,state):0;
-  const details=command.action==='ready'?{ready:command.ready}:{message,rolls,command,override,...entryEvents,...(moneyReward?{moneyReward}:{}),...(caughtPokemonId?{caughtPokemonId}:{})};
+  const details=command.action==='ready'?{ready:command.ready}:{message,rolls,command,override,...entryEvents,...(legacyTargetResults?{targetResults:legacyTargetResults}:{}),...(moneyReward?{moneyReward}:{}),...(caughtPokemonId?{caughtPokemonId}:{})};
   await tx.insert(events).values({encounterId:id,version:state.version,actorId:user,kind:command.action,details});
   await recordCompletion(tx,updated,isV2Combat(state)?Math.max(1,state.round):previous.turn?.round??1,user);
   if (progression && policyRevision && isV2Combat(previous) && isV2Combat(state) && command.action!=='ready' && command.action!=='trainer') {
    await recordProgressionCombat(tx,previous,state,command,entryEvents,policyRevision);
    if (previous.status!=='completed'&&state.status==='completed') {await finishProgressionHealth(tx,state);const rewards=await finishBattleXp(tx,state,access.campaign.playMode==='solo'&&access.campaign.dmMode==='automated');if(rewards.length)await tx.update(events).set({details:{...details,rewards}}).where(and(eq(events.encounterId,id),eq(events.version,state.version)));await releaseProgressionRoster(tx,updated);}
   }
-  return {...visibleEncounter(updated),message,rolls,attackBreakdown:entryEvents?.attackBreakdown,...(entryEvents?.capture?{capture:entryEvents.capture,caughtPokemonId}:{})};
+  return {...visibleEncounter(updated),message,rolls,attackBreakdown:entryEvents?.attackBreakdown,targetResults:entryEvents?.targetResults??legacyTargetResults,...(entryEvents?.capture?{capture:entryEvents.capture,caughtPokemonId}:{})};
  });
 }
 

@@ -1,0 +1,3 @@
+import type {CustomSupportDefinition} from './custom-support-types';
+import {withHeldItem} from '../mechanics';
+export const bestow:CustomSupportDefinition={id:'bestow',rule:{range:30,target:'other'},resolve({next,caster,recipient}){if(caster.sideId!==recipient.sideId)throw Error('Bestow requires a willing ally');if(!caster.pokemon.heldItemId)throw Error('Bestow requires a held item');if(recipient.pokemon.heldItemId)throw Error('Bestow target already holds an item');const item=caster.pokemon.heldItemId;return {next,caster:withHeldItem(caster,undefined),recipient:withHeldItem(recipient,item),message:'Passed '+item+' to '+recipient.name};}};

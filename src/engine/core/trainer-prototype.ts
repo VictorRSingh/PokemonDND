@@ -21,6 +21,7 @@ export function trainerActionReason(s:EncounterState,id:string,targetId:string,a
  if((action==='attack')===(a.sideId===t.sideId))return 'Invalid target side';
  if(s.rules.battlefield==='grid'&&(!a.position||!t.position||battlefieldDistance(a.position,t.position)>5))return 'Target must be within 5 ft';
  if(a.position&&t.position&&tacticalCover(s,a.position,t.position)==='full')return 'Line of sight blocked';
+ if(action==='potion'&&t.modifiers?.some(m=>m.kind==='embargo'))return 'Embargo prevents trainer items';
  if(action==='potion'&&t.currentHP>=t.maximumHP)return 'Target already at full HP';
  return undefined;
 }
@@ -33,7 +34,7 @@ export function trainerAction(s:EncounterState,id:string,targetId:string,action:
  const next=spendTurnResource(s,s.version,id,'action'),rng=restoreRandom(s.rngState);
  if(action==='attack'){
  const mod=getAbilityModifier(a.abilityScores.str);const roll=diceOwner(a.name,'Trainer attack',()=>rollD20(mod+getProficiencyBonus(a.level),rng,{disadvantage:[...(t.dodging&&!statusRestrictions(t).incapacitated?['Dodge']:[]),...(insideSmog(s,a.position)?['Smog']:[])]},(s.rules.rollMode==='digital'?'digital':'automatic')));const hit=resolveAttack(roll,effectiveAC(t,s)+(a.position&&t.position?coverBonus(tacticalCover(s,a.position,t.position)):0));const amount=hit.hit?damageAfterDefense(t,Math.max(0,1+mod)):0;
- const result=resolveManualDamage({...next,rngState:rng.snapshot()},next.version,t.id,amount,'Prototype unarmed attack',id);
+ const result=resolveManualDamage({...next,rngState:rng.snapshot()},next.version,t.id,amount,'Prototype unarmed attack',id,true,id);
  return {state:{...result.state,version:s.version+1},message:`${a.name} unarmed attack: ${roll.total} vs AC ${hit.ac}, ${hit.hit?amount+' damage':'miss'}`};
  }
  if(action==='potion'){

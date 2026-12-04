@@ -1,12 +1,13 @@
 import type {AdventureView} from './adventure-view';
 import type {AdventureCommand} from './adventure-input';
 import {worldIntentToCommand} from './world-adventure-bridge';
-import {initialPreview,currentArea,startPoint,type Preview,type Location,nearby} from './bellwater-preview';
+import {initialPreview,currentArea,startPoint,type Preview,type Location,type Area,nearby} from './bellwater-preview';
 export function supportsLiveWorld(view:AdventureView){
- return view.world?.mapProfile==='bellwater-v1'&&view.campaign.playMode==='solo'&&view.next.capabilities.player&&view.trainer&&['landing','causeway','tower'].includes(view.world.location);
+ const modeSupported=view.campaign.playMode==='solo'||view.campaign.playMode==='multiplayer'&&['scene','exploration'].includes(view.next.state);
+ return view.world?.mapProfile==='bellwater-v1'&&modeSupported&&view.next.capabilities.player&&view.trainer&&['landing','causeway','tower'].includes(view.world.location);
 }
 export function projectLiveWorld(view:AdventureView,previous:Preview,count:number,newVisit:boolean):Preview{
- if(!supportsLiveWorld(view)||!view.world)throw Error('This adventure has no supported solo world map.');
+ if(!supportsLiveWorld(view)||!view.world)throw Error('This adventure has no supported Bellwater world map.');
  const world=view.world,location=world.location as Location;
  const reset=newVisit||previous.location!==location;
  const position=reset?startPoint[location]:previous.position;
@@ -34,4 +35,5 @@ export function liveEncounterCommand(view:AdventureView,id:string,kind:'prepare'
  if(view.next.state!=='results'||!e.canSettle||e.version===undefined)throw Error('Result is not ready to settle');
  return {commandId:id,expectedRevision:view.next.revision,command:{kind:'settle-encounter',visitId:view.world.visitId,linkId:e.id,encounterVersion:e.version}};
 }
+export type WorldPresence={runId:string;visitId:string;intervalMs:number;expiresAfterSeconds:number;self:{memberId:string;player:string;pokemonId:string;pokemon:string;number:number;area:Area;x:number;y:number;sequence:number;own:boolean};players:Array<{memberId:string;player:string;pokemonId:string;pokemon:string;number:number;area:Area;x:number;y:number;sequence:number;own:boolean}>};
 export const initialLiveWorld=(view:AdventureView,count:number)=>projectLiveWorld(view,initialPreview(),count,true);

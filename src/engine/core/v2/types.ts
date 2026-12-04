@@ -38,7 +38,7 @@ export interface V2Pokemon extends Omit<PokemonCombatant, 'trainerId' | 'sideId'
 }
 
 export type V2PendingMoveReaction={
- readonly command:Extract<CombatAction,{action:'attack'|'ai'|'move'}>;
+ readonly command:V2ReactionTrigger;
  readonly offer:MoveReactionOffer;
  readonly choices:readonly MoveReactionChoice[];
  readonly faces:readonly (number|null)[];
@@ -54,6 +54,7 @@ export interface V2Encounter extends Omit<EncounterState, 'rules' | 'combatants'
   readonly nextIndex: number;
   readonly nextOpponentId: number;
   readonly pendingMoveReaction?:V2PendingMoveReaction;
+  readonly afterYouResume?:{readonly actorId:string;readonly targetId:string;readonly turn:NonNullable<EncounterState['turn']>};
   readonly pendingReplacements: readonly string[];
 }
 
@@ -70,8 +71,15 @@ export type V2Command =
   | { action: 'decline-replacement'; outgoingId: string }
   | { action: 'deploy'; actorId: string; incomingId: string; position: Position };
 
+const reactionTriggers=['attack','ai','move','end-turn','switch','replace-fainted','decline-replacement'] as const;
+type V2ReactionTrigger=Extract<V2Command,{action:(typeof reactionTriggers)[number]}>;
+export function isV2ReactionTrigger(command:V2Command):command is V2ReactionTrigger{
+ return reactionTriggers.some(action=>action===command?.action);
+}
+
 export interface V2Events {
   readonly attackBreakdown?:import('../attack-breakdown').AttackBreakdown;
+  readonly targetResults?:readonly import('../attack-breakdown').MoveTargetResolution[];
   readonly item?:{item:import('../shop-items').MedicineId;targetId:string;healed:number};
   readonly capture?:{targetId:string;ball:import('../handbook-capture').BallId;dc:number;total:number;success:boolean;advantage?:boolean};
   readonly entries: readonly {actorId: string; initiative: number; eligibleRound: number; rolled: boolean; position: Position}[];

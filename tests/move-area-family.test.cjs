@@ -9,24 +9,24 @@ const p=(x,y)=>({x,y,elevation:0});
 const actor=(s,id)=>s.combatants.find(c=>c.id===id);
 const condition=(s,id,kind)=>kind==='next-attack-disadvantage'?!!actor(s,id).modifiers?.some(m=>m.kind===kind):actor(s,id).nonvolatile?.kind===kind||actor(s,id).volatile.some(m=>m.kind===kind);
 const use=(s,id,faces)=>command(s,{action:'attack',actorId:'a',targetId:'a',moveId:id},{faces});
-const saveAndCureAreas=Object.entries(compiledAreaMoves).filter(([,rule])=>!rule.sleepPool&&!rule.sport&&rule.pointRange===undefined);
+const saveAndCureAreas=Object.entries(compiledAreaMoves).filter(([,rule])=>!rule.charge&&!rule.sleepPool&&!rule.sport&&!rule.resetAll&&!rule.explosion&&!rule.requiresSleep&&rule.pointRange===undefined);
 for(const [id,r] of saveAndCureAreas)for(const [i,level] of [1,5,10,17].entries()){
  const ailment={kind:'poisoned',appliedRound:1};
  const s=create({a:{level,moves:[{id,pp:3}],...(r.cure?{nonvolatile:ailment}:{})},b:{position:p(5,0),...(r.cure?{nonvolatile:ailment}:{})},extra:[{id:'c',side:0,spec:{position:p(0,5),...(r.cure?{nonvolatile:ailment}:{})}},{id:'d',side:1,spec:{position:p(40,40)}}],initiative:[20,1,2,3]});
  const n=r.dice?Number(r.dice[i].split('d')[0]):0;
  const before=JSON.stringify(s);
- if(!r.cure&&!r.sharedType)assert.throws(()=>use(s,id,[1]),PendingDice);
- const res=use(s,id,r.cure?[]:r.sharedType?[20,...Array(n).fill(2)]:[1,20,...Array(n).fill(2)]),after=res.result.state;
+ if(!r.cure&&!r.sharedType&&!r.automatic)assert.throws(()=>use(s,id,[1]),PendingDice);
+ const res=use(s,id,r.cure?[]:r.automatic?Array(n).fill(2):r.sharedType?[20,...Array(n).fill(2)]:[1,20,...Array(n).fill(2),...(r.rider==='flinch-duration'?[2]:[])]),after=res.result.state;
  assert.equal(JSON.stringify(s),before);assert.equal(summary(after).pokemon.a.pp[id],2);
- assert.equal(summary(after).turn.resources.actionAvailable,false);assert.equal(summary(after).pokemon.d.hp,200);
+ if(r.selfDestruct){assert.equal(actor(after,'a').currentHP,0);assert.notEqual(after.initiative[after.turn.slotIndex].combatantIds[0],'a');}else assert.equal(summary(after).turn.resources.actionAvailable,false,id);assert.equal(summary(after).pokemon.d.hp,200);
  if(r.cure){assert.equal(actor(after,'a').nonvolatile,undefined);assert.equal(actor(after,'c').nonvolatile,undefined);assert.equal(actor(after,'b').nonvolatile.kind,'poisoned');continue;}
  const stats=getMoveStats(level,scores,registry.getMove(id).movePower,registry.getSpecies('exeggcute').types,r.type);
  const base=r.fixed??(r.statusOnly?0:n*2+stats.damageBonus);
  assert.equal(summary(after).pokemon.b.hp,200-(r.sharedType?0:Math.floor(base*typeMultiplier(r.type,registry.getSpecies('squirtle')))),id);
- assert.equal(summary(after).pokemon.c.hp,200-(r.half?Math.floor(Math.floor(base/2)*typeMultiplier(r.type,registry.getSpecies('exeggcute'))):0),id);
- assert.equal(summary(after).pokemon.a.hp,200);
+ assert.equal(summary(after).pokemon.c.hp,200-(r.automatic?Math.floor(base*typeMultiplier(r.type,registry.getSpecies('exeggcute'))):r.half?Math.floor(Math.floor(base/2)*typeMultiplier(r.type,registry.getSpecies('exeggcute'))):0),id);
+ assert.equal(summary(after).pokemon.a.hp,r.selfDestruct?0:200);
  if(r.status){assert(condition(after,'b',r.status),id);assert(!condition(after,'c',r.status),id);}
- if(!r.sharedType)assert.match(res.result.message,/Squirtle.*failed/);
+ if(!r.sharedType)assert.match(res.result.message,r.automatic?/Squirtle.*automatic hit/:/Squirtle.*failed/);
 }
 let s=create({a:{moves:['brutal-swing']},b:{hp:1},extra:[{id:'c',side:1,spec:{position:p(0,5),hp:1}}],initiative:[20,1,2]});
 s=use(s,'brutal-swing',[1,1,2]).result.state;assert.equal(s.status,'completed');assert.equal(s.result.winner,'side-0');

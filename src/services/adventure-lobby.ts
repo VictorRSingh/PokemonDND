@@ -42,7 +42,7 @@ export async function readLobby(tx:AdventureTx,access:CampaignAccess):Promise<Ad
  }));
  const all=players.filter(p=>p.player);
  const {rows:[definition]}=c?await tx.execute<{title:string}>(sql`select title from adventure_definitions where campaign_id=${id} and id=${c.definitionId}`):{rows:[]};
- return {campaignId:id,revision:progress.revision,definitionId:c?.definitionId??null,definitionTitle:definition?.title??null,configurationRevision:c?.revision??null,manager:permissions.owner||permissions.dm,open,canStart:open&&!!c&&c.settingsFingerprint===settingsFingerprint(access)&&all.length>0&&all.every(p=>p.ready),players};
+ return {campaignId:id,revision:progress.revision,definitionId:c?.definitionId??null,definitionTitle:definition?.title??null,configurationRevision:c?.revision??null,manager:permissions.owner||permissions.dm,open,canStart:open&&!!c&&c.settingsFingerprint===settingsFingerprint(access)&&all.length>=(access.campaign.playMode==="multiplayer"?2:1)&&all.every(p=>p.ready),players};
 }
 export function getAdventureLobby(id:string,user:string){return db.transaction(async tx=>{await tx.execute(sql`select id from campaigns where id=${id} for share`);return readLobby(tx,await requireCampaignMember(user,id,tx));});}
 export function lobbyCommand(id:string,user:string,input:LobbyInput){return writeAdventure(id,user,'adventure-lobby',input,async(tx,access,progress)=>{
@@ -63,8 +63,8 @@ export function lobbyCommand(id:string,user:string,input:LobbyInput){return writ
  });}
 export async function requireLobbyLaunch(tx:AdventureTx,access:CampaignAccess,definitionId:string,explicit:boolean){
  const c=await config(tx,access.campaign.id);
- if(!explicit&&(!c||access.campaign.startedAt))return;
+ if(!explicit&&(!c||access.campaign.startedAt)&&!(access.campaign.playMode==="multiplayer"&&access.campaign.experienceType==="adventure"&&!access.campaign.startedAt))return;
  const lobby=await readLobby(tx,access);
- if(lobby.definitionId!==definitionId||!lobby.canStart)throw new ApiError(409,'Confirm the world and wait for every active player to ready up.');
+ if(lobby.definitionId!==definitionId||!lobby.canStart)throw new ApiError(409,'Confirm the world and wait for every active player to ready up. Multiplayer requires at least two players.');
  return lobby;
 }

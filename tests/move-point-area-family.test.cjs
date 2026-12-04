@@ -9,7 +9,7 @@ const at=(x,y=0,elevation=0)=>({x,y,elevation});
 const actor=(state,id)=>state.combatants.find(p=>p.id===id);
 const point=at(25);
 const stats={str:10,dex:10,con:10,int:10,wis:10,cha:10};
-for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>rule.pointRange!==undefined&&!rule.lineWidth&&!rule.cloud&&!rule.cone)){
+for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>rule.pointRange!==undefined&&!rule.lineWidth&&!rule.cloud&&!rule.cone&&!rule.explosion)){
  const move=registry.getMove(moveId);
  for(const [tier,level] of [1,5,10,17].entries()){
   const state=create({
@@ -55,7 +55,7 @@ const wall=create({a:{moves:['flame-burst']},b:{position:at(25)},terrain:Object.
 assert.throws(()=>command(wall,{action:'attack',actorId:'a',targetId:'a',moveId:'flame-burst',areaPoint:at(25)}),/legal area point/);
 console.log('Point-centred save areas: four tiers, empty centres, radius, wall rejection, allies, caster, riders, AI and replay PASS');
 
-for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>rule.lineWidth)){
+for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>rule.lineWidth&&!rule.statusOnly&&!rule.charge)){
  for(const [tier,level] of [1,5,10,17].entries()){
   const state=create({
    a:{level,moves:[{id:moveId,pp:3}]},
@@ -78,7 +78,7 @@ for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>r
   assert.equal(passed.currentHP,500-Math.floor(Math.floor(subtotal/2)*mult),moveId);
   assert.equal(actor(result.state,'d').currentHP,500);
   assert.equal(actor(result.state,'e').currentHP,500);
-  assert.equal(source.currentHP,200);
+  assert.equal(source.currentHP,200-Math.floor(subtotal*(rule.recoilShared??0)));
   assert.equal(source.pokemon.learnedMoves[0].pp.remaining,2);
   if(rule.status==='confused')assert(failed.volatile.some(m=>m.kind==='confused'));
   else if(rule.status==='prone')assert(failed.modifiers.some(m=>m.kind==='prone'));

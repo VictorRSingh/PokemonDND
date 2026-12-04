@@ -1,3 +1,4 @@
+import {battlePrizeMoney} from '@/engine/core/battle-money';
 import {randomInt} from 'node:crypto';
 import {and,eq,sql} from 'drizzle-orm';
 import {db} from '@/db';
@@ -150,7 +151,7 @@ export async function finishBattleMoney(tx:AdventureTx,access:CampaignAccess,sta
  if(!linked)return 0;
  const trainer=await ownTrainer(tx,access);
  if(!state.teams.some(t=>t.id===trainer.id&&t.memberId===access.membership.id))return 0;
- const amount=state.combatants.filter(a=>a.sideId==='side-1'&&a.currentHP===0).reduce((n,a)=>n+100*a.level,0);
+ const amount=battlePrizeMoney({...state,rules:{...state.rules,activePokemonLimit:6}},'side-0',state.combatants.filter(a=>a.sideId==='side-1'&&a.currentHP===0).reduce((n,a)=>n+100*a.level,0));
  if(!amount)return 0;
  const {rows:[bag]}=await tx.execute<{money:number}>(sql`select money from campaign_capture_bags where trainer_id=${trainer.id} for update`);
  if(!bag)return 0;

@@ -153,3 +153,8 @@ Checkpoint B is owner-accepted. The linked encounter relations and resolver prov
 ### RF.3 linked encounter transaction
 
 The adventure campaign lock guards occurrence discovery, preparation and settlement. The typed scene action and discovery event pin the generation template. The existing scoped link and encounter factory connect one prepared battle to that visit. The Continue Adventure projection reads its lifecycle and exact encounter ID. The terminal battle snapshot remains the result authority. An explicit world command consumes its revision once and persists the authored victory effect and journal return. [Integration report](implementation/RF3C-Integrated-Adventure-Checkpoint.md)
+
+
+## Move execution architecture (MoveManager)
+
+See [MoveManager architecture and extension workflow](implementation/MoveManager-Architecture.md) for the current move registry, resolver families, custom move definitions and behavioral parity process. The public battle API and persisted encounter contracts remain unchanged.

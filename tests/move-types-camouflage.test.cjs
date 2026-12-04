@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {create,command,registry}=require('../scripts/move-sandbox.cjs');
+const {effectiveDefensivePokemonTypes,effectivePokemonTypes}=require('../src/engine/core/effective-types.ts');
+const actor=(s,id)=>s.combatants.find(c=>c.id===id);
+const make=()=>create({seed:37,initiative:[20,1],a:{species:'bulbasaur',level:5,moves:['camouflage','water-gun']},b:{species:'charmander',moves:['ember']}});
+const initial=make();
+assert.throws(()=>command(initial,{action:'attack',actorId:'a',targetId:'a',moveId:'camouflage'}),/Choose a defensive type/);
+const changed=command(initial,{action:'attack',actorId:'a',targetId:'a',moveId:'camouflage',defensiveTypeChoice:'water'}).result.state;
+assert.deepEqual(effectiveDefensivePokemonTypes(actor(changed,'a'),registry.getSpecies('bulbasaur').types),['water']);
+assert.deepEqual(effectivePokemonTypes(actor(changed,'a'),registry.getSpecies('bulbasaur').types),['grass','poison'],'Camouflage only changes defensive typing');
+assert.equal(changed.turn.resources.actionAvailable,false);
+assert.equal(actor(changed,'a').pokemon.learnedMoves.find(m=>m.moveId==='camouflage').pp.remaining,9);
+const round=command(command(changed,{action:'end-turn',actorId:'a'}).result.state,{action:'end-turn',actorId:'b'}).result.state;
+assert.deepEqual(effectiveDefensivePokemonTypes(actor(round,'a'),registry.getSpecies('bulbasaur').types),['grass','poison'],'Camouflage type expires at the start of the next turn');
+assert.throws(()=>command(make(),{action:'attack',actorId:'a',targetId:'a',moveId:'camouflage',defensiveTypeChoice:'typeless'}),/Invalid defensive type choice/);

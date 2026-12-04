@@ -7,6 +7,11 @@
 .world,.sidebar{min-width:0;border:1px solid #698290;border-radius:13px;overflow:hidden;background:#122536;box-shadow:0 12px 30px #06101870}
 .mapframe{position:relative;background:#416a41;overflow:hidden;border-bottom:2px solid #77929f}
 .mapframe canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.remotePokemon{position:absolute;z-index:3;width:1px;height:1px;pointer-events:none;transform:translate(-50%,-50%);transition:left 180ms linear,top 180ms linear}
+.remotePokemon img{position:absolute;width:28px;height:28px;max-width:none;left:-14px;top:-25px;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #102030)}
+.remoteFallback{display:none;position:absolute;left:-9px;top:-18px;width:18px;height:18px;border:2px solid #f4e6b8;border-radius:50%;background:#609e72;box-shadow:0 1px 3px #102030}
+.remotePokemon[data-fallback="true"] .remoteFallback{display:block}
+.remotePokemon span{position:absolute;left:0;top:-39px;transform:translateX(-50%);white-space:nowrap;padding:1px 4px;border-radius:3px;background:#122838e8;color:#fff;font-size:9px;font-weight:700;text-shadow:0 1px 1px #000}
 .quest,.position{position:absolute;background:#10293be8;border:1px solid #a7bec5;border-radius:7px;box-shadow:0 3px 6px #0006;pointer-events:none}
 .quest{top:10px;left:10px;max-width:44%;display:flex;flex-direction:column;gap:3px;padding:8px 12px}
 .quest b{font-size:12px;color:#b9d0e1}.quest span{font-size:14px;color:#ffe28a;font-weight:800}.quest small{font-size:11px;color:#e0e8e9}
@@ -356,3 +361,6 @@
 }
 
 .recoveryPanel{display:grid;gap:12px;padding:8px;line-height:1.5}.recoveryPanel article{display:flex;align-items:center;gap:10px;background:#243e50;border:1px solid #71909b;border-radius:9px;padding:8px}.recoveryPanel article :global(.game-sprite){width:48px;height:48px;filter:grayscale(1)}.recoveryPanel article strong,.recoveryPanel article small{display:block}.bagModal:has(.recoveryPanel) .modalFooter{flex-wrap:wrap}.bagModal:has(.recoveryPanel) .modalFooter>*{flex:1 1 auto;text-align:center}
+
+/* Remote Pokemon are drawn in the shared world canvas; DOM only supplies labels. */
+.remotePokemon span{top:0;transform:translate(-50%,-100%) translateY(-1.6rem)}

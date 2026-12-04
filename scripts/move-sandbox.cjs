@@ -5,7 +5,7 @@ if(!require.extensions['.ts'])require.extensions['.ts']=(m,f)=>m._compile(ts.tra
 const core=p=>require(path.join(root,'src/engine/core',p+'.ts'));
 const {createGameDataRegistry}=require(path.join(root,'src/engine/data/registry.ts'));
 const registry=createGameDataRegistry(...['pokemon_master_list','move_list','nature_list'].map(n=>require(path.join(root,'public/data',n+'.json'))));
-const {createV2Encounter,readV2Snapshot}=core('v2/snapshot'),{applyV2Combat}=core('v2/combat'),{createRulesetSnapshot}=core('rules'),{PendingDice}=core('random'),{supportedBattleMoves}=core('battle'),{battleTargetMode}=core('support-moves'),{effectiveAC,effectiveSpeed}=core('defensive-effects'),{areaMoves}=core('area-moves'),{reactionMoveIds}=core('move-reactions');
+const {createV2Encounter,readV2Snapshot}=core('v2/snapshot'),{applyV2Combat}=core('v2/combat'),{createRulesetSnapshot}=core('rules'),{PendingDice}=core('random'),{supportedBattleMoves}=core('battle'),{battleTargetMode,supportMoves}=core('support-moves'),{effectiveAC,effectiveSpeed}=core('defensive-effects'),{areaMoves}=core('area-moves'),{reactionMoveIds}=core('move-reactions');
 const defaults={str:10,dex:10,con:10,int:10,wis:10,cha:10};
 const clone=x=>JSON.parse(JSON.stringify(x));
 function makeActor(id,side,spec={}){
@@ -14,7 +14,7 @@ function makeActor(id,side,spec={}){
  const learnedMoves=(spec.moves??['tackle']).map(entry=>{const opt=typeof entry==='string'?{id:entry}:entry,m=registry.getMove(opt.id);if(!m)throw Error('Unknown move '+opt.id);return {moveId:m.id,pp:opt.pp===undefined&&m.pp.kind==='unlimited'?{kind:'unlimited'}:{kind:'limited',remaining:opt.pp??(m.pp.maximum??3)}};});
  if(new Set(learnedMoves.map(m=>m.moveId)).size!==learnedMoves.length)throw Error('Duplicate moves');
  const abilityId=spec.ability;if(abilityId&&!registry.getSpeciesAbility(species.id,abilityId))throw Error('Unknown species ability');
- const pokemon={id,speciesId:species.id,level,xp:0,abilityScores,armorClass,maximumHP,currentHP,learnedMoves,...(abilityId?{abilityId}:{}),...(spec.heldItemId?{heldItemId:spec.heldItemId}:{})};
+ const pokemon={id,speciesId:species.id,level,xp:0,abilityScores,armorClass,maximumHP,currentHP,learnedMoves,...(abilityId?{abilityId}:{}),...(spec.heldItemId?{heldItemId:spec.heldItemId}:{}),...(spec.loyalty!==undefined?{loyalty:spec.loyalty}:{})};
  return {...pokemon,kind:'pokemon',name:species.name,sideId:'side-'+side,...(side===0?{teamId:'lab-team'}:{}),deployment:'active',speed:{...species.speed,...spec.speed},temporaryHP:spec.tempHP??0,position:spec.position??{x:side*5,y:0,elevation:0},volatile:spec.volatile??[],...(spec.nonvolatile?{nonvolatile:spec.nonvolatile}:{}),...(spec.modifiers?{modifiers:spec.modifiers}:{}),pokemon};
 }
 function command(state,cmd,options={}){
@@ -41,7 +41,7 @@ function command(state,cmd,options={}){
 }
 function create(spec={}){
  let s=createV2Encounter('internal-lab','fixture','custom',spec.seed??42,createRulesetSnapshot('classic',{abilities:false,rollMode:'manual',...spec.rules,trackPP:true}));
- s={...s,teams:[{id:'lab-team',memberId:'lab-member',trainerName:'Internal fixture',sideId:'side-0'}],combatants:[makeActor('a',0,spec.a),makeActor('b',1,spec.b),...(spec.extra??[]).map(x=>makeActor(x.id,x.side,x.spec))],...(spec.terrain?{battlefieldTerrain:spec.terrain}:{}),...(spec.environment?{environment:spec.environment}:{})};
+ s={...s,teams:[{id:'lab-team',memberId:'lab-member',trainerName:'Internal fixture',sideId:'side-0'}],combatants:[makeActor('a',0,spec.a),makeActor('b',1,spec.b),...(spec.extra??[]).map(x=>{const actor=makeActor(x.id,x.side,x.spec);return x.reserve?{...actor,deployment:'recalled',position:undefined}:actor})],...(spec.terrain?{battlefieldTerrain:spec.terrain}:{}),...(spec.environment?{environment:spec.environment}:{})};
  s=readV2Snapshot(s);
  return command(s,{action:'start'},{faces:spec.initiative??[20,1],policy:spec.startPolicy??'seeded'}).result.state;
 }
@@ -60,6 +60,7 @@ function run(spec){
   const cmd={...step.command},actor=state.initiative[state.turn?.slotIndex]?.id;
   if(cmd.actorId==='current')cmd.actorId=actor;
   if(cmd.action==='attack'&&areaMoves[cmd.moveId]?.pointRange!==undefined&&state.rules.battlefield==='grid'&&!cmd.areaPoint)cmd.areaPoint=state.combatants.find(p=>p.kind==='pokemon'&&p.id!==cmd.actorId&&p.position)?.position;
+  if(cmd.action==='attack'&&supportMoves[cmd.moveId]?.effect==='zone'&&state.rules.battlefield==='grid'&&!cmd.areaPoint)cmd.areaPoint=state.combatants.find(p=>p.id===cmd.actorId)?.position;
   if(cmd.action==='attack'&&!cmd.targetId){const mode=battleTargetMode(cmd.moveId);cmd.targetId=['self','any','ally'].includes(mode)?cmd.actorId:cmd.actorId==='a'?'b':'a';}
   const before=clone(state);
   if(step.error){
@@ -81,8 +82,9 @@ function smoke(levels=[1]){
  const runs=levels.map(level=>smokeLevel(level));return {passed:runs.reduce((a,r)=>a+r.passed,0),failed:runs.reduce((a,r)=>a+r.failed,0),levels:runs,note:'Smoke execution only; not handbook-rule acceptance.'};
 }
 function smokeLevel(level){
- const specs=supportedBattleMoves().filter(id=>id!=='struggle'&&!reactionMoveIds.includes(id)).map(id=>({name:id,a:{moves:[{id,pp:3}],hp:100,level,...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{}),steps:[{command:{action:'attack',actorId:'a',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{})},policy:'seeded'}]}));
- const r=batch(specs);return {level,passed:r.passed,failed:r.failed,failures:r.results.filter(x=>!x.pass).map(({name,error,prompt})=>({name,error,prompt})),note:'Smoke execution only; not handbook-rule acceptance.'};
+ const fixtureChoices=require('./move-fixture-choices.cjs');
+ const specs=supportedBattleMoves().filter(id=>id!=='struggle'&&(!reactionMoveIds.includes(id)||id==='shell-trap')).map(id=>fixtureChoices.setup(id,{name:id,a:{moves:[{id,pp:3}],hp:100,level,...(id==='snore'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{}),...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{}),...(['dream-eater','snore'].includes(id)?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{}),steps:[...fixtureChoices.steps(id),...(id==='endeavor'?[{command:{action:'end-turn',actorId:'a'}},{command:{action:'end-turn',actorId:'b'}}]:[]),{command:{action:'attack',actorId:'a',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{}),...fixtureChoices.choices(id)},policy:'seeded'}]}));
+ const chunks=[];for(let i=0;i<specs.length;i+=500)chunks.push(batch(specs.slice(i,i+500)));const r={passed:chunks.reduce((n,c)=>n+c.passed,0),failed:chunks.reduce((n,c)=>n+c.failed,0),results:chunks.flatMap(c=>c.results)};return {level,passed:r.passed,failed:r.failed,failures:r.results.filter(x=>!x.pass).map(({name,error,prompt})=>({name,error,prompt})),note:'Smoke execution only; not handbook-rule acceptance.'};
 }
 if(require.main===module){
  try{

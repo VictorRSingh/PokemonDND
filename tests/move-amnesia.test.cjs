@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {create,command}=require('../scripts/move-sandbox.cjs');
+const {saveBoost}=require('../src/engine/core/advanced-modifiers.ts');
+const actor=s=>s.combatants.find(c=>c.id==='a');
+const base=create({a:{species:'machop',moves:['amnesia','tackle','scratch']},b:{species:'squirtle'}});
+assert.equal(saveBoost(actor(base)),0);
+const result=command(base,{action:'attack',actorId:'a',targetId:'a',moveId:'amnesia',buffChoice:'tackle'},{faces:[]}).result;
+assert.equal(actor(result.state).pokemon.learnedMoves[0].pp.remaining,9);
+assert.equal(saveBoost(actor(result.state)),2);
+assert(actor(result.state).modifiers.some(m=>m.kind==='amnesia'&&m.targetId==='tackle'));
+assert.throws(()=>command(result.state,{action:'attack',actorId:'a',targetId:'b',moveId:'tackle'},{policy:'hit'}),/Move forgotten by Amnesia/);
+const other=command(result.state,{action:'attack',actorId:'a',targetId:'b',moveId:'scratch'},{policy:'hit'}).result;
+assert(other.state.combatants.find(c=>c.id==='b').currentHP<200,'unselected moves remain available');
+console.log('Amnesia choice, +2 saves, temporary move lock, other moves and PP PASS');

@@ -1,3 +1,4 @@
+import {transferredStat} from './stat-transfer';
 import {insideSmog} from './area-moves';
 import {compiledDirectMoves} from './compiled-direct-moves';
 import type {Combatant,EncounterState,Position,PokemonCombatant} from './types';
@@ -6,10 +7,10 @@ import {statusRestrictions} from './status-rules';
 import {effectiveAC,effectiveSpeed} from './defensive-effects';
 import {barrierBonus,growthSides,rageDamageBonus,tailwindActive} from './concentration';
 import {acupuncture} from './advanced-modifiers';
-export type BuffChoice='attack'|'ac'|'str'|'dex'|'int'|'wis'|'cha'|'no-push';
+export type BuffChoice=string;
 export const statBuffMoves=['bulk-up','hone-claws','shell-smash'] as const;
-export function statAttackBonus(p:Combatant){return acupuncture(p,1)+2*(p.modifiers?.some(m=>m.kind==='work-up')?1:0)+(p.modifiers??[]).filter(m=>m.kind==='bulk-up-attack'||m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
-export function statDamageBonus(p:Combatant){return 2*acupuncture(p,2)+(p.modifiers??[]).filter(m=>m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
+export function statAttackBonus(p:Combatant){return transferredStat(p,'attack')+acupuncture(p,1)+2*(p.modifiers?.some(m=>m.kind==='work-up')?1:0)+(p.modifiers??[]).filter(m=>m.kind==='bulk-up-attack'||m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
+export function statDamageBonus(p:Combatant){return transferredStat(p,'damage')+2*acupuncture(p,2)+(p.modifiers??[]).filter(m=>m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
 export type BoostDiceRule='stored-power'|'power-trip'|'punishment';
 export function boostDamageDice(rule:BoostDiceRule,p:PokemonCombatant,s:EncounterState){
  let count=0;
@@ -17,7 +18,7 @@ export function boostDamageDice(rule:BoostDiceRule,p:PokemonCombatant,s:Encounte
   const single={...p,modifiers:[effect]};
   const attack=statAttackBonus(single)>0||['howl','meditate','dragon-dance','sharpen','next-attack-bonus'].includes(effect.kind);
   const damage=statDamageBonus(single)>0||rageDamageBonus(single)>0;
-  const ac=effectiveAC(single)>p.armorClass||effect.kind==='kinesis';
+  const ac=effectiveAC(single)>p.armorClass||effect.kind==='kinesis'&&!effect.suppressAC;
   if(rule==='punishment'){
    count+=Number(attack||damage||ac);
    continue;

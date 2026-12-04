@@ -5,7 +5,7 @@ import {ABILITY_KEYS,type AbilityScores} from '../data/types';
 import type {GameDataRegistry} from '../data/registry';
 import type {EncounterState,PokemonCombatant} from './types';
 export interface TrainerSetup {level:number;armorClass:number;maximumHP:number;abilityScores:AbilityScores;walking:number;potions:number}
-export interface RosterEntry {id:string;trainerId:string;trainerName:string;name:string;number:number;data:{given_name?:string;current_level:number|null;level:number;armor_class:number;hit_points:number;current_hit_points:number|null;stats:Record<string,unknown>;selected_moves?:string[];selected_ability?:string;captured_conditions?:import('./capture-status').CapturedConditions}}
+export interface RosterEntry {trainerControlLevel?:number;id:string;trainerId:string;trainerName:string;name:string;number:number;data:{gender?:'male'|'female'|'genderless';given_name?:string;current_level:number|null;level:number;armor_class:number;hit_points:number;current_hit_points:number|null;stats:Record<string,unknown>;selected_moves?:string[];selected_ability?:string;captured_conditions?:import('./capture-status').CapturedConditions}}
 export function rosterCombatant(row:RosterEntry,registry:GameDataRegistry,sideId:string,x:number):PokemonCombatant {
  const species=registry.getSpecies(row.name);if(!species||species.number!==row.number)throw new Error('Unknown saved species: '+row.name);
  const d=row.data;const level=d.current_level??d.level;const maximumHP=d.hit_points;const currentHP=d.current_hit_points??maximumHP;
@@ -14,8 +14,8 @@ export function rosterCombatant(row:RosterEntry,registry:GameDataRegistry,sideId
  const learnedMoves=[...new Set((d.selected_moves??[]).map(moveId))].map(id=>{const m=registry.getMove(id);if(!m)throw new Error('Unknown saved move: '+id);return {moveId:id,pp:m.pp.kind==='limited'?{kind:'limited' as const,remaining:m.pp.maximum}:{kind:'unlimited' as const}};});
  const abilityId=d.selected_ability?canonicalId(d.selected_ability.split(':')[0]):undefined;
  if(abilityId&&!registry.getSpeciesAbility(species.id,abilityId))throw new Error('Unknown saved ability: '+abilityId);
- const pokemon={id:row.id,speciesId:species.id,level,xp:0,abilityScores,armorClass:d.armor_class,maximumHP,currentHP,learnedMoves,...(abilityId?{abilityId}: {})};
- return {...pokemon,kind:'pokemon',sideId,name:d.given_name?.trim()||species.name,speed:species.speed,temporaryHP:0,deployment:'active',...(d.captured_conditions?.nonvolatile?{nonvolatile:d.captured_conditions.nonvolatile}:{}),volatile:d.captured_conditions?.volatile??[],pokemon,position:{x,y:0,elevation:0}};
+ const pokemon={id:row.id,speciesId:species.id,level,xp:0,abilityScores,armorClass:d.armor_class,maximumHP,currentHP,learnedMoves,...(d.gender?{gender:d.gender}:{}),...(abilityId?{abilityId}: {})};
+ return {...pokemon,...(row.trainerControlLevel!==undefined?{trainerControlLevel:row.trainerControlLevel}:{}),kind:'pokemon',sideId,name:d.given_name?.trim()||species.name,speed:species.speed,temporaryHP:0,deployment:'active',...(d.captured_conditions?.nonvolatile?{nonvolatile:d.captured_conditions.nonvolatile}:{}),volatile:d.captured_conditions?.volatile??[],pokemon,position:{x,y:0,elevation:0}};
 }
 export function startRosterPrototype(state:EncounterState,registry:GameDataRegistry,left:RosterEntry,right:RosterEntry|string,trainerSetup?:TrainerSetup,configure?:(state:EncounterState)=>EncounterState){
  return startGroupPrototype(state,registry,[[left],[right]],trainerSetup,configure);

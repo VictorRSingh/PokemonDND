@@ -1,0 +1,130 @@
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const {eq}=require('drizzle-orm');
+const {main}=require('./invitation-dev-login.integration.cjs');
+async function run({host,guest,database}){
+ const {maps}=require('../src/lib/bellwater-maps.ts');
+ const {adventureRuns,adventureWorldPresence}=require('../src/db/schema/adventures.ts');
+ const {campaignMembers:membersSchema, campaignPokemon:pkSchema}=require('../src/db/schema/campaigns.ts');
+ const expect=async(p,status)=>{const r=await p;assert.equal(r.status,status,JSON.stringify(r.data));return r.data;};
+ const post=(client,url,body)=>client.request(url,'POST',body);
+ const click=(client,label)=>client.evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==="+JSON.stringify(label)+")?.click()");
+ const hasButton=(label)=>"Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==="+JSON.stringify(label)+"&&!b.disabled)";
+ await host.navigate('/campaigns/multiplayer');
+ await host.waitFor("document.body.innerText.includes('Create lobby')&&document.body.innerText.includes('Join lobby')");
+ await host.navigate('/campaigns/multiplayer/create');
+ await host.waitFor("!!document.querySelector('input[placeholder=\"Name your expedition\"]')");
+ await host.evaluate("(()=>{const i=document.querySelector('input[placeholder=\"Name your expedition\"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'MP1 world presence');i.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ await host.waitFor(hasButton('Create room'));await click(host,'Create room');
+ await host.waitFor("location.pathname.endsWith('/lobby')&&document.body.innerText.includes('Invite players')");
+ const id=await host.evaluate("location.pathname.split('/')[2]"),base='/api/campaigns/'+id;
+ const campaign=(await expect(host.request(base),200)).campaign;
+ async function roster(client,name){
+  const {character}=await expect(post(client,base+'/character',{mode:'new',name}),201);
+  const [pokemon]=await database.insert(pkSchema).values({characterId:character.id,name:'Pikachu',number:25,data:{level:5,hit_points:24,current_hit_points:24,selected_moves:['Thunder Shock'],armor_class:13}}).returning();
+  return pokemon;
+ }
+ const own=await roster(host,'Host trainer');
+ const route='/campaigns/'+id+'/lobby';
+ let lobby=await expect(host.request(base+'/lobby'),200);assert(lobby.definitionId);
+ const begin=(client,l,status,lobbyFlag=true)=>expect(post(client,base+'/lifecycle',{commandId:randomUUID(),expectedRevision:l.revision,command:{kind:'begin',definitionId:l.definitionId,...(lobbyFlag?{lobby:true}:{})}}),status);
+ await host.waitFor(hasButton('Choose party / Ready'));await click(host,'Choose party / Ready');await host.waitFor(hasButton('Confirm party & ready'));await click(host,'Confirm party & ready');
+ await host.waitFor("document.body.innerText.includes('1 of 1 ready')&&!document.querySelector('dialog[open]')");
+ lobby=await expect(host.request(base+'/lobby'),200);assert(!lobby.canStart);await begin(host,lobby,409);await begin(host,lobby,409,false);
+ assert(!(await host.evaluate(hasButton('Start adventure'))),'One player cannot launch from room');
+ await host.waitFor(hasButton('Generate invitation'));await click(host,'Generate invitation');await host.waitFor("!!document.querySelector('[aria-label=\"Invitation link\"]')");
+ const hash=await host.evaluate("new URL(document.querySelector('[aria-label=\"Invitation link\"]').value).hash");
+ await guest.navigate('/campaigns/join'+hash);await guest.waitFor(hasButton('Join Adventure'));await click(guest,'Join Adventure');
+ await guest.waitFor("location.pathname==="+JSON.stringify(route)+"&&document.body.innerText.includes('Choose party / Ready')");
+ const other=await roster(guest,'Guest trainer');
+ await guest.viewport(390,844);
+ await guest.waitFor(hasButton('Choose party / Ready'));await click(guest,'Choose party / Ready');await guest.waitFor(hasButton('Confirm party & ready'));await click(guest,'Confirm party & ready');
+ await guest.waitFor("!document.querySelector('dialog[open]')&&document.body.innerText.includes('2 of 2 ready')");
+ await host.waitFor(hasButton('Start adventure'));lobby=await expect(host.request(base+'/lobby'),200);assert(lobby.canStart);await begin(guest,lobby,403);
+ await click(host,'Start adventure');
+ await host.waitFor("location.pathname.endsWith('/world')");await guest.waitFor("location.pathname.endsWith('/world')");
+ await guest.viewport(1440,900);
+ console.log('MP1.1 browser lobby: hub, create room, visible invitation, direct guest join, modal readiness, minimum two-player server gate and automatic world entry PASS.');
+ const presence=client=>expect(client.request(base+'/world-presence?pokemonId='+client.pokemonId),200);
+ host.pokemonId=own.id;guest.pokemonId=other.id;
+ let a=await presence(host);let b=await presence(guest);a=await presence(host);
+ assert.equal(a.players.length,2);assert.equal(b.players.length,2);
+ assert.notDeepEqual([a.self.x,a.self.y],[b.self.x,b.self.y],'Joining players receive distinct collision-free spawn tiles');
+ await database.update(adventureWorldPresence).set({movedAt:new Date(Date.now()+5000)}).where(eq(adventureWorldPresence.memberId,a.self.memberId));
+ a=await presence(host);await expect(post(host,base+'/world-presence',{kind:'move',sequence:a.self.sequence+1,direction:'up'}),429);
+ await database.update(adventureWorldPresence).set({movedAt:new Date(Date.now()-1000)}).where(eq(adventureWorldPresence.memberId,a.self.memberId));
+ const forged=await expect(host.request(base+'/world-presence?pokemonId='+other.id),200);assert.equal(forged.self.pokemonId,own.id,'A client cannot select another player\'s Pokemon');
+ const left=await expect(post(host,base+'/world-presence',{kind:'leave'}),200);assert.equal(left.left,true);
+ assert.equal((await database.select().from(adventureWorldPresence).where(eq(adventureWorldPresence.memberId,a.self.memberId))).length,0,'A player can leave presence immediately');
+ a=await presence(host);assert.equal(a.runId,left.runId);assert.equal(a.visitId,left.visitId,'A player can safely rejoin the current visit');
+ const worldRoute='/campaigns/'+campaign.id+'/fixture-world';
+ await host.navigate(worldRoute);await guest.navigate(worldRoute);
+ const guestLabel=JSON.stringify(b.self.player+': '+b.self.pokemon),hostLabel=JSON.stringify(a.self.player+': '+a.self.pokemon),guestSelector=JSON.stringify('[aria-label='+guestLabel+']'),hostSelector=JSON.stringify('[aria-label='+hostLabel+']');
+ await host.waitFor("!!document.querySelector('canvas[aria-label^=\"Pixel-art map\"]')&&!!document.querySelector("+guestSelector+")");
+ await guest.waitFor("!!document.querySelector('canvas[aria-label^=\"Pixel-art map\"]')&&!!document.querySelector("+hostSelector+")");
+ const uiDirection=['right','down','left','up'].find(d=>{const delta={right:[1,0],down:[0,1],left:[-1,0],up:[0,-1]}[d],x=a.self.x+delta[0],y=a.self.y+delta[1];return x>=0&&y>=0&&x<28&&y<18&&!(x===b.self.x&&y===b.self.y)&&!['water','tree','roof','wall','counter','shelf'].includes(maps[a.self.area].tiles[y][x]);});
+ assert(uiDirection);
+ const before=await host.evaluate("Array.from(document.querySelectorAll('div')).find(e=>e.textContent.startsWith('Reed Landing /')&&e.children.length===0)?.textContent");
+ const key={right:'d',down:'s',left:'a',up:'w'}[uiDirection];
+ await host.evaluate("(()=>{window.dispatchEvent(new KeyboardEvent('keydown',{key:"+JSON.stringify(key)+",bubbles:true}));setTimeout(()=>window.dispatchEvent(new KeyboardEvent('keyup',{key:"+JSON.stringify(key)+",bubbles:true})),250)})()");
+ await host.waitFor("Array.from(document.querySelectorAll('div')).find(e=>e.textContent.startsWith('Reed Landing /')&&e.children.length===0)?.textContent!=="+JSON.stringify(before));
+ const remoteBefore=await guest.evaluate("document.querySelector("+hostSelector+")?.style.left");
+ await guest.waitFor("document.querySelector("+hostSelector+")?.style.left!=="+JSON.stringify(remoteBefore));
+ a=await presence(host);b=await presence(guest);
+ assert.equal(b.players.find(p=>p.memberId===a.self.memberId).x,a.self.x,'Other browser renders the host Pokemon at its updated authoritative coordinate');
+ console.log('MP1 browser co-op: both sessions render labeled Pokemon; WASD prediction/reconciliation and peer interpolation PASS.');
+ const stale=await expect(post(host,base+'/world-presence',{kind:'move',sequence:a.self.sequence,direction:'up'}),409);
+ assert.match(stale.error,/out of sequence/);
+ await expect(post(host,base+'/world-presence',{kind:'move',sequence:a.self.sequence+1,direction:'up',memberId:b.self.memberId}),400);
+ await expect(post(host,base+'/world-presence',{kind:'move',sequence:a.self.sequence+1,direction:'up',runId:b.runId,visitId:b.visitId}),400);
+ await expect(guest.request('/api/campaigns/'+randomUUID()+'/world-presence'),404);
+ await expect(guest.request(base+'/world-presence'),200);
+
+ const landing=maps[a.self.area],direction=['right','down','left','up'].find(d=>{
+  const delta={right:[1,0],down:[0,1],left:[-1,0],up:[0,-1]}[d];const x=a.self.x+delta[0],y=a.self.y+delta[1];
+  return x>=0&&y>=0&&x<28&&y<18&&!(x===b.self.x&&y===b.self.y)&&!['water','tree','roof','wall','counter','shelf'].includes(landing.tiles[y][x]);
+ });
+ assert(direction,'Spawn has an open neighboring tile');
+ await new Promise(resolve=>setTimeout(resolve,175));
+ a=await expect(post(host,base+'/world-presence',{kind:'move',sequence:a.self.sequence+1,direction}),200);
+ b=await presence(guest);
+ assert.deepEqual([b.players.find(p=>p.memberId===a.self.memberId).x,b.players.find(p=>p.memberId===a.self.memberId).y],[a.self.x,a.self.y],'The other client sees the authoritative move on its next poll');
+ assert.equal(a.self.pokemonId,own.id);assert.equal(b.players.find(p=>p.memberId===a.self.memberId).pokemon,'Pikachu');
+ const reverse=['left','up','right','down'].find(d=>{const delta={right:[1,0],down:[0,1],left:[-1,0],up:[0,-1]}[d],x=b.self.x+delta[0],y=b.self.y+delta[1];return x>=0&&y>=0&&x<28&&y<18&&!['water','tree','roof','wall','counter','shelf'].includes(landing.tiles[y][x]);});
+ assert(reverse);await new Promise(resolve=>setTimeout(resolve,175));b=await expect(post(guest,base+'/world-presence',{kind:'move',sequence:b.self.sequence+1,direction:reverse}),200);a=await presence(host);
+ assert.deepEqual([a.players.find(p=>p.memberId===b.self.memberId).x,a.players.find(p=>p.memberId===b.self.memberId).y],[b.self.x,b.self.y],'The host sees the guest move on its next poll');
+
+ // A wall step and an occupied-tile step both fail without writing a position.
+ await database.update(adventureWorldPresence).set({x:0,y:1,movedAt:new Date(Date.now()-1000)}).where(eq(adventureWorldPresence.memberId,a.self.memberId));
+ a=await presence(host);
+ await expect(post(host,base+'/world-presence',{kind:'move',sequence:a.self.sequence+1,direction:'left'}),409);
+ let tiles;
+ for(let y=1;y<17&&!tiles;y++)for(let x=1;x<26&&!tiles;x++)for(const [dx,dy,d] of [[1,0,'right'],[0,1,'down']]){
+  if(!['water','tree','roof','wall','counter','shelf'].includes(landing.tiles[y][x])&&!['water','tree','roof','wall','counter','shelf'].includes(landing.tiles[y+dy][x+dx]))tiles={x,y,dx,dy,d};
+ }
+ assert(tiles);
+ await database.update(adventureWorldPresence).set({x:tiles.x,y:tiles.y,movedAt:new Date(Date.now()-1000)}).where(eq(adventureWorldPresence.memberId,a.self.memberId));
+ await database.update(adventureWorldPresence).set({x:tiles.x+tiles.dx,y:tiles.y+tiles.dy,movedAt:new Date(Date.now()-1000)}).where(eq(adventureWorldPresence.memberId,b.self.memberId));
+ a=await presence(host);
+ await expect(post(host,base+'/world-presence',{kind:'move',sequence:a.self.sequence+1,direction:tiles.d}),409);
+ const saved=await database.select().from(adventureWorldPresence).where(eq(adventureWorldPresence.memberId,a.self.memberId));
+ assert.deepEqual([saved[0].x,saved[0].y],[tiles.x,tiles.y]);
+
+ // Expired presence cannot move; polling safely re-establishes it in this same run and visit.
+ await database.update(adventureWorldPresence).set({seenAt:new Date(Date.now()-30000),movedAt:new Date(Date.now()-30000)}).where(eq(adventureWorldPresence.memberId,b.self.memberId));
+ await expect(post(guest,base+'/world-presence',{kind:'move',sequence:b.self.sequence+1,direction:'up'}),409);
+ b=await presence(guest);assert.equal(b.runId,a.runId);assert.equal(b.visitId,a.visitId);
+ const foreign=await expect(post(host,'/api/campaigns',{name:'Foreign world',playMode:'multiplayer',dmMode:'human',ownerIsPlayer:true,settings:{maxPlayers:2}}),201);
+ await expect(guest.request('/api/campaigns/'+foreign.campaign.id+'/world-presence'),404);
+ await database.update(membersSchema).set({status:'removed'}).where(eq(membersSchema.id,b.self.memberId));
+ await expect(guest.request(base+'/world-presence'),404);
+ await database.update(membersSchema).set({status:'active'}).where(eq(membersSchema.id,b.self.memberId));
+ await database.execute("update campaigns set status='paused' where id='"+campaign.id+"'");
+ await expect(host.request(base+'/world-presence'),403);
+ await database.execute("update campaigns set status='active' where id='"+campaign.id+"'");
+ await database.update(adventureRuns).set({status:'ended'}).where(eq(adventureRuns.id,a.runId));
+ await expect(host.request(base+'/world-presence'),409);
+ console.log('MP1 authenticated two-client presence: join, selected owned Pokemon, bidirectional polling, spoof/stale sequence, map collision, boundary, expiry/rejoin, foreign campaign, revoked membership and pause denial PASS.');
+}
+module.exports={run};
+if(require.main===module)main(run,'mp1').catch(e=>{console.error(e);process.exitCode=1;});

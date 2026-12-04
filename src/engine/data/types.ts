@@ -50,6 +50,7 @@ export type LearnedMove = { readonly moveId: MoveId; readonly pp: { readonly kin
 export interface PokemonInstance {
   readonly id: string; readonly speciesId: SpeciesId; readonly nickname?: string; readonly level: number; readonly xp: number;
   readonly abilityScores: AbilityScores; readonly armorClass: number; readonly maximumHP: number; readonly currentHP: number;
+  readonly gender?:'male'|'female'|'genderless';
   readonly abilityId?: AbilityId; readonly natureId?: NatureId; readonly loyalty?: number; readonly heldItemId?: string;
   readonly learnedMoves: readonly LearnedMove[];
 }

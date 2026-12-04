@@ -1,4 +1,22 @@
 {
+  "Haze": {
+    "cure": true,
+    "resetAll": true,
+    "sourceHash": "3a45439f22fa30c3152c814568e5ba64f336457ba7ed0b4f6dd72cfb6e67c96f"
+  },
+  "Explosion": {
+    "point": true,
+    "explosion": true,
+    "sourceHash": "7e8534302172411b950d7fd59c9e74f36d9680491ce747a1838c555a7e77a47a"
+  },
+  "Snore": {
+    "casterRange": true,
+    "automatic": true,
+    "requiresSleep": true,
+    "preserveSleep": true,
+    "includeCaster": true,
+    "sourceHash": "a32f6578725f79139a2abe9fe90782061630ecacc3bc81250bbdafa6cb74b1be"
+  },
   "Boomburst": {
     "ability": "con",
     "half": true,
@@ -278,5 +296,201 @@
     "ability": "dex",
     "half": true,
     "recharge": "same-move"
+  },
+  "Draco Meteor": {
+    "sourceHash": "3d158377072854898c2d30b256b4c717b2a5854927ff2811f9afa998d3993f54",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true
+  },
+  "Fleur Cannon": {
+    "sourceHash": "dd406e1c41173e2fe1f01fe4cd6c87819b2d383c709e9cc6b1d52a7040e606db",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true
+  },
+  "Overheat": {
+    "sourceHash": "d28fe66a263e15492a900b35bd1e12d3e9cd8289bc4ef458bb618e5cc5ab9175",
+    "ability": "dex",
+    "half": true,
+    "nextOffensePenalty": true
+  },
+  "Psycho Boost": {
+    "sourceHash": "210a21a497f2fe19edddb1e1b9e6b78008e3d040bc065f1171e71f47e607f06d",
+    "cone": true,
+    "ability": "wis",
+    "half": true,
+    "nextOffensePenalty": true
+  },
+  "Flame Wheel": {
+    "sourceHash": "a9c6768e7805369a03008494c740deab1fbf7c6549f58f8b651226e74696b764",
+    "ability": "dex",
+    "half": true,
+    "thawUser": true
+  },
+  "Clanging Scales": {
+    "sourceHash": "fa47d954c66071641f5e26ed9e3f0ccf06b2eea557dc5caf9f959740844f25cd",
+    "cone": true,
+    "ability": "con",
+    "half": true,
+    "rider": "ac-penalty",
+    "margin": 5
+  },
+  "Eruption": {
+    "sourceHash": "83a7ff958b3c5ddcf9a843e0cdb36730d42979c5ec5969558fbb17fc70296f9b",
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "doubleStabFull": true
+  },
+  "Luster Purge": {
+    "sourceHash": "ec84c6efaa1cceb9b9b2cec54d0195ecda6e66c081b89555d135145506391b84",
+    "ability": "con",
+    "half": true,
+    "rider": "expose",
+    "margin": 5,
+    "timedDuration": "1 round"
+  },
+  "Seed Flare": {
+    "sourceHash": "faecdecc9e88eff808a0dbe5e27556f430013b4f000250b208c04fed7c027ebf",
+    "ability": "con",
+    "half": true,
+    "rider": "expose"
+  },
+  "Tri Attack": {
+    "sourceHash": "a5703fc91f274ea2b0fb3ed9f66146ec9a081f8b1b3607edd37887ca09ce01bc",
+    "cone": true,
+    "ability": "dex",
+    "half": true,
+    "rider": "tri-status",
+    "margin": 5
+  },
+  "Flash": {
+    "sourceHash": "ee540c18173ae20bc7f4f01264306e777c7f85dad6180739d23c95d9ecdca42b",
+    "ability": "con",
+    "statusOnly": true,
+    "rider": "blind"
+  },
+  "Screech": {
+    "sourceHash": "24bdc74b1d49d88b27a162325639d1ff93b66e6117291edb348ee47e8b34a460",
+    "ability": "wis",
+    "statusOnly": true,
+    "rider": "screech",
+    "timedDuration": "1 minute"
+  },
+  "Tearful Look": {
+    "sourceHash": "cd63001987c2bb116808db6208cf8289e14ba46d3230d55e24c681d28ea1fbaf",
+    "ability": "cha",
+    "statusOnly": true,
+    "rider": "tearful-look",
+    "timedDuration": "1 minute",
+    "casterRange": true
+  },
+  "Eerie Impulse": {
+    "sourceHash": "07d77cca9f6eb514600f38b8b97d7081d9b1277856d1269bbf806ecee1ebf9ef",
+    "ability": "con",
+    "statusOnly": true,
+    "rider": "flinch-duration"
+  },
+  "Light of Ruin": {
+    "sourceHash": "ba091d60c3293be42cd01d09e2b7f5f802ce98122b9bca36c747deffe6246e9a",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "recoilShared": 0.5
+  },
+  "Disarming Voice": {
+    "sourceHash": "7ebf6c712499f95c5df015a376e342be5f24650a3607faadc4c61be33f49ed71",
+    "automatic": true
+  },
+  "Shock Wave": {
+    "sourceHash": "49fde702cd40b5fc5bdfef6aee308c6f38346b6581ed9ad38a0eab98cd3a0d0a",
+    "cone": true,
+    "automatic": true
+  },
+  "Moongeist Beam": {
+    "sourceHash": "bddfeba0cba2dc9d93a023320800fe0b6d7e7b749f8843965645562ef45bd5cb",
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "ignoreAbilities": true
+  },
+  "Leaf Storm": {
+    "sourceHash": "871b325bc373cefdec354f6c91c127aff59bc7bb0948614d3cce11dfcd0e00a0",
+    "point": true,
+    "ability": "dex",
+    "half": true,
+    "halfNextAttack": true
+  },
+  "Self-Destruct": {
+    "sourceHash": "bfe22ed4d0d3000685c40eb1b1f04b531304bcd74cb02cb01db7f8eb7140315e",
+    "ability": "dex",
+    "half": true,
+    "selfDestruct": true
+  },
+  "Rapid Spin": {
+    "sourceHash": "b9cb977ae705c36cb5a6c7c1e59c06b4283e8dc4d40fbdffeb09f81f979317d3",
+    "ability": "dex",
+    "half": true,
+    "melee": true,
+    "releaseBindings": true
+  },
+  "Rage Powder": {
+    "sourceHash": "5b50bc78f243b27be85ecde5876aeb9511f710de1006b47e71fccdc64e6bd8ac",
+    "cone": true,
+    "ability": "wis",
+    "statusOnly": true,
+    "timedDuration": "1 minute",
+    "ragePowder": true
+  },
+  "Perish Song": {
+    "sourceHash": "bfb2e8bc5814eed5ab445a3a3e1d6d53d0c7647054d64d95837537322545dc2b",
+    "line": true,
+    "ability": "con",
+    "statusOnly": true,
+    "timedDuration": "3 rounds",
+    "perishSong": true
+  },
+  "Ice Burn": {
+    "sourceHash": "53206fb8eb4f507778f622b24a793e528fd71d852b2b086369b61c52392f80f6",
+    "charge": true,
+    "chargeTiming": "1 action",
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5,
+    "includeCaster": true
+  },
+  "Razor Wind": {
+    "sourceHash": "c71746a693a68fe88e26187938b5158480afdf46ed9be5d6075005df194e0ccf",
+    "charge": true,
+    "ability": "dex",
+    "half": true,
+    "includeCaster": true
+  },
+  "Solar Beam": {
+    "sourceHash": "77426b2d6be6a0d34a04722b117e75269da30752d80dbd3734fa29365db3f7a0",
+    "charge": true,
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "doubleMoveSunlight": true
+  },
+  "Fusion Bolt": {
+    "point": true,
+    "roundMoveBonus": true,
+    "sourceHash": "60323da886080c8469fe26ff936ddb2e9360b34cbbbc2c361a926ce0baf968be",
+    "ability": "dex",
+    "half": true
+  },
+  "Fusion Flare": {
+    "point": true,
+    "roundMoveBonus": true,
+    "thawUser": true,
+    "sourceHash": "37fb17b1b438637c1472027eb64195937b6edaef19f1a67d294bb9aba5a50ff7",
+    "ability": "dex",
+    "half": true
   }
 }

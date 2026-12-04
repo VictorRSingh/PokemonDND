@@ -1,3 +1,4 @@
+import {cleanHelpingHand} from '../helping-hand';
 import {normalizeConcentration,concentration,cancelConcentration,stopConcentration} from '../concentration';
 import type { GameDataRegistry } from '../../data/registry';
 import { decideEnemy, planReactions, type Difficulty } from '../combat-ai';
@@ -10,19 +11,25 @@ import {PendingMoveReaction,type SelectMoveReaction} from '../move-reactions';
 import { prototypeAction } from '../prototype';
 import { withDice,restoreRandom,diceOwner } from '../random';
 import {rollD20} from '../d20';
+import {releaseBindings} from '../moves/mechanics/bindings';
 import {clearAcupressure} from '../advanced-modifiers';
-import {battlefieldDistance,escapeStringShot,standFromProne,clearMud,escapeWeb} from '../battle';
+import {battlefieldDistance,escapeStringShot,standFromProne,clearMud,escapeWeb,clearBinding} from '../battle';
 import {captureDifficulty} from '../handbook-capture';
+import {embargoActive} from '../item-suppression';
 import {medicineHealing,medicines,medicineNames} from '../shop-items';
 import {captureAdvantage} from '../capture-status';
 import { rosterCombatant, type RosterEntry } from '../roster-prototype';
+import {batonPass} from '../baton-pass';
+import {switchReactions} from '../switch-reactions';
+import {applySwitchEntryEffects} from '../switch-entry-effects';
 import { statusRestrictions } from '../status-rules';
 import { routeCandidates, tacticalAction, tacticalRoute, type TerrainMap } from '../tactical-prototype';
 import type { EncounterState, Position } from '../types';
 import { activeCapacity, boardPosition, deployed, legalPlacement, replacementPositions, samePosition, setupPosition, v2Bounds, validatePolicies } from './placement';
 import { assertPokemon, readV2Snapshot, validateTerrain } from './snapshot';
-import { battleView, finishTurn, reservesFor, resolvedState, rollEntry, settleTurn, startV2 } from './turns';
+import { beginAfterYou,battleView, finishTurn, reservesFor, resolvedState, rollEntry, settleTurn, startV2 } from './turns';
 import type { V2Command, V2Encounter, V2Events, V2Pokemon, V2Team } from './types';
+import { isV2ReactionTrigger } from './types';
 
 type Registration = RosterEntry & {memberId:string};
 type Context = {
@@ -130,13 +137,16 @@ function payAction(state: V2Encounter,actor: V2Pokemon) {
 }
 
 function activate(state: V2Encounter,incoming: V2Pokemon,position: Position,entries: EntryEvent[]) {
-  const actor: V2Pokemon = {...incoming,deployment:'active',position:{...position}};
-  return rollEntry({...state,reactionAvailable:{...state.reactionAvailable,[actor.id]:false}},actor,state.round+1,entries);
+  const candidates=state.combatants.filter(actor=>actor.teamId===incoming.teamId&&actor.sideId===incoming.sideId);
+  const handoff=applySwitchEntryEffects(incoming,candidates);
+  const actor: V2Pokemon = {...handoff.incoming as V2Pokemon,deployment:'active',position:{...position},enteredTurn:(state.turnNumber??0)+1};
+  const prepared={...state,combatants:state.combatants.map(c=>c.id===handoff.sourceId?{...c,modifiers:c.modifiers?.filter(m=>m!==handoff.effect)}:c.id===actor.id?actor:c)};
+  return rollEntry({...prepared,reactionAvailable:{...prepared.reactionAvailable,[actor.id]:false}},actor,state.round+1,entries);
 }
 
 function recall(state: V2Encounter,actor: V2Pokemon): V2Encounter {
   return changedActor({...state,reactionAvailable:{...state.reactionAvailable,[actor.id]:false}},
-    {...clearAcupressure(actor),workUpActivity:false,deployment:'recalled',position:undefined,dodging:false,...(actor.modifiers?{modifiers:actor.modifiers.filter(m=>!m.expiresOnTurn)}:{})});
+    {...clearAcupressure(actor.modifiers?.some(m=>m.kind==='toxic-thread')?releaseBindings(actor,['toxic-thread']):actor),workUpActivity:false,...(actor.usedMoveIds?{usedMoveIds:[]}:{}),deployment:'recalled',position:undefined,dodging:false,...(actor.modifiers?{modifiers:actor.modifiers.filter(m=>!m.expiresOnTurn)}:{})});
 }
 
 function teamReserve(state: V2Encounter,actor: V2Pokemon,id: string) {
@@ -147,13 +157,20 @@ function teamReserve(state: V2Encounter,actor: V2Pokemon,id: string) {
 
 function switchPokemon(state: V2Encounter,c: Extract<V2Command,{action:'switch'}>,context: Context,entries: EntryEvent[]) {
   const outgoing = currentActor(state,c.actorId);
+  if(outgoing.modifiers?.some(m=>m.kind==='slack-off'))throw Error('Slack Off prevents switching');
   if(outgoing.modifiers?.some(m=>m.kind==='ingrain'))throw Error('Ingrain prevents switching');
-  if(outgoing.modifiers?.some(m=>m.kind==='anchor'||m.kind==='switch-lock'||m.kind==='mean-look'||m.kind==='spider-web'))throw Error('Trapped Pok?mon cannot switch');
+  if(outgoing.modifiers?.some(m=>m.kind==='anchor'||m.kind==='switch-lock'||m.kind==='mean-look'||m.kind==='spider-web'||m.kind==='memento'))throw Error('Trapped Pok?mon cannot switch');
   const incoming = teamReserve(state,outgoing,c.incomingId);
   const position = outgoing.position!;
   if (!legalPlacement(state,position,outgoing.id) || !activeCapacity(state,incoming,outgoing.id)) throw Error('Outgoing position cannot accept a reserve');
-  const finished = finishTurn(payAction(state,outgoing),outgoing.id,context.registry);
-  return activate(recall(finished,findActor(finished,outgoing.id)),incoming,position,entries);
+  const paid=payAction(state,outgoing);
+  const departure=switchReactions(battleView(paid),outgoing.id,'departure',context.registry,context.selectMoveReaction);
+  const resolved=resolvedState(paid,departure.state);
+  if(departure.blocked||findActor(resolved,outgoing.id).currentHP<=0)return resolved;
+  const finished=finishTurn(resolved,outgoing.id,context.registry);
+  if(findActor(finished,outgoing.id).currentHP<=0)return finished;
+  const activated=activate(recall(finished,findActor(finished,outgoing.id)),findActor(finished,incoming.id),position,entries);
+  return resolvedState(activated,switchReactions(battleView(activated),incoming.id,'entry',context.registry,context.selectMoveReaction,activated.round).state);
 }
 
 function replaceFainted(state: V2Encounter,c: Extract<V2Command,{action:'replace-fainted'}>,context: Context,entries: EntryEvent[]) {
@@ -164,7 +181,8 @@ function replaceFainted(state: V2Encounter,c: Extract<V2Command,{action:'replace
   if (!positions.length) throw Error('No legal replacement position; replacement remains pending');
   const position = c.position ?? (context.automated || samePosition(outgoing.position,positions[0]) ? positions[0] : undefined);
   if (!position || !positions.some(option => samePosition(option,position))) throw Error('Select an eligible replacement position');
-  return activate(recall(state,outgoing),incoming,position,entries);
+  const activated=activate(recall(state,outgoing),incoming,position,entries);
+  return resolvedState(activated,switchReactions(battleView(activated),incoming.id,'entry',context.registry,context.selectMoveReaction,activated.round).state);
 }
 
 function deployAdditional(state: V2Encounter,c: Extract<V2Command,{action:'deploy'}>,entries: EntryEvent[]) {
@@ -176,23 +194,56 @@ function deployAdditional(state: V2Encounter,c: Extract<V2Command,{action:'deplo
   return activate(payAction(state,actor),incoming,c.position,entries);
 }
 
-function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'attack'|'move'|'ai'|'end-turn'|'dash'|'dodge'|'disengage'|'ruling'|'escape-strings'|'end-concentration'|'stand'|'clear-mud'|'escape-web'}>,
-  context:Context): {state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown} {
+/** Consume immediate switch requests in the same transactional command.
+ * No extra action is charged. A deterministic eligible reserve is used until
+ * a separately authorized reserve-choice workflow is available.
+ */
+function resolveMoveSwitches(state:V2Encounter,context:Context,entries:EntryEvent[]):V2Encounter{
+ let next=state;
+ const requests=state.combatants.flatMap(p=>p.moveSwitchRequest?[p.moveSwitchRequest]:[]);
+ next={...next,combatants:next.combatants.map(p=>{if(!p.moveSwitchRequest)return p;const {moveSwitchRequest:_,...rest}=p;return rest;})};
+ for(const request of requests){
+  const outgoing=next.combatants.find(p=>p.id===request.targetId);
+  if(!outgoing||outgoing.deployment!=='active'||outgoing.currentHP<=0||!outgoing.position)continue;
+  if(request.kind!=='forced'&&outgoing.modifiers?.some(m=>['slack-off','ingrain','anchor','switch-lock','mean-look','spider-web','memento'].includes(m.kind)))continue;
+  const incoming=reservesFor(next,outgoing).sort((a,b)=>a.id.localeCompare(b.id)).find(p=>activeCapacity(next,p,outgoing.id)&&legalPlacement(next,outgoing.position!,outgoing.id));
+  if(!incoming)continue;
+  const departure=switchReactions(battleView(next),outgoing.id,'departure',context.registry,context.selectMoveReaction,next.round);
+  next=resolvedState(next,departure.state);
+  const after=findActor(next,outgoing.id);
+  if(departure.blocked||after.currentHP<=0)continue;
+  const currentId=next.turn&&next.initiative[next.turn.slotIndex]?.id;
+  if(currentId===outgoing.id)next=finishTurn(next,outgoing.id,context.registry);
+  const finished=findActor(next,outgoing.id);
+  if(finished.currentHP<=0)continue;
+  if(request.kind==='baton'){
+   const [left,arrived]=batonPass(finished,findActor(next,incoming.id),next.round);
+   next={...next,combatants:next.combatants.map(p=>p.id===left.id?left:p.id===arrived.id?arrived:p)};
+  }
+  next=activate(recall(next,findActor(next,finished.id)),findActor(next,incoming.id),outgoing.position,entries);
+  next=resolvedState(next,switchReactions(battleView(next),incoming.id,'entry',context.registry,context.selectMoveReaction,next.round).state);
+  next={...next,concentrationEvents:[...(next.concentrationEvents??[]),outgoing.name+' switched to '+incoming.name+' from a move effect']};
+ }
+ return next;
+}
+function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'attack'|'move'|'ai'|'end-turn'|'dash'|'dodge'|'disengage'|'ruling'|'escape-strings'|'end-concentration'|'stand'|'clear-mud'|'escape-web'|'remove-web'|'warm-up'|'remove-threads'}>,
+  context:Context,entries:EntryEvent[]): {state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown} {
   const actor = currentActor(state,c.actorId);
   const view = battleView(state);
   const terrain = (state.battlefieldTerrain ?? {}) as TerrainMap;
   const registry = context.registry;
-  let effect: {state:EncounterState;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown};
+  let effect: {state:EncounterState;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown;targetResults?:import('../attack-breakdown').MoveTargetResolution[]};
   switch (c.action) {
     case 'end-turn': return {state:finishTurn(state,actor.id,registry),message:`${actor.name} ended its turn`};
     case 'attack':
       findActor(state,c.targetId);
-      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint,context.selectMoveReaction);
+      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint,context.selectMoveReaction,c.targetIds,c.damageTypeChoice,c.defensiveTypeChoice);
       break;
     case 'end-concentration': effect=cancelConcentration(view,actor.id);break;
     case 'escape-strings': effect=escapeStringShot(view,registry,actor.id);break;
     case 'stand': effect=standFromProne(view,actor.id);break;
     case 'clear-mud': effect=clearMud(view,actor.id);break;
+    case 'remove-web': case 'warm-up': case 'remove-threads': effect=clearBinding(view,actor.id,c.action);break;
     case 'escape-web': effect=escapeWeb(view,registry,actor.id);break;
     case 'ruling': effect = manualPrototype(view,c.actorId,c.targetId,c.moveId,c.amount,c.reason,false); break;
     case 'move': {
@@ -210,13 +261,13 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
       const decision = decideEnemy(view,registry,actor.id,terrain,v2Bounds,difficulty);
       if (decision.kind === 'end') return {state:finishTurn(state,actor.id,registry),message:`AI: ${decision.reason}`};
       effect = decision.kind === 'move' ? tacticalRoute(view,registry,actor.id,decision.path,terrain,'walking',[],false,false,context.selectMoveReaction)
-        : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint,context.selectMoveReaction)
-        : decision.kind==='escape-strings'?escapeStringShot(view,registry,actor.id):decision.kind==='stand'?standFromProne(view,actor.id):decision.kind==='clear-mud'?clearMud(view,actor.id):decision.kind==='escape-web'?escapeWeb(view,registry,actor.id):tacticalAction(view,actor.id,'dodge');
-      return {...effect,state:resolvedState(state,effect.state),message:`AI: ${decision.reason} | ${effect.message}`};
+        : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint,context.selectMoveReaction,undefined,decision.damageTypeChoice,decision.defensiveTypeChoice)
+        : decision.kind==='escape-strings'?escapeStringShot(view,registry,actor.id):decision.kind==='stand'?standFromProne(view,actor.id):decision.kind==='clear-mud'?clearMud(view,actor.id):decision.kind==='escape-web'?escapeWeb(view,registry,actor.id):decision.kind==='remove-web'||decision.kind==='warm-up'||decision.kind==='remove-threads'?clearBinding(view,actor.id,decision.kind):tacticalAction(view,actor.id,'dodge');
+      return {...effect,state:beginAfterYou(resolveMoveSwitches(resolvedState(state,effect.state),context,entries),registry,context.selectMoveReaction),message:`AI: ${decision.reason} | ${effect.message}`};
     }
     default: effect = tacticalAction(view,actor.id,c.action);
   }
-  return {...effect,state:resolvedState(state,effect.state)};
+  return {...effect,state:beginAfterYou(resolveMoveSwitches(resolvedState(state,effect.state),context,entries),registry,context.selectMoveReaction)};
 }
 
 function resolve(state: V2Encounter,c: V2Command,context: Context,entries: EntryEvent[]) {
@@ -229,7 +280,7 @@ function resolve(state: V2Encounter,c: V2Command,context: Context,entries: Entry
       setupOnly(state);
       if (state.combatants.some(actor => deployed(actor) && !legalPlacement(state,actor.position!,actor.id))) throw Error('Invalid starting placement');
       return {state:startV2(state,entries),message:'Battle started'};
-    case 'switch': return {state:switchPokemon(state,c,context,entries),message:'Pokémon switched'};
+    case 'switch': {const switched=switchPokemon(state,c,context,entries);return {state:switched,message:findActor(switched,c.incomingId).deployment==='active'?'Pokémon switched':'Switch interrupted'};}
     case 'replace-fainted': return {state:replaceFainted(state,c,context,entries),message:'Fainted Pokémon replaced'};
     case 'decline-replacement':
       if (!state.pendingReplacements.includes(c.outgoingId)) throw Error('No pending replacement');
@@ -246,8 +297,8 @@ function resolve(state: V2Encounter,c: V2Command,context: Context,entries: Entry
       if (view.version === state.version) throw Error('No environment changes');
       return {state:resolvedState(state,view),message:'Environment updated'};
     }
-    case 'attack': case 'move': case 'ai': case 'end-turn': case 'dash': case 'dodge': case 'disengage': case 'ruling': case 'escape-strings': case 'end-concentration': case 'stand': case 'clear-mud': case 'escape-web':
-      return resolvePokemonCommand(state,c,context);
+    case 'attack': case 'move': case 'ai': case 'end-turn': case 'dash': case 'dodge': case 'disengage': case 'ruling': case 'escape-strings': case 'end-concentration': case 'stand': case 'clear-mud': case 'escape-web': case 'remove-web': case 'warm-up': case 'remove-threads':
+      return resolvePokemonCommand(state,c,context,entries);
     default: throw Error('Unsupported v2 combat command');
   }
 }
@@ -289,9 +340,11 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, reque
     const fresh={...state,pendingMoveReaction:undefined,...(state.concentrationEvents?{concentrationEvents:[]}:{})};const executionState = manual ? {...fresh,rules:{...state.rules,rollMode:'digital' as const}} : fresh;
     let capture:V2Events['capture'];
     let item:V2Events['item'];
-    const result:{state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown}=command.action==='use-potion'?(()=>{
+    const result:{state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown;targetResults?:import('../attack-breakdown').MoveTargetResolution[]}=command.action==='use-potion'?(()=>{
       const actor=currentActor(executionState,command.actorId),target=findActor(executionState,command.targetId);
       if(!context.potion||actor.teamId!==context.potion.trainerId||target.teamId!==actor.teamId||actor.sideId!=='side-0'||target.sideId!==actor.sideId||!deployed(target)||!actor.position||!target.position||battlefieldDistance(actor.position,target.position)>5||target.currentHP<=0||target.currentHP>=target.maximumHP)throw Error('Select an injured conscious allied Pokemon within 5 ft');
+      if(embargoActive(target))throw Error('Embargo prevents trainer items');
+      if(target.modifiers?.some(m=>m.kind==='belly-drum-item-lock'))throw Error('Belly Drum prevents healing items this encounter');
       const spent=payAction(executionState,actor),random=restoreRandom(spent.rngState);
       const medicine=command.item??'potion',rule=medicines[medicine];
       const healed=medicineHealing(medicine,target.currentHP,target.maximumHP,diceOwner(actor.name,medicineNames[medicine]+' recovery',()=>Array.from({length:rule.healingDice},()=>random.nextInt(1,rule.healingSides))));
@@ -314,13 +367,13 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, reque
       const next={...spent,rngState:random.snapshot()};
       return {state:success?recall(next,target):next,message:success?target.name+' was caught! ('+roll.total+' / DC '+dc+')':target.name+' broke free! ('+roll.total+' / DC '+dc+')'};
     })():resolve(executionState,command,{...context,selectMoveReaction},entries);
-    const cleaned=resolvedState(result.state,normalizeConcentration(battleView(result.state)));const advanced = cleaned.status === 'active' ? settleTurn(cleaned,context.registry) : cleaned;
+    const cleaned=resolvedState(result.state,normalizeConcentration(battleView(result.state)));const advanced = cleaned.status === 'active' ? settleTurn(cleaned,context.registry,isV2ReactionTrigger(command)?selectMoveReaction:undefined) : cleaned;
     const rules = command.action === 'configure' && command.dice !== undefined ? advanced.rules : state.rules;
-    const next = readV2Snapshot({...resolvedState(advanced,normalizeConcentration(battleView(advanced))),rules,version:expectedVersion+1});
+    const next = readV2Snapshot({...resolvedState(advanced,cleanHelpingHand(normalizeConcentration(battleView(advanced)))),rules,version:expectedVersion+1});
     const ended=state.combatants.filter(c=>concentration(c)&&!concentration(next.combatants.find(x=>x.id===c.id)!)).map(c=>c.name+' ended concentration');
-    return {state:next,message:[result.message,...(next.concentrationEvents??[]),...ended].join(' | '),events:{entries,...(result.attackBreakdown?{attackBreakdown:result.attackBreakdown}:{}),...(capture?{capture}:{}),...(item?{item}:{})} satisfies V2Events};
-  });}catch(error){
-    if(!(error instanceof PendingMoveReaction)||(command.action!=='attack'&&command.action!=='ai'&&command.action!=='move'))throw error;
+    return {state:next,message:[result.message,...(next.concentrationEvents??[]),...ended].join(' | '),events:{entries,...(result.attackBreakdown?{attackBreakdown:result.attackBreakdown}:{}),...(result.targetResults?{targetResults:result.targetResults}:{}),...(capture?{capture}:{}),...(item?{item}:{})} satisfies V2Events};
+  },(bonus,index)=>isV2ReactionTrigger(command)&&selectMoveReaction({key:bonus.key+':'+index,actorId:bonus.actorId,moveIds:['helping-hand'],optionalBonus:true,incomingMove:'Helping Hand bonus die'})==='helping-hand');}catch(error){
+    if(!(error instanceof PendingMoveReaction)||!isV2ReactionTrigger(command))throw error;
     const next=readV2Snapshot({...state,version:expectedVersion+1,pendingMoveReaction:{command,offer:error.offer,choices,faces:error.faces}});
     return {rolls:[],result:{state:next,message:findActor(state,error.offer.actorId).name+' may react',events:{entries:[]} as V2Events}};
   }

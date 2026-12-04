@@ -9,6 +9,8 @@ const {compiledDirectMoves} = require('../src/engine/core/compiled-direct-moves.
 const {compiledReactionMoves} = require('../src/engine/core/compiled-reaction-moves.ts');
 const {compiledAreaMoves} = require('../src/engine/core/compiled-area-moves.ts');
 const coverage = require('../docs/implementation/move-automation-audit.json');
+const priorAudit = JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/implementation/move-capability-audit.json'),'utf8'));
+const priorStarterPriority = new Map(priorAudit.catalog.map(move=>[move.id,move.starterPriority]));
 const confirmed = require('../docs/implementation/verified-handbook-moves.json');
 const sources = require('../public/data/move_list.json');
 
@@ -55,7 +57,7 @@ const rules = {
  'precise-shape': [/\b(?:cube|wall|spikes?|barrier|line of smoke)\b.{0,35}(?:feet|foot|ft|point|direction|tile)/i, 'partial'],
  'reaction-window': [/\breaction\b/i, 'partial'],
  'roll-stage-choice': [/before the (?:result|roll)|after (?:seeing|you see|rolling)|when (?:hit|damaged|targeted|you are attacked)/i, 'missing'],
- 'charge-release': [/charge up|prepare (?:for|to)|(?:on|until) your next turn.{0,90}(?:emerge|use (?:an|your) action|make an? attack|reappear)|hold this move until next turn|soak in solar energy/is, 'missing'],
+ 'charge-release': [/charge up|prepare (?:for|to)|(?:on|until) your next turn.{0,90}(?:emerge|use (?:an|your) action|make an? attack|reappear)|hold this move until next turn|soak in solar energy/is, 'available'],
  'untargetability': [/cannot be (?:the target|targeted)|invulnerable|ethereal plane|invisib/i, 'missing'],
  'recharge': [/recharge|cannot be used on consecutive|may not make any attack until/i, 'available'],
  'displacement': [/push\w*|knock\w*.{0,20}back|move up to (?:its|their) speed.{0,35}away/i, 'available'],
@@ -114,7 +116,7 @@ const catalog = registry.moves.map(move => {
  const dependencies = pending.has(move.id)?components.filter(capability=>rules[capability]?.[1]!=='available'):[];
  return {
   id:move.id,name:move.name,path:compiledDirectMoves[move.id]?'compiled-direct':compiledAreaMoves[move.id]?'compiled-area':compiledReactionMoves[move.id]?'compiled-reaction':registered.has(move.id)?'shared-or-custom':'pending',
-  starterPriority:starterMoves.has(move.id),
+  starterPriority:priorStarterPriority.get(move.id)??starterMoves.has(move.id),
   sourceHash,
   components,
   ...(/reaction/i.test(source.move_time)?{reactionWindows:Object.entries(reactionWindows).filter(([,pattern])=>pattern.test(normalize(source.description))).map(([window])=>window)}:{}),
