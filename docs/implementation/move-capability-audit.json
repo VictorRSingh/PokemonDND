@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 520,
-    "pending": 153,
+    "automatedExecution": 521,
+    "pending": 152,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 363
+    "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -747,7 +747,7 @@
     {"id":"sludge","name":"Sludge","path":"compiled-direct","starterPriority":false,"sourceHash":"21b350fd11330d671eda26106e1f9ee1d486a4565f8c6747c960a7e3f4631f7a","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"sludge-bomb","name":"Sludge Bomb","path":"pending","starterPriority":false,"sourceHash":"fa24f53229e87be074c4c88c24c1dec0c8d0d9a15caeef58e2d8bce1fc495c90","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","area-entry-trigger","circle-targeting","level-scaling"],"candidateDependencies":["area-entry-trigger"],"review":"whole-description-required"},
     {"id":"sludge-wave","name":"Sludge Wave","path":"compiled-direct","starterPriority":false,"sourceHash":"bb42d8d9a8733e502b3042cea16e6acbf0f6800c15111731f0e9ad02335a467c","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"smack-down","name":"Smack Down","path":"pending","starterPriority":false,"sourceHash":"b34f5a7e7d5b24a77be4c1e91043554a49b82a0720d3c47f092ad119f68dbda5","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"smack-down","name":"Smack Down","path":"shared-or-custom","starterPriority":false,"sourceHash":"b34f5a7e7d5b24a77be4c1e91043554a49b82a0720d3c47f092ad119f68dbda5","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"smart-strike","name":"Smart Strike","path":"compiled-direct","starterPriority":false,"sourceHash":"c7b79f3116c70aa84f68fda8cf582c2411843501eaf5a74fe5c6cf6992c122ee","components":["damage","damage-roll","untargetability","level-scaling"],"verification":"automated-execution"},
     {"id":"smelling-salts","name":"Smelling Salts","path":"compiled-direct","starterPriority":false,"sourceHash":"4df71d4d31b0d11d983eb1632d14984ff960fb607b8c0d823df17186ee96fdaf","components":["damage","damage-roll","attack-roll","conditions","condition-cure","level-scaling"],"verification":"automated-execution"},
     {"id":"smog","name":"Smog","path":"compiled-area","starterPriority":false,"sourceHash":"9fd1814b1cb768625e74631665338bf97a1df6c15c9f61fc2063fd50f7020a22","components":["damage","damage-roll","save","disadvantage","conditions","turn-boundary","persistent-zone","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},

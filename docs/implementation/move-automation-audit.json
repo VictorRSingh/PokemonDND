@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 520,
+    "automated": 521,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -944,14 +944,6 @@
       "name": "Sludge Bomb",
       "timing": "1 action",
       "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "smack-down",
-      "name": "Smack Down",
-      "timing": "1 action",
-      "range": "80ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

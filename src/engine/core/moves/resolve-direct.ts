@@ -2,6 +2,7 @@ import {petalDanceReady,petalDanceAfterUse} from './mechanics/petal-dance';
 import {finishChargedMove} from './mechanics/charged-move';
 import {grantTimed,throughNextTurn} from './mechanics/timed-effects';
 import { moveEffectiveness } from "../immunity-effects";
+import { isRaised } from '../grounding';
 import { alliedPledgeLanded, recordAttackResult } from "../attack-history";
 import { damageHistoryApplies } from "../damage-history";
 import { gearUpActive, linkedSaveAdvantage, linkedConcentration, concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, withinField, protectedBy, concentration, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
@@ -242,6 +243,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   if(handler?.trap&&attack.hit&&!continuation&&updatedTarget.currentHP>0){const kind=handler.trap;updatedTarget={...updatedTarget,modifiers:[...(updatedTarget.modifiers??[]).filter(m=>!(m.kind===kind&&m.sourceId===actor.id&&m.moveId===input.moveId)),{kind,sourceId:actor.id,moveId:input.moveId,dc:stats.saveDC,appliedRound:s.turn!.round,lastUseRound:s.turn!.round,...(kind==='grapple'?{reach:meleeReach}:{}),expiresRound:handler.rounds?s.turn!.round+handler.rounds:Number.MAX_SAFE_INTEGER}]};}
   if(continuation&&repeatEffect)updatedTarget={...updatedTarget,modifiers:updatedTarget.modifiers?.map(m=>m===repeatEffect||m.kind===repeatEffect.kind&&m.sourceId===actor.id&&m.moveId===input.moveId?{...m,lastUseRound:s.turn!.round}:m)};
   if(handler?.mudPenalty&&attack.hit&&updatedTarget.currentHP>0&&!protectedBy(updatedTarget,'mist')&&(updatedTarget.modifiers??[]).filter(m=>m.kind==='mud-slap').length<5)updatedTarget={...updatedTarget,modifiers:[...(updatedTarget.modifiers??[]),{kind:'mud-slap',expiresRound:Number.MAX_SAFE_INTEGER}]};
+  if(handler?.groundRaised&&attack.hit&&updatedTarget.currentHP>0&&isRaised(currentState,updatedTarget,registry)){updatedTarget=knockProne(updatedTarget);updatedTarget=throughNextTurn(updatedTarget,currentState,'grounded',{sourceId:actor.id,moveId:input.moveId,appliedRound:s.turn!.round});}
   if(handler?.proneThreshold&&attack.hit&&attack.roll.natural>=handler.proneThreshold&&updatedTarget.currentHP>0)updatedTarget=knockProne(updatedTarget);
   if(handler?.randomStatus&&attack.hit&&attack.roll.natural>=15&&updatedTarget.currentHP>0){const face=diceOwner(actor.name,'Secret Power effect',()=>diceLabel('Secret Power d6',()=>rng.nextInt(1,6)));const effects=['poisoned','burned','confused','frozen','paralyzed','asleep'] as const;updatedTarget=inflictStatus(updatedTarget,effects[face-1],actor.id,currentState,registry);}
   if(handler?.allScoreBoost&&attack.hit&&attack.roll.natural>=19&&(updatedActor.modifiers??[]).filter(m=>m.kind==='all-score-boost').length<5)updatedActor={...updatedActor,modifiers:[...(updatedActor.modifiers??[]),{kind:'all-score-boost',expiresRound:handler.allScoreRounds?s.turn!.round+handler.allScoreRounds:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]};
