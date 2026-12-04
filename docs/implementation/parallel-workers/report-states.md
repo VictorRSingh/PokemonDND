@@ -94,3 +94,11 @@ Completed: `fissure`.
 Mechanic: the move rolls an unmodified d20, only a natural 20 affects the target, raised targets are immune, and targets at least 10 levels above the user cause automatic failure. A successful fissure faints the target and marks the 20-foot radius around its position as difficult terrain on grid battlefields.
 
 Focused test: `node tests/move-fissure-family.test.cjs` — passed natural-20 success, non-20 failure, level cutoff, raised-target exclusion, terrain radius, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-fissure-family.test.cjs` — passed. Current catalog count: 531/673 executable; 142 pending.
+
+## Checkpoint: Thousand Arrows
+
+Completed: `thousand-arrows`.
+
+Mechanic: a 30-foot radius within 100 feet receives a DEX save and 2d8/2d10/3d10/4d12 + MOVE Ground damage, half on a save. The move can affect airborne/Flying targets despite Ground immunity. Failed saves leave a target grounded through the end of its next turn; successful saves do not.
+
+Focused test: `node tests/move-thousand-arrows-family.test.cjs` — passed raised Flying target damage, failed-save grounding, successful-save half damage without grounding, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-thousand-arrows-family.test.cjs` — passed. Current catalog count: 532/673 executable; 141 pending.

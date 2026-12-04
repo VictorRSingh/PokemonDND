@@ -1,7 +1,7 @@
 import {releaseBindings,spinBindings} from './mechanics/bindings';
 import {finishChargedMove} from './mechanics/charged-move';
 import {applyAreaRider} from './mechanics/area-riders';
-import {grantTimed,nextOwnRound} from './mechanics/timed-effects';
+import {grantTimed,nextOwnRound,throughNextTurn} from './mechanics/timed-effects';
 import { moveEffectiveness } from "../immunity-effects";
 import { linkedSaveAdvantage, concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
 import { clearHazeEffects } from "../advanced-modifiers";
@@ -136,7 +136,8 @@ export function resolveAreaMove(context: MoveContext) {
    for(const {p,targetSpecies,save,success} of saves){
     let amount=0,updated=p;
     if(!rule.statusOnly&&(!success||rule.half)){
-     const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,p,rule.type,targetSpecies,registry,useForesight));
+     const damageTarget=rule.allowRaised&&!p.modifiers?.some(m=>m.kind==='grounded')?{...p,modifiers:[...(p.modifiers??[]),{kind:'grounded' as const,expiresRound:0}]}:p;
+     const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,damageTarget,rule.type,targetSpecies,registry,useForesight));
      const extraMove=(rule.doubleMoveMargin!==undefined&&stats.saveDC-(save?.total??stats.saveDC)>=rule.doubleMoveMargin?stats.modifier:0)+(rule.doubleMoveSunlight&&environmentAt(state).weather==='sun'?stats.modifier:0);
      const burrowed=rule.burrowDouble&&p.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId==='dig'&&m.amount===1||m.kind==='raised'&&m.moveId==='dig');
      const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(burrowed?2:1)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
@@ -155,6 +156,7 @@ export function resolveAreaMove(context: MoveContext) {
      if(rule.doublePoison&&!previousStatus&&updated.nonvolatile?.kind==='poisoned')updated={...updated,nonvolatile:{...updated.nonvolatile,poisonDamageMultiplier:2}};
     }
     if(rule.switchLockOnFailure&&!success&&updated.currentHP>0)updated=grantTimed(updated,{kind:'switch-lock',sourceId:used.id,moveId:input.moveId,expiresRound:Number.MAX_SAFE_INTEGER});
+    if(rule.groundOnFailure&&!success&&updated.currentHP>0)updated=throughNextTurn(updated,state,'grounded',{sourceId:used.id,moveId:input.moveId,appliedRound:s.turn!.round});
     if(rule.perishSong&&!success&&updated.currentHP>0&&!updated.modifiers?.some(m=>m.kind==='perish-song'))updated=grantTimed(updated,{kind:'perish-song',sourceId:used.id,expiresRound:s.turn!.round+3,expiresOnTurn:true});
     if(rule.ragePowder&&!success&&updated.currentHP>0)updated=grantTimed(updated,{kind:'rage-powder',sourceId:used.id,dc:stats.saveDC,expiresRound:nextOwnRound(s,updated)+10,expiresOnTurn:true});
     if(rule.rider&&!success&&save&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0)updated=applyAreaRider(updated,used,state,rule,rng,registry);
