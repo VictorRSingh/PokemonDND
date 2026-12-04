@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "snapshot": "bulk-completion-wave-3-coordinator-4",
-  "baseGameplayCommit": "c86ee7eae5568c912e42c0e2f8211beea3c42caa",
-  "baseExecutable": 590,
-  "pendingAtStart": 83,
-  "assignedCount": 83,
+  "snapshot": "bulk-completion-wave-3-coordinator-5",
+  "baseGameplayCommit": "ba86030f35aef2fdaa182b1ed8e9ba5aafefdd73",
+  "baseExecutable": 595,
+  "pendingAtStart": 78,
+  "assignedCount": 78,
   "unassignedCount": 0,
-  "parityBaseline": "wave3-coordinator-4-baseline-parity.json",
+  "parityBaseline": "wave3-coordinator-5-baseline-parity.json",
   "workers": [
     {
       "key": "charge",
@@ -110,8 +110,7 @@
         "toxic-spikes",
         "wide-guard",
         "round",
-        "helping-hand",
-        "super-fang"
+        "helping-hand"
       ],
       "starterPriority": [
         "helping-hand"
@@ -136,8 +135,7 @@
             "snatch",
             "wide-guard",
             "helping-hand",
-            "round",
-            "super-fang"
+            "round"
           ]
         },
         {
@@ -185,7 +183,8 @@
         "stun-spore",
         "encore",
         "sucker-punch",
-        "swift"
+        "swift",
+        "super-fang"
       ]
     },
     {
@@ -368,17 +367,13 @@
         "conversion-2",
         "electrify",
         "judgment",
-        "natural-gift",
         "simple-beam",
         "techno-blast",
         "transform",
-        "belch",
-        "bestow",
         "bug-bite",
         "embargo",
         "fling",
         "happy-hour",
-        "incinerate",
         "pay-day",
         "pluck",
         "recycle",
@@ -405,13 +400,9 @@
         {
           "name": "Item and berry families",
           "ids": [
-            "incinerate",
             "bug-bite",
             "pluck",
-            "belch",
-            "bestow",
             "fling",
-            "natural-gift",
             "recycle",
             "embargo"
           ]
@@ -442,7 +433,11 @@
         "weather-ball",
         "lunge",
         "multi-attack",
-        "revelation-dance"
+        "revelation-dance",
+        "natural-gift",
+        "belch",
+        "bestow",
+        "incinerate"
       ]
     }
   ]

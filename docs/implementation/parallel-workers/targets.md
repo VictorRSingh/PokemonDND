@@ -1,6 +1,6 @@
 # Worker: Target selection and reaction windows
 
-Branch: feat/move-targets | 23 exclusive pending moves | shared baseline 590/673.
+Branch: feat/move-targets | 22 exclusive pending moves | shared baseline 595/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -30,7 +30,6 @@ Starter priority: helping-hand.
 - wide-guard
 - helping-hand
 - round
-- super-fang (source review required)
 
 ### Target selection and reaction movement
 
@@ -64,3 +63,5 @@ Coordinator continuation 2: 0 assigned IDs implemented; use the live assignment,
 Coordinator continuation 3: 1 assigned IDs implemented; reuse phase-state.ts and existing move-charge, targeting, landing and ordered-projectile contracts. Use the live assignment, not historical examples.
 
 Coordinator continuation 4: 0 assigned IDs implemented; reuse effectiveAttackScores, gravity-field, tickLeechSeed and non-concentration delayed charge contracts. Use the live assignment, not historical examples.
+
+Coordinator continuation 5: 1 assigned IDs implemented; reuse berry-types.ts, withHeldItem and dynamic typing. General berry activation effects still require implementation. Use the live assignment, not historical examples.

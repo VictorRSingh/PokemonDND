@@ -1,6 +1,6 @@
 # Worker: Dynamic types, abilities, items and rewards
 
-Branch: feat/move-types | 19 exclusive pending moves | shared baseline 590/673.
+Branch: feat/move-types | 15 exclusive pending moves | shared baseline 595/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -24,13 +24,9 @@ Starter priority: none.
 
 ### Item and berry families
 
-- incinerate
 - bug-bite
 - pluck
-- belch
-- bestow
 - fling
-- natural-gift (source review required)
 - recycle
 - embargo
 
@@ -54,3 +50,5 @@ Coordinator continuation 2: 2 assigned IDs implemented; use the live assignment,
 Coordinator continuation 3: 0 assigned IDs implemented; reuse phase-state.ts and existing move-charge, targeting, landing and ordered-projectile contracts. Use the live assignment, not historical examples.
 
 Coordinator continuation 4: 0 assigned IDs implemented; reuse effectiveAttackScores, gravity-field, tickLeechSeed and non-concentration delayed charge contracts. Use the live assignment, not historical examples.
+
+Coordinator continuation 5: 4 assigned IDs implemented; reuse berry-types.ts, withHeldItem and dynamic typing. General berry activation effects still require implementation. Use the live assignment, not historical examples.
