@@ -4,6 +4,7 @@ require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f
 const resolve=Module._resolveFilename;Module._resolveFilename=function(request,...args){return resolve.call(this,request.startsWith('@/')?path.join(__dirname,'../src',request.slice(2)):request,...args)};
 const {initialPreview,movePreview,interactPreview,nearby,points,walkable,fixtureView,closeDialogue,currentArea,maps,resizeParty}=require('../src/lib/bellwater-preview.ts');
 const {commandInput}=require('../src/lib/adventure-input.ts');
+const {readWorldLocation,writeWorldLocation,worldLocationKey}=require('../src/lib/bellwater-location.ts');
 const {randomUUID}=require('node:crypto');
 const dirs=['up','down','left','right'];
 function approach(s,key){
@@ -55,6 +56,20 @@ town=visit(town,'merchant');assert.equal(town.dialogue.service,'market');town=cl
 town=visit(town,'exit-market');assert.equal(currentArea(town),'landing');
 assert.equal(resizeParty(town,6).followers.length,5);
 assert.equal(resizeParty(town,1).followers.length,0);
+const storageMap=new Map(),storage={getItem:key=>storageMap.get(key)??null,setItem:(key,value)=>storageMap.set(key,value)};
+const storageKey=worldLocationKey('campaign-a','run-a','visit-a','landing');
+const walked=movePreview(movePreview(initialPreview(),'right'),'right');
+writeWorldLocation(storage,storageKey,walked);
+const afterReload=readWorldLocation(storage,storageKey,initialPreview());
+assert.deepEqual([afterReload.location,currentArea(afterReload),afterReload.position.x,afterReload.position.y],['landing','landing',15,12]);
+assert.deepEqual(readWorldLocation(storage,storageKey,initialPreview()).position,afterReload.position,'Reload restoration is deterministic');
+const interior={...town,area:'clinic',position:{x:13,y:11}};
+writeWorldLocation(storage,storageKey,interior);
+assert.equal(currentArea(readWorldLocation(storage,storageKey,initialPreview())),'clinic','Interior location survives reload');
+storage.setItem(storageKey,JSON.stringify({version:1,location:'landing',area:'landing',x:11,y:3}));
+assert.deepEqual(readWorldLocation(storage,storageKey,initialPreview()).position,initialPreview().position,'Blocked saved tiles reset to the valid scene spawn');
+storage.setItem(storageKey,'{broken');assert.deepEqual(readWorldLocation(storage,storageKey,initialPreview()).position,initialPreview().position);
+assert.notEqual(worldLocationKey('campaign-a','run-a','visit-a','landing'),worldLocationKey('campaign-a','run-a','visit-b','landing'));
 const {worldMapInput,validateMapLinks}=require('../src/lib/world-map.ts');
 const {bellwaterTower}=require('../src/engine/core/adventure.ts');
 assert(worldMapInput.safeParse(JSON.parse(JSON.stringify(maps.landing))).success);

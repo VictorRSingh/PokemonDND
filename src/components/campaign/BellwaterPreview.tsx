@@ -11,15 +11,18 @@ import WorldRosterPicker from './WorldRosterPicker';
 import type {AdventureView} from '@/lib/adventure-view';
 import type {AdventureCommand} from '@/lib/adventure-input';
 import {initialLiveWorld,projectLiveWorld,liveMarkerCommand,type WorldPresence} from '@/lib/bellwater-live';
+import {readWorldLocation,writeWorldLocation,worldLocationKey} from '@/lib/bellwater-location';
 
 const sprite=(number:number)=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+number+'.png';
 const emptySprites:SpriteAsset[]=[]; const emptyNpcs:Record<number,SheetAsset|null>={};
 export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,activityPanel}:{sprites?:SpriteAsset[];npcs?:Record<number,SheetAsset|null>;activityPanel?:ReactNode;live?:{view:AdventureView;members:PartyPokemon[];busy:boolean;multiplayer?:boolean;presence?:WorldPresence|null;canHeal?:boolean;onHeal?:()=>void;onShop?:()=>void;onCommand:(command:AdventureCommand)=>Promise<void>;onMove?:(direction:Direction)=>Promise<WorldPresence>;onDoor?:(key:string)=>Promise<WorldPresence>}}){
  const [state,setState]=useState(()=>live?initialLiveWorld(live.view,live.members.length):initialPreview()),[log,setLog]=useState<string[]>(['Entered Reed Landing.']),[command,setCommand]=useState<string|null>(null),[panel,setPanel]=useState<'party'|'map'|'journal'>('party');
+ const [locationReady,setLocationReady]=useState(!live||!!live.multiplayer);
  const [sampleMembers,setMembers]=useState<PartyPokemon[]>(party),[rosterName,setRosterName]=useState("Sample party"),[picker,setPicker]=useState(false);
  const [panelOpen,setPanelOpen]=useState(false),[stick,setStick]=useState({x:0,y:0});
  const stickPointer=useRef<number|null>(null);
  const members=live?.members??sampleMembers;const liveRef=useRef(live);liveRef.current=live;
+ const locationScope=live&&!live.multiplayer&&live.view.world?worldLocationKey(live.view.next.campaignId,live.view.world.runId,live.view.world.visitId,live.view.world.location as Preview['location']):null;
  const canvas=useRef<HTMLCanvasElement>(null),minimap=useRef<HTMLCanvasElement>(null),stateRef=useRef(state);
  const step=useRef<MotionStep|null>(null),facing=useRef<ActorFacing>(['up','up','up']);
  const held=useRef(new Map<string,Direction>()),queue=useRef<Direction[]>([]),pendingInteraction=useRef(false);
@@ -33,6 +36,18 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
    if(!live)return;clear();step.current=null;pendingInteraction.current=false;
    const next=projectLiveWorld(live.view,stateRef.current,live.members.length,false);stateRef.current=next;setState(next);
  },[live?.view,live?.members,clear]);
+ useEffect(()=>{
+   if(!live||live.multiplayer||!locationScope)return;
+   setLocationReady(false);
+   const base=projectLiveWorld(live.view,stateRef.current,live.members.length,false);
+   let next=base;
+   try{next=readWorldLocation(window.localStorage,locationScope,base);}catch{/* Storage can be disabled by the browser. */}
+   stateRef.current=next;setState(next);setLocationReady(true);
+ },[locationScope]);
+ useEffect(()=>{
+   if(!live||live.multiplayer||!locationScope||!locationReady)return;
+   try{writeWorldLocation(window.localStorage,locationScope,state);}catch{/* Map play continues when storage is unavailable. */}
+ },[live?.multiplayer,locationScope,locationReady,state]);
  useEffect(()=>{if(!live?.presence)return;const p=live.presence.self;const next={...stateRef.current,location:(p.area==='clinic'||p.area==='market'?stateRef.current.location:p.area) as Preview['location'],area:p.area,position:{x:p.x,y:p.y},followers:Array.from({length:Math.max(0,live.members.length-1)},()=>({x:p.x,y:p.y}))};stateRef.current=next;setState(next);},[live?.presence?.self.sequence,live?.presence?.self.area,live?.members.length]);
  const performInteraction=useCallback(()=>{
    const session=liveRef.current;
@@ -113,7 +128,7 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
    return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',visibility);clear();};
  },[press,release,clear,interact,picker,panelOpen]);
  const action=nearby(state);
- const blocked=state.gate||!!state.dialogue||picker||!!live?.busy||panelOpen;
+ const blocked=state.gate||!!state.dialogue||picker||!!live?.busy||panelOpen||!locationReady;
  function moveStick(e:React.PointerEvent<HTMLButtonElement>){
   if(blocked||stickPointer.current!==e.pointerId)return;
   const r=e.currentTarget.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,dist=Math.hypot(dx,dy),scale=dist?Math.min(1,26/dist):1,key='stick:'+e.pointerId;

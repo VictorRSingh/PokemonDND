@@ -55,7 +55,7 @@ node tests/combat-ai.test.cjs (Join-Path $engineOut 'core')
 node tests/encounter-history.test.cjs (Join-Path $engineOut 'core/encounter-history.js')
 ```
 
-There is no package-level test command. `npm run lint` and `npm run build` are separate checks. Record the command, commit and working-tree state, exit code and any limitations.
+There is no package-level test command. `npm run lint` and `npm run build` are separate checks. Run `node tests/multiplayer-lobby-ui.test.cjs` for multiplayer step labels, responsive invite placement, and client start-state checks (two ready players required, including host-only and non-playing-DM cases). Authenticated server-side lobby coverage remains in `tests/adventure-lobby.integration.cjs` and requires its disposable database harness. Record the command, commit and working-tree state, exit code and any limitations.
 
 ## Local integration environment
 
@@ -96,6 +96,8 @@ Use two independent browser profiles and two Discord accounts. Verify a signed-o
 Record evidence per item with environment and result. Browser, Discord and database acceptance require a live local integration environment.
 
 ## Phase UX.3 headquarters acceptance
+
+Run `node tests/rpg-ui-regression.test.cjs` for the shared modal focus contract, RPG Activity Panel defaults and responsive journal/combat CSS contracts. It is a local source-level regression check; the checklist below still needs browser and device acceptance.
 
 Run `node tests/campaign-adventure.test.cjs` for decision and URL checks, `npx tsc --noEmit`, `git diff --check`, the existing Phase 7 runners, and `node scripts/test-engine.mjs`.
 
@@ -398,6 +400,10 @@ The owner completed Checkpoint B manual acceptance, including RF.3B.1 and the fi
 ### RF.3 Checkpoint C
 
 Run `node tests/rf3c-adventure.integration.cjs` under the same disposable `rf3b` and `RF3B_VERIFY_DISPOSABLE_DB=true` setup described above, with the accepted RF.3B migration chain. It exercises the same real route handlers and NextAuth test sessions through the loopback harness. The generation stage and authenticated solo and multiplayer stages cover the new persistence contract. Keep each suite on a fresh disposable database. Closeout covers defeat, simultaneous-faint draw, live termination, saved results, refresh, revisiting the originating scene and exactly-once settlement. The draw seeds HP and Aftermath in disposable preparation and resolves through the actual combat API.
+
+### RF.4B database acceptance
+
+Run `RF4B_ACCEPTANCE_DISPOSABLE=true node tests/run-rf4b-acceptance.cjs --run` only when local Docker is available and the cached `postgres:17-alpine` image exists. The runner creates a uniquely named container for each suite, publishes PostgreSQL only on an OS-assigned `127.0.0.1` port, provisions the recorded journal/phase/RF.3/RF.4 migration chain, and seeds only the Test Trainer identity. Each authenticated suite requires `RF4B_VERIFY_DISPOSABLE_DB=true`, the exact loopback target `127.0.0.1/<rf4b>`, and an empty campaigns/sessions baseline. XP, capture inventory, and ownership/progression run against separate fresh databases. The runner stops only its own generated containers in `finally`; it never drops databases or touches an externally configured database. Docker provisioning failure is an environment blocker; do not point these committing suites at a shared or player database.
 
 Run `node tests/combat-hud.browser.cjs` for fixture-based contrast of model 1 and model 2 campaign Pokémon pickers and keyboard access to individual dice replay and the overflowing results summary. Run `node tests/battle-results.browser.cjs` for saved outcomes and read-only refresh. The owner demonstrated the integrated loop and confirmed all RF.3 manual acceptance tests passed, including the closeout. Full Discord OAuth remains open. [Commands, results and manual steps](implementation/RF3C-Integrated-Adventure-Checkpoint.md)
 

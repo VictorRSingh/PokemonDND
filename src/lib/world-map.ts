@@ -35,7 +35,7 @@ export function validateMapLinks(maps:readonly WorldMap[],scenes:readonly {key:s
  const byId=new Map(maps.map(m=>[m.id,m]));if(byId.size!==maps.length)throw Error('Duplicate map ID');
  for(const map of maps){const scene=scenes.find(s=>s.key===map.scene);if(!scene)throw Error('Unknown scene '+map.scene);
   for(const m of map.markers){
-   if(m.kind==='door'){const target=byId.get(m.target);if(!target||target.scene!==map.scene||blocked(mapTile(target,m.arrival.x,m.arrival.y)))throw Error('Invalid interior door '+m.key);}
+   if(m.kind==='door'){const target=byId.get(m.target);if(!target||target.scene!==map.scene||blocked(mapTile(target,m.arrival.x,m.arrival.y))||!target.markers.some(exit=>exit.kind==='door'&&exit.target===map.id&&!blocked(mapTile(map,exit.arrival.x,exit.arrival.y))))throw Error('Invalid interior door '+m.key);}
    else if(m.kind==='travel'){if(!connections.some(c=>c.key===m.key&&c.from===map.scene&&maps.some(t=>t.scene===c.to)))throw Error('Unknown travel connection '+m.key);}
    else if(m.kind==='choose'||m.kind==='discover-encounter'){if(!scene.choices.some(c=>c.key===m.key&&(m.kind==='discover-encounter'?c.kind==='encounter':c.kind!=='encounter')))throw Error('Unknown quest action '+m.key);}
   }
