@@ -21,6 +21,7 @@ import { completeEncounter } from "../encounter";
 import { diceOwner } from "../random";
 import { rollD20, recordManualD20 } from "../d20";
 import { getMoveStats } from "../move-power";
+import { effectivePokemonTypes } from "../effective-types";
 import { getProficiencyBonus } from "../progression";
 import { resolveDamage } from "../resolution";
 import { statusDisadvantages, sleepRecovery } from "../status-rules";
@@ -62,7 +63,7 @@ export function resolveAreaMove(context: MoveContext) {
     }else messages.push('The explosion did not go off');
    }
   }else if(rule.cloud){
-   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower);
+   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,effectivePokemonTypes(used,species.types),rule.type,input.movePower);
    const expiresRound=s.turn!.round+(rule.cloud==='smog'?1:10);
    if(rule.cloud==='poison-gas'){
     const owner=stopConcentration(used);
@@ -108,7 +109,7 @@ export function resolveAreaMove(context: MoveContext) {
     return rule.resetAll?clearHazeEffects(cleared):cleared;
    })};
   }else{
-   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,species.types,rule.type,input.movePower),ability=rule.ability??'dex';
+   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,effectivePokemonTypes(used,species.types),rule.type,input.movePower),ability=rule.ability??'dex';
    const saves=targets.map(p=>{
     const targetSpecies=registry.getSpecies(p.pokemon.speciesId);if(!targetSpecies)throw Error('Unknown species');
     const origin=directionalArea(rule)?used.position:input.areaPoint??used.position;

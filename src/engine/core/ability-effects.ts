@@ -2,6 +2,7 @@ import { getProficiencyBonus } from './progression';
 import type { GameDataRegistry } from '../data/registry';
 import type { AbilityDefinition, DamageType } from '../data/types';
 import type { EncounterState, PokemonCombatant, NonvolatileStatus, VolatileStatus } from './types';
+import { effectiveAbilityId } from './effective-abilities';
 
 export type AbilityHook = 'before-attack' | 'before-damage' | 'after-damage' | 'turn-start' | 'turn-end' | 'switch-in' | 'switch-out' | 'before-status';
 export interface AbilityContext {
@@ -46,10 +47,10 @@ const starterBoost = (id: string, type: DamageType): AbilityHandler => ({
  id, hooks:['before-attack'], execute:c=>c.damageType===type && c.owner.currentHP*4<c.owner.maximumHP ? [{kind:'double-stab'}] : []
 });
 export function hasPlusMinus(state:EncounterState,p:PokemonCombatant,data:GameDataRegistry){
- const id=p.pokemon.abilityId;
- if(!state.rules.abilities||p.currentHP<=0||p.deployment!=='active'||(id!=='plus'&&id!=='minus')||p.modifiers?.some(m=>m.kind==='ability-suppression'))return false;
+ const id=effectiveAbilityId(p);
+ if(!state.rules.abilities||p.currentHP<=0||p.deployment!=='active'||(id!=='plus'&&id!=='minus'))return false;
  const species=data.getSpecies(p.pokemon.speciesId);
- return !!species&&(species.abilityIds.includes(id)||state.rules.hiddenAbilities&&species.hiddenAbilityId===id);
+ return !!species&&(p.modifiers?.some(m=>m.kind==='ability-shift')?!!data.getAbility(id):species.abilityIds.includes(id)||state.rules.hiddenAbilities&&species.hiddenAbilityId===id);
 }
 const plusMinus=(id:string):AbilityHandler=>({id,hooks:['before-attack'],execute:(c,_d,data)=>c.state.combatants.some(p=>p.kind==='pokemon'&&p.id!==c.owner.id&&p.sideId===c.owner.sideId&&hasPlusMinus(c.state,p,data))?[{kind:'attack-damage-bonus',amount:2}]:[]});
 export function attackDamageBonus(state:EncounterState,owner:PokemonCombatant,data:GameDataRegistry){return evaluateAbility({hook:'before-attack',state,owner},data).reduce((sum,e)=>sum+(e.kind==='attack-damage-bonus'?e.amount:0),0);}
@@ -69,12 +70,13 @@ export function passiveStatusImmune(state: EncounterState, owner: PokemonCombata
 
 export function evaluateAbility(context: AbilityContext, data: GameDataRegistry, effects: AbilityEffectRegistry = defaultAbilityEffects): readonly AbilityEffect[] {
  const {state, owner} = context;
- const id = owner.pokemon.abilityId;
+ const id = effectiveAbilityId(owner);
  if (owner.modifiers?.some(m=>m.kind==='ability-suppression') || !state.rules.abilities || !id || owner.currentHP <= 0 || owner.deployment !== 'active') return Object.freeze([]);
  const species = data.getSpecies(owner.pokemon.speciesId);
  if (!species) return Object.freeze([{kind:'manual', reason:'Unknown ability owner species'}]);
  if (species.hiddenAbilityId === id && !species.abilityIds.includes(id) && !state.rules.hiddenAbilities) return Object.freeze([]);
- const definition = data.getSpeciesAbility(species.id,id);
+ const replaced = owner.modifiers?.some(effect=>effect.kind==='ability-shift');
+ const definition = replaced ? data.getAbility(id) : data.getSpeciesAbility(species.id,id);
  const handler = effects.get(id);
  if (!definition || !handler) return Object.freeze([{kind:'manual',reason:`Unsupported ability: ${id}`}]);
  if (!handler.hooks.includes(context.hook)) return Object.freeze([]);

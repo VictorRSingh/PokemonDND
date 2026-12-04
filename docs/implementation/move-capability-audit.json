@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 496,
-    "pending": 177,
+    "automatedExecution": 501,
+    "pending": 172,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 132,
-    "executableAwaitingParityReview": 364
+    "handbookVerifiedPokemonOnly": 136,
+    "executableAwaitingParityReview": 365
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -60,13 +60,6 @@
       "pendingStarters": 0
     },
     {
-      "capability": "damage-type-change",
-      "state": "partial",
-      "affectedMoves": 9,
-      "possibleSingleDependencyMoves": 3,
-      "pendingStarters": 1
-    },
-    {
       "capability": "multi-hit",
       "state": "partial",
       "affectedMoves": 8,
@@ -85,6 +78,13 @@
       "state": "partial",
       "affectedMoves": 4,
       "possibleSingleDependencyMoves": 3,
+      "pendingStarters": 1
+    },
+    {
+      "capability": "damage-type-change",
+      "state": "partial",
+      "affectedMoves": 8,
+      "possibleSingleDependencyMoves": 2,
       "pendingStarters": 1
     },
     {
@@ -431,7 +431,7 @@
     {"id":"follow-me","name":"Follow Me","path":"shared-or-custom","starterPriority":false,"sourceHash":"8f3258e34de0c357bff4abfefeb71b119b0fef34fc83c7f6642a81365fdef31a","components":["attack-roll","turn-boundary"],"verification":"original-handbook-pokemon-only"},
     {"id":"force-palm","name":"Force Palm","path":"compiled-direct","starterPriority":false,"sourceHash":"c2d1f21bed220235bea8f9dd13bfe673f81186eab0e716feb6957b2ddcf27966","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"foresight","name":"Foresight","path":"shared-or-custom","starterPriority":false,"sourceHash":"18b8b8de669d78d06c2aa478080ae71231dce0e00624bd696fd9730bcf394c54","components":["type-immunity-interaction"],"verification":"original-handbook-pokemon-only"},
-    {"id":"forests-curse","name":"Forest's Curse","path":"pending","starterPriority":false,"sourceHash":"d5cf7d614ebabe2d5761d768aa6b985f77e09c9302eaf622d3d40f762edae4e4","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"forests-curse","name":"Forest's Curse","path":"shared-or-custom","starterPriority":false,"sourceHash":"d5cf7d614ebabe2d5761d768aa6b985f77e09c9302eaf622d3d40f762edae4e4","components":["save"],"verification":"automated-execution"},
     {"id":"foul-play","name":"Foul Play","path":"compiled-direct","starterPriority":false,"sourceHash":"3a213c7ae36ad69620dd1d8eaf0fb72fbbe3d48f1def08a96c1c8d2cbdc2ed71","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"freeze-shock","name":"Freeze Shock","path":"pending","starterPriority":false,"sourceHash":"1ded212845f3b59ba6b9b5562ff2331ca1ebb06e636c5e5ef9cb3ec827b4b2e8","components":["damage","damage-roll","attack-roll","conditions","concentration","charge-release","level-scaling"],"candidateDependencies":["charge-release"],"review":"whole-description-required"},
     {"id":"freeze-dry","name":"Freeze-Dry","path":"compiled-direct","starterPriority":false,"sourceHash":"d5361c16bb126e3f0a8530a9a73e4b9269b1a8b592342f756dd1e03877c1f8c5","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"original-handbook-pokemon-only"},
@@ -681,7 +681,7 @@
     {"id":"recover","name":"Recover","path":"shared-or-custom","starterPriority":false,"sourceHash":"ea477e76244d0c32c86f97e4ed98435ad39e0d256e7432dfacfe6b692286c93e","components":["healing","level-scaling"],"verification":"automated-execution"},
     {"id":"recycle","name":"Recycle","path":"pending","starterPriority":false,"sourceHash":"59a03ab1f0a2e54156a8dfae1ec484d2466fe741f676251840292d4f56b3f1fa","components":["advantage","inventory-interaction","move-history"],"candidateDependencies":["inventory-interaction","move-history"],"review":"whole-description-required"},
     {"id":"reflect","name":"Reflect","path":"compiled-reaction","starterPriority":false,"sourceHash":"0c2e18c45f2e0c760f454be045937f33c7b8f4394d63f55cd5e52cd40649c15b","components":["damage","attack-roll","reaction-window"],"reactionWindows":["move-targeted","damage-proposed"],"verification":"original-handbook-pokemon-only"},
-    {"id":"reflect-type","name":"Reflect Type","path":"pending","starterPriority":false,"sourceHash":"3cca91530cb6841746c5a1f68b7aff251fd66f1adb490c5c78787bc38138cde9","components":["concentration"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"reflect-type","name":"Reflect Type","path":"shared-or-custom","starterPriority":false,"sourceHash":"3cca91530cb6841746c5a1f68b7aff251fd66f1adb490c5c78787bc38138cde9","components":["concentration"],"verification":"original-handbook-pokemon-only"},
     {"id":"refresh","name":"Refresh","path":"shared-or-custom","starterPriority":false,"sourceHash":"0f3d824f43fd7ade9625d72178effa811cb93c8cc49aa9d621f1cd7df053288b","components":["healing"],"verification":"automated-execution"},
     {"id":"relic-song","name":"Relic Song","path":"compiled-area","starterPriority":false,"sourceHash":"b593751515e65b153940eb7918345466c21725eb90a9a38a28ecb37ef1dd04b9","components":["damage","damage-roll","save","save-margin","conditions","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"rest","name":"Rest","path":"shared-or-custom","starterPriority":false,"sourceHash":"f714e64395f5c14a0f835d03e2d7d10278f12171262ae9a22ea75bd74daf598a","components":["healing","conditions","level-scaling"],"verification":"automated-execution"},
@@ -762,7 +762,7 @@
     {"id":"snarl","name":"Snarl","path":"compiled-direct","starterPriority":false,"sourceHash":"4b4879261ef8fa25013a096a8cfeb5b0d55cfc131badca6818d3486c5155e4a1","components":["damage","damage-roll","save","disadvantage","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"snatch","name":"Snatch","path":"pending","starterPriority":false,"sourceHash":"f376366bc115368224710d1db7c20ee08790380be17819ab5ea9bd0894a26ac5","components":["save","reaction-window"],"reactionWindows":["recovery-or-buff"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
     {"id":"snore","name":"Snore","path":"compiled-area","starterPriority":false,"sourceHash":"b2a7329da954d5ca0e64a09ba9cd91b787f729da1dc549591b5b24793fdeb47c","components":["damage","damage-roll","conditions","optional-effect","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"soak","name":"Soak","path":"pending","starterPriority":false,"sourceHash":"8cba2ba03748e54d9be084a985b20ad007bc44c6a5830d70034b45b67b0ca624","components":["save","damage-type-change"],"candidateDependencies":["damage-type-change"],"review":"whole-description-required"},
+    {"id":"soak","name":"Soak","path":"shared-or-custom","starterPriority":false,"sourceHash":"8cba2ba03748e54d9be084a985b20ad007bc44c6a5830d70034b45b67b0ca624","components":["save","damage-type-change"],"verification":"original-handbook-pokemon-only"},
     {"id":"soft-boiled","name":"Soft-Boiled","path":"shared-or-custom","starterPriority":false,"sourceHash":"964b7ae266aecd0a4259deef69e4a5b9122f9daec3862ab60cdef705e77113ae","components":["healing","level-scaling"],"verification":"automated-execution"},
     {"id":"solar-beam","name":"Solar Beam","path":"pending","starterPriority":false,"sourceHash":"39f12f27c309e07f7409b0c41d95ac078784fa9f0637888c82952a1c7b3521ad","components":["damage","damage-roll","save","save-half","concentration","line-targeting","charge-release","weather-or-terrain","level-scaling"],"candidateDependencies":["charge-release","weather-or-terrain"],"review":"whole-description-required"},
     {"id":"solar-blade","name":"Solar Blade","path":"pending","starterPriority":false,"sourceHash":"2c6eb9e381de130113ba5f6434a143eb2d858eed29a7cc5ca832d0d4e6f8c4ea","components":["damage","damage-roll","attack-roll","concentration","charge-release","weather-or-terrain","level-scaling"],"candidateDependencies":["charge-release","weather-or-terrain"],"review":"whole-description-required"},
@@ -850,7 +850,7 @@
     {"id":"tri-attack","name":"Tri Attack","path":"compiled-area","starterPriority":false,"sourceHash":"e0605a4320b3beb3d530f6ccd4938215e511b1c74f3f1a91db9676ec14a2071c","components":["damage","damage-roll","save","save-half","save-margin","conditions","area-random-condition","cone-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"trick","name":"Trick","path":"compiled-direct","starterPriority":false,"sourceHash":"46067367a384f59997874a9b6a0962b081d79efe4792a94fe381cceeecf0e972","components":["attack-roll","inventory-interaction"],"verification":"automated-execution"},
     {"id":"trick-room","name":"Trick Room","path":"pending","starterPriority":false,"sourceHash":"eaf06aab1929234927284ab7dcf1f593c42af4691f1857d953f53e5632c3bc47","components":["persistent-zone","combat-order"],"candidateDependencies":["persistent-zone","combat-order"],"review":"whole-description-required"},
-    {"id":"trick-or-treat","name":"Trick-or-Treat","path":"pending","starterPriority":false,"sourceHash":"24d33c576f858bf7d0770ebc022800529beb25adfb730cf62c2329e9ade57a41","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"trick-or-treat","name":"Trick-or-Treat","path":"shared-or-custom","starterPriority":false,"sourceHash":"24d33c576f858bf7d0770ebc022800529beb25adfb730cf62c2329e9ade57a41","components":["save"],"verification":"original-handbook-pokemon-only"},
     {"id":"triple-kick","name":"Triple Kick","path":"shared-or-custom","starterPriority":false,"sourceHash":"3477af9696d9ddae383e5e6113501b504b72dbc0d5aae157b30e235495763652","components":["damage","damage-roll","attack-roll","multi-hit","move-history","level-scaling"],"verification":"automated-execution"},
     {"id":"trop-kick","name":"Trop Kick","path":"compiled-direct","starterPriority":false,"sourceHash":"2ed789ab87f82537bc0c27c582831254013d1dfed8f02914fa0248b31d470bd9","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"trump-card","name":"Trump Card","path":"compiled-direct","starterPriority":false,"sourceHash":"30dc0882812dd6521276ae486f47d2d5d7e2a43aafb7c672e3ccf2c6ab051c88","components":["damage","damage-roll","attack-roll","pp-effect","level-scaling"],"verification":"original-handbook-pokemon-only"},
@@ -887,7 +887,7 @@
     {"id":"wonder-room","name":"Wonder Room","path":"pending","starterPriority":false,"sourceHash":"4e2e44cb94b98a479bb2fd954a20a839a23e79b626a160e4a3cba1cdf9243ab9","components":["save","concentration","circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"wood-hammer","name":"Wood Hammer","path":"compiled-direct","starterPriority":false,"sourceHash":"77c5749bb28d79b5ffc207991ecd6898c0fcfd11c58d22075d5bf6d54d86524c","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"automated-execution"},
     {"id":"work-up","name":"Work Up","path":"shared-or-custom","starterPriority":false,"sourceHash":"3cabd0be0780fa899d8b7b3aeaf7f8125a9689c6edbad5c4c8ff8f4b09b498b7","components":["damage","attack-roll","move-history"],"verification":"automated-execution"},
-    {"id":"worry-seed","name":"Worry Seed","path":"pending","starterPriority":false,"sourceHash":"eeae8ae4169138d2f247c8997d0af4eec7fcb9e2fa926e708d7255042650930c","components":["save","conditions"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"worry-seed","name":"Worry Seed","path":"shared-or-custom","starterPriority":false,"sourceHash":"eeae8ae4169138d2f247c8997d0af4eec7fcb9e2fa926e708d7255042650930c","components":["save","conditions"],"verification":"original-handbook-pokemon-only"},
     {"id":"wrap","name":"Wrap","path":"compiled-direct","starterPriority":false,"sourceHash":"a715fba59960d719bf69e9f73f355b671588c7ee585462bbf0d74bec4ba72608","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","level-scaling"],"verification":"automated-execution"},
     {"id":"wring-out","name":"Wring Out","path":"compiled-direct","starterPriority":false,"sourceHash":"4b486306208089f1a2126cfb57d6293962de0e3b0b410ad295126e27c2ee24b7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"x-scissor","name":"X-Scissor","path":"shared-or-custom","starterPriority":false,"sourceHash":"b0a8516d982f254679e99f3de89e7280336d42ddc6976baee3c7c3d8234a7b24","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},

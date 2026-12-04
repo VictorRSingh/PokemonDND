@@ -30,7 +30,8 @@
     "tests/move-timed-repeat.test.cjs",
     "tests/move-mat-rage.test.cjs",
     "tests/move-critical-ability-family.test.cjs",
-    "tests/move-perish-song.test.cjs"
+    "tests/move-perish-song.test.cjs",
+    "tests/move-coverage.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -164,7 +165,12 @@
     "high-horsepower": "48fbf5d1dea77ffad1941da6f61dc44da15109d41bd35f6ada8c95561352f718",
     "explosion": "b35043867fd1fee7e205af0f9fa8d829d4a487439e47c276dd83386e4ba3c18e",
     "snore": "b2a7329da954d5ca0e64a09ba9cd91b787f729da1dc549591b5b24793fdeb47c",
-    "pollen-puff": "1ea85359336ebd05e5cecd07ec4a12d866cf0942278997f56c91885c4e43a16a"
+    "pollen-puff": "1ea85359336ebd05e5cecd07ec4a12d866cf0942278997f56c91885c4e43a16a",
+    "forest-s-curse": "d5cf7d614ebabe2d5761d768aa6b985f77e09c9302eaf622d3d40f762edae4e4",
+    "soak": "8cba2ba03748e54d9be084a985b20ad007bc44c6a5830d70034b45b67b0ca624",
+    "trick-or-treat": "24d33c576f858bf7d0770ebc022800529beb25adfb730cf62c2329e9ade57a41",
+    "reflect-type": "3cca91530cb6841746c5a1f68b7aff251fd66f1adb490c5c78787bc38138cde9",
+    "worry-seed": "eeae8ae4169138d2f247c8997d0af4eec7fcb9e2fa926e708d7255042650930c"
   },
   "return": "daa5cfb2857b67cb34963eff46e9185ab3fccfbf5a92e20c12448ab34f65b333",
   "frustration": "dc4b834e6e3175b4e08f35b694f753e71fb9680358985f10fc0edfdfd1bdbc34"

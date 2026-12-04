@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 496,
+    "automated": 501,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -409,14 +409,6 @@
       "timing": "1 action",
       "range": "Melee",
       "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "forests-curse",
-      "name": "Forest's Curse",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "3 rounds",
       "starterMove": false
     },
     {
@@ -916,14 +908,6 @@
       "starterMove": false
     },
     {
-      "id": "reflect-type",
-      "name": "Reflect Type",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "retaliate",
       "name": "Retaliate",
       "timing": "1 reaction",
@@ -1105,14 +1089,6 @@
       "timing": "1 reaction",
       "range": "30ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "soak",
-      "name": "Soak",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "3 rounds",
       "starterMove": false
     },
     {
@@ -1340,14 +1316,6 @@
       "starterMove": false
     },
     {
-      "id": "trick-or-treat",
-      "name": "Trick-or-Treat",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
       "id": "twineedle",
       "name": "Twineedle",
       "timing": "1 action",
@@ -1417,14 +1385,6 @@
       "timing": "1 action",
       "range": "Self (50ft circle)",
       "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "worry-seed",
-      "name": "Worry Seed",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "1 minute",
       "starterMove": false
     },
     {
