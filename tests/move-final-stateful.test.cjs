@@ -12,8 +12,9 @@ const nextRound=s=>end(end(s,'a'),'b');
 let pass=0,fail=0;
 function check(name,fn){try{fn();pass++;console.log('PASS',name);}catch(e){fail++;console.error('FAIL',name,e.stack);}}
 check('Fling consumes priced item on hit AND miss; rejects unknown price',()=>{
- const s=create({a:{species:'machop',moves:['fling'],heldItemId:'potion'},b:{species:'machop'}});
- for(const face of [19,1]){const r=cast(s,'a','fling','b',[face]);assert.equal(get(r,'a').pokemon.heldItemId,undefined);assert.equal(pp(r,'a','fling'),pp(s,'a','fling')-1);assert.equal(get(r,'b').currentHP<200,face===19);}
+ const s=create({a:{species:'machop',moves:['fling','recycle'],heldItemId:'potion'},b:{species:'machop'}});
+ for(const face of [19,1]){const r=cast(s,'a','fling','b',[face]);assert.equal(get(r,'a').pokemon.heldItemId,undefined);assert.equal(get(r,'a').consumedHeldItem.itemId,'potion');assert.equal(pp(r,'a','fling'),pp(s,'a','fling')-1);assert.equal(get(r,'b').currentHP<200,face===19);}
+ const restored=cast(nextRound(cast(s,'a','fling','b',[19])),'a','recycle','a');assert.equal(get(restored,'a').pokemon.heldItemId,'potion');assert.equal(get(restored,'a').consumedHeldItem.recycled,true);
  const bad=create({a:{moves:['fling'],heldItemId:'unknown-price'}});
  assert.throws(()=>cast(bad,'a','fling','b'),/verified handbook price/);
 });

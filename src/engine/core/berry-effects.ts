@@ -24,7 +24,7 @@ export function combatBerry(item?:string){
  const id=berryId(item);return id&&(['oran','sitrus','leppa','lum'].includes(id)||Object.prototype.hasOwnProperty.call(statusBerries,id)||Object.prototype.hasOwnProperty.call(resistanceBerries,id))?id:undefined;
 }
 export interface ConsumedHeldItem {readonly itemId:string;readonly turn:number;readonly round:number;readonly recycled?:boolean}
-function remember(p:PokemonCombatant,id:string,s:EncounterState){return {...p,consumedHeldItem:{itemId:id,turn:s.turnNumber??1,round:s.turn?.round??1}};}
+export function rememberConsumedItem(p:PokemonCombatant,id:string,s:EncounterState){return {...p,consumedHeldItem:{itemId:id,turn:s.turnNumber??1,round:s.turn?.round??1}};}
 export function eatBerry(p:PokemonCombatant,item:string,s:EncounterState,rng:RandomSource,registry:GameDataRegistry,record=true,preferredMoveId?:string):PokemonCombatant{
  const id=combatBerry(item);if(!id)throw Error('Unsupported consumable berry');
  if(p.currentHP<=0)throw Error('A fainted Pokémon cannot consume a berry');
@@ -47,7 +47,7 @@ export function eatBerry(p:PokemonCombatant,item:string,s:EncounterState,rng:Ran
   const type=resistanceBerries[id];
   updated={...p,modifiers:[...(p.modifiers??[]).filter(m=>m.kind!=='berry-ward'||m.moveId!==type),{kind:'berry-ward',moveId:type,expiresRound:Number.MAX_SAFE_INTEGER}]};
  }
- return record?remember(updated,id,s):updated;
+ return record?rememberConsumedItem(updated,id,s):updated;
 }
 export function damageBerry(p:PokemonCombatant,amount:number,type:DamageType|undefined,s?:EncounterState){
  if(!s||!type||amount<=0||p.currentHP<=0||p.deployment!=='active')return {pokemon:p,amount};
@@ -59,7 +59,7 @@ export function damageBerry(p:PokemonCombatant,amount:number,type:DamageType|und
  const ward=p.modifiers?.find(m=>m.kind==='berry-ward'&&m.moveId===type);
  if(ward)return {pokemon:{...p,modifiers:p.modifiers?.filter(m=>m!==ward)},amount:reduced};
  const item=combatBerry(activeHeldItem(s,p));
- if(item&&resistanceBerries[item]===type)return {pokemon:remember(withHeldItem(p,undefined),item,s),amount:reduced};
+ if(item&&resistanceBerries[item]===type)return {pokemon:rememberConsumedItem(withHeldItem(p,undefined),item,s),amount:reduced};
  return {pokemon:p,amount};
 }
 export function triggerCombatBerry(p:PokemonCombatant,s:EncounterState,rng:RandomSource,registry:GameDataRegistry,before:EncounterState){
@@ -75,6 +75,8 @@ export function triggerCombatBerry(p:PokemonCombatant,s:EncounterState,rng:Rando
 }
 export function recycleBerry(p:PokemonCombatant,s:EncounterState,rng:RandomSource,registry:GameDataRegistry){
  const item=p.consumedHeldItem,turn=s.turnNumber??1,round=s.turn!.round;
- if(!item||item.recycled||item.round===round||turn-item.turn>5||turn<item.turn)throw Error('No eligible previously consumed berry to Recycle');
- return {...eatBerry(p,item.itemId,s,rng,registry,false),consumedHeldItem:{...item,recycled:true}};
+ if(p.pokemon.heldItemId)throw Error('Recycle requires an empty held-item slot');
+ if(!item||item.recycled||item.round===round||turn-item.turn>5||turn<item.turn)throw Error('No eligible previously consumed item to Recycle');
+ const restored=combatBerry(item.itemId)?eatBerry(p,item.itemId,s,rng,registry,false):withHeldItem(p,item.itemId);
+ return {...restored,consumedHeldItem:{...item,recycled:true}};
 }

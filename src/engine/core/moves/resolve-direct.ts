@@ -1,4 +1,4 @@
-import {combatBerry,eatBerry} from '../berry-effects';
+import {combatBerry,eatBerry,rememberConsumedItem} from '../berry-effects';
 import {knownHeldItemPrice} from '../shop-items';
 import {activeHeldItem} from '../item-suppression';
 import {dragonSplash} from '../dragon-splash';
@@ -100,7 +100,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
  }
  if(saveRule?.mode==='damage'&&!continuation){
   const consumedBerry=input.moveId==='belch'&&input.buffChoice==='consume-berry';
-  if(consumedBerry)updatedActor=withHeldItem(updatedActor,undefined);
+  if(consumedBerry)updatedActor=rememberConsumedItem(withHeldItem(updatedActor,undefined),actor.pokemon.heldItemId!,s);
   const save=consumedBerry?{roll:{rolls:[],natural:0,total:0,modifier:0,condition:'normal' as const,selectedIndex:0},dc:stats.saveDC,success:false,ability:saveRule.ability}:rollMoveSave(target,updatedActor,s,saveRule.ability);
   if(handler.saveNoHalf&&save.success){const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?updatedActor:c)},s));return freeze({state,save,attack:undefined,damage:undefined,amount:0,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});}
   const fixedHP=handler.damageFormula==='actor-hp';
@@ -465,7 +465,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
  }
  if(updatedActor.currentHP>0&&['u-turn','volt-switch'].includes(input.moveId))updatedActor={...updatedActor,moveSwitchRequest:{targetId:actor.id,kind:'self'}};
  if(input.moveId==='circle-throw'&&attack.hit&&!substituteHP(target)&&updatedTarget.currentHP>0)updatedActor={...updatedActor,moveSwitchRequest:{targetId:target.id,kind:'forced',sourceLevel:actor.level}};
- if(input.moveId==='fling')updatedActor=withHeldItem(updatedActor,undefined);
+ if(input.moveId==='fling'||input.moveId==='natural-gift')updatedActor=rememberConsumedItem(withHeldItem(updatedActor,undefined),actor.pokemon.heldItemId!,s);
  if(input.moveId==='outrage'&&updatedActor.currentHP>0)updatedActor={...stopConcentration(updatedActor),modifiers:[...(stopConcentration(updatedActor).modifiers??[]),{kind:'outrage',targetId:target.id,amount:1,appliedRound:s.turn!.round,expiresRound:s.turn!.round+3,expiresOnTurn:true}]};
  if(input.moveId==='dragon-ascent')updatedActor=grantTimed(updatedActor,{kind:'hyperspace-fury',expiresRound:s.turn!.round+1,expiresOnTurn:true});
  if(input.moveId==='dragon-hammer'||input.moveId==='dragon-ascent'){
