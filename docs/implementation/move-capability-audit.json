@@ -2,10 +2,10 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 496,
-    "pending": 177,
+    "automatedExecution": 501,
+    "pending": 172,
     "starterPending": 7,
-    "handbookVerifiedPokemonOnly": 132,
+    "handbookVerifiedPokemonOnly": 137,
     "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
@@ -20,7 +20,7 @@
     {
       "capability": "persistent-zone",
       "state": "partial",
-      "affectedMoves": 14,
+      "affectedMoves": 13,
       "possibleSingleDependencyMoves": 6,
       "pendingStarters": 1
     },
@@ -74,13 +74,6 @@
       "pendingStarters": 0
     },
     {
-      "capability": "area-entry-trigger",
-      "state": "missing",
-      "affectedMoves": 5,
-      "possibleSingleDependencyMoves": 3,
-      "pendingStarters": 0
-    },
-    {
       "capability": "condition-cure",
       "state": "partial",
       "affectedMoves": 4,
@@ -91,13 +84,6 @@
       "capability": "select-multiple-targets",
       "state": "missing",
       "affectedMoves": 7,
-      "possibleSingleDependencyMoves": 2,
-      "pendingStarters": 0
-    },
-    {
-      "capability": "damage-formula",
-      "state": "partial",
-      "affectedMoves": 6,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 0
     },
@@ -114,6 +100,13 @@
       "affectedMoves": 4,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 1
+    },
+    {
+      "capability": "damage-formula",
+      "state": "partial",
+      "affectedMoves": 4,
+      "possibleSingleDependencyMoves": 2,
+      "pendingStarters": 0
     },
     {
       "capability": "combat-order",
@@ -153,7 +146,7 @@
     {
       "capability": "weather-or-terrain",
       "state": "partial",
-      "affectedMoves": 8,
+      "affectedMoves": 5,
       "possibleSingleDependencyMoves": 1,
       "pendingStarters": 0
     },
@@ -173,6 +166,13 @@
     },
     {
       "capability": "action-delegation",
+      "state": "missing",
+      "affectedMoves": 1,
+      "possibleSingleDependencyMoves": 1,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "area-entry-trigger",
       "state": "missing",
       "affectedMoves": 1,
       "possibleSingleDependencyMoves": 1,
@@ -336,10 +336,10 @@
     {"id":"dazzling-gleam","name":"Dazzling Gleam","path":"compiled-area","starterPriority":false,"sourceHash":"10225ca34dc3d81e1e47d45734c11fad460dc64556e4237c0662e592f5d33775","components":["damage","damage-roll","save","save-half","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"defend-order","name":"Defend Order","path":"shared-or-custom","starterPriority":false,"sourceHash":"bb5a38b65696562baadf7b24237a07c8fe793a0a3fd18d184ccf9dad6c32078d","components":["stat-modifiers","concentration","level-scaling"],"verification":"automated-execution"},
     {"id":"defense-curl","name":"Defense Curl","path":"shared-or-custom","starterPriority":false,"sourceHash":"ee11932359360ac1ef0a9016d42005ba3828b643a7275cefc1e17439d991f429","components":["attack-roll"],"verification":"automated-execution"},
-    {"id":"defog","name":"Defog","path":"pending","starterPriority":false,"sourceHash":"68390e993ed226a76476afab5dbb596e3694f345465a0e9d603046e72c450239","components":["persistent-zone","circle-targeting","weather-or-terrain"],"candidateDependencies":["persistent-zone","weather-or-terrain"],"review":"whole-description-required"},
+    {"id":"defog","name":"Defog","path":"shared-or-custom","starterPriority":false,"sourceHash":"68390e993ed226a76476afab5dbb596e3694f345465a0e9d603046e72c450239","components":["persistent-zone","circle-targeting","weather-or-terrain"],"verification":"original-handbook-pokemon-only"},
     {"id":"destiny-bond","name":"Destiny Bond","path":"pending","starterPriority":false,"sourceHash":"3c24485356816c89f62b5f90201de7b7103fa59e099f775e5bf41667c4fd97f1","components":["damage","damage-formula","save"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
     {"id":"detect","name":"Detect","path":"compiled-reaction","starterPriority":false,"sourceHash":"f8a11639a1222d9d654938714ba797b75d79a10e5f1ea64d765c61b6488c43cd","components":["damage","reaction-window","optional-effect"],"reactionWindows":["move-targeted"],"verification":"original-handbook-pokemon-only"},
-    {"id":"diamond-storm","name":"Diamond Storm","path":"pending","starterPriority":false,"sourceHash":"d0f95c925ae2f31e79ade2fae8e64763f1dad948fe8abfede5bf626d6caf2247","components":["damage","damage-roll","stat-modifiers","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":["area-entry-trigger"],"review":"whole-description-required"},
+    {"id":"diamond-storm","name":"Diamond Storm","path":"shared-or-custom","starterPriority":false,"sourceHash":"d0f95c925ae2f31e79ade2fae8e64763f1dad948fe8abfede5bf626d6caf2247","components":["damage","damage-roll","stat-modifiers","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"dig","name":"Dig","path":"pending","starterPriority":false,"sourceHash":"d09717ea7af4a0debedb9e06ed6a6a4195499a2f42a873bae4c3a3c7746b738c","components":["damage","damage-roll","attack-roll","advantage","charge-release","untargetability","level-scaling"],"candidateDependencies":["charge-release","untargetability"],"review":"whole-description-required"},
     {"id":"disable","name":"Disable","path":"shared-or-custom","starterPriority":false,"sourceHash":"781571f9ee1c6c97f70799a102cbf2ccfc5a7153a59800c3e872f9492154b9ed","components":["save","concentration"],"verification":"automated-execution"},
     {"id":"disarming-voice","name":"Disarming Voice","path":"compiled-area","starterPriority":false,"sourceHash":"e95ebd74a55179b6a3e7d937fad0aacef960741d4b4db000ca860aa1df23e9c9","components":["damage","damage-roll","circle-targeting","untargetability","level-scaling"],"verification":"original-handbook-pokemon-only"},
@@ -466,7 +466,7 @@
     {"id":"gunk-shot","name":"Gunk Shot","path":"compiled-direct","starterPriority":false,"sourceHash":"af31882d60209a442bfedc8ba86419f1e4da07561e287eecf8f27bfde0201f49","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"gust","name":"Gust","path":"shared-or-custom","starterPriority":false,"sourceHash":"db5c43001214d39773ac7af4d5d97af70f1cec0b7426853ca119785c7ab2e32f","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"gyro-ball","name":"Gyro Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"dafc3e148a851110db22539220397ad19bd8e7ffe9a5b1be18ba8c59f05dcea1","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"hail","name":"Hail","path":"pending","starterPriority":false,"sourceHash":"bd140a1834780eabc2e3234f3f0ec4aa1543b4f65ae2da62ecd67210d45fab0d","components":["damage","damage-formula","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","weather-or-terrain"],"candidateDependencies":["damage-formula","area-entry-trigger","weather-or-terrain"],"review":"whole-description-required"},
+    {"id":"hail","name":"Hail","path":"shared-or-custom","starterPriority":false,"sourceHash":"bd140a1834780eabc2e3234f3f0ec4aa1543b4f65ae2da62ecd67210d45fab0d","components":["damage","damage-formula","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","weather-or-terrain"],"verification":"original-handbook-pokemon-only"},
     {"id":"hammer-arm","name":"Hammer Arm","path":"compiled-direct","starterPriority":false,"sourceHash":"68dc0d42fb66b298f79bb357935379dc30547f3199787cd64d9a3f1801a64b7a","components":["damage","damage-roll","save","attack-roll","disadvantage","turn-boundary","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"happy-hour","name":"Happy Hour","path":"pending","starterPriority":false,"sourceHash":"25537e9b539a93496490f2c98f8854bf92f4c2ce17d1bad7b6bc46969d83e3f9","components":["battle-reward"],"candidateDependencies":["battle-reward"],"review":"whole-description-required"},
     {"id":"harden","name":"Harden","path":"shared-or-custom","starterPriority":false,"sourceHash":"4bc069b3677228d47e816175e4240dc5b2fe1d99cfa25bf753c91d9039d602e8","components":["damage","turn-boundary","level-scaling"],"verification":"automated-execution"},
@@ -558,7 +558,7 @@
     {"id":"magic-coat","name":"Magic Coat","path":"pending","starterPriority":false,"sourceHash":"0adeab381fea18410995828f3f4b1ba9e763d1fd43e4af91940b51fd2351bc5b","components":["reaction-window"],"reactionWindows":["status-proposed"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
     {"id":"magic-room","name":"Magic Room","path":"pending","starterPriority":false,"sourceHash":"406777f50b09cb642450ea653716cab684c55583144e2066c10108996f20b250","components":["concentration","circle-targeting","inventory-interaction"],"candidateDependencies":["inventory-interaction"],"review":"whole-description-required"},
     {"id":"magical-leaf","name":"Magical Leaf","path":"compiled-direct","starterPriority":false,"sourceHash":"139b27bc638dae5eb3572508bad66d501b3e7ef90190db15ea3b890321ed76ce","components":["damage","damage-roll","untargetability","level-scaling"],"verification":"automated-execution"},
-    {"id":"magma-storm","name":"Magma Storm","path":"pending","starterPriority":false,"sourceHash":"74a319fb8b37126e42299c7f903736ba2a4c98bc0165bbe5bb41b43d0d40d726","components":["damage","damage-roll","save","save-half","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":["area-entry-trigger"],"review":"whole-description-required"},
+    {"id":"magma-storm","name":"Magma Storm","path":"shared-or-custom","starterPriority":false,"sourceHash":"74a319fb8b37126e42299c7f903736ba2a4c98bc0165bbe5bb41b43d0d40d726","components":["damage","damage-roll","save","save-half","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"magnet-bomb","name":"Magnet Bomb","path":"compiled-direct","starterPriority":false,"sourceHash":"22f9f72b433e25751c21a0a2c7f9058cfbddf8a81fa41fad0564e5c1cd298995","components":["damage","damage-roll","untargetability","level-scaling"],"verification":"automated-execution"},
     {"id":"magnet-rise","name":"Magnet Rise","path":"shared-or-custom","starterPriority":false,"sourceHash":"11fc374e9a3cee198c418e9cf2810e22120861189d9a83ad30974f4919cd58d2","components":["concentration"],"verification":"original-handbook-pokemon-only"},
     {"id":"magnetic-flux","name":"Magnetic Flux","path":"shared-or-custom","starterPriority":false,"sourceHash":"0e38949d17bfa09d9d7bf22228e09ea6aa54cea9c8ebd22d4b411b34ae1bbbca","components":["advantage","stat-modifiers","turn-boundary","persistent-zone"],"verification":"original-handbook-pokemon-only"},
@@ -711,7 +711,7 @@
     {"id":"safeguard","name":"Safeguard","path":"shared-or-custom","starterPriority":false,"sourceHash":"9fa7ada756732ac52aa55ecbba979660f8a8872638b9658e452259199a9f84d3","components":["handbook-review"],"verification":"automated-execution"},
     {"id":"sand-attack","name":"Sand Attack","path":"shared-or-custom","starterPriority":false,"sourceHash":"80537a32af63401b84f86a12e6f6dd83c059283d5a8f4f39e14a8a192833d10b","components":["save","attack-roll","persistent-zone"],"verification":"automated-execution"},
     {"id":"sand-tomb","name":"Sand Tomb","path":"compiled-direct","starterPriority":false,"sourceHash":"5d2f802ab3c17ffc1128e5fb753c1585b8eb9ea5b946ccbd081db62ab4e9dd2b","components":["damage","damage-roll","save","save-half","conditions","turn-boundary","optional-effect","level-scaling"],"verification":"automated-execution"},
-    {"id":"sandstorm","name":"Sandstorm","path":"pending","starterPriority":false,"sourceHash":"334e71bcd2dc5d901f6defe64000af2bd216850009782e439319dcf930064239","components":["damage","damage-formula","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","weather-or-terrain"],"candidateDependencies":["damage-formula","area-entry-trigger","weather-or-terrain"],"review":"whole-description-required"},
+    {"id":"sandstorm","name":"Sandstorm","path":"shared-or-custom","starterPriority":false,"sourceHash":"334e71bcd2dc5d901f6defe64000af2bd216850009782e439319dcf930064239","components":["damage","damage-formula","concentration","turn-boundary","area-entry-trigger","point-targeting","circle-targeting","weather-or-terrain"],"verification":"original-handbook-pokemon-only"},
     {"id":"scald","name":"Scald","path":"compiled-direct","starterPriority":false,"sourceHash":"2c1a91ca714b1bef01c3523d2a356ef149602e34a55e189e317b24d6cb8041b9","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"scary-face","name":"Scary Face","path":"shared-or-custom","starterPriority":false,"sourceHash":"2ce42ad0e699bb73aa67af874eed45e0f648ec9cf5b52a2fc640bcabf8b78e32","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"scratch","name":"Scratch","path":"shared-or-custom","starterPriority":false,"sourceHash":"250e3261054121bb6d195b1f2e9a7c9cecd2a5592fff025923c497d033d5728d","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},

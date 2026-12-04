@@ -14,7 +14,7 @@ if(!process.argv[2])throw Error('Usage: node scripts/capture-move-parity.cjs <ou
 const {create,command,registry}=require(path.join(root,'scripts/move-sandbox.cjs'));
 const {supportedBattleMoves,battleMoveRange,battleMoveTiming,moveBlockedByRecharge}=require(path.join(root,'src/engine/core/battle.ts'));
 const {reactionMoveIds}=require(path.join(root,'src/engine/core/move-reactions.ts'));
-const {battleTargetMode}=require(path.join(root,'src/engine/core/support-moves.ts'));
+const {battleTargetMode,supportMoves}=require(path.join(root,'src/engine/core/support-moves.ts'));
 const {areaMoves}=require(path.join(root,'src/engine/core/area-moves.ts'));
 const ids=supportedBattleMoves(),hashes={};
 function hash(key,value){assert(!Object.hasOwnProperty.call(hashes,key));hashes[key]=crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')}
@@ -26,7 +26,7 @@ for(const level of [1,5,10,17]){
   let state=create(fixture(id,level));
   if(id==='endeavor')for(const actorId of ['a','b'])state=command(state,{action:'end-turn',actorId}).result.state;
   const mode=battleTargetMode(id),actor=state.combatants.find(c=>c.id==='a');
-  const input={action:'attack',actorId:'a',targetId:['self','any','ally'].includes(mode)?'a':'b',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{}),...(areaMoves[id]?.pointRange!==undefined?{areaPoint:state.combatants.find(c=>c.id==='b').position}:{})};
+  const input={action:'attack',actorId:'a',targetId:['self','any','ally'].includes(mode)?'a':'b',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{}),...(areaMoves[id]?.pointRange!==undefined?{areaPoint:state.combatants.find(c=>c.id==='b').position}:supportMoves[id]?.effect==='zone'?{areaPoint:actor.position}:{})};
   const meta={range:battleMoveRange(registry,actor,id),timing:battleMoveTiming(state,actor,id,registry.getMove(id)?.timing,input.targetId),blocked:moveBlockedByRecharge(actor,id),mode};
   for(const policy of ['seeded','hit','miss'])hash(id+'@'+level+':'+policy,{meta,response:command(state,input,{policy})});
  }

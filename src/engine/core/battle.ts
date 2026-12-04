@@ -11,6 +11,7 @@ import { battleMoveTargetEligible } from "./support-moves";
 import { beforeMoveEffect, type SelectMoveReaction } from "./move-reactions";
 import { rollDice } from "./dice";
 import { environmentMultiplier, tickEnvironment } from "./environment";
+import { triggerZones } from './persistent-zones';
 import { tacticalCover } from "./targeting";
 import { getAbilityModifier } from "./ability-scores";
 import { evaluateAbility } from "./ability-effects";
@@ -61,7 +62,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(input.moveId!=='bulk-up'&&input.moveId!=='power-trick'&&input.buffChoice!==undefined&&(input.moveId!=='strength'||input.buffChoice!=='no-push'))throw new Error('Invalid buff choice');
  const currentAreaRule=plan.area;
  if(moveBlockedByRecharge(actor,input.moveId))throw Error('Recharging prevents attacks');
- const areaPointRange=currentAreaRule?.pointRange;
+ const areaPointRange=currentAreaRule?.pointRange??(plan.support?.effect==='zone'?plan.support.pointRange:undefined);
  if(areaPointRange!==undefined&&s.rules.battlefield==='grid'){
   if(!actor.position||!input.areaPoint||!validAreaPoint(s,actor.position,input.areaPoint,areaPointRange,directionalArea(currentAreaRule)))throw Error('Choose a legal area point in range');
   if(currentAreaRule?.explosion&&(!target.position||target.position.x!==input.areaPoint.x||target.position.y!==input.areaPoint.y||target.position.elevation!==input.areaPoint.elevation))throw Error('Explosion point must match the selected target');
@@ -101,7 +102,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    if(handler?.petalDance&&!input.reaction)used=petalDanceAfterUse(used,s);
 if(input.moveId==='thrash')used=inflictStatus(used,'confused',used.id,s,registry);
    if(handler?.recharge)used=startRecharge(used,handler.recharge,input.moveId,s.turn!.round);
-   if(support?.effect==='concentration'||support?.effect==='odor-sleuth'||['spotlight','guard-split','guard-swap','speed-swap'].includes(input.moveId)||input.moveId==='fire-spin')used=stopConcentration(used);
+   if(support?.effect==='concentration'||support?.effect==='zone'||support?.effect==='odor-sleuth'||['spotlight','guard-split','guard-swap','speed-swap'].includes(input.moveId)||input.moveId==='fire-spin')used=stopConcentration(used);
    if(handler?.selfEffect){const kind=handler.selfEffect;used={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!==kind),{kind,...(kind==='close-combat'?{targetId:target.id}:{}),expiresRound:kind==='superpower'?Number.MAX_SAFE_INTEGER:s.turn!.round+1,expiresOnTurn:true}]};}
    let state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===used.id?used:c)},s));
    if(input.moveId==='final-gambit'&&completeOnOutcome&&battleOutcome(state).finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
@@ -300,6 +301,7 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
  return {...state,rngState:rng.snapshot(),concentrationEvents:[...(state.concentrationEvents??[]),...events.slice(s.concentrationEvents?.length??0)]};
 }
 export function resolveBattleTurnStart(s:EncounterState,ids:readonly string[],manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction){
+ if(registry)for(const id of ids)s=triggerZones(s,id,registry,false);
  const doomed=s.combatants.filter(c=>c.kind==='pokemon'&&c.currentHP>0&&c.deployment==='active'&&ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='perish-song'&&m.expiresRound<=s.turn!.round));
  if(doomed.length)s=normalizeConcentration({...s,combatants:s.combatants.map(c=>doomed.some(p=>p.id===c.id)?{...c,currentHP:0,temporaryHP:0,modifiers:c.modifiers?.filter(m=>m.kind!=='perish-song')}:c),concentrationEvents:[...(s.concentrationEvents??[]),...doomed.map(c=>c.name+' fainted from Perish Song')]},s);
  const expired=expireTurnDefenses({...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&concentrating(c,'charge')&&concentration(c)!.expiresRound<=s.turn!.round?{...c,modifiers:c.modifiers!.map(m=>m.kind==='charge'?{...m,amount:1}:m)}:c)},ids);const clouded=resolvePoisonClouds(expired,ids,registry,select);const burned=concentrationTickDamage(clouded,tickStatus(clouded,ids,'burned'),registry);const started=escapeLinkedTraps(uproarTurn(normalizeConcentration(resolveStatusTurn(burned,ids,'start',manual,registry)),ids,registry,select),ids,registry);const infested=tickInfestation(started,ids,registry);return {...infested,combatants:infested.combatants.map(c=>c.kind==='pokemon'&&statusRestrictions(c).incapacitated?withoutWorkUp(c):c)};
@@ -326,8 +328,9 @@ export function moveWithOpportunity(s:EncounterState,v:number,registry:GameDataR
  if(new Set(choices.map(x=>x.actorId)).size!==choices.length||choices.some(x=>!candidates.has(x.actorId)))throw new Error('Invalid opportunity choice');
  let state=s;const reactions=[];const used=new Set<string>();
  for(const step of steps){const eligible=opportunityCandidates(state,id,step,verifiedReach);for(const choice of choices){if(used.has(choice.actorId)||!eligible.includes(choice.actorId))continue;const result=executeBattleMove(state,state.version,registry,{...choice,targetId:id,selectMoveReaction,reaction:true},completeOnOutcome);used.add(choice.actorId);reactions.push(result);state=result.state;if(state.status!=='active'||state.combatants.find(c=>c.id===id)!.currentHP===0)return freeze({state:{...state,version:v+1},reactions});}
- const cost=Math.ceil(5*terrainCost(step)/multiplier);if((state.turn?.movementRemaining[id]??0)<cost)break;const spent=spendMovement(state,state.version,id,cost);state=freeze(wakeUproar(reconcileMovement({...spent,combatants:spent.combatants.map(c=>c.id===id?{...c,position:{...step}}:c)},state)));}
- return freeze({state:{...state,version:v+1},reactions});
+ const cost=Math.ceil(5*terrainCost(step)/multiplier);if((state.turn?.movementRemaining[id]??0)<cost)break;const spent=spendMovement(state,state.version,id,cost);state=freeze(wakeUproar(reconcileMovement({...spent,combatants:spent.combatants.map(c=>c.id===id?{...c,position:{...step}}:c)},state)));state=freeze(triggerZones(state,id,registry,true));if(state.combatants.find(c=>c.id===id)?.currentHP===0)break;}
+ let resultState={...state,version:v+1};const outcome=battleOutcome(resultState);if(completeOnOutcome&&outcome.finished)resultState=freeze({...completeEncounter(resultState,resultState.version),version:v+1});
+ return freeze({state:resultState,reactions});
 }
 
 export function useBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,input:Omit<Parameters<typeof executeBattleMove>[3],'reaction'>,completeOnOutcome=true){return executeBattleMove(s,v,registry,{...input,reaction:false},completeOnOutcome);}

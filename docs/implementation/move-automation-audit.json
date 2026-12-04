@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 496,
+    "automated": 501,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -220,27 +220,11 @@
       "starterMove": true
     },
     {
-      "id": "defog",
-      "name": "Defog",
-      "timing": "1 action",
-      "range": "Self (50ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "destiny-bond",
       "name": "Destiny Bond",
       "timing": "1 action",
       "range": "100ft",
       "duration": "Rest of encounter",
-      "starterMove": false
-    },
-    {
-      "id": "diamond-storm",
-      "name": "Diamond Storm",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "3 rounds, Concentration",
       "starterMove": false
     },
     {
@@ -484,14 +468,6 @@
       "starterMove": false
     },
     {
-      "id": "hail",
-      "name": "Hail",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "5 rounds, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "happy-hour",
       "name": "Happy Hour",
       "timing": "1 action",
@@ -657,14 +633,6 @@
       "timing": "1 action",
       "range": "Self (50ft circle)",
       "duration": "5 rounds, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "magma-storm",
-      "name": "Magma Storm",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "1 minute, Concentration",
       "starterMove": false
     },
     {
@@ -977,14 +945,6 @@
       "timing": "1 action",
       "range": "40ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "sandstorm",
-      "name": "Sandstorm",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "5 rounds, Concentration",
       "starterMove": false
     },
     {

@@ -6,6 +6,8 @@ import { effectiveScores, saveBoost, recordActivity, clearAcupressure } from "..
 import { defensiveMoves, effectiveAC, effectiveSpeed } from "../defensive-effects";
 import { rollDice, recordManualRoll } from "../dice";
 import { environmentAt, setEnvironment } from "../environment";
+import { createZone, clearZonesInRadius } from '../persistent-zones';
+import { areaMoves } from '../area-moves';
 import { getAbilityModifier } from "../ability-scores";
 import type { AbilityKey } from "../../data/types";
 import type { PokemonCombatant } from "../types";
@@ -52,6 +54,35 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    message=definition.name+' concentration started ('+rounds+' rounds)'+(kind==='growth'?' on '+recipient.name:'');
   }else if(support.effect==='weather'){
    const weather=input.moveId==='rain-dance'?'rain':'sun';next={...setEnvironment(next,next.version,'weather',weather,5),version:next.version};message=definition.name+' changed weather for five rounds';
+  }else if(support.effect==='zone'){
+   const kind=support.zoneKind,damageType=support.zoneDamageType,point=input.areaPoint??actor.position??{x:0,y:0,elevation:0};
+   if(!kind||!damageType||support.radius===undefined||support.rounds===undefined)throw Error('Incomplete zone definition');
+   const expiresRound=s.turn!.round+support.rounds;
+   const zoneStats=support.zoneMoveBonus?getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,damageType,input.movePower):undefined;
+   const diamondRoll=kind==='diamond-storm'?diceOwner(actor.name,'Diamond Storm AC bonus',()=>rng.nextInt(1,4)):undefined;
+   const acBonus=diamondRoll!==undefined&&diamondRoll>=3?support.zoneAcBonus:0;
+   caster=stopConcentration(caster);
+   caster={...caster,modifiers:[...(caster.modifiers??[]),{kind,expiresRound,expiresOnTurn:true,...(kind==='diamond-storm'?{amount:acBonus??0,...(!acBonus?{suppressAC:true}:{})}:{})}]};
+   if(actor.id===target.id)recipient=caster;
+   next={...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)};
+   const id=`${caster.id}:${kind}:${s.turnNumber??1}`;
+   const tier=actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0;
+   next=createZone(next,{id,kind,ownerId:caster.id,point,radius:support.radius,expiresRound,createdTurn:s.turnNumber??1,concentration:true,triggered:[],damage:{type:damageType,...(support.zoneDiceByLevel?{dice:support.zoneDiceByLevel[tier]}:{flat:Math.ceil(actor.level/2)}),...(zoneStats?{bonus:zoneStats.damageBonus,dc:zoneStats.saveDC}:{}),...(support.zoneSave?{save:support.zoneSave,halfOnSave:support.zoneHalfOnSave}:{}),excludedTypes:support.zoneExcludedTypes},...(acBonus?{acBonus}:{})});
+   message=definition.name+' formed at '+point.x+', '+point.y+' ft for '+support.rounds+' rounds'+(diamondRoll===undefined?'':diamondRoll>=3?' (AC +2)':'');
+  }else if(support.effect==='clear-zones'){
+   const center=actor.position??{x:0,y:0,elevation:0},radius=support.radius??0;
+   const owners=new Set((next.zones??[]).filter(z=>s.rules.battlefield!=='grid'||z.point.elevation===center.elevation&&Math.max(Math.abs(z.point.x-center.x),Math.abs(z.point.y-center.y))<=z.radius+radius).filter(z=>z.concentration).map(z=>z.ownerId));
+   next=clearZonesInRadius(next,center,radius);
+   const clouds=(next.poisonClouds??[]).filter(cloud=>{
+    if(s.rules.battlefield!=='grid')return false;
+    if(!cloud.point||cloud.point.elevation!==center.elevation)return true;
+    return Math.max(Math.abs(cloud.point.x-center.x),Math.abs(cloud.point.y-center.y))>radius+areaMoves[cloud.moveId].radius;
+   });
+   const clearedCloudOwners=new Set((next.poisonClouds??[]).filter(cloud=>!clouds.includes(cloud)).map(cloud=>cloud.ownerId));
+   next={...next,poisonClouds:clouds,combatants:next.combatants.map(c=>owners.has(c.id)||clearedCloudOwners.has(c.id)||c.modifiers?.some(m=>m.kind==='poison-gas')?stopConcentration(c):c)};
+   if(owners.has(caster.id)||caster.modifiers?.some(m=>m.kind==='poison-gas'))caster=stopConcentration(caster);
+   if(actor.id===target.id)recipient=caster;
+   message=definition.name+' cleared active area effects';
   }else if(support.effect==='timed-buff'){
    const kind=input.moveId as 'kinesis'|'aurora-veil';recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!==kind),{kind,expiresRound:s.turn!.round+(kind==='kinesis'?10:3),expiresOnTurn:true}]};message=definition.name+' active';
   }else if(support.effect==='field'){
