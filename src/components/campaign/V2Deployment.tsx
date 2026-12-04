@@ -32,6 +32,28 @@ export function V2PendingReplacements(props: Props) {
   </section>;
 }
 
+export function V2PendingMoveSwitches(props: Props) {
+  const {model,busy,send,lobby,principal}=props;
+  const requests=model.pendingMoveSwitches??[];
+  if(!requests.length)return null;
+  return <section className="rounded-lg border border-sky-400/50 bg-slate-900 p-3 space-y-2" aria-label="Move replacement choices">
+    <h2>Choose a replacement</h2>
+    {requests.map((request,index)=>{
+      const outgoing=model.combatants.find(actor=>actor.id===request.targetId);
+      if(!outgoing)return null;
+      const reserves=reservesFor(model,outgoing).filter(actor=>activeCapacity(model,actor,outgoing.id)&&!!outgoing.position&&legalPlacement(model,outgoing.position,outgoing.id));
+      const first=index===0,permitted=!authorizeV2(model,lobby,principal,{action:'resolve-move-switch',outgoingId:outgoing.id});
+      return <fieldset key={outgoing.id} disabled={busy||!first} className="space-y-2">
+        <legend>{outgoing.name} · {request.kind==='forced'?'forced switch':request.kind==='baton'?'Baton Pass':'move switch'}</legend>
+        {permitted?<>
+          {reserves.map(reserve=><GameButton key={reserve.id} onClick={()=>void send({action:'resolve-move-switch',outgoingId:outgoing.id,incomingId:reserve.id})}>{reserve.name} · {reserve.currentHP}/{reserve.maximumHP} HP</GameButton>)}
+          <GameButton variant="secondary" onClick={()=>void send({action:'resolve-move-switch',outgoingId:outgoing.id})}>Stay</GameButton>
+        </>:<p>Waiting for {pokemonOwner(model,outgoing.id)} or an authorized DM.</p>}
+      </fieldset>;
+    })}
+  </section>;
+}
+
 function Replacement({ model, lobby, principal, busy, send, outgoing }: Props & { outgoing: V2Pokemon }) {
   const [reserveId, setReserveId] = useState('');
   const [tile, setTile] = useState('');

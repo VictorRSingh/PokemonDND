@@ -151,6 +151,33 @@ const scope=s=>({id:s.id,campaignId:s.campaignId,version:s.version,status:s.stat
 }
 
 {
+  const setup=fixture();
+  let active=start(setup,[20,1]);
+  active=patchActor(active,'a',{pokemon:{...actor(active,'a').pokemon,learnedMoves:[{moveId:'u-turn',pp:{kind:'limited',remaining:3}}]}});
+  const use={action:'attack',actorId:'a',targetId:foe,moveId:'u-turn'};
+  const used=action(active,use,[19,4]).result.state;
+  assert.deepEqual(used.pendingMoveSwitches,[{targetId:'a',kind:'self'}]);
+  assert.equal(actor(used,'a').pokemon.learnedMoves[0].pp.remaining,2,'Move PP is spent exactly once before choice');
+  assert.equal(used.turn.resources.actionAvailable,false,'The move spends the action once');
+  assert.equal(actor(used,'a').deployment,'active','Choice point waits before replacement');
+  assert.throws(()=>run(used,{action:'end-turn',actorId:'a'}),/pending move replacement/);
+  assert.throws(()=>run(used,{action:'resolve-move-switch',outgoingId:'a',incomingId:foe}),/Eligible reserve/);
+  const picked=run(deep(used),{action:'resolve-move-switch',outgoingId:'a',incomingId:'b'},[13]);
+  const replay=run(deep(used),{action:'resolve-move-switch',outgoingId:'a',incomingId:'b'},[13]);
+  assert.deepEqual(deep(picked),deep(replay),'Reserve selection and entry initiative replay deterministically');
+  assert.equal(actor(picked,'a').deployment,'recalled');
+  assert.equal(actor(picked,'b').deployment,'active');
+  assert.equal(actor(picked,'a').pokemon.learnedMoves[0].pp.remaining,2);
+  assert.notEqual(current(picked),'a','U-turn settles its switching turn once');
+  const declined=run(deep(used),{action:'resolve-move-switch',outgoingId:'a'});
+  assert.equal(declined.pendingMoveSwitches.length,0,'Cancellation declines the switch without rolling back the move');
+  assert.equal(actor(declined,'a').deployment,'active');
+  assert.equal(actor(declined,'a').pokemon.learnedMoves[0].pp.remaining,2);
+  assert.deepEqual(readV2Snapshot(deep(used)),deep(used),'Choice point remains serializable');
+  console.log('Player-selected move replacement, roster validation, cancellation, action/PP accounting and deterministic replay passed');
+}
+
+{
   const kill=s=>run(s,{action:'ruling',actorId:foe,targetId:'a',amount:40,moveId:'struggle',reason:'Fixture faint'});
   const begin=setup=>start(setup,[1,20]);
   const replace={action:'replace-fainted',outgoingId:'a',incomingId:'b'};

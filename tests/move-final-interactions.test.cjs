@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {create,command,registry}=require('../scripts/move-sandbox.cjs');
 const get=(s,id)=>s.combatants.find(c=>c.id===id);
 const pp=(s,id,m)=>get(s,id).pokemon.learnedMoves.find(x=>x.moveId===m)?.pp.remaining;
-const cast=(s,actorId,moveId,targetId,faces=[],extra={})=>command(s,{action:'attack',actorId,moveId,targetId,...extra},{faces,policy:'hit'}).result.state;
+const cast=(s,actorId,moveId,targetId,faces=[],extra={})=>{let next=command(s,{action:'attack',actorId,moveId,targetId,...extra},{faces,policy:'hit'}).result.state;for(const request of next.pendingMoveSwitches??[])next=command(next,{action:'resolve-move-switch',outgoingId:request.targetId,incomingId:'c'},{policy:'seeded'}).result.state;return next;};
 const end=(s,actorId)=>command(s,{action:'end-turn',actorId},{policy:'seeded'}).result.state;
 const reaction=(s,actorId,moveId,faces=[])=>command(s,{action:'move-reaction',actorId,moveId},{faces,policy:'hit'}).result.state;
 const has=(s,id,kind)=>get(s,id).modifiers?.some(m=>m.kind===kind);

@@ -33,13 +33,13 @@ The first aggregate run exposed three integration defects. Bide's turn-end clean
 
 ## Turns assignment reconciliation
 
-The finish reports identify **31** Turns-origin moves. Each row in INTEGRATION_PROGRESS.json contains the worker(s), named focused suites, current aggregate-run result, and documented limitations. Every cited suite was part of the 142 suites that passed. Delegated execution limits covered by this integration are resolved as described below. Separate limits include automatic roster replacement, wild escape settlement, and move-specific transfer semantics. Trainer combat and shared initiative are excluded by the approved Pokémon-only combat and individual initiative scope.
+The finish reports identify **31** Turns-origin moves. Each row in INTEGRATION_PROGRESS.json contains the worker(s), named focused suites, current aggregate-run result, and documented limitations. Every cited suite was part of the 142 suites that passed. Delegated execution limits covered by this integration are resolved as described below. Separate limits include wild escape settlement and move-specific transfer semantics. Trainer-selected reserve switching for move effects is now implemented and verified locally. Trainer combat and shared initiative are excluded by the approved Pokémon-only combat and individual initiative scope.
 
 ## Remaining implementation queue
 
 1. **Resolved for the assigned shared contracts.** A registry-based delegated dispatcher now routes Assist, Instruct, Copycat, Mirror Move, Nature Power, Sleep Talk, and Metronome through shared execution. Assist and Instruct forward area and selected-target choices, preserve the granted actor's PP, and account for the caller's action/bonus action once. Copycat and Mirror Move can start and release charged moves and execute delayed moves; copied charge slots are serialized and removed on release. Me First supports eligible damaging direct, area, and selected multi-projectile moves through the same dispatcher, with its reaction and PP charged once. Nested delegated recursion, unsupported plans, reactions, and Me First charging/delayed attacks remain guarded out by their move-specific rules. Mimic continues through its existing shared move resolver and validated temporary slot.
 2. **Wild escape settlement implemented locally.** See the local ruling in `docs/GAME_RULES.md`: three accumulated team successes, one per Pokémon credit, action-costed escape command, Block/Pursuit departure reactions, and a non-victory terminal result. Successful Circle Throw/Dragon Tail displacement makes a wild target flee when it has no eligible reserve; Pursuit may react. `tests/wild-escape-settlement.test.cjs` covers threshold, interrupted and successful escape, forced-flee completion, reward exclusion and replay. The three-success threshold is an explicit project ruling because the local reference does not define one. Battle XP, prize money and victory-linked objectives remain gated to a side-0 victory.
-3. **Add trainer-selected reserve choice** for self-switch/forced-replacement moves including U-turn, Volt Switch, Parting Shot, Circle Throw, and Dragon Tail. Current automatic choice is playable but not trainer-selected; cover cancellation, fainting, and no-reserve cases.
+3. **Resolved locally: trainer-selected reserve choice** for self-switch and forced-replacement move effects. V2 stores pending move replacement requests, validates same-team reserve choices, supports staying/canceling, and charges the move action and PP once. See the Reserve switching update below.
 4. **Resolve reported move-specific behavior limits** in the JSON, including Baton Pass linked effects, Recycle non-berry consumables, Sketch exclusions, and Spectral Thief linked effects, after source semantics are determined.
 
 Interpretations are explicit and do not claim exact handbook parity. Examples include Lunge's Bug/Water conflict, Roar of Time's conflicting header/description, entry-hazard range conflicts, Curse self-target/type wording, multi-caster Taunt, genderless Captivate eligibility, delayed Encore targeting, and Swords Dance release semantics. Per-move detail is in the machine-readable backlog. In-scope work remains, so no “all blockers resolved” claim is made.
@@ -69,3 +69,19 @@ Manual acceptance checklist (not run):
 - [ ] Nest two After You turns and verify each interrupted turn resumes in order with its saved resources.
 - [ ] Accept and decline Assist; confirm its bonus action and PP are charged once, the caller's action remains available, and the ally spends PP only when the granted move executes.
 - [ ] Repeat a multi-target move through Instruct and confirm the instructed Pokémon's native PP is unchanged and the caller spends one action and one Instruct PP.
+
+
+## Trainer-selected reserve switching update
+
+V2 now pauses after U-turn, Volt Switch, Parting Shot, Circle Throw, Dragon Tail, and other effects that produce the shared move-switch request. The encounter serializes the pending outgoing Pokémon and request kind. The owning player or authorized DM chooses an eligible healthy reserve on that team, or stays; invalid roster choices are rejected without mutating state. Move PP and action are charged by the original move exactly once, and the selected switch resolves its departure and entry reactions and initiative updates through the normal V2 paths. A fainted or otherwise ineligible outgoing Pokémon cannot be switched; requests without an eligible reserve retain the existing no-switch behavior.
+
+`node tests/rf2b-v2-combat.test.cjs` passed, including selected reserve, invalid roster rejection, cancellation, PP/action accounting, serialized choice state, and deterministic replay. Independent verification found the authority test still expected an automatic recall; that assertion is now aligned with the V2 choice flow and explicitly selects one reserve while checking the other remains recalled. After that correction, `node scripts/test-move-automation.cjs` passed **145/145** checks, including 2,508/2,508 level smoke executions, and `node scripts/test-engine.mjs` passed **14/14** suites. `npx tsc --noEmit` and `git diff --check` passed. Browser/manual acceptance was not run.
+
+Manual acceptance checklist (not run):
+
+- [ ] Use U-turn or Volt Switch with two eligible reserves and choose each reserve; confirm exactly one move action and PP are spent.
+- [ ] Use Parting Shot and confirm the selected replacement occurs after its effects resolve.
+- [ ] Use Circle Throw or Dragon Tail and confirm the defending player selects a valid same-team reserve.
+- [ ] Attempt an opponent's or fainted reserve and confirm the choice is rejected without state change.
+- [ ] Choose Stay and confirm the move remains resolved while the switch is canceled.
+- [ ] Replay the same command and selection and confirm identical encounter state, RNG and initiative.

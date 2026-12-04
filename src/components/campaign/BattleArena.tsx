@@ -12,7 +12,7 @@ import { faintedReplacementOptions, switchBattlePokemon } from '@/engine/core/ba
 import MultiplayerLobby from '@/components/campaign/MultiplayerLobby';
 import SoloPreparation from '@/components/campaign/SoloPreparation';
 import V2Preparation from '@/components/campaign/V2Preparation';
-import { pokemonOwner, V2PendingReplacements, V2ReserveActions } from '@/components/campaign/V2Deployment';
+import { pokemonOwner, V2PendingMoveSwitches, V2PendingReplacements, V2ReserveActions } from '@/components/campaign/V2Deployment';
 import { authorizeV2, type SavedCombatCommand } from '@/engine/core/v2/access';
 import type { PublicV2Encounter } from '@/engine/core/v2/types';
 import AttackBreakdown from './AttackBreakdown';
@@ -539,8 +539,8 @@ function cancelTargeting(){setSelectedPoint(undefined);setBuffChoice('');setDama
  </div>:<p>Waiting for the Pokémon’s controller.</p>}
 </section>}
 
-{v2&&state.status==='active'&&(v2.pendingReplacements.length>0||v2.combatants.some(c=>c.deployment==='active'&&c.currentHP>0&&(c.entry?.eligibleRound??0)>v2.round))&&<div className="max-h-[28vh] shrink-0 overflow-auto">
- <V2PendingReplacements model={v2} lobby={lobby} principal={principal} busy={locked} send={sendV2}/>
+{v2&&state.status==='active'&&((v2.pendingMoveSwitches?.length??0)>0||v2.pendingReplacements.length>0||v2.combatants.some(c=>c.deployment==='active'&&c.currentHP>0&&(c.entry?.eligibleRound??0)>v2.round))&&<div className="max-h-[28vh] shrink-0 overflow-auto">
+ <V2PendingMoveSwitches model={v2} lobby={lobby} principal={principal} busy={locked} send={sendV2}/><V2PendingReplacements model={v2} lobby={lobby} principal={principal} busy={locked} send={sendV2}/>
  {v2.combatants.filter(c=>c.deployment==='active'&&c.currentHP>0&&(c.entry?.eligibleRound??0)>v2.round).map(c=><p key={c.id} className="text-sm text-yellow-200">{c.name} · {pokemonOwner(v2,c.id)} · Initiative {c.entry?.initiative} · Enters round {c.entry?.eligibleRound}. Reactions unlock on its turn.</p>)}
  </div>}
  {(!embedded||!activeHud)&&encounterControls}

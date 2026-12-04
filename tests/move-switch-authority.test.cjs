@@ -28,11 +28,19 @@ const [passedFrom,passedTo]=batonPass(concentrating,actor(setup,'c'),setup.round
 assert.equal(passedFrom.modifiers.some(effect=>effect.kind==='calm-mind'),false);
 assert.equal(passedTo.modifiers.some(effect=>effect.kind==='calm-mind'),true,'Baton Pass transfers standalone concentration effects');
 
-const switched=command(setup,{action:'attack',actorId:'a',targetId:'b',moveId:'u-turn'},{policy:'hit'});
+const move=command(setup,{action:'attack',actorId:'a',targetId:'b',moveId:'u-turn'},{policy:'hit'});
+assert.deepEqual(move.result.state.pendingMoveSwitches,[{targetId:'a',kind:'self'}],
+ 'V2 pauses for the active Pokémon controller to choose a reserve');
+assert.equal(actor(move.result.state,'a').deployment,'active','the outgoing Pokémon remains active until the choice is resolved');
+assert.equal(actor(move.result.state,'a').pokemon.learnedMoves[0].pp.remaining,2,'the move spends PP before the reserve choice');
+const choice={action:'resolve-move-switch',outgoingId:'a',incomingId:'d'};
+const switched=command(move.result.state,choice,{policy:'seeded'});
+const replay=command(move.result.state,choice,{policy:'seeded'});
+assert.deepEqual(switched.result.state,replay.result.state,'selected reserve and entry initiative replay deterministically');
 assert.equal(actor(switched.result.state,'a').deployment,'recalled');
-assert.equal(actor(switched.result.state,'c').deployment,'active');
-assert.equal(actor(switched.result.state,'d').deployment,'recalled');
-assert.equal(actor(switched.result.state,'a').pokemon.learnedMoves[0].pp.remaining,2);
+assert.equal(actor(switched.result.state,'c').deployment,'recalled','the unselected reserve stays recalled');
+assert.equal(actor(switched.result.state,'d').deployment,'active','the player-selected reserve enters');
+assert.equal(actor(switched.result.state,'a').pokemon.learnedMoves[0].pp.remaining,2,'reserve selection spends no additional PP');
 assert.notEqual(switched.result.state.initiative[switched.result.state.turn.slotIndex].id,'a','the switching turn is settled');
-assert(switched.result.events.entries.some(entry=>entry.actorId==='c'));
+assert(switched.result.events.entries.some(entry=>entry.actorId==='d'));
 console.log('Switch authority: invalid reserve rejection, ownership denial, U-Turn PP/action, deterministic reserve selection and replay PASS');

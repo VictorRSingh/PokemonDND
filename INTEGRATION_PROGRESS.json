@@ -20,6 +20,16 @@
     "reportedLocalInterpretationOrConflict": 11,
     "reportedLimitations": 25
   },
+  "reserveSwitchingUpdate": {
+    "status": "implemented-and-focused-verified",
+    "scope": "V2 move-triggered self and forced replacement requests",
+    "commands": ["resolve-move-switch"],
+    "coverage": "same-team reserve validation, cancellation, PP/action accounting, serializable pending choice, deterministic selection replay",
+    "tests": {"command": "node scripts/test-move-automation.cjs; node scripts/test-engine.mjs", "result": "PASS: 145/145 move automation checks; 14/14 engine suites"},
+    "typecheck": {"command": "npx tsc --noEmit", "result": "PASS"},
+    "authorityAssertion": "Updated to resolve the pending V2 choice with an explicitly selected eligible reserve; the prior immediate-recall expectation was stale.",
+    "manualAcceptance": "NOT RUN"
+  },
   "workerProgressLedgerSummaries": [
     {
       "worker": "direct",

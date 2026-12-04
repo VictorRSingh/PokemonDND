@@ -8,7 +8,7 @@ export type SavedCombatCommand = V2Command | { action: 'ready'; ready: boolean }
 };
 
 export function v2OnlyCommand(command: SavedCombatCommand) {
-  return command.action === 'move-reaction' || command.action === 'use-potion' || command.action === 'capture' || command.action === 'deploy' || command.action === 'replace-fainted'
+  return command.action === 'move-reaction' || command.action === 'resolve-move-switch' || command.action === 'use-potion' || command.action === 'capture' || command.action === 'deploy' || command.action === 'replace-fainted'
     || command.action === 'decline-replacement' || command.action === 'encounter-policy' || command.action === 'escape';
 }
 
@@ -54,6 +54,8 @@ export function authorizeV2(state: PublicV2Encounter, lobby: Lobby | null, princ
     }
     case 'replace-fainted': case 'decline-replacement':
       return controls(command.outgoingId);
+    case 'resolve-move-switch':
+      return state.pendingMoveSwitches?.[0]?.targetId===command.outgoingId ? controls(command.outgoingId) : 'No matching move replacement decision';
     case 'ai':
       return manager && automated && state.combatants.some(actor => actor.id === command.actorId && actor.sideId === 'side-1' && deployed(actor))
         ? undefined : 'Automated opponent permission required';

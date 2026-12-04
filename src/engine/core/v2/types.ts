@@ -54,6 +54,7 @@ export interface V2Encounter extends Omit<EncounterState, 'rules' | 'combatants'
   readonly nextIndex: number;
   readonly nextOpponentId: number;
   readonly pendingMoveReaction?:V2PendingMoveReaction;
+  readonly pendingMoveSwitches?: readonly {readonly targetId:string;readonly kind:'self'|'forced'|'baton';readonly sourceLevel?:number}[];
   readonly afterYouResume?:{readonly actorId:string;readonly targetId:string;readonly turn:NonNullable<EncounterState['turn']>;readonly parent?:V2Encounter['afterYouResume']};
   readonly pendingReplacements: readonly string[];
 }
@@ -74,10 +75,11 @@ export type V2Command =
   | {action:'capture';actorId:string;targetId:string;ball:import('../handbook-capture').BallId}
   | { action: 'encounter-policy'; policies: Partial<V2Policies> }
   | { action: 'replace-fainted'; outgoingId: string; incomingId: string; position?: Position }
+  | { action:'resolve-move-switch'; outgoingId:string; incomingId?:string }
   | { action: 'decline-replacement'; outgoingId: string }
   | { action: 'deploy'; actorId: string; incomingId: string; position: Position };
 
-const reactionTriggers=['attack','ai','move','end-turn','switch','replace-fainted','decline-replacement','use-potion','escape'] as const;
+const reactionTriggers=['attack','ai','move','end-turn','switch','replace-fainted','resolve-move-switch','decline-replacement','use-potion','escape'] as const;
 type V2ReactionTrigger=Extract<V2Command,{action:(typeof reactionTriggers)[number]}>;
 export function isV2ReactionTrigger(command:V2Command):command is V2ReactionTrigger{
  return reactionTriggers.some(action=>action===command?.action);

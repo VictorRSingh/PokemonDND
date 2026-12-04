@@ -208,15 +208,17 @@ function deployAdditional(state: V2Encounter,c: Extract<V2Command,{action:'deplo
   return activate(payAction(state,actor),incoming,c.position,entries);
 }
 
-/** Consume immediate switch requests in the same transactional command.
- * No extra action is charged. A deterministic eligible reserve is used until
- * a separately authorized reserve-choice workflow is available.
+/** Resolve move switch requests in the move transaction, pausing for eligible
+ * player reserve choices without charging a second action.
  */
 function resolveMoveSwitches(state:V2Encounter,context:Context,entries:EntryEvent[]):V2Encounter{
  let next=state;
  const requests=state.combatants.flatMap(p=>p.moveSwitchRequest?[p.moveSwitchRequest]:[]);
  next={...next,combatants:next.combatants.map(p=>{if(!p.moveSwitchRequest)return p;const {moveSwitchRequest:_,...rest}=p;return rest;})};
+ const selectable=requests.filter(request=>{const outgoing=next.combatants.find(p=>p.id===request.targetId);return !!outgoing&&outgoing.deployment==='active'&&outgoing.currentHP>0&&!!outgoing.position&&reservesFor(next,outgoing).some(p=>activeCapacity(next,p,outgoing.id)&&legalPlacement(next,outgoing.position!,outgoing.id));});
+ const pendingTargets=new Set(selectable.map(request=>request.targetId));
  for(const request of requests){
+  if(pendingTargets.has(request.targetId))continue;
   const outgoing=next.combatants.find(p=>p.id===request.targetId);
   if(!outgoing||outgoing.deployment!=='active'||outgoing.currentHP<=0||!outgoing.position)continue;
   if(request.kind!=='forced'&&outgoing.modifiers?.some(m=>['slack-off','ingrain','anchor','switch-lock','mean-look','spider-web','memento'].includes(m.kind)))continue;
@@ -248,6 +250,35 @@ function resolveMoveSwitches(state:V2Encounter,context:Context,entries:EntryEven
   next=activate(recall(next,findActor(next,finished.id)),findActor(next,incoming.id),outgoing.position,entries);
   next=resolvedState(next,switchReactions(battleView(next),incoming.id,'entry',context.registry,context.selectMoveReaction,next.round).state);
   next={...next,concentrationEvents:[...(next.concentrationEvents??[]),outgoing.name+' switched to '+incoming.name+' from a move effect']};
+ }
+ if(selectable.length)next={...next,pendingMoveSwitches:[...(next.pendingMoveSwitches??[]),...selectable]};
+ return next;
+}
+
+function resolveSelectedMoveSwitch(state:V2Encounter,c:Extract<V2Command,{action:'resolve-move-switch'}>,context:Context,entries:EntryEvent[]):V2Encounter{
+ const request=state.pendingMoveSwitches?.[0];
+ if(!request||request.targetId!==c.outgoingId)throw Error('No matching move replacement decision');
+ const outgoing=findActor(state,request.targetId);
+ let next:V2Encounter={...state,pendingMoveSwitches:state.pendingMoveSwitches!.slice(1)};
+ if(c.incomingId!==undefined){
+  const incoming=teamReserve(next,outgoing,c.incomingId);
+  if(outgoing.currentHP<=0||outgoing.deployment!=='active'||!outgoing.position||!activeCapacity(next,incoming,outgoing.id)||!legalPlacement(next,outgoing.position,outgoing.id))throw Error('Move replacement is no longer available');
+  const departure=switchReactions(battleView(next),outgoing.id,'departure',context.registry,context.selectMoveReaction,next.round);
+  next=resolvedState(next,departure.state);
+  if(!departure.blocked&&findActor(next,outgoing.id).currentHP>0){
+   const selected=findActor(next,incoming.id);
+   if(selected.deployment!=='recalled'||selected.currentHP<=0||!activeCapacity(next,selected,outgoing.id)||!legalPlacement(next,outgoing.position!,outgoing.id))throw Error('Move replacement is no longer available');
+   const currentId=next.turn&&next.initiative[next.turn.slotIndex]?.id;
+   if(currentId===outgoing.id)next=finishTurn(next,outgoing.id,context.registry,context.selectMoveReaction);
+   let after=findActor(next,outgoing.id);
+   if(after.currentHP>0){
+    let arrived=selected;
+    if(request.kind==='baton'){const pair=batonPass(after,arrived,next.round);next={...next,combatants:next.combatants.map(p=>p.id===pair[0].id?pair[0]:p.id===pair[1].id?pair[1]:p)};after=pair[0];arrived=pair[1];}
+    next=activate(recall(next,after),arrived,after.position!,entries);
+    next=resolvedState(next,switchReactions(battleView(next),arrived.id,'entry',context.registry,context.selectMoveReaction,next.round).state);
+    next={...next,concentrationEvents:[...(next.concentrationEvents??[]),after.name+' switched to '+arrived.name+' from a move effect']};
+   }
+  }
  }
  return next;
 }
@@ -308,6 +339,7 @@ function resolve(state: V2Encounter,c: V2Command,context: Context,entries: Entry
       return {state:startV2(state,entries),message:'Battle started'};
     case 'switch': {const switched=switchPokemon(state,c,context,entries);return {state:switched,message:findActor(switched,c.incomingId).deployment==='active'?'Pokémon switched':'Switch interrupted'};}
     case 'replace-fainted': return {state:replaceFainted(state,c,context,entries),message:'Fainted Pokémon replaced'};
+    case 'resolve-move-switch': return {state:resolveSelectedMoveSwitch(state,c,context,entries),message:c.incomingId?'Move replacement selected':'Move replacement declined'};
     case 'decline-replacement':
       if (!state.pendingReplacements.includes(c.outgoingId)) throw Error('No pending replacement');
       return {state:recall(state,findActor(state,c.outgoingId)),message:'Replacement declined'};
@@ -342,6 +374,7 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, reque
   requireRevision(state,expectedVersion);
   const pending=state.pendingMoveReaction;
   let command=requested;
+  if(state.pendingMoveSwitches?.length&&requested.action!=='resolve-move-switch')throw Error('Resolve the pending move replacement first');
   const choices=[...(pending?.choices??[])];
   let faces=submittedFaces;
   if(requested.action==='move-reaction'){
