@@ -17,6 +17,9 @@ const {reactionMoveIds}=require(path.join(root,'src/engine/core/move-reactions.t
 const {battleTargetMode,supportMoves}=require(path.join(root,'src/engine/core/support-moves.ts'));
 const {areaMoves}=require(path.join(root,'src/engine/core/area-moves.ts'));
 const ids=supportedBattleMoves(),hashes={},fixtureChoices=require('./move-fixture-choices.cjs');
+// These are the reaction windows in the established parity baseline. New
+// trigger-specific reactions are covered by their focused move suites.
+const parityReactionIds=new Set('attract baby-doll-eyes baneful-bunker counter crafty-shield detect encore endure grudge kings-shield light-screen lucky-chant metal-burst noble-roar protect quick-guard reflect spiky-shield spite spore struggle-bug stun-spore sucker-punch torment withdraw'.split(' '));
 function hash(key,value){assert(!Object.hasOwnProperty.call(hashes,key));hashes[key]=crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')}
 function fixture(id,level){
  return {a:{moves:id==='struggle'?[{id:'tackle',pp:0}]:[{id,pp:3}],hp:100,level,...(id==='snore'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{}),...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{}),...(id==='dream-eater'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{})};
@@ -24,16 +27,19 @@ function fixture(id,level){
 for(const level of [1,5,10,17]){
  for(const id of ids.filter(id=>!reactionMoveIds.includes(id))){
   let state=create(fixtureChoices.setup(id,fixture(id,level)));
-  for(const step of fixtureChoices.steps(id))state=command(state,step.command,{policy:step.policy}).result.state;
+  for(const step of fixtureChoices.steps(id))try{state=command(state,step.command,{policy:step.policy,faces:step.faces}).result.state;}catch(error){throw new Error('Parity setup failed for '+id+' at level '+level+' ('+step.command.action+': '+step.command.moveId+')',{cause:error});}
   if(id==='endeavor')for(const actorId of ['a','b'])state=command(state,{action:'end-turn',actorId}).result.state;
   const mode=battleTargetMode(id),actor=state.combatants.find(c=>c.id==='a');
-  const input={action:'attack',actorId:'a',targetId:['self','any','ally'].includes(mode)?'a':'b',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{}),...fixtureChoices.choices(id),...(areaMoves[id]?.pointRange!==undefined?{areaPoint:state.combatants.find(c=>c.id==='b').position}:supportMoves[id]?.effect==='zone'?{areaPoint:actor.position}:{})};
+  // Charged area moves select geometry when they release, not when they begin
+  // charging. The general parity fixture records the activation response; the
+  // focused charge-release suite covers the later point selection.
+  const input={action:'attack',actorId:'a',targetId:['self','any','ally'].includes(mode)?'a':'b',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{}),...fixtureChoices.choices(id),...(areaMoves[id]?.pointRange!==undefined&&supportMoves[id]?.effect!=='charge'?{areaPoint:state.combatants.find(c=>c.id==='b').position}:supportMoves[id]?.effect==='zone'?{areaPoint:actor.position}:{})};
   const meta={range:battleMoveRange(registry,actor,id),timing:battleMoveTiming(state,actor,id,registry.getMove(id)?.timing,input.targetId),blocked:moveBlockedByRecharge(actor,id),mode};
-  for(const policy of ['seeded','hit','miss'])hash(id+'@'+level+':'+policy,{meta,response:command(state,input,{policy})});
+  for(const policy of ['seeded','hit','miss'])try{hash(id+'@'+level+':'+policy,{meta,response:command(state,input,{policy})});}catch(error){throw new Error('Parity capture failed for '+id+' at level '+level+' ('+policy+')',{cause:error});}
  }
 }
 const at=(x,y=0)=>({x,y,elevation:0});
-for(const id of reactionMoveIds){
+for(const id of reactionMoveIds.filter(id=>parityReactionIds.has(id))){
  const crafty=id==='crafty-shield',moveId=crafty?'hypnosis':id==='light-screen'?'ember':'tackle',ally=id==='baby-doll-eyes'||crafty,opening=id==='quick-guard',reactor=ally?'c':'b';
  let state=create({a:{moves:[moveId],...(crafty?{level:17,scores:{wis:30}}:{})},b:{...(ally?{}:{moves:[id]}),...(id==='grudge'?{hp:1}:{}),...(id==='endure'?{hp:4,tempHP:2}:{}),...(id==='withdraw'?{ac:12}:{})},...(ally?{extra:[{id:'c',side:1,spec:{moves:[id],position:at(5,5)}}]}:{}),initiative:opening?[20,1]:ally?[1,15,20]:[1,20]});
  while(state.initiative[state.turn.slotIndex].combatantIds[0]!=='a')state=command(state,{action:'end-turn',actorId:state.initiative[state.turn.slotIndex].combatantIds[0]},{policy:'max'}).result.state;

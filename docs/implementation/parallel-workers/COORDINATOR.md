@@ -37,3 +37,24 @@ Reconciled shared type, grounding, terrain, concentration, action/reaction and c
 Outstanding accuracy/acceptance: Lunge source header Bug contradicts Water damage prose; worker implemented Water damage provisionally. Camouflage duration was assumed by the worker; requires owner/handbook ruling. The 46 new IDs are executable, not independently fully handbook accepted. Further untargetability/charge, nested invocation, item consumption, turn-order, switch and reaction families remain. No authenticated browser or database acceptance, no deployment. Full smoke and deterministic replay checks do not prove exhaustive gameplay accuracy. Preserve prior reports and use current audit rather than their historical totals.
 
 Final verification: 102/102 consolidated checks on the final code (all 97 automation checks plus TypeScript, V2 combat, phase 7a, grounding, persistent zones), 2,168/2,168 four-level smoke runs, 14/14 engine suites and 6,105/6,105 previous parity cases. No test assertions were weakened. All 566 registered IDs included in the new 6,585-case baseline.
+
+## Final integrated move audit — 2026-12-04
+
+Audited the current integration checkout against the local 673-move catalog, generated capability audit, handbook compiler manifests, focused move suites, and existing integration reports. The live capability and automation audits both report 673/673 executable, 0 pending, and 0 starter moves pending. The catalog keeps two known unavailable game-data references (`mind-blown`, `plasma-fists`); neither is counted as a supported move. The verification ledger pins 157 moves as handbook-verified; the other 516 are executable but still await individual parity/source review. Automated execution is not a claim that all 673 handbook interpretations have been independently accepted.
+
+The all-move coverage audit confirms 673 catalog IDs route to an executable handler, with coverage for levels 1, 5, 10, and 17 where the move scales. Move-specific tests cover the newly integrated choice, item, transformation, switch, relocation, charge, reaction, zone, and stateful mechanics. The full automation run discovered 145 checks and passed all 145; its smoke sweep passed 2,508/2,508 executions (627 at each level 1, 5, 10, and 17). No new move behavior was changed during this audit. The deterministic parity capture harness was corrected to defer charged-area geometry until release, preserve fixture-provided dice faces, and limit generic reaction captures to the established reaction baseline; special reaction triggers remain in their dedicated focused suites.
+
+Verification on this checkout:
+
+- `node tests/move-coverage.test.cjs --audit`: PASS, 673/673 executable, 0 pending.
+- `node scripts/audit-move-capabilities.cjs --check`: PASS, 673 automated, 157 handbook-verified, 516 awaiting parity review.
+- `node scripts/test-move-automation.cjs`: PASS, 145/145 checks and 2,508/2,508 smoke executions.
+- `node scripts/test-engine.mjs`: PASS, 14/14 suites.
+- `node tests/rf2b-v2-combat.test.cjs`: PASS.
+- All eight `scripts/test-phase-*.cjs` runners: PASS, 106 assertions total.
+- `npx tsc --noEmit`: PASS.
+- `node scripts/capture-move-parity.cjs /tmp/pokemondnd-parity-current.json`: PASS, 7,599 deterministic responses across 673 moves.
+- `node scripts/compare-expanded-move-parity.cjs docs/implementation/parallel-workers/wave3-coordinator-5-baseline-parity.json /tmp/pokemondnd-parity-current.json`: FAIL, all 6,915 common response hashes differ from the saved 595-move baseline. The comparison was repeated using the baseline-era capture shape against current code and produced the same mismatch count. This is an unresolved integrated parity blocker; the mismatches have not been individually attributed or accepted, so no new baseline is declared.
+- `git diff --check`: PASS.
+
+No database, browser authentication, production, deployment, push, merge, or Git metadata operation was performed.
