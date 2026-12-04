@@ -14,6 +14,10 @@ import { handlers, statusSaves, debuffs } from './definitions';
 import { moveRegistryAdditions } from './registry-additions';
 import { chargedMove, chargedMoveReady } from './mechanics/charged-move';
 import { environmentAt, weatherBallType } from '../environment';
+import type { ElementalType } from '../../data/types';
+
+const hiddenPowerTypes:readonly ElementalType[]=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+export function resolveHiddenPowerType(rng:Pick<DirectMoveContext['rng'],'nextInt'>):ElementalType{let roll:number;do{roll=rng.nextInt(1,20);}while(roll>=19);return hiddenPowerTypes[roll-1];}
 
 export function battleMoveRange(registry:GameDataRegistry,actor:PokemonCombatant,moveId:string):number|undefined {
  const plan=getMovePlan(moveId),definition=registry.getMove(moveId),species=registry.getSpecies(actor.pokemon.speciesId);if(!definition||!species||plan.kind==='unsupported'||plan.kind==='reaction')return undefined;
@@ -68,6 +72,7 @@ export function canThawWithMove(actor:Combatant,moveId:string){
 export function resolveMove(plan:MovePlan,context:DirectMoveContext){
  if(plan!==getMovePlan(context.input.moveId))throw Error('Move plan does not match the validated command');
  if(context.input.moveId==='weather-ball'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:weatherBallType(environmentAt(context.s).weather)}});
+ if(context.input.moveId==='hidden-power'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:resolveHiddenPowerType(context.rng)}});
  if(context.input.moveId==='flying-press'&&plan.handler){const type=context.input.damageTypeChoice;if(type!=='fighting'&&type!=='flying')throw Error('Choose Flying Press fighting or flying damage');return resolveDirectMove({...context,handler:{...plan.handler,type}});}
  if(plan.support?.effect==='charge'){
   const ready=chargedMoveReady(context.actor,context.input.moveId);

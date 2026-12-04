@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 527,
+    "automated": 528,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -434,14 +434,6 @@
       "range": "60ft",
       "duration": "10 minutes",
       "starterMove": true
-    },
-    {
-      "id": "hidden-power",
-      "name": "Hidden Power",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
     },
     {
       "id": "hold-hands",

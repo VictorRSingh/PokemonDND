@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 527,
-    "pending": 146,
+    "automatedExecution": 528,
+    "pending": 145,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 370
+    "executableAwaitingParityReview": 371
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -57,13 +57,6 @@
       "state": "partial",
       "affectedMoves": 4,
       "possibleSingleDependencyMoves": 3,
-      "pendingStarters": 1
-    },
-    {
-      "capability": "damage-type-change",
-      "state": "partial",
-      "affectedMoves": 8,
-      "possibleSingleDependencyMoves": 2,
       "pendingStarters": 1
     },
     {
@@ -121,6 +114,13 @@
       "affectedMoves": 2,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 0
+    },
+    {
+      "capability": "damage-type-change",
+      "state": "partial",
+      "affectedMoves": 7,
+      "possibleSingleDependencyMoves": 1,
+      "pendingStarters": 1
     },
     {
       "capability": "move-history",
@@ -472,7 +472,7 @@
     {"id":"heavy-slam","name":"Heavy Slam","path":"compiled-direct","starterPriority":false,"sourceHash":"2d13176258ce27e535f411efce8c010932ef649e658c75c7318b162dd6bf3d96","components":["damage","damage-roll","damage-formula","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"helping-hand","name":"Helping Hand","path":"pending","starterPriority":true,"sourceHash":"e18f2fb2df6d5935f7967d3530a6310ebd26221216c3d55633b6d028e466e621","components":["attack-roll","roll-stage-choice","optional-effect","level-scaling"],"candidateDependencies":["roll-stage-choice","optional-effect"],"review":"whole-description-required"},
     {"id":"hex","name":"Hex","path":"compiled-direct","starterPriority":false,"sourceHash":"49778e43e10b6dd8cd9d042bd346a862db1f3766c0a6360a1b7cb7f4beb324cf","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"hidden-power","name":"Hidden Power","path":"pending","starterPriority":false,"sourceHash":"cc6c8ef58f6a9a9e4402043b4db6f7fd1a0d938368e8ec6b8c4004b100ab6b41","components":["damage","damage-roll","attack-roll","damage-type-change","level-scaling"],"candidateDependencies":["damage-type-change"],"review":"whole-description-required"},
+    {"id":"hidden-power","name":"Hidden Power","path":"shared-or-custom","starterPriority":false,"sourceHash":"cc6c8ef58f6a9a9e4402043b4db6f7fd1a0d938368e8ec6b8c4004b100ab6b41","components":["damage","damage-roll","attack-roll","damage-type-change","level-scaling"],"verification":"automated-execution"},
     {"id":"high-horsepower","name":"High Horsepower","path":"compiled-direct","starterPriority":false,"sourceHash":"48fbf5d1dea77ffad1941da6f61dc44da15109d41bd35f6ada8c95561352f718","components":["damage","attack-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"high-jump-kick","name":"High Jump Kick","path":"compiled-direct","starterPriority":false,"sourceHash":"d0d2ffa6df241f220afdfbde6016f030325df78f8501fda46ce65244f718c589","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"hold-back","name":"Hold Back","path":"compiled-direct","starterPriority":false,"sourceHash":"3d0796fed3c48c356ed7f321fbb09d74e923a25dd7fa3cf2f75b6b7e4ea4169d","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},

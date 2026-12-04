@@ -149,6 +149,7 @@ function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,i
  }
  if(s.rules.rollMode==='manual'&&(handlers[input.moveId]?.save||handlers[input.moveId]?.itemEffect==='steal-on-failed-save'||handlers[input.moveId]?.itemEffect==='swap-on-failed-save'))throw Error('Saving throw damage move requires ordered manualSequence');
  if(s.rules.rollMode==='manual'&&handlers[input.moveId]?.multi)throw new Error('Multi-hit move requires ordered manualSequence');
+ if(s.rules.rollMode==='manual'&&input.moveId==='hidden-power')throw Error('Hidden Power requires ordered manualSequence');
  return executeBattleMoveCore(s,v,registry,input,completeOnOutcome);
 }
 /** Escape one caster's String Shot stacks (highest stored DC first). */
