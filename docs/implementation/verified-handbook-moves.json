@@ -32,7 +32,11 @@
     "tests/move-critical-ability-family.test.cjs",
     "tests/move-perish-song.test.cjs",
     "tests/move-coverage.test.cjs",
-    "tests/move-charge-release.test.cjs"
+    "tests/move-charge-release.test.cjs",
+    "tests/move-diamond-storm.test.cjs",
+    "tests/move-magma-storm.test.cjs",
+    "tests/move-zones-weather.test.cjs",
+    "tests/persistent-zones.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -177,7 +181,12 @@
     "ice-burn": "3852a851ba412b1756e78ca495d7a74ca6ee0d8eae2c8ab1d50c88c682e56dae",
     "razor-wind": "365be8246ba00abc5ecab94fb983d46f1058bc3720d51346c1f72425533e834e",
     "solar-beam": "39f12f27c309e07f7409b0c41d95ac078784fa9f0637888c82952a1c7b3521ad",
-    "solar-blade": "2c6eb9e381de130113ba5f6434a143eb2d858eed29a7cc5ca832d0d4e6f8c4ea"
+    "solar-blade": "2c6eb9e381de130113ba5f6434a143eb2d858eed29a7cc5ca832d0d4e6f8c4ea",
+    "defog": "68390e993ed226a76476afab5dbb596e3694f345465a0e9d603046e72c450239",
+    "diamond-storm": "d0f95c925ae2f31e79ade2fae8e64763f1dad948fe8abfede5bf626d6caf2247",
+    "hail": "bd140a1834780eabc2e3234f3f0ec4aa1543b4f65ae2da62ecd67210d45fab0d",
+    "magma-storm": "74a319fb8b37126e42299c7f903736ba2a4c98bc0165bbe5bb41b43d0d40d726",
+    "sandstorm": "334e71bcd2dc5d901f6defe64000af2bd216850009782e439319dcf930064239"
   },
   "dual-chop": "1882c530bfc05fd2157af312ecc0298b742204947af294dba814d6a2ad4fc6c9",
   "fire-blast": "80053137b75be849ba8d39c35a7dab2b1c6da9a7e463c57656ad77a2553ecc00",

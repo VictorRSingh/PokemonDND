@@ -20,7 +20,7 @@ export function resolvedState(state: V2Encounter, effect: EncounterState): V2Enc
   // Shared effects spread each Pokémon's existing metadata and cannot add or remove actors.
   return {...state,combatants:effect.combatants as readonly V2Pokemon[],turn:effect.turn,
     reactionAvailable:effect.reactionAvailable,rngState:effect.rngState,
-    environment:effect.environment,environmentEvents:effect.environmentEvents,...(effect.poisonClouds?{poisonClouds:effect.poisonClouds}:{}),...(effect.concentrationEvents?{concentrationEvents:effect.concentrationEvents}:{})};
+    environment:effect.environment,environmentEvents:effect.environmentEvents,...(effect.poisonClouds?{poisonClouds:effect.poisonClouds}:{}),...(effect.zones?{zones:effect.zones}:{}),...(effect.concentrationEvents?{concentrationEvents:effect.concentrationEvents}:{})};
 }
 
 export function compareIds(a: string,b: string) { return a < b ? -1 : a > b ? 1 : 0; }

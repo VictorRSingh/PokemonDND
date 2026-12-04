@@ -9,6 +9,7 @@ export function sportEffectiveness(p:Combatant,type:DamageType,multiplier:number
  return multiplier>=1?multiplier/2:0;
 }
 export const defensiveMoves:Readonly<Record<string,{ac:number;speed:number;rounds:number;stacks:number;bonus?:boolean;dice?:readonly number[]}>>=Object.freeze({
+ 'diamond-storm':{ac:2,speed:0,rounds:3,stacks:1},
  harden:{ac:0,speed:0,rounds:1,stacks:1,bonus:true,dice:[4,6,10,12]},
  'defense-curl':{ac:4,speed:0,rounds:1,stacks:1},
  'iron-defense':{ac:6,speed:0,rounds:1,stacks:1},
