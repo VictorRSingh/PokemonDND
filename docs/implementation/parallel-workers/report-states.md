@@ -18,7 +18,7 @@ Local implementation commit: `b9e420e` (`feat(moves): implement Smack Down groun
 
 ## Remaining assigned IDs
 
-`earthquake`, `fissure`, `hyperspace-hole`, `magnitude`, `sky-uppercut`, `spacial-rend`, `splash`, `telekinesis`, `teleport`, `thousand-arrows`, `after-you`, `ally-switch`, `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,  `healing-wish`, `lunar-dance`, `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
+`earthquake`, `fissure`, `hyperspace-hole`, `magnitude`, `sky-uppercut`, `spacial-rend`, `splash`,  `teleport`, `thousand-arrows`, `after-you`,  `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,  `healing-wish`, `lunar-dance`, `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
 
 Known source/contract blockers are limited to affected moves: Splash has unspecified landing/elevation duration; Teleport needs a chosen point command and wild-flee outcome; charge-stage targeting depends on charge/target integration; several area Ground moves need consistent area/save/terrain behavior; switch and roster moves need movement/history/entry callback contracts. Implement compatible moves and contracts as their focused tests permit; do not mark source-conflicted moves executable.
 
@@ -38,4 +38,13 @@ Completed: `ally-switch`.
 Mechanic: targets one other active ally within 50 feet and atomically exchanges their serializable battlefield positions. Self and non-ally targets are rejected by existing target eligibility plus the move-specific guard. PP and action use the normal move path.
 
 Focused test: `node tests/move-position-swap-family.test.cjs` — passed target selection, 50-foot placement swap, PP and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-position-swap-family.test.cjs` — passed. Current catalog count: 523/673 executable; 150 pending.
+
+
+## Checkpoint: Telekinesis
+
+Completed: `telekinesis`.
+
+Mechanic: targets another creature within 20 feet with a CON save. On failure, the target becomes grappled, restrained and raised for up to three rounds while the user concentrates. The concentration links all three target modifiers to its source and move ID; cancellation, incapacitation or the owner leaving battle cleans up linked state. A successful save replaces the user's previous concentration but applies no target condition.
+
+Focused test: `node tests/move-concentration-family.test.cjs` — passed save success/failure, linked state, concentration interruption cleanup and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-concentration-family.test.cjs` — passed. Current catalog count: 524/673 executable; 149 pending.
 

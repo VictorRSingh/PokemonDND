@@ -17,6 +17,7 @@ import { spotlight } from './spotlight';
 import { guillotine } from './guillotine';
 import { hornDrill } from './horn-drill';
 import { sheerCold } from './sheer-cold';
+import { telekinesis } from './telekinesis';
 import { painSplit } from './pain-split';
 import { endeavor } from './endeavor';
 import { foresight } from './foresight';
@@ -34,7 +35,7 @@ import type { CustomSupportDefinition } from './custom-support-types';
 import type { SupportRule } from '../../support-moves';
 
 /** Register one move-specific module here; shared effects remain in mechanics/. */
-const definitions: readonly CustomSupportDefinition[] = [lockOn,mindReader,aromaticMist,...typeReplacements,worrySeed,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn,painSplit,endeavor,guillotine,hornDrill,sheerCold,naturesMadness,cottonSpore,spotlight,laserFocus,flatter,playNice,magnetRise,guardSplit,guardSwap,speedSwap,followMe,flowerShield,slackOff,matBlock,gearUp,magneticFlux];
+const definitions: readonly CustomSupportDefinition[] = [lockOn,mindReader,aromaticMist,...typeReplacements,worrySeed,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn,painSplit,endeavor,guillotine,hornDrill,sheerCold,telekinesis,naturesMadness,cottonSpore,spotlight,laserFocus,flatter,playNice,magnetRise,guardSplit,guardSwap,speedSwap,followMe,flowerShield,slackOff,matBlock,gearUp,magneticFlux];
 const byId = new Map(definitions.map(definition=>[definition.id,definition]));
 if(byId.size!==definitions.length)throw Error('Duplicate custom support move');
 export const customSupportRules: Readonly<Record<string,SupportRule>> = Object.freeze(Object.fromEntries(definitions.map(d=>[d.id,d.rule])));

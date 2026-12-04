@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 523,
+    "automated": 524,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -1073,14 +1073,6 @@
       "timing": "1 action",
       "range": "Self (80ft line)",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "telekinesis",
-      "name": "Telekinesis",
-      "timing": "1 action",
-      "range": "20ft",
-      "duration": "3 rounds, Concentration",
       "starterMove": false
     },
     {

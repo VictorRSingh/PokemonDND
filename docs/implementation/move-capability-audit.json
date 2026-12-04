@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 523,
-    "pending": 150,
+    "automatedExecution": 524,
+    "pending": 149,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 366
+    "executableAwaitingParityReview": 367
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -820,7 +820,7 @@
     {"id":"tearful-look","name":"Tearful Look","path":"compiled-area","starterPriority":false,"sourceHash":"f48c5f0a747a6e76d75384f9fac607704a18b042f5ac3dfd23aa3a7024707367","components":["save"],"verification":"original-handbook-pokemon-only"},
     {"id":"techno-blast","name":"Techno Blast","path":"pending","starterPriority":false,"sourceHash":"f25833cc8917fc90c3d9a343f8ab7fb79973e462bd9fdfa6029cd3582a5e228d","components":["damage","damage-roll","save","save-half","line-targeting","inventory-interaction","damage-type-change","level-scaling"],"candidateDependencies":["inventory-interaction","damage-type-change"],"review":"whole-description-required"},
     {"id":"teeter-dance","name":"Teeter Dance","path":"compiled-area","starterPriority":false,"sourceHash":"9a8d79dc398b52a5eb4d1754cfe0d0937ceef3f58c7651fd5ef4247422f315d7","components":["save","conditions","circle-targeting"],"verification":"automated-execution"},
-    {"id":"telekinesis","name":"Telekinesis","path":"pending","starterPriority":false,"sourceHash":"69826d26fadcc49ebea6db4f449a873254530fdb1b147cdd43b2cb8230561c70","components":["save","conditions","concentration"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"telekinesis","name":"Telekinesis","path":"shared-or-custom","starterPriority":false,"sourceHash":"69826d26fadcc49ebea6db4f449a873254530fdb1b147cdd43b2cb8230561c70","components":["save","conditions","concentration"],"verification":"automated-execution"},
     {"id":"teleport","name":"Teleport","path":"pending","starterPriority":true,"sourceHash":"f034eea4f0837dcd143d73738f244359b21e9f20184e5c4e9aa09db46ca491f9","components":["save","teleport-or-jump","flee-or-force-switch"],"candidateDependencies":["teleport-or-jump","flee-or-force-switch"],"review":"whole-description-required"},
     {"id":"thief","name":"Thief","path":"compiled-direct","starterPriority":false,"sourceHash":"8c8f65f67b162af1b83003d9dcec91e1e1c47d5400ef4256816330c9eb712328","components":["damage","damage-roll","save","attack-roll","inventory-interaction","level-scaling"],"verification":"automated-execution"},
     {"id":"thousand-arrows","name":"Thousand Arrows","path":"pending","starterPriority":false,"sourceHash":"9f29d9dcb39e208c728123bb88638dc0ae5af234f81b68bc9771e2ab3a9844ac","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},

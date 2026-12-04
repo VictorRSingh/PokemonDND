@@ -53,6 +53,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'flatter':customSupportRules['flatter'],
  'play-nice':customSupportRules['play-nice'],
  'magnet-rise':customSupportRules['magnet-rise'],
+ 'telekinesis':customSupportRules['telekinesis'],
  'guard-split':customSupportRules['guard-split'],
  'guard-swap':customSupportRules['guard-swap'],
  'speed-swap':customSupportRules['speed-swap'],
