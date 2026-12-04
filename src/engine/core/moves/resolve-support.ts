@@ -36,6 +36,9 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    caster=beginChargedMove(used,input.moveId,s.turn!.round,support.chargeAcBonus??0);
    recipient=caster;
    message=definition.name+' charged; release it as an action on your next turn while concentration holds';
+  }else if(support.effect==='move-lock'){
+   const chosen=input.buffChoice;if(!chosen||chosen==='amnesia'||!actor.pokemon.learnedMoves.some(m=>m.moveId===chosen))throw new Error('Choose another learned move to forget');
+   caster={...recordActivity(used),modifiers:[...(used.modifiers??[]).filter(m=>m.kind!=='amnesia'),{kind:'amnesia',targetId:chosen,amount:2,expiresRound:s.turn!.round+10,expiresOnTurn:true}]};recipient=caster;message=definition.name+' grants +2 to saving throws; '+chosen+' is forgotten for 10 rounds';
   }else if(support.effect==='concentration'){
    const kind=input.moveId as ConcentrationMove;
    if(['disable','feather-dance','imprison','taunt'].includes(kind)){

@@ -60,9 +60,10 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const snoreWhileAsleep=!!plan.area?.requiresSleep&&actor.volatile.some(effect=>effect.kind==='asleep')&&actor.nonvolatile?.kind!=='frozen'&&!actor.paralysisBlocked&&!actor.modifiers?.some(effect=>effect.kind==='slack-off');
  if(statusRestrictions(thawUser?recover(actor,'frozen'):actor).incapacitated&&!snoreWhileAsleep||(!input.reaction&&actor.actionForfeited))throw new Error('Incapacitated');if(input.reaction&&(!statusRestrictions(actor).reactions||definition.timing.trim().toLowerCase()!=='1 action'||(!struggle&&(!handler||handler.itemEffect==='swap-on-failed-save'||handler.save?.mode==='damage'||definition.range.trim().toLowerCase()!=='melee'))))throw new Error('Invalid reaction move');
  const species=registry.getSpecies(actor.pokemon.speciesId),defender=registry.getSpecies(target.pokemon.speciesId);if(!species||!defender)throw new Error('Unknown species');
+ if(input.moveId==='amnesia'&&(input.buffChoice==='amnesia'||!input.buffChoice||!actor.pokemon.learnedMoves.some(m=>m.moveId===input.buffChoice)))throw new Error('Choose another learned move to forget');
  if(input.moveId==='bulk-up'&&(input.buffChoice!=='attack'&&input.buffChoice!=='ac'))throw new Error('Choose Bulk Up attack or AC');
  if(input.moveId==='power-trick'&&!powerChoices.some(k=>k===input.buffChoice))throw new Error('Choose a non-Constitution ability score');
- if(input.moveId!=='bulk-up'&&input.moveId!=='power-trick'&&input.buffChoice!==undefined&&(input.moveId!=='strength'||input.buffChoice!=='no-push'))throw new Error('Invalid buff choice');
+ if(input.moveId!=='bulk-up'&&input.moveId!=='power-trick'&&input.moveId!=='amnesia'&&input.buffChoice!==undefined&&(input.moveId!=='strength'||input.buffChoice!=='no-push'))throw new Error('Invalid buff choice');
  const currentAreaRule=plan.area;
  if(moveBlockedByRecharge(actor,input.moveId))throw Error('Recharging prevents attacks');
  const areaPointRange=currentAreaRule?.pointRange??(plan.support?.effect==='zone'?plan.support.pointRange:undefined);

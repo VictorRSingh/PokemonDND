@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 522,
-    "pending": 151,
+    "automatedExecution": 523,
+    "pending": 150,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 365
+    "executableAwaitingParityReview": 366
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -74,13 +74,6 @@
       "pendingStarters": 2
     },
     {
-      "capability": "action-selection-or-denial",
-      "state": "partial",
-      "affectedMoves": 4,
-      "possibleSingleDependencyMoves": 2,
-      "pendingStarters": 1
-    },
-    {
       "capability": "damage-formula",
       "state": "partial",
       "affectedMoves": 4,
@@ -128,6 +121,13 @@
       "affectedMoves": 4,
       "possibleSingleDependencyMoves": 1,
       "pendingStarters": 0
+    },
+    {
+      "capability": "action-selection-or-denial",
+      "state": "partial",
+      "affectedMoves": 3,
+      "possibleSingleDependencyMoves": 1,
+      "pendingStarters": 1
     },
     {
       "capability": "weather-or-terrain",
@@ -229,7 +229,7 @@
     {"id":"air-cutter","name":"Air Cutter","path":"shared-or-custom","starterPriority":false,"sourceHash":"1e93eecdf54971c9024f58d0c12b05f617eba1558da870b1ec1cefba1dbc0058","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"air-slash","name":"Air Slash","path":"compiled-direct","starterPriority":false,"sourceHash":"ee6663ca520b0d9019618aa53b8599ba3a2f4fe384ef3a8190eaa28f197c626f","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"ally-switch","name":"Ally Switch","path":"pending","starterPriority":false,"sourceHash":"e785138575beb51fa0539ec9973e54cb5434adc5f3a604b1ec0077f0c42c5f4d","components":["persistent-zone","teleport-or-jump"],"candidateDependencies":["persistent-zone","teleport-or-jump"],"review":"whole-description-required"},
-    {"id":"amnesia","name":"Amnesia","path":"pending","starterPriority":false,"sourceHash":"e44c731075dae791891de60e4fbc22fcec57c741c148afb5997db9116ed33bc7","components":["action-selection-or-denial"],"candidateDependencies":["action-selection-or-denial"],"review":"whole-description-required"},
+    {"id":"amnesia","name":"Amnesia","path":"shared-or-custom","starterPriority":false,"sourceHash":"e44c731075dae791891de60e4fbc22fcec57c741c148afb5997db9116ed33bc7","components":["action-selection-or-denial"],"verification":"automated-execution"},
     {"id":"anchor-shot","name":"Anchor Shot","path":"compiled-direct","starterPriority":false,"sourceHash":"66898f1f7bafea57ecf06b5b97426e9789fe6890d765607297be440906f4a711","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","flee-or-force-switch","recall-lifecycle","level-scaling"],"verification":"automated-execution"},
     {"id":"ancient-power","name":"Ancient Power","path":"compiled-direct","starterPriority":false,"sourceHash":"17763dbfc73b3b97b1422505d4b658a8e12c3f7b8f4505aece0ef749015e2c13","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"aqua-jet","name":"Aqua Jet","path":"compiled-direct","starterPriority":false,"sourceHash":"2e9fdcf0aa390e3817035664b4b2d7c9e5d4f7c15eff1abaa1699534de14e94f","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},

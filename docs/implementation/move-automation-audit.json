@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 522,
+    "automated": 523,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -33,14 +33,6 @@
       "timing": "1 action",
       "range": "50ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "amnesia",
-      "name": "Amnesia",
-      "timing": "1 bonus action",
-      "range": "Self",
-      "duration": "1 minute",
       "starterMove": false
     },
     {
