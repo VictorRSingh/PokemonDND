@@ -125,7 +125,7 @@ if(input.moveId==='thrash')used=inflictStatus(used,'confused',used.id,s,registry
 /** Public and reaction entry: direct physical multi-hit callers use one ordered die sequence. */
 function recordMoveUse<T extends {state:EncounterState}>(result:T,actorId:string,moveId:string):T{
  const actor=result.state.combatants.find(c=>c.id===actorId);
- if(actor?.kind!=='pokemon'||actor.usedMoveIds?.includes(moveId))return result;
+ if(actor?.kind!=='pokemon'||!actor.pokemon.learnedMoves.some(m=>m.moveId==='last-resort')||actor.usedMoveIds?.includes(moveId))return result;
  const updated={...actor,usedMoveIds:[...(actor.usedMoveIds??[]),moveId]};
  return {...result,state:{...result.state,combatants:result.state.combatants.map(c=>c.id===actorId?updated:c)}};
 }
@@ -370,7 +370,7 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
 }
 export function resolveBattleTurnStart(s:EncounterState,ids:readonly string[],manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction){
  if(registry&&s.turn?.slotIndex===0)s=resolveDoomDesires(s,registry);
- s={...s,combatants:s.combatants.map(c=>c.kind==='pokemon'&&ids.includes(c.id)?{...c,modifiers:c.modifiers?.filter(m=>m.kind!=='bide'||s.turn!.round<=(m.appliedRound??s.turn!.round)+(c.level>=10?2:1))}:c)};
+ s={...s,combatants:s.combatants.map(c=>c.kind==='pokemon'&&ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='bide'&&s.turn!.round>(m.appliedRound??s.turn!.round)+(c.level>=10?2:1))?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='bide'||s.turn!.round<=(m.appliedRound??s.turn!.round)+(c.level>=10?2:1))}:c)};
  if(registry)for(const id of ids)s=triggerZones(s,id,registry,false);
  const doomed=s.combatants.filter(c=>c.kind==='pokemon'&&c.currentHP>0&&c.deployment==='active'&&ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='perish-song'&&m.expiresRound<=s.turn!.round));
  if(doomed.length)s=normalizeConcentration({...s,combatants:s.combatants.map(c=>doomed.some(p=>p.id===c.id)?{...c,currentHP:0,temporaryHP:0,modifiers:c.modifiers?.filter(m=>m.kind!=='perish-song')}:c),concentrationEvents:[...(s.concentrationEvents??[]),...doomed.map(c=>c.name+' fainted from Perish Song')]},s);

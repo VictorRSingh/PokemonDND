@@ -321,24 +321,207 @@
     {
       "id": "zing-zap",
       "name": "Zing Zap"
+    },
+    {
+      "id": "ally-switch",
+      "name": "Ally Switch"
+    },
+    {
+      "id": "amnesia",
+      "name": "Amnesia"
+    },
+    {
+      "id": "attract",
+      "name": "Attract"
+    },
+    {
+      "id": "beak-blast",
+      "name": "Beak Blast"
+    },
+    {
+      "id": "bide",
+      "name": "Bide"
+    },
+    {
+      "id": "camouflage",
+      "name": "Camouflage"
+    },
+    {
+      "id": "conversion",
+      "name": "Conversion"
+    },
+    {
+      "id": "counter",
+      "name": "Counter"
+    },
+    {
+      "id": "crafty-shield",
+      "name": "Crafty Shield"
+    },
+    {
+      "id": "curse",
+      "name": "Curse"
+    },
+    {
+      "id": "doom-desire",
+      "name": "Doom Desire"
+    },
+    {
+      "id": "earthquake",
+      "name": "Earthquake"
+    },
+    {
+      "id": "electric-terrain",
+      "name": "Electric Terrain"
+    },
+    {
+      "id": "entrainment",
+      "name": "Entrainment"
+    },
+    {
+      "id": "fairy-lock",
+      "name": "Fairy Lock"
+    },
+    {
+      "id": "fissure",
+      "name": "Fissure"
+    },
+    {
+      "id": "flying-press",
+      "name": "Flying Press"
+    },
+    {
+      "id": "fusion-bolt",
+      "name": "Fusion Bolt"
+    },
+    {
+      "id": "fusion-flare",
+      "name": "Fusion Flare"
+    },
+    {
+      "id": "grudge",
+      "name": "Grudge"
+    },
+    {
+      "id": "healing-wish",
+      "name": "Healing Wish"
+    },
+    {
+      "id": "hidden-power",
+      "name": "Hidden Power"
+    },
+    {
+      "id": "last-resort",
+      "name": "Last Resort"
+    },
+    {
+      "id": "lunar-dance",
+      "name": "Lunar Dance"
+    },
+    {
+      "id": "lunge",
+      "name": "Lunge"
+    },
+    {
+      "id": "magnitude",
+      "name": "Magnitude"
+    },
+    {
+      "id": "memento",
+      "name": "Memento"
+    },
+    {
+      "id": "metal-burst",
+      "name": "Metal Burst"
+    },
+    {
+      "id": "misty-terrain",
+      "name": "Misty Terrain"
+    },
+    {
+      "id": "psychic-terrain",
+      "name": "Psychic Terrain"
+    },
+    {
+      "id": "role-play",
+      "name": "Role Play"
+    },
+    {
+      "id": "rototiller",
+      "name": "Rototiller"
+    },
+    {
+      "id": "skill-swap",
+      "name": "Skill Swap"
+    },
+    {
+      "id": "skull-bash",
+      "name": "Skull Bash"
+    },
+    {
+      "id": "sky-attack",
+      "name": "Sky Attack"
+    },
+    {
+      "id": "sludge-bomb",
+      "name": "Sludge Bomb"
+    },
+    {
+      "id": "smack-down",
+      "name": "Smack Down"
+    },
+    {
+      "id": "spore",
+      "name": "Spore"
+    },
+    {
+      "id": "struggle-bug",
+      "name": "Struggle Bug"
+    },
+    {
+      "id": "stun-spore",
+      "name": "Stun Spore"
+    },
+    {
+      "id": "telekinesis",
+      "name": "Telekinesis"
+    },
+    {
+      "id": "thousand-arrows",
+      "name": "Thousand Arrows"
+    },
+    {
+      "id": "thousand-waves",
+      "name": "Thousand Waves"
+    },
+    {
+      "id": "tickle",
+      "name": "Tickle"
+    },
+    {
+      "id": "weather-ball",
+      "name": "Weather Ball"
+    },
+    {
+      "id": "wish",
+      "name": "Wish"
     }
   ],
-  "remaining": 153,
+  "remaining": 107,
   "categoryCounts": {
-    "turn-switch-delegation": 16,
-    "movement-untargetable": 7,
-    "ready-follow-up": 5,
-    "reaction-extension": 30,
-    "charge-release": 17,
+    "turn-switch-delegation": 13,
+    "movement-untargetable": 5,
+    "ready-follow-up": 3,
+    "reaction-extension": 22,
+    "charge-release": 11,
     "inventory-consent": 11,
     "economy-loyalty": 3,
-    "type-ability-mutation": 16,
-    "choice-copy-history": 18,
-    "source-reconciliation": 8,
-    "persistent-area": 12,
-    "special-state": 5,
-    "multi-target-selection": 3,
-    "manual-review": 2
+    "type-ability-mutation": 8,
+    "choice-copy-history": 16,
+    "source-reconciliation": 6,
+    "persistent-area": 3,
+    "special-state": 3,
+    "multi-target-selection": 3
   },
   "entries": [
     {
@@ -356,35 +539,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "ally-switch",
-      "name": "Ally Switch",
-      "starterPriority": false,
-      "sourceHash": "e785138575beb51fa0539ec9973e54cb5434adc5f3a604b1ec0077f0c42c5f4d",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "components": [
-        "persistent-zone",
-        "teleport-or-jump"
-      ],
-      "category": "movement-untargetable",
-      "reason": "Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state."
-    },
-    {
-      "id": "amnesia",
-      "name": "Amnesia",
-      "starterPriority": false,
-      "sourceHash": "e44c731075dae791891de60e4fbc22fcec57c741c148afb5997db9116ed33bc7",
-      "moveTime": "1 bonus action",
-      "range": "Self",
-      "duration": "1 minute",
-      "components": [
-        "action-selection-or-denial"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
       "id": "assist",
       "name": "Assist",
       "starterPriority": false,
@@ -397,23 +551,6 @@
       ],
       "category": "turn-switch-delegation",
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "attract",
-      "name": "Attract",
-      "starterPriority": false,
-      "sourceHash": "2710e6a9599f77bc625aa43afcc7fa412842e3b1baabb557cd413b15e5b9ea2b",
-      "moveTime": "1 reaction",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "save",
-        "reaction-window",
-        "optional-effect"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
     },
     {
       "id": "baton-pass",
@@ -431,25 +568,6 @@
       ],
       "category": "turn-switch-delegation",
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "beak-blast",
-      "name": "Beak Blast",
-      "starterPriority": false,
-      "sourceHash": "a0d2deb20fdcae84a5af3f4d82a4c139d00599472d840d8c5f8388c8c3bdcd12",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "conditions",
-        "charge-release",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
       "id": "beat-up",
@@ -518,25 +636,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "bide",
-      "name": "Bide",
-      "starterPriority": true,
-      "sourceHash": "e7dcdf400224ead8ca15f258573597c397f8b58d145ee24432c38c4717f823f7",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "2-3 rounds",
-      "components": [
-        "damage",
-        "attack-roll",
-        "charge-release",
-        "damage-type-change",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
       "id": "block",
@@ -618,21 +717,6 @@
       "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
     },
     {
-      "id": "camouflage",
-      "name": "Camouflage",
-      "starterPriority": false,
-      "sourceHash": "340dd7fd3ae50e7ccaab603f5853e4d0aca56df88c9cd8dca98496a5ee129b18",
-      "moveTime": "1 action",
-      "range": "Self",
-      "duration": "1 minute, Concentration",
-      "components": [
-        "concentration",
-        "persistent-zone"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
       "id": "captivate",
       "name": "Captivate",
       "starterPriority": false,
@@ -670,20 +754,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "conversion",
-      "name": "Conversion",
-      "starterPriority": false,
-      "sourceHash": "1b2103c5a17e0a7e2af7874b76b61b1a384b140c6d2b47759e548fee121f8ef0",
-      "moveTime": "1 bonus action",
-      "range": "Self",
-      "duration": "1 round",
-      "components": [
-        "turn-boundary"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
       "id": "conversion-2",
       "name": "Conversion 2",
       "starterPriority": false,
@@ -716,57 +786,6 @@
       ],
       "category": "choice-copy-history",
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "counter",
-      "name": "Counter",
-      "starterPriority": false,
-      "sourceHash": "5935401fea98686a62cc90e98fbe58efd5f41cf1e1be514f38b11a226a835669",
-      "moveTime": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "reaction-window",
-        "level-scaling"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "crafty-shield",
-      "name": "Crafty Shield",
-      "starterPriority": false,
-      "sourceHash": "c871e026224a27f355cc2ac3ff20fe390c9a3e3412a868d3282616067dabd84c",
-      "moveTime": "1 reaction",
-      "range": "5ft",
-      "duration": "Instantaneous",
-      "components": [
-        "reaction-window",
-        "optional-effect"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "curse",
-      "name": "Curse",
-      "starterPriority": true,
-      "sourceHash": "c7198b4669500b2f07a0b57e7b0549aa5a5eb25bd92093eddda6ad8fa072c695",
-      "moveTime": "1 action",
-      "range": "10ft",
-      "duration": "1 minute, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "concentration",
-        "level-scaling"
-      ],
-      "category": "source-reconciliation",
-      "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
     },
     {
       "id": "destiny-bond",
@@ -820,25 +839,6 @@
         "charge-release",
         "untargetability",
         "optional-effect",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "doom-desire",
-      "name": "Doom Desire",
-      "starterPriority": false,
-      "sourceHash": "16900e8dae15be6b3c3156b1036b0c8b7841a9d4425c83645f0dbdd47ba86cca",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "2 turns, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "concentration",
-        "recall-lifecycle",
         "level-scaling"
       ],
       "category": "charge-release",
@@ -918,44 +918,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "earthquake",
-      "name": "Earthquake",
-      "starterPriority": false,
-      "sourceHash": "f7fffed408520d237a84844157b5b9816c0c98a0efdd2c8bd117468eb863ad8b",
-      "moveTime": "1 action",
-      "range": "Self (20ft circle)",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "conditions",
-        "persistent-zone",
-        "circle-targeting",
-        "untargetability",
-        "level-scaling"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
-      "id": "electric-terrain",
-      "name": "Electric Terrain",
-      "starterPriority": false,
-      "sourceHash": "1969e992ffb86ec581abfec74f7c2be18fa436e38c225400a6ad2b9594163b72",
-      "moveTime": "1 action",
-      "range": "Self (40ft circle)",
-      "duration": "3 rounds",
-      "components": [
-        "damage",
-        "conditions",
-        "persistent-zone",
-        "circle-targeting"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
       "id": "electrify",
       "name": "Electrify",
       "starterPriority": false,
@@ -1006,51 +968,6 @@
       "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
     },
     {
-      "id": "entrainment",
-      "name": "Entrainment",
-      "starterPriority": false,
-      "sourceHash": "e9cfe2c92eb0832891c4cb56b1d50a2d507211960f1ea6c5277891f475498ef7",
-      "moveTime": "1 action",
-      "range": "60ft",
-      "duration": "1 minute",
-      "components": [
-        "save"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "fairy-lock",
-      "name": "Fairy Lock",
-      "starterPriority": false,
-      "sourceHash": "514c362f728d57fc0a6ed0365ff87a3813c58f7095e7a99ce4975ea1bb52b3fb",
-      "moveTime": "1 bonus action",
-      "range": "Self (40ft circle)",
-      "duration": "1 round",
-      "components": [
-        "persistent-zone",
-        "circle-targeting",
-        "recall-lifecycle"
-      ],
-      "category": "turn-switch-delegation",
-      "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "fissure",
-      "name": "Fissure",
-      "starterPriority": false,
-      "sourceHash": "ea4d9a51c7425910a5953cede8ce41c5cfd885ceb44405c29d85d4f3baa1800f",
-      "moveTime": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "components": [
-        "persistent-zone",
-        "circle-targeting"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
       "id": "fling",
       "name": "Fling",
       "starterPriority": false,
@@ -1086,65 +1003,6 @@
       ],
       "category": "charge-release",
       "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "flying-press",
-      "name": "Flying Press",
-      "starterPriority": false,
-      "sourceHash": "3c56250721cc29a0176d253141af20e08d6e3c96abb77a554988e868a3787ec7",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "attack-roll",
-        "reaction-window",
-        "level-scaling"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "fusion-bolt",
-      "name": "Fusion Bolt",
-      "starterPriority": false,
-      "sourceHash": "3bcb9450bde862240458060b46632e1e3ab008dc82f6e6cb9aca0f6c1ba34a8f",
-      "moveTime": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "point-targeting",
-        "circle-targeting",
-        "level-scaling"
-      ],
-      "category": "manual-review",
-      "reason": "Complete description requires individual review; no unsupported-subsystem claim until confirmed."
-    },
-    {
-      "id": "fusion-flare",
-      "name": "Fusion Flare",
-      "starterPriority": false,
-      "sourceHash": "9532df8b4421e033873404d2495e479eafb30daf76f4e4eac9ffe84e329f0411",
-      "moveTime": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "conditions",
-        "condition-cure",
-        "point-targeting",
-        "circle-targeting",
-        "level-scaling"
-      ],
-      "category": "manual-review",
-      "reason": "Complete description requires individual review; no unsupported-subsystem claim until confirmed."
     },
     {
       "id": "future-sight",
@@ -1199,24 +1057,6 @@
       "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
     },
     {
-      "id": "grudge",
-      "name": "Grudge",
-      "starterPriority": false,
-      "sourceHash": "e8a5f836668a829d2a0f8615310d701b6789024050b527d7959ce03277339268",
-      "moveTime": "1 reaction",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "save",
-        "reaction-window",
-        "optional-effect",
-        "pp-effect"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
       "id": "happy-hour",
       "name": "Happy Hour",
       "starterPriority": false,
@@ -1244,20 +1084,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "healing-wish",
-      "name": "Healing Wish",
-      "starterPriority": false,
-      "sourceHash": "a851836a9c629616a4844dfac9e032a95809829fb757939cad309caf57d5b375",
-      "moveTime": "1 action",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "components": [
-        "healing"
-      ],
-      "category": "turn-switch-delegation",
-      "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
       "id": "heart-swap",
@@ -1292,24 +1118,6 @@
       ],
       "category": "choice-copy-history",
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "hidden-power",
-      "name": "Hidden Power",
-      "starterPriority": false,
-      "sourceHash": "cc6c8ef58f6a9a9e4402043b4db6f7fd1a0d938368e8ec6b8c4004b100ab6b41",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "damage-type-change",
-        "level-scaling"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
     },
     {
       "id": "hold-hands",
@@ -1437,24 +1245,6 @@
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
     },
     {
-      "id": "last-resort",
-      "name": "Last Resort",
-      "starterPriority": false,
-      "sourceHash": "37fb4660c54347c27848b75dc2f62b3898ce8571e8758a9ad4dc4ac80b2635fe",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "recall-lifecycle",
-        "level-scaling"
-      ],
-      "category": "choice-copy-history",
-      "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
       "id": "leech-seed",
       "name": "Leech Seed",
       "starterPriority": false,
@@ -1472,39 +1262,6 @@
       ],
       "category": "special-state",
       "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
-    },
-    {
-      "id": "lunar-dance",
-      "name": "Lunar Dance",
-      "starterPriority": false,
-      "sourceHash": "e27dca3861812998e5a02f6f883b61d4da2ecb094374503c5fa6171c20fafcf7",
-      "moveTime": "1 action",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "components": [
-        "healing",
-        "condition-cure"
-      ],
-      "category": "turn-switch-delegation",
-      "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "lunge",
-      "name": "Lunge",
-      "starterPriority": false,
-      "sourceHash": "24c6bd01cd3a7a155975b0add1bbc8ccd911f2ebc1c8587266d5931bdec62911",
-      "moveTime": "1 action",
-      "range": "15ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "disadvantage",
-        "level-scaling"
-      ],
-      "category": "source-reconciliation",
-      "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
     },
     {
       "id": "magic-coat",
@@ -1535,26 +1292,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "magnitude",
-      "name": "Magnitude",
-      "starterPriority": false,
-      "sourceHash": "f97c375612edbf1059958206ece1bcbb872737a3fb74aba3266bb9a8a39bcf3d",
-      "moveTime": "1 action",
-      "range": "Self (30ft circle)",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "circle-targeting",
-        "untargetability",
-        "level-scaling"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
     },
     {
       "id": "me-first",
@@ -1592,39 +1329,6 @@
       ],
       "category": "choice-copy-history",
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "memento",
-      "name": "Memento",
-      "starterPriority": false,
-      "sourceHash": "b911329a42add2850ab72e83f9f50a238cb1e7f460aa85b3402af61f759d7825",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "2 rounds",
-      "components": [
-        "save",
-        "advantage",
-        "recall-lifecycle"
-      ],
-      "category": "special-state",
-      "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
-    },
-    {
-      "id": "metal-burst",
-      "name": "Metal Burst",
-      "starterPriority": false,
-      "sourceHash": "416160ddda40272fede28e9e0146e07f1ee9919df797e4b151231a178e8cdc16",
-      "moveTime": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "attack-roll",
-        "disadvantage",
-        "reaction-window"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
     },
     {
       "id": "metronome",
@@ -1687,21 +1391,6 @@
       ],
       "category": "choice-copy-history",
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "misty-terrain",
-      "name": "Misty Terrain",
-      "starterPriority": false,
-      "sourceHash": "bbd3066fdca7bb37c32cc17510e028df1affac6f9b91fc378350f585d73596a4",
-      "moveTime": "1 action",
-      "range": "Self (60ft circle)",
-      "duration": "3 rounds",
-      "components": [
-        "healing",
-        "circle-targeting"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
     },
     {
       "id": "multi-attack",
@@ -1929,22 +1618,6 @@
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
-      "id": "psychic-terrain",
-      "name": "Psychic Terrain",
-      "starterPriority": false,
-      "sourceHash": "6fb30af482b39760af89d03511694322319ea7c3ec32282df0647050315ef724",
-      "moveTime": "1 action",
-      "range": "Self (40ft circle)",
-      "duration": "3 rounds",
-      "components": [
-        "damage",
-        "turn-boundary",
-        "circle-targeting"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
       "id": "psycho-shift",
       "name": "Psycho Shift",
       "starterPriority": false,
@@ -2088,35 +1761,6 @@
       "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
     },
     {
-      "id": "role-play",
-      "name": "Role Play",
-      "starterPriority": false,
-      "sourceHash": "2ba867e98fd7f42d26e9493afbc47b638e5d3834d9b3d6bccfd4c53c174c1e9e",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "1 minute",
-      "components": [
-        "save",
-        "ability-interaction"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "rototiller",
-      "name": "Rototiller",
-      "starterPriority": false,
-      "sourceHash": "444133ddfdaa4ec23e1c29047d2c2b7437b3041600a3cd67bce499d7fc239457",
-      "moveTime": "1 action",
-      "range": "Self (50ft circle)",
-      "duration": "3 rounds",
-      "components": [
-        "circle-targeting"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
       "id": "round",
       "name": "Round",
       "starterPriority": false,
@@ -2224,62 +1868,6 @@
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
-      "id": "skill-swap",
-      "name": "Skill Swap",
-      "starterPriority": false,
-      "sourceHash": "d64a6442225148e61c424872536fc44cac03f7b11207c306d63e680f74fb8d38",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "1 minute",
-      "components": [
-        "save"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "skull-bash",
-      "name": "Skull Bash",
-      "starterPriority": false,
-      "sourceHash": "56ed96e94889da7f83122d4214f41763796ec5608f966d0f2aa627f1137b5798",
-      "moveTime": "1 action, charge",
-      "range": "50ft",
-      "duration": "1 round, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "attack-roll",
-        "conditions",
-        "concentration",
-        "charge-release",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "sky-attack",
-      "name": "Sky Attack",
-      "starterPriority": false,
-      "sourceHash": "add015fb1dcadb075ed5636fa44dcebb9515a874f5404fb0d24a696993e10e3c",
-      "moveTime": "1 action, charge",
-      "range": "80ft",
-      "duration": "1 round, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "concentration",
-        "charge-release",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
       "id": "sky-drop",
       "name": "Sky Drop",
       "starterPriority": false,
@@ -2332,46 +1920,6 @@
       ],
       "category": "choice-copy-history",
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "sludge-bomb",
-      "name": "Sludge Bomb",
-      "starterPriority": false,
-      "sourceHash": "fa24f53229e87be074c4c88c24c1dec0c8d0d9a15caeef58e2d8bce1fc495c90",
-      "moveTime": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "attack-roll",
-        "conditions",
-        "turn-boundary",
-        "area-entry-trigger",
-        "circle-targeting",
-        "level-scaling"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
-      "id": "smack-down",
-      "name": "Smack Down",
-      "starterPriority": false,
-      "sourceHash": "b34f5a7e7d5b24a77be4c1e91043554a49b82a0720d3c47f092ad119f68dbda5",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "conditions",
-        "level-scaling"
-      ],
-      "category": "movement-untargetable",
-      "reason": "Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state."
     },
     {
       "id": "smokescreen",
@@ -2488,23 +2036,6 @@
       "reason": "Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state."
     },
     {
-      "id": "spore",
-      "name": "Spore",
-      "starterPriority": false,
-      "sourceHash": "1639a2e3a673fbcfb6bf1b00070e99314b5686911dc3a08afe929df345b0b26b",
-      "moveTime": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "save",
-        "attack-roll",
-        "conditions",
-        "reaction-window"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
       "id": "stealth-rock",
       "name": "Stealth Rock",
       "starterPriority": false,
@@ -2559,43 +2090,6 @@
         "reaction-window",
         "optional-effect",
         "level-scaling"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "struggle-bug",
-      "name": "Struggle Bug",
-      "starterPriority": false,
-      "sourceHash": "95f5cdf27e59d757d466ac3cd3bb3024106c890b500f7c677ddcb383f686fa3f",
-      "moveTime": "1 reaction",
-      "range": "Melee",
-      "duration": "instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "reaction-window",
-        "roll-stage-choice",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "stun-spore",
-      "name": "Stun Spore",
-      "starterPriority": false,
-      "sourceHash": "c7e570840d9759c6d619294b8249670320a7d3d2e1ee5854327d22e0f87ce4c8",
-      "moveTime": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "save",
-        "attack-roll",
-        "conditions",
-        "reaction-window"
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
@@ -2715,22 +2209,6 @@
       "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
     },
     {
-      "id": "telekinesis",
-      "name": "Telekinesis",
-      "starterPriority": false,
-      "sourceHash": "69826d26fadcc49ebea6db4f449a873254530fdb1b147cdd43b2cb8230561c70",
-      "moveTime": "1 action",
-      "range": "20ft",
-      "duration": "3 rounds, Concentration",
-      "components": [
-        "save",
-        "conditions",
-        "concentration"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
       "id": "teleport",
       "name": "Teleport",
       "starterPriority": true,
@@ -2745,48 +2223,6 @@
       ],
       "category": "movement-untargetable",
       "reason": "Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state."
-    },
-    {
-      "id": "thousand-arrows",
-      "name": "Thousand Arrows",
-      "starterPriority": false,
-      "sourceHash": "9f29d9dcb39e208c728123bb88638dc0ae5af234f81b68bc9771e2ab3a9844ac",
-      "moveTime": "1 action",
-      "range": "100ft",
-      "duration": "Instataneouus",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "point-targeting",
-        "circle-targeting",
-        "level-scaling"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
-      "id": "thousand-waves",
-      "name": "Thousand Waves",
-      "starterPriority": false,
-      "sourceHash": "8e8ba373349b213e893c0ee9d3ae8b07b75e72c68dfe5a314f5b78fd29a362ff",
-      "moveTime": "1 action",
-      "range": "Self (60ft cone)",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "persistent-zone",
-        "cone-targeting",
-        "flee-or-force-switch",
-        "recall-lifecycle",
-        "level-scaling"
-      ],
-      "category": "special-state",
-      "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
     },
     {
       "id": "throat-chop",
@@ -2804,22 +2240,6 @@
       ],
       "category": "ready-follow-up",
       "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
-      "id": "tickle",
-      "name": "Tickle",
-      "starterPriority": false,
-      "sourceHash": "54c16c27a1e2b87e6f8b3dd418a1d82f6db10b474238d72843bbdebc56a06d00",
-      "moveTime": "1 bonus action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "save",
-        "attack-roll",
-        "conditions"
-      ],
-      "category": "choice-copy-history",
-      "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
       "id": "topsy-turvy",
@@ -2941,24 +2361,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "weather-ball",
-      "name": "Weather Ball",
-      "starterPriority": false,
-      "sourceHash": "b7246d625b3a089445a7706a840b381405d4dd535816a44a2e9d86863ffc4b77",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "persistent-zone",
-        "weather-or-terrain",
-        "level-scaling"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
       "id": "whirlwind",
       "name": "Whirlwind",
       "starterPriority": false,
@@ -2992,22 +2394,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "wish",
-      "name": "Wish",
-      "starterPriority": false,
-      "sourceHash": "d42b7edde310ea22698d66dfb522968490034fbe5138f06627cebf412d269ad1",
-      "moveTime": "1 action, charge",
-      "range": "50ft",
-      "duration": "1 round",
-      "components": [
-        "healing",
-        "turn-boundary",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
       "id": "wonder-room",

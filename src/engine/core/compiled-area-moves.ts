@@ -920,6 +920,8 @@ export const compiledAreaMoves = {
     "type": "electric",
     "pointRange": 100,
     "roundMoveBonus": true,
+    "ability": "dex",
+    "half": true,
     "dice": [
       "5d6",
       "4d10",
@@ -933,6 +935,8 @@ export const compiledAreaMoves = {
     "pointRange": 100,
     "roundMoveBonus": true,
     "thawUser": true,
+    "ability": "dex",
+    "half": true,
     "dice": [
       "5d6",
       "4d10",

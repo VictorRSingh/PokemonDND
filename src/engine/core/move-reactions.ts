@@ -150,10 +150,10 @@ function resolveRetaliatoryShield(state:EncounterState,target:PokemonCombatant,m
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false,rerollDamage?:()=>number,incomingMoveId?:string):{state:EncounterState;amount:number;message?:string}{
+ select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false,rerollDamage?:()=>number,incomingMoveId?:string,areaDamage=false):{state:EncounterState;amount:number;message?:string}{
  const lethalThreshold=target.currentHP+target.temporaryHP;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee':rule.effect==='damage-reroll'?amount>0&&!!rerollDamage:rule.effect==='deplete-attacking-move-pp'?amount>=lethalThreshold&&!!incomingMoveId&&attacker.pokemon.learnedMoves.some(m=>m.moveId===incomingMoveId&&m.pp.kind==='limited'&&m.pp.remaining>0):rule.attack===attack),
+  rule=>rule.stage==='before-attack-damage'&&(!areaDamage||rule.effect==='deplete-attacking-move-pp')&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee':rule.effect==='damage-reroll'?amount>0&&!!rerollDamage:rule.effect==='deplete-attacking-move-pp'?amount>=lethalThreshold&&!!incomingMoveId&&attacker.pokemon.learnedMoves.some(m=>m.moveId===incomingMoveId&&m.pp.kind==='limited'&&m.pp.remaining>0):rule.attack===attack),
   {incomingDamage:amount});
  const chosen=result.effects[0];
  if(chosen==='attract'){

@@ -16,27 +16,28 @@ const {supportedBattleMoves,battleMoveRange,battleMoveTiming,moveBlockedByRechar
 const {reactionMoveIds}=require(path.join(root,'src/engine/core/move-reactions.ts'));
 const {battleTargetMode,supportMoves}=require(path.join(root,'src/engine/core/support-moves.ts'));
 const {areaMoves}=require(path.join(root,'src/engine/core/area-moves.ts'));
-const ids=supportedBattleMoves(),hashes={};
+const ids=supportedBattleMoves(),hashes={},fixtureChoices=require('./move-fixture-choices.cjs');
 function hash(key,value){assert(!Object.hasOwnProperty.call(hashes,key));hashes[key]=crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')}
 function fixture(id,level){
  return {a:{moves:id==='struggle'?[{id:'tackle',pp:0}]:[{id,pp:3}],hp:100,level,...(id==='snore'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{}),...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{}),...(id==='dream-eater'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{})};
 }
 for(const level of [1,5,10,17]){
  for(const id of ids.filter(id=>!reactionMoveIds.includes(id))){
-  let state=create(fixture(id,level));
+  let state=create(fixtureChoices.setup(id,fixture(id,level)));
+  for(const step of fixtureChoices.steps(id))state=command(state,step.command,{policy:step.policy}).result.state;
   if(id==='endeavor')for(const actorId of ['a','b'])state=command(state,{action:'end-turn',actorId}).result.state;
   const mode=battleTargetMode(id),actor=state.combatants.find(c=>c.id==='a');
-  const input={action:'attack',actorId:'a',targetId:['self','any','ally'].includes(mode)?'a':'b',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{}),...(areaMoves[id]?.pointRange!==undefined?{areaPoint:state.combatants.find(c=>c.id==='b').position}:supportMoves[id]?.effect==='zone'?{areaPoint:actor.position}:{})};
+  const input={action:'attack',actorId:'a',targetId:['self','any','ally'].includes(mode)?'a':'b',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{}),...fixtureChoices.choices(id),...(areaMoves[id]?.pointRange!==undefined?{areaPoint:state.combatants.find(c=>c.id==='b').position}:supportMoves[id]?.effect==='zone'?{areaPoint:actor.position}:{})};
   const meta={range:battleMoveRange(registry,actor,id),timing:battleMoveTiming(state,actor,id,registry.getMove(id)?.timing,input.targetId),blocked:moveBlockedByRecharge(actor,id),mode};
   for(const policy of ['seeded','hit','miss'])hash(id+'@'+level+':'+policy,{meta,response:command(state,input,{policy})});
  }
 }
 const at=(x,y=0)=>({x,y,elevation:0});
 for(const id of reactionMoveIds){
- const moveId=id==='light-screen'?'ember':'tackle',ally=id==='baby-doll-eyes',opening=id==='quick-guard',reactor=ally?'c':'b';
- let state=create({a:{moves:[moveId]},b:{...(ally?{}:{moves:[id]}),...(id==='endure'?{hp:4,tempHP:2}:{}),...(id==='withdraw'?{ac:12}:{})},...(ally?{extra:[{id:'c',side:1,spec:{moves:[id],position:at(5,5)}}]}:{}),initiative:opening?[20,1]:ally?[1,15,20]:[1,20]});
+ const crafty=id==='crafty-shield',moveId=crafty?'hypnosis':id==='light-screen'?'ember':'tackle',ally=id==='baby-doll-eyes'||crafty,opening=id==='quick-guard',reactor=ally?'c':'b';
+ let state=create({a:{moves:[moveId],...(crafty?{level:17,scores:{wis:30}}:{})},b:{...(ally?{}:{moves:[id]}),...(id==='grudge'?{hp:1}:{}),...(id==='endure'?{hp:4,tempHP:2}:{}),...(id==='withdraw'?{ac:12}:{})},...(ally?{extra:[{id:'c',side:1,spec:{moves:[id],position:at(5,5)}}]}:{}),initiative:opening?[20,1]:ally?[1,15,20]:[1,20]});
  while(state.initiative[state.turn.slotIndex].combatantIds[0]!=='a')state=command(state,{action:'end-turn',actorId:state.initiative[state.turn.slotIndex].combatantIds[0]},{policy:'max'}).result.state;
- const pending=command(state,{action:'attack',actorId:'a',targetId:'b',moveId},{policy:'max',...(id==='withdraw'?{faces:[11]}:{})});
+ const pending=command(state,{action:'attack',actorId:'a',targetId:'b',moveId},{policy:crafty?'min':'max',...(id==='withdraw'?{faces:[11]}:{})});
  assert(pending.result.state.pendingMoveReaction,id+' did not produce reaction');
  assert.deepEqual(pending.result.state.pendingMoveReaction.offer.moveIds,[id]);
  assert.equal(pending.result.state.pendingMoveReaction.offer.actorId,reactor);

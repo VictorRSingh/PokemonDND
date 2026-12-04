@@ -2660,5 +2660,61 @@ export const compiledDirectMoves = {
       "8d6"
     ],
     "flyingPress": true
+  },
+  "beak-blast": {
+    "range": 5,
+    "type": "flying",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "charge": true
+  },
+  "sky-attack": {
+    "range": 80,
+    "type": "flying",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "charge": true,
+    "approach": {
+      "distance": 80,
+      "targetRange": 5
+    }
+  },
+  "skull-bash": {
+    "range": 50,
+    "type": "normal",
+    "dice": [
+      "5d4",
+      "3d10",
+      "5d8",
+      "8d8"
+    ],
+    "charge": true,
+    "approach": {
+      "distance": 50,
+      "targetRange": 5
+    },
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-hit"
+    }
+  },
+  "last-resort": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "2d12",
+      "3d10",
+      "7d6",
+      "8d8"
+    ]
   }
 } as const;

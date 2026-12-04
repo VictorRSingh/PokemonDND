@@ -146,7 +146,7 @@ export function resolveAreaMove(context: MoveContext) {
      amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type,registry));
      for(const effect of rule.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
      amount=moveDamageAfterDefense(p,amount,rule.type,mult,state);
-     if(select&&amount>0){const reaction=beforeAttackDamage(state,used,p,select,0,'ranged',amount,rng,registry,false,undefined,input.moveId);state=reaction.state;amount=reaction.amount;if(reaction.message)messages.push(reaction.message);updated=pokemon(state,p.id);}
+     if(select&&amount>0&&p.pokemon.learnedMoves.some(m=>m.moveId==='grudge')){const reaction=beforeAttackDamage(state,used,p,select,0,'ranged',amount,rng,registry,false,undefined,input.moveId,true);state=reaction.state;amount=reaction.amount;if(reaction.message)messages.push(reaction.message);updated=pokemon(state,p.id);}
      updated=concentrationDamage(applyDamage(updated,amount,true,state,used.id),amount,rng,registry,state);
     if(!rule.preserveSleep&&amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
     }

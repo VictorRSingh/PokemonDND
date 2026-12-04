@@ -52,7 +52,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),definition.mo
   ?actor.modifiers?.find(m=>m.kind==='power-up-punch'&&m.targetId===target.id)?.amount??0
   :0;
  const multi=handler?.multi;
- let updatedActor:PokemonCombatant={...recordActivity(acting),helped:false,...(handler&&handler.dice.length>0&&definition.range.trim().toLowerCase()==='melee'?{lastMeleeAttackTurn:s.turnNumber??1}:{}),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&!struggle&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
+ let updatedActor:PokemonCombatant={...recordActivity(acting),helped:false,...(actor.pokemon.learnedMoves.some(m=>m.moveId==='tickle')&&handler&&handler.dice.length>0&&definition.range.trim().toLowerCase()==='melee'?{lastMeleeAttackTurn:s.turnNumber??1}:{}),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&!struggle&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
  let updatedTarget=target;
  if(handler?.itemEffect==='swap-on-failed-save'){
   const save=rollMoveSave(updatedTarget,updatedActor,s,'dex');
