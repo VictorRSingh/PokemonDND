@@ -205,7 +205,7 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
     if((state.status!=='active'&&state.status!=='paused')||!reactor||!deployed(reactor)||!isV2ReactionTrigger(offer.command)
       ||('actorId' in offer.command&&(!state.turn||!state.initiative[state.turn.slotIndex]?.combatantIds.includes(offer.command.actorId)))
       ||('outgoingId' in offer.command&&!state.pendingReplacements.includes(offer.command.outgoingId))
-      ||(offer.offer.incomingMove===undefined&&((!state.reactionAvailable[reactor.id]&&!(earlyQuickGuard(state,reactor)&&Array.isArray(offer.offer.moveIds)&&offer.offer.moveIds.length===1&&offer.offer.moveIds[0]==='quick-guard'))||!['attack','ai','move'].includes(offer.command.action)))
+      ||(offer.offer.incomingMove===undefined&&((!state.reactionAvailable[reactor.id]&&!(earlyQuickGuard(state,reactor)&&Array.isArray(offer.offer.moveIds)&&offer.offer.moveIds.length===1&&offer.offer.moveIds[0]==='quick-guard'))||!['attack','ai','move','use-potion'].includes(offer.command.action)))
       ||typeof offer.offer.key!=='string'||!Array.isArray(offer.offer.moveIds)||!offer.offer.moveIds.length
       ||(offer.offer.incomingDamage!==undefined&&!positiveInteger(offer.offer.incomingDamage))
       ||(offer.offer.incomingMove!==undefined&&(typeof offer.offer.incomingMove!=='string'||!offer.offer.incomingMove))

@@ -94,7 +94,10 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
    }else if(v2){
     if(command.action==='trainer')throw new ApiError(403,'Trainer tactical actions are unavailable in v2');
     const capture=command.action==='capture'?await captureContext(tx,access,previous,command.actorId,command.targetId,command.ball):undefined;
-    const potion=command.action==='use-potion'?await potionContext(tx,access,previous,command.actorId,command.item):undefined;
+    const pendingPotion=command.action==='move-reaction'&&previous.pendingMoveReaction?.command.action==='use-potion'
+     ?previous.pendingMoveReaction.command:undefined;
+    const potionCommand=command.action==='use-potion'?command:pendingPotion;
+    const potion=potionCommand?await potionContext(tx,access,previous,potionCommand.actorId,potionCommand.item):undefined;
      const {result,rolls:resolvedRolls}=applyV2Combat(previous,version,command,{
      registry:gameData(),roster,capture,potion,difficulty:effectiveDifficulty(access.campaign.settings.difficulty,'campaign'),automated:principal.automated,
     },faces);
@@ -102,7 +105,7 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
     message=result.message;
     rolls=resolvedRolls;
     entryEvents=result.events;
-     if(command.action==='use-potion'&&potion&&entryEvents.item)await commitPotion(tx,potion.trainerId,command.item);
+     if(potion&&entryEvents.item)await commitPotion(tx,potion.trainerId,entryEvents.item.item);
     if(command.action==='capture'&&capture&&entryEvents.capture){
       const target=previous.combatants.find(a=>a.id===command.targetId)!;
       caughtPokemonId=await commitCapture(tx,capture.trainerId,command.ball,target,entryEvents.capture.success,previous.combatants);

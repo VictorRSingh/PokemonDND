@@ -17,6 +17,10 @@ for(const [level,count,sides] of [[1,2,8],[5,2,10],[10,3,10],[17,4,12]]){
  const r=react(p,'b','powder',[...Array(count).fill(sides),19,6]);assert.ok(get(r.state,'a').currentHP<get(s,'a').currentHP);assert.match(r.message,/Powder dealt/);assert.equal(get(r.state,'b').pokemon.learnedMoves[0].pp.remaining,4);assert.equal(r.state.reactionAvailable.b,false);
 }
 assert.equal(attack(ready('water-gun',{moves:['powder']}),'water-gun',[19,6]).state.pendingMoveReaction,undefined);
+const guardedPowder=ready('ember',{moves:['powder']},{modifiers:[{kind:'kings-shield',expiresRound:10}]});
+const guardedOffer=attack(guardedPowder,'ember',[]).state;
+const guardedResult=react(guardedOffer,'b','powder',[8,8,19,6]);
+assert.equal(get(guardedResult.state,'a').currentHP,200,'damage-only shields reduce typeless Powder damage');
 const lethal=ready('ember',{moves:['powder'],scores:{con:30}},{hp:1});const lp=attack(lethal,'ember',[]).state;const lr=react(lp,'b','powder',[8,8]);assert.equal(get(lr.state,'a').currentHP,0);assert.equal(get(lr.state,'b').currentHP,200);assert.match(lr.message,/Powder interrupted/);
 const wide=()=>{let s=create({a:{moves:['surf']},b:{moves:['wide-guard']},extra:[{id:'c',side:1,spec:{position:{x:10,y:0,elevation:0}}}],initiative:[12,20,1]});return command(s,{action:'end-turn',actorId:'b'}).result.state;};
 const w=wide(),wp=attack(w,'surf',[],{targetId:'a',areaPoint:{x:5,y:0,elevation:0}}).state;

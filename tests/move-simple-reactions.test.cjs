@@ -37,4 +37,20 @@ assert.equal(directPending.pendingMoveReaction.offer.actorId,'c','Crafty Shield 
 const directShielded=command(directPending,{action:'move-reaction',actorId:'c',moveId:'crafty-shield'},{policy:'min'}).result.state;
 assert.equal(actor(directShielded,'b').nonvolatile?.kind,undefined,'Crafty Shield cancels direct move condition rider');
 
+const blast=readyRoundTwo(create({
+ rules:{rollMode:'manual',activePokemonLimit:6},
+ a:{species:'machop',moves:['fire-blast'],scores:{str:30,dex:30}},
+ b:{species:'machop',moves:['crafty-shield']},
+ extra:[{id:'c',side:1,spec:{moves:['crafty-shield'],position:{x:10,y:0,elevation:0}}}],
+ initiative:[20,15,1]
+}));
+const blastPending=command(blast,{action:'attack',actorId:'a',targetId:'b',moveId:'fire-blast'},{faces:[1,2,2,2]}).result.state;
+assert.equal(blastPending.pendingMoveReaction.offer.actorId,'b');
+const blastShielded=command(blastPending,{action:'move-reaction',actorId:'b',moveId:'crafty-shield'}).result.state;
+assert.equal(blastShielded.pendingMoveReaction,undefined,'One Crafty Shield cancels the condition without offering redundant shields');
+assert.equal(actor(blastShielded,'b').currentHP,184,'Protection leaves the direct save damage intact');
+assert.equal(actor(blastShielded,'b').nonvolatile,undefined);
+assert.equal(actor(blastShielded,'b').pokemon.learnedMoves[0].pp.remaining,2);
+assert.equal(actor(blastShielded,'c').pokemon.learnedMoves[0].pp.remaining,3);
+
 console.log('Counter, Struggle Bug and Crafty Shield reaction windows, scaled retaliation, costs, cancellation and replay PASS');

@@ -26,4 +26,14 @@ assert.equal(actor(declined,'b').pokemon.learnedMoves[0].pp.remaining,5,'declini
 assert.equal(declined.reactionAvailable.b,true,'declining preserves reaction');
 assert.ok(actor(declined,'b').currentHP<actor(state,'b').currentHP,'declined Attract leaves the incoming damage unchanged and applied');
 
+for(const [reroll,loss] of [[1,1],[6,7]]){
+ const sunny=readyRoundTwo(create({
+  rules:{rollMode:'manual',weather:true},environment:{weather:'sun',weatherUntil:10,terrain:'none',terrainUntil:0},
+  a:{species:'machop',moves:['ember'],scores:{cha:1}},b:{species:'machop',moves:['attract'],scores:{cha:30}}
+ }));
+ const threat=command(sunny,{action:'attack',actorId:'a',targetId:'b',moveId:'ember'},{faces:[18,5]}).result.state;
+ const caught=command(threat,{action:'move-reaction',actorId:'b',moveId:'attract'},{faces:[1,reroll]}).result.state;
+ assert.equal(actor(caught,'b').currentHP,200-loss,'both damage rolls receive the sun multiplier');
+}
+
 console.log('Attract: damage trigger, CHA save, lower damage reroll, PP/reaction and deterministic replay PASS');

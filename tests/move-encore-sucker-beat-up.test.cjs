@@ -60,6 +60,16 @@ for(const [level,count,sides] of [[1,1,6],[5,1,12],[10,2,8],[17,4,6]]){
 }
 const ranged=ready('sucker-punch',1,{moves:['water-gun']});
 assert.equal(command(ranged,attack('water-gun'),{policy:'hit'}).result.state.pendingMoveReaction,undefined);
+const diving=ready('sucker-punch',1,{moves:['dragon-ascent']});
+assert.deepEqual(command(diving,attack('dragon-ascent')).result.state.pendingMoveReaction.offer.moveIds,['sucker-punch'],'Dragon Ascent declares a melee attack despite its header range');
+
+const area=ready('encore',10,{moves:['thunder'],scores:{wis:1}},{scores:{wis:30}});
+const areaPending=command(area,attack('thunder','a')).result.state;
+assert.deepEqual(areaPending.pendingMoveReaction.offer.moveIds,['encore']);
+const areaResponse=choose(areaPending,'encore',[1],'max').result.state;
+assert.equal(get(areaResponse,'a').modifiers.find(m=>m.kind==='encore').moveId,'thunder');
+assert.equal(pp(areaResponse,'a','thunder'),4);
+assert.equal(pp(areaResponse,'b','encore'),2);
 const lethal=ready('sucker-punch',1,{hp:1},{scores:{str:18}});
 const lethalPending=command(lethal,attack('tackle')).result.state;
 const lethalResult=choose(lethalPending,'sucker-punch',[19,6]);
@@ -87,4 +97,10 @@ for(const level of [1,5,10,17]){
 const lone=create({a:{moves:['beat-up']}});
 assert.equal(command(lone,attack('beat-up'),{policy:'hit'}).result.events.attackBreakdown.multiHit.strikes.length,1);
 for(const name of ['Encore','Sucker Punch']){const m=require('../public/data/move_list.json').find(x=>x.name===name);assert(inferReaction(m));assert.equal(inferReaction({...m,description:m.description+' altered'}),undefined)}
+let delayed=create({a:{species:'machop',moves:['future-sight'],scores:{wis:30}},b:{species:'squirtle',moves:['encore'],scores:{wis:1}},initiative:[1,20]});
+delayed=end(delayed,'b');
+const future=command(delayed,{action:'attack',actorId:'a',targetId:'b',moveId:'future-sight'},{policy:'seeded'}).result.state;
+assert.deepEqual(future.pendingMoveReaction.offer.moveIds,['encore'],'Encore is offered when the delayed move first targets its recipient');
+const futureResolved=choose(future,'encore',[1],'hit').result.state;
+assert.ok(futureResolved.concentrationEvents.some(message=>message.includes('Encore:')),'reaction resolves during the delayed move activation');
 console.log('Encore, Sucker Punch, Beat Up: all level tiers, action/reaction costs, misses, saves, lock expiry, preemptive faint and roster restrictions PASS');

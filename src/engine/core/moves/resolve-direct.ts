@@ -7,6 +7,7 @@ import {transferredStat,stealPositiveStats} from '../stat-transfer';
 import {substituteHP,substituteOverflow} from '../substitute';
 import {smokeObscures} from '../smoke-geometry';
 import {fieldDamageType,fieldSaveAbility} from '../battle-fields';
+import type {DamageType} from '../../data/types';
 import {petalDanceReady,petalDanceAfterUse} from './mechanics/petal-dance';
 import {finishChargedMove} from './mechanics/charged-move';
 import {grantTimed,throughNextTurn,nextOwnRound} from './mechanics/timed-effects';
@@ -72,6 +73,18 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
  const multi=configuredMulti?.kind==='roster'?{kind:'fixed' as const,count:1+(owner?s.combatants.filter(c=>c.kind==='pokemon'&&c.id!==actor.id&&c.sideId===actor.sideId&&rosterOwner(c)===owner&&c.deployment==='recalled'&&c.currentHP>0&&!c.volatile.some(m=>m.kind==='asleep')).length:0),moveBonus:true,stopOnMiss:false}:configuredMulti;
  let updatedActor:PokemonCombatant={...recordActivity(acting),helped:false,...(actor.pokemon.learnedMoves.some(m=>m.moveId==='tickle')&&handler&&handler.dice.length>0&&definition.range.trim().toLowerCase()==='melee'?{lastMeleeAttackTurn:s.turnNumber??1}:{}),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&!context.reactionAlreadyPaid&&!struggle&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
  let updatedTarget=target;
+ const applyCondition=(proposed:PokemonCombatant,scope:string)=>{
+  const current=updatedTarget;
+  const newCondition=proposed.nonvolatile!==current.nonvolatile||
+   proposed.volatile.some(condition=>!current.volatile.includes(condition))||
+   proposed.modifiers?.some(modifier=>modifier.kind==='prone'&&!current.modifiers?.includes(modifier));
+  if(!input.selectMoveReaction||!newCondition)return proposed;
+  const beforeCondition={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===current.id?current:c)};
+  const reaction=beforeStatusApplication(beforeCondition,updatedActor,current,input.selectMoveReaction,definition.name,scope);
+  next=reaction.state;
+  updatedActor=pokemon(next,updatedActor.id);
+  return reaction.cancelled?pokemon(next,current.id):proposed;
+ };
  if(handler?.itemEffect==='swap-on-failed-save'){
   const save=rollMoveSave(updatedTarget,updatedActor,s,'dex');
   if(!save.success){
@@ -97,14 +110,25 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
   for(const effect of evaluateAbility({hook:'before-damage',state:s,owner:target,counterpart:updatedActor,moveId:input.moveId,damageType:handler.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
   if(updatedActor.modifiers?.some(m=>m.kind==='parting-shot'))amount=Math.floor(amount/2);
   const beforeDefense=amount;amount=moveDamageAfterDefense(target,amount,handler.type,damage.multiplier,s);
-  updatedTarget=concentrationDamage(applyDamage(target,amount,true,s,actor.id,handler.type),substituteOverflow(target,amount),rng,registry,s);
+  let grudgeMessage:string|undefined;
+  if(input.selectMoveReaction&&amount>0&&target.pokemon.learnedMoves.some(m=>m.moveId==='grudge')){
+   const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c)};
+   const reaction=beforeAttackDamage(beforeDamage,updatedActor,target,input.selectMoveReaction,0,'ranged',amount,rng,registry,false,undefined,input.moveId,true,handler.type);
+   next=reaction.state;
+   updatedActor=pokemon(next,updatedActor.id);
+   updatedTarget=pokemon(next,target.id);
+   grudgeMessage=reaction.message;
+  }
+  updatedTarget=concentrationDamage(applyDamage(updatedTarget,amount,true,s,actor.id,handler.type),substituteOverflow(updatedTarget,amount),rng,registry,s);
   if(updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
-  if(!substituteHP(target)&&!save.success&&updatedTarget.currentHP>0&&(handler.saveMargin===undefined||save.dc-save.roll.total>=handler.saveMargin))updatedTarget=applySaveEffect(updatedTarget,s);
+  if(!substituteHP(target)&&!save.success&&updatedTarget.currentHP>0&&(handler.saveMargin===undefined||save.dc-save.roll.total>=handler.saveMargin)){
+   updatedTarget=applyCondition(applySaveEffect(updatedTarget,s),input.moveId+':save-status');
+  }
   if(input.moveId==='dragon-tail'&&!save.success&&!substituteHP(target)&&updatedTarget.currentHP>0)updatedActor={...updatedActor,moveSwitchRequest:{targetId:target.id,kind:'forced',sourceLevel:actor.level}};
   if(fixedHP)updatedActor=stopConcentration({...updatedActor,currentHP:0,temporaryHP:0});
   let state:EncounterState=freeze(normalizeConcentration(postMoveEffectReactions(s,{...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?updatedActor:c.id===target.id?updatedTarget:c)},actor.id,definition.name,input.selectMoveReaction,rng,registry),s));const outcome=battleOutcome(state);
   if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
-  return freeze({state,save,attack:undefined,damage:{...damage,amount},amount,afterType:damage.amount,defenseReduction:beforeDefense-amount,...(handler.type!==context.handler?.type?{resolvedDamageType:handler.type}:{}),outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
+  return freeze({state,save,attack:undefined,damage:{...damage,amount},amount,afterType:damage.amount,defenseReduction:beforeDefense-amount,...(grudgeMessage?{supportMessage:grudgeMessage}:{}),...(handler.type!==context.handler?.type?{resolvedDamageType:handler.type}:{}),outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
  }
  const guaranteed=handler?.guaranteed||input.moveId==='sky-drop'&&context.chargeRelease||input.moveId==='vital-throw'&&context.chargeRelease||!!handler?.petalDance&&!input.reaction&&petalDanceReady(actor,s)||alliedPledgeLanded(s,actor,input.moveId);
  let secondarySave:ReturnType<typeof rollMoveSave>|undefined;
@@ -129,7 +153,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
   const reactionEffects:string[]=[];let handsAttack=0,handsAC=0;
   if(input.selectMoveReaction&&!automatic&&!continuation){
    const beforeRoll={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-   const reactions=beforeAttackRoll(beforeRoll,updatedActor,updatedTarget,input.selectMoveReaction,i,!guaranteed,damagingAttack,definition.range.trim().toLowerCase()==='melee'||isPhaseMove(input.moveId)||['hyperspace-hole','spectral-thief'].includes(input.moveId),rng,registry,attackKind==='melee');
+   const reactions=beforeAttackRoll(beforeRoll,updatedActor,updatedTarget,input.selectMoveReaction,i,!guaranteed,damagingAttack,attackKind==='melee',rng,registry);
    next=reactions.state;
    const interrupted=next.combatants.find((c):c is PokemonCombatant=>c.kind==='pokemon'&&(c.id===updatedActor.id||c.id===updatedTarget.id)&&c.currentHP===0);
    if(interrupted){
@@ -168,7 +192,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
   if(presentHeal)attack={...attack,hit:false,critical:false};
   if(attack.hit&&input.selectMoveReaction&&!automatic&&!continuation){
    const beforeResult={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-   const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,damagingAttack&&attackKind==='melee',rng,input.moveId,registry,!!aim||!!laser);
+   const reaction=afterAttackRoll(beforeResult,updatedActor,updatedTarget,input.selectMoveReaction,i,attack,definition.name,attackKind==='melee',damagingAttack,rng,input.moveId,registry,!!aim||!!laser);
    next=reaction.state;
    updatedActor=pokemon(next,updatedActor.id);
    updatedTarget=pokemon(next,updatedTarget.id);
@@ -184,6 +208,14 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
   if(!automatic&&!guaranteed&&!continuation){if(snarl)updatedActor={...updatedActor,modifiers:updatedActor.modifiers?.filter(m=>m.kind!=='snarl')};const consumed=consumeNextAttack(updatedActor,updatedTarget);updatedActor=consumed.actor;updatedTarget=consumed.target;if(updatedActor.modifiers?.some(m=>m.kind==='crush-claw'&&m.targetId===updatedTarget.id))updatedActor={...updatedActor,modifiers:updatedActor.modifiers.filter(m=>m.kind!=='crush-claw'||m.targetId!==updatedTarget.id)};}
   const before=updatedTarget;
   const pollenHealing=!!handler?.pollenPuff&&updatedActor.sideId===updatedTarget.sideId;
+  const attackDamageAdjustments=(base:number,type:DamageType)=>{
+   let adjusted=Math.floor(base*environmentMultiplier(currentState,updatedActor,updatedTarget,type,registry));
+   for(const effect of handler?.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state:currentState,owner:updatedTarget,counterpart:updatedActor,moveId:input.moveId,damageType:type,amount:adjusted},registry)){
+    if(effect.kind==='damage-multiplier')adjusted=Math.floor(adjusted*effect.multiplier);
+   }
+   if(handler?.stormThrow&&criticalImmune)adjusted=Math.floor(adjusted/2);
+   return adjusted;
+  };
   let damage:ReturnType<typeof resolveDamage>|undefined,afterType=0,amount=0,defenseReduction=0;
   if(presentHeal){const expr={count:1,sides:6,modifier:stats.modifier};const heal=s.rules.rollMode==='manual'?recordManualRoll(expr,input.manualDamage?.[0]??[]):diceOwner(actor.name,'Present healing',()=>rollDice(expr,rng,'digital'));const restored=Math.min(updatedTarget.maximumHP-updatedTarget.currentHP,Math.max(0,heal.total));updatedTarget={...updatedTarget,currentHP:updatedTarget.currentHP+restored};reactiveEvents.push(updatedTarget.name+' restored '+restored+' HP from Present');}
   if(attack.hit){
@@ -228,7 +260,8 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
      damage=resolveFixedDamage(updatedTarget.level,sportEffectiveness(updatedTarget,handler.type,moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),critical);
     }else{
     const tier=actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0;const faster=handler.speedTier&&Math.max(...Object.keys(updatedActor.speed).map(mode=>effectiveSpeed(updatedActor,mode as keyof PokemonCombatant['speed'],currentState)))>Math.max(...Object.keys(updatedTarget.speed).map(mode=>effectiveSpeed(updatedTarget,mode as keyof PokemonCombatant['speed'],currentState)));
-    const [count,sides]=(bonusContinuation?handler.repeat!:handler.dice[Math.min(3,tier+(faster?1:0))]).split('d').map(Number);
+    let [count,sides]=(bonusContinuation?handler.repeat!:handler.dice[Math.min(3,tier+(faster?1:0))]).split('d').map(Number);
+    if(input.meFirstCopy)count*=2;
     const conditional=conditionalDamage(handler.conditional,updatedActor,updatedTarget);if(input.meFirstCopy)conditional.dice*=2;if(faster&&tier===3)conditional.dice*=2;if(handler.largeTargetDice&&['large','huge','gargantuan'].includes(defender.size))conditional.dice*=2;if(handler.stockpile)conditional.dice*=updatedActor.modifiers?.filter(m=>m.kind==='stockpile').length??0;
     if(handler.damageHistory&&damageHistoryApplies(currentState,updatedActor,updatedTarget,handler.damageHistory)){
      if(handler.damageHistory==='since-last-turn')conditional.total*=2;
@@ -245,9 +278,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
     damage=diceOwner(actor.name,multi?'Strike '+(i+1)+' damage roll':'Damage roll',()=>resolveDamage({count:(count+Math.min(count,punchHits)+bonusDice)*conditional.dice*echoMultiplier,sides,modifier:0},bonusContinuation||input.moveId==='swift'?0:moveBonus*terrainMovePowerMultiplier(currentState,updatedActor,handler.type,registry,moveBonus)*conditional.move*(handler.sunDoubleMove&&environmentAt(currentState).weather==='sun'?2:1)+loyaltyBonus+extraPP+fellBonus+sizeBonus+stab+abilityBonus+(handler.highHpProficiency&&before.currentHP*2>before.maximumHP?stats.proficiency:0)+statDamageBonus(updatedActor)+(rageUsed?0:rageDamageBonus(updatedActor))+(input.moveId==='charge-beam'&&attack.roll.natural>=10?stats.proficiency:0),sportEffectiveness(updatedTarget,handler.type,handler.freezeDry&&defender.types.includes('water')?(defender.types.some(t=>t!=='water'&&registry.species.find(p=>p.types.length===1&&p.types[0]===t)?.resistances.includes('ice'))?1:2):moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),critical,rng,{preTypeMultiplier:conditional.total,burned:updatedActor.nonvolatile?.kind==='burned',manual:s.rules.rollMode==='manual'?input.manualDamage??[]:undefined,digital:s.rules.rollMode==='digital'}));
     rageUsed=true;
     }
-    afterType=damage.amount;amount=Math.floor(damage.amount*environmentMultiplier(currentState,updatedActor,updatedTarget,handler.type,registry));
-    for(const effect of handler.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state:currentState,owner:updatedTarget,counterpart:updatedActor,moveId:input.moveId,damageType:handler.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
-    if(handler.stormThrow&&criticalImmune)amount=Math.floor(amount/2);
+    afterType=damage.amount;amount=attackDamageAdjustments(damage.amount,handler.type);
     if(amount!==damage.amount)damage=Object.freeze({...damage,amount});
    }
    if(leafPenalty)amount=Math.floor(amount/2);
@@ -277,8 +308,18 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
     }
    }else if(!pollenHealing&&input.selectMoveReaction&&amount>0&&!continuation){
     const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-    const rerollDamage=damage?.rolls.length?()=>{const repeated=diceOwner(actor.name,definition.name+' damage reroll',()=>resolveDamage(damage!.rolls[0].expression,0,damage!.multiplier,false,rng,{...(damage!.preTypeMultiplier!==undefined?{preTypeMultiplier:damage!.preTypeMultiplier}:{}),burned:damage!.rolls.length>1,digital:true}));let repeatedAmount=repeated.amount;if(leafPenalty)repeatedAmount=Math.floor(repeatedAmount/2);if(partingPenalty)repeatedAmount=Math.floor(repeatedAmount/2);if(!(handler?.ignoreDefense||input.moveId==='psychic-fangs'))repeatedAmount=moveDamageAfterDefense(updatedTarget,repeatedAmount,handler?.type??'typeless',damage!.multiplier,currentState);if(handler?.nonlethal)repeatedAmount=Math.min(repeatedAmount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));return repeatedAmount;}:undefined;
-    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,registry,handler?.ignoreDefense||input.moveId==='psychic-fangs',rerollDamage,input.moveId);
+    const rerollDamage=damage?.rolls.length?()=>{
+     const original=damage!;
+     const repeated=diceOwner(actor.name,definition.name+' damage reroll',()=>resolveDamage(original.rolls[0].expression,0,original.multiplier,false,rng,{preTypeMultiplier:original.preTypeMultiplier,burned:original.rolls.length>1,digital:true}));
+     const type=handler?.type??'typeless';
+     let repeatedAmount=attackDamageAdjustments(repeated.amount,type);
+     if(leafPenalty)repeatedAmount=Math.floor(repeatedAmount/2);
+     if(partingPenalty)repeatedAmount=Math.floor(repeatedAmount/2);
+     if(!(handler?.ignoreDefense||input.moveId==='psychic-fangs'))repeatedAmount=moveDamageAfterDefense(updatedTarget,repeatedAmount,type,original.multiplier,currentState);
+     if(handler?.nonlethal)repeatedAmount=Math.min(repeatedAmount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));
+     return repeatedAmount;
+    }:undefined;
+    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,registry,handler?.ignoreDefense||input.moveId==='psychic-fangs',rerollDamage,input.moveId,false,handler?.type??'typeless');
     next=reactions.state;
     updatedActor=pokemon(next,updatedActor.id);
     updatedTarget=pokemon(next,updatedTarget.id);
@@ -319,7 +360,14 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
   if(!substituteHP(before)&&handler?.randomStatus&&attack.hit&&attack.roll.natural>=15&&updatedTarget.currentHP>0){const face=diceOwner(actor.name,'Secret Power effect',()=>diceLabel('Secret Power d6',()=>rng.nextInt(1,6)));const effects=['poisoned','burned','confused','frozen','paralyzed','asleep'] as const;let allowed=true;if(input.selectMoveReaction){const reaction=beforeStatusApplication(next,actor,updatedTarget,input.selectMoveReaction,definition.name,input.moveId+':random-status:'+i);next=reaction.state;allowed=!reaction.cancelled;const shield=next.combatants.find(c=>c.id===updatedTarget.id);if(reaction.cancelled&&shield?.kind==='pokemon')updatedTarget={...updatedTarget,pokemon:{...updatedTarget.pokemon,learnedMoves:shield.pokemon.learnedMoves}};}if(allowed)updatedTarget=inflictStatus(updatedTarget,effects[face-1],actor.id,currentState,registry);}
   if(handler?.allScoreBoost&&attack.hit&&attack.roll.natural>=19&&(updatedActor.modifiers??[]).filter(m=>m.kind==='all-score-boost').length<5)updatedActor={...updatedActor,modifiers:[...(updatedActor.modifiers??[]),{kind:'all-score-boost',expiresRound:handler.allScoreRounds?s.turn!.round+handler.allScoreRounds:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]};
   if(handler?.permanentPenalty&&attack.hit&&attack.roll.natural>=handler.permanentPenalty.threshold&&updatedTarget.currentHP>0&&!protectedBy(updatedTarget,'mist')){const kind=handler.permanentPenalty.kind==='ac'?'persistent-ac-penalty' as const:'persistent-attack-penalty' as const;const mods=updatedTarget.modifiers??[];const amount=mods.filter(m=>m.kind===kind).reduce((n,m)=>n+(m.amount??1),0);if(amount<5)updatedTarget={...updatedTarget,modifiers:[...mods,{kind,amount:1,moveId:input.moveId,expiresRound:Number.MAX_SAFE_INTEGER,...(['liquidation','shadow-bone','rock-smash'].includes(input.moveId)?{expiresOnTurn:true}:{})}]};}
-  if(!substituteHP(before)&&(saveRule?.mode==='on-hit'&&attack.hit||saveRule?.mode==='on-approach'&&!input.reaction&&approachedTarget(s,actor,target.id,20))&&updatedTarget.currentHP>0){secondarySave=rollMoveSave(updatedTarget,updatedActor,currentState,saveRule.ability);if(!secondarySave.success){const previous=updatedTarget.nonvolatile;updatedTarget=applySaveEffect(updatedTarget,currentState);if(handler?.doublePoison&&!previous&&updatedTarget.nonvolatile?.kind==='poisoned')updatedTarget={...updatedTarget,nonvolatile:{...updatedTarget.nonvolatile,poisonDamageMultiplier:2}};}}
+  if(!substituteHP(before)&&(saveRule?.mode==='on-hit'&&attack.hit||saveRule?.mode==='on-approach'&&!input.reaction&&approachedTarget(s,actor,target.id,20))&&updatedTarget.currentHP>0){
+   secondarySave=rollMoveSave(updatedTarget,updatedActor,currentState,saveRule.ability);
+   if(!secondarySave.success){
+    const previous=updatedTarget.nonvolatile;
+    updatedTarget=applyCondition(applySaveEffect(updatedTarget,currentState),input.moveId+':secondary-save-status:'+i);
+    if(handler?.doublePoison&&!previous&&updatedTarget.nonvolatile?.kind==='poisoned')updatedTarget={...updatedTarget,nonvolatile:{...updatedTarget.nonvolatile,poisonDamageMultiplier:2}};
+   }
+  }
   if(handler?.nextRoll&&!automatic&&attack.hit&&attack.roll.natural>=(handler.nextThreshold??20)){if(handler.nextRoll==='next-attack-bonus'||handler.nextRoll==='next-attack-advantage')updatedActor=grantNextRoll(updatedActor,handler.nextRoll);else if(updatedTarget.currentHP>0)updatedTarget=grantTargetNextRoll(updatedTarget,handler.nextRoll);}
   if(!substituteHP(before)&&handler?.status&&!automatic&&(!handler.beforeTurnOnly||s.initiative.findIndex(slot=>slot.combatantIds.includes(target.id))>s.turn!.slotIndex)&&(attack.hit||handler.status.onMiss)&&attack.roll.natural>=(actor.level>=17?handler.status.threshold17??handler.status.threshold:handler.status.threshold)&&updatedTarget.currentHP>0){let allowed=true;if(input.selectMoveReaction){const reaction=beforeStatusApplication(next,actor,updatedTarget,input.selectMoveReaction,definition.name,input.moveId+':status:'+i);next=reaction.state;allowed=!reaction.cancelled;const shield=next.combatants.find(c=>c.id===updatedTarget.id);if(reaction.cancelled&&shield?.kind==='pokemon')updatedTarget={...updatedTarget,pokemon:{...updatedTarget.pokemon,learnedMoves:shield.pokemon.learnedMoves}};}if(allowed){updatedTarget=handler.status.kind==='ability-suppression'?grantTimed(updatedTarget,{kind:'ability-suppression',expiresRound:Math.max(s.turn!.round+10,updatedTarget.modifiers?.find(m=>m.kind==='ability-suppression')?.expiresRound??0),expiresOnTurn:true}):inflictStatus(updatedTarget,handler.status.kind,actor.id,currentState,registry);if(handler.status.secondary)updatedTarget=inflictStatus(updatedTarget,handler.status.secondary,actor.id,currentState,registry);}}
   if(input.moveId==='leech-seed'&&attack.hit&&updatedTarget.currentHP>0){

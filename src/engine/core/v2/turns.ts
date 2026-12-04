@@ -52,8 +52,8 @@ function beginRound(state: V2Encounter, round: number): V2Encounter {
       ? {...actor,modifiers:actor.modifiers.filter(effect => effect.expiresOnTurn || effect.expiresRound > round)} : actor)};
 }
 
-export function finishTurn(state: V2Encounter, actorId: string, registry: GameDataRegistry) {
-  const resolved = resolvedState(state,resolveBattleTurnEnd(battleView(state),[actorId],{},registry));
+export function finishTurn(state: V2Encounter, actorId: string, registry: GameDataRegistry, select?: SelectMoveReaction) {
+  const resolved = resolvedState(state,resolveBattleTurnEnd(battleView(state),[actorId],{},registry,select));
   return {...resolved,turn:undefined};
 }
 
