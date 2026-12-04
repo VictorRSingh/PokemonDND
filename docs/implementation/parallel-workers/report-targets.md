@@ -67,3 +67,13 @@ Passed on this checkpoint:
 3. Implement Psycho Shift's condition/source/consent command path end-to-end across API, UI, sandbox, persistent V1 and V2; verify handbook save and transfer behavior before registration.
 4. Run the worker verification suite and expanded parity comparison, update this report with final commit hashes, and commit locally.
 
+## Bulk completion checkpoint: spore reaction family
+
+- Completed IDs: `spore`, `stun-spore`.
+- Mechanics: both are offered as ordered V2 reactions only against melee attacks. Spore uses the user's selected/recommended Move Power for its DC and a WIS save to inflict sleep; Stun Spore uses its CON Move Power and a CON save to inflict paralysis. Failed saves apply through shared status immunity and cleanup rules. The incoming attack continues after the reaction.
+- Focused gate: `node scripts/check-worker-batch.cjs targets tests/move-spore-reactions.test.cjs` — PASS (compiler, coverage/capability audits, normalized integrity and scope, focused test, TypeScript, and diff checks).
+- Test: `tests/move-spore-reactions.test.cjs` covers both failed saves, ranged exclusion, reaction and PP debit, attack resolution and deterministic command replay.
+- Overall automation: 522/673 (77.6%); 151 pending.
+- Assigned IDs: 2/34 complete; 32 remain.
+- Cross-worker contracts: none.
+

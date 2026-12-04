@@ -92,6 +92,22 @@ export const compiledReactionMoves = {
       10
     ]
   },
+  "spore": {
+    "stage": "before-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "status-reaction",
+    "ability": "wis",
+    "status": "asleep"
+  },
+  "stun-spore": {
+    "stage": "before-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "status-reaction",
+    "ability": "con",
+    "status": "paralyzed"
+  },
   "torment": {
     "stage": "after-attack-roll",
     "target": "self",

@@ -11,6 +11,7 @@ import {spendReaction} from './encounter';
 import {diceInputPrefix,diceOwner,type RandomSource} from './random';
 import {resolveAttack} from './resolution';
 import {statusRestrictions,statusDisadvantages} from './status-rules';
+import {inflictStatus} from './moves/mechanics';
 import type {EncounterState,PokemonCombatant} from './types';
 
 type ReactionMoveId=keyof typeof compiledReactionMoves;
@@ -45,10 +46,10 @@ export function earlyQuickGuard(state:Pick<EncounterState,'turn'|'turnNumber'|'i
 }
 
 export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,rolled:boolean,damaging:boolean,rng:RandomSource){
+ select:SelectMoveReaction,strike:number,rolled:boolean,damaging:boolean,melee:boolean,rng:RandomSource,registry:GameDataRegistry){
  const opening=openingGuardWindow(state);
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-roll'&&(rule.effect==='opening-guard'?damaging&&opening&&strike===0:
+  rule=>rule.stage==='before-attack-roll'&&(rule.effect==='status-reaction'?melee:rule.effect==='opening-guard'?damaging&&opening&&strike===0:
    rule.effect==='persistent-shield'?damaging&&!kingsShieldActive(target):rule.effect==='poison-shield'?damaging:rolled&&(rule.target==='self'||strike===0)));
  let next=result.state;
  const messages:string[]=[];
@@ -60,6 +61,21 @@ export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,
  }
  const guarded=result.effects.includes('quick-guard');
  if(guarded)messages.push('Quick Guard protects '+target.name+' from this attack');
+ const spore=result.effects.find(id=>id==='spore'||id==='stun-spore');
+ if(spore){
+  const rule=compiledReactionMoves[spore];
+  if(rule.effect!=='status-reaction')throw Error('Invalid spore reaction rule');
+  const source=registry.getSpecies(target.pokemon.speciesId),definition=registry.getMove(spore),attackerSpecies=registry.getSpecies(attacker.pokemon.speciesId);
+  if(!source||!definition||!attackerSpecies)throw Error('Unknown spore reaction species or move');
+  const stats=getMoveStats(target.level,effectiveScores(target),definition.movePower,source.types,'grass');
+  const ability=rule.ability;
+  const bonus=getAbilityModifier(effectiveScores(attacker)[ability])+(attackerSpecies.savingThrows.includes(ability)?getProficiencyBonus(attacker.level)*(concentrating(attacker,'meditate')?2:1):0)+saveBoost(attacker);
+  const save=diceOwner(attacker.name,source.name+' '+ability.toUpperCase()+' save vs DC '+stats.saveDC,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(attacker,'save'),disadvantage:statusDisadvantages(attacker,'save',ability),bonusDice:concentrationRollDice(attacker,'save',result.state)},'digital'));
+  if(save.total<stats.saveDC){
+   next={...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id&&p.kind==='pokemon'?inflictStatus(p,rule.status,target.id,state,registry):p)};
+  }
+  messages.push(source.name+' used '+definition.name+'; '+attacker.name+' '+ability.toUpperCase()+' save '+save.total+' vs DC '+stats.saveDC+(save.total<stats.saveDC?' failed':' succeeded'));
+ }
  const retaliation=resolveRetaliatoryShield(next,target,'baneful-bunker',result.effects.includes('baneful-bunker'),rng);
  if(retaliation.message)messages.push(retaliation.message);
  return {...retaliation,guarded,message:messages.length?messages.join(' | '):undefined,

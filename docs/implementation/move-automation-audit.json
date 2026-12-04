@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 520,
+    "automated": 522,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -1004,14 +1004,6 @@
       "starterMove": true
     },
     {
-      "id": "spore",
-      "name": "Spore",
-      "timing": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "stealth-rock",
       "name": "Stealth Rock",
       "timing": "1 reaction",
@@ -1038,14 +1030,6 @@
     {
       "id": "struggle-bug",
       "name": "Struggle Bug",
-      "timing": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "stun-spore",
-      "name": "Stun Spore",
       "timing": "1 reaction",
       "range": "Melee",
       "duration": "Instantaneous",

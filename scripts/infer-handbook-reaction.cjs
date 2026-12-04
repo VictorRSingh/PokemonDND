@@ -4,6 +4,15 @@ const clean=text=>String(text??'').replace(/\s+/g,' ').trim();
 function inferReaction(move){
  if(clean(move.move_time)!=='1 reaction'||clean(move.duration)!=='Instantaneous')return;
  const text=clean(move.description),range=clean(move.range);
+ if(move.name==='Spore'&&range==='Melee'&&clean(move.move_power)==='DEX/CON'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
+   &&/^When you are targeted by a melee attack, you can use your reaction to release a spore that attempts to put your attacker to sleep\. The creature must make a WIS save against your Move DC, falling asleep on a fail\.$/.test(text)){
+  return {stage:'before-attack-roll',target:'self',range:0,effect:'status-reaction',ability:'wis',status:'asleep'};
+ }
+ if(move.name==='Stun Spore'&&range==='Melee'&&clean(move.move_power)==='CON'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
+   &&text.startsWith('When you are subject to a melee attack, you can use your reaction to release a spore that attempts to stun your attacker.')
+   &&text.endsWith('The creature must make a CON save against your Move DC, becoming paralyzed on a fail.')){
+  return {stage:'before-attack-roll',target:'self',range:0,effect:'status-reaction',ability:'con',status:'paralyzed'};
+ }
  const tiers=clean(move.higher_levels);
  if(range==='Self'&&clean(move.move_power)==='None'&&clean(move.pp)==='3'){
   if(!tiers&&/^When a creature scores a critical hit on you, you may use your reaction to quickly recite a magical incantation that treats the attack like a normal hit, preventing the extra damage\.$/.test(text)){

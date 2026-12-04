@@ -100,8 +100,9 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
   const reactionEffects:string[]=[];
   if(input.selectMoveReaction&&!automatic&&!continuation){
    const beforeRoll={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-   const reactions=beforeAttackRoll(beforeRoll,updatedActor,updatedTarget,input.selectMoveReaction,i,!guaranteed,damagingAttack,rng);
+   const reactions=beforeAttackRoll(beforeRoll,updatedActor,updatedTarget,input.selectMoveReaction,i,!guaranteed,damagingAttack,definition.range.trim().toLowerCase()==='melee',rng,registry);
    next=reactions.state;
+   updatedActor=pokemon(next,updatedActor.id);
    updatedTarget=pokemon(next,updatedTarget.id);
    shield=reactions.shield;
    guarded=guarded||reactions.guarded;
