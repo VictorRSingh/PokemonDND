@@ -153,6 +153,7 @@ export function resolveAreaMove(context: MoveContext) {
      updated=rule.status==='prone'?knockProne(updated):rule.status==='next-attack-disadvantage'?grantTargetNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
      if(rule.doublePoison&&!previousStatus&&updated.nonvolatile?.kind==='poisoned')updated={...updated,nonvolatile:{...updated.nonvolatile,poisonDamageMultiplier:2}};
     }
+    if(rule.switchLockOnFailure&&!success&&updated.currentHP>0)updated=grantTimed(updated,{kind:'switch-lock',sourceId:used.id,moveId:input.moveId,expiresRound:Number.MAX_SAFE_INTEGER});
     if(rule.perishSong&&!success&&updated.currentHP>0&&!updated.modifiers?.some(m=>m.kind==='perish-song'))updated=grantTimed(updated,{kind:'perish-song',sourceId:used.id,expiresRound:s.turn!.round+3,expiresOnTurn:true});
     if(rule.ragePowder&&!success&&updated.currentHP>0)updated=grantTimed(updated,{kind:'rage-powder',sourceId:used.id,dc:stats.saveDC,expiresRound:nextOwnRound(s,updated)+10,expiresOnTurn:true});
     if(rule.rider&&!success&&save&&stats.saveDC-save.total>=(rule.margin??0)&&updated.currentHP>0)updated=applyAreaRider(updated,used,state,rule,rng,registry);

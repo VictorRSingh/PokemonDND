@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 528,
-    "pending": 145,
+    "automatedExecution": 529,
+    "pending": 144,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 371
+    "executableAwaitingParityReview": 372
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -34,7 +34,7 @@
     {
       "capability": "persistent-zone",
       "state": "partial",
-      "affectedMoves": 10,
+      "affectedMoves": 9,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 1
     },
@@ -48,7 +48,7 @@
     {
       "capability": "flee-or-force-switch",
       "state": "partial",
-      "affectedMoves": 8,
+      "affectedMoves": 7,
       "possibleSingleDependencyMoves": 4,
       "pendingStarters": 1
     },
@@ -824,7 +824,7 @@
     {"id":"teleport","name":"Teleport","path":"pending","starterPriority":true,"sourceHash":"f034eea4f0837dcd143d73738f244359b21e9f20184e5c4e9aa09db46ca491f9","components":["save","teleport-or-jump","flee-or-force-switch"],"candidateDependencies":["teleport-or-jump","flee-or-force-switch"],"review":"whole-description-required"},
     {"id":"thief","name":"Thief","path":"compiled-direct","starterPriority":false,"sourceHash":"8c8f65f67b162af1b83003d9dcec91e1e1c47d5400ef4256816330c9eb712328","components":["damage","damage-roll","save","attack-roll","inventory-interaction","level-scaling"],"verification":"automated-execution"},
     {"id":"thousand-arrows","name":"Thousand Arrows","path":"pending","starterPriority":false,"sourceHash":"9f29d9dcb39e208c728123bb88638dc0ae5af234f81b68bc9771e2ab3a9844ac","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"thousand-waves","name":"Thousand Waves","path":"pending","starterPriority":false,"sourceHash":"8e8ba373349b213e893c0ee9d3ae8b07b75e72c68dfe5a314f5b78fd29a362ff","components":["damage","damage-roll","save","save-half","persistent-zone","cone-targeting","flee-or-force-switch","recall-lifecycle","level-scaling"],"candidateDependencies":["persistent-zone","flee-or-force-switch"],"review":"whole-description-required"},
+    {"id":"thousand-waves","name":"Thousand Waves","path":"shared-or-custom","starterPriority":false,"sourceHash":"8e8ba373349b213e893c0ee9d3ae8b07b75e72c68dfe5a314f5b78fd29a362ff","components":["damage","damage-roll","save","save-half","persistent-zone","cone-targeting","flee-or-force-switch","recall-lifecycle","level-scaling"],"verification":"automated-execution"},
     {"id":"thrash","name":"Thrash","path":"compiled-direct","starterPriority":false,"sourceHash":"b5724b8d1be61f6b313b3aad879055229dab3ed8c2c8920064b757e17194ae31","components":["damage","damage-roll","attack-roll","conditions","multi-hit","optional-effect","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"throat-chop","name":"Throat Chop","path":"pending","starterPriority":false,"sourceHash":"e526dd8abbf5b74afdcbb22e0396dc1df804397bdba16a15e613b6a753d2fe42","components":["damage","damage-roll","attack-roll","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"thunder","name":"Thunder","path":"compiled-area","starterPriority":false,"sourceHash":"4ac3c9a2a959320b973b956d535af92d391ee5bdaed8ae566058a6f90ef3df30","components":["damage","damage-roll","save","save-half","save-margin","conditions","circle-targeting","level-scaling"],"verification":"automated-execution"},

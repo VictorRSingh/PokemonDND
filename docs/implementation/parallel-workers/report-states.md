@@ -18,7 +18,7 @@ Local implementation commit: `b9e420e` (`feat(moves): implement Smack Down groun
 
 ## Remaining assigned IDs
 
- `fissure`, `hyperspace-hole`,  `sky-uppercut`, `spacial-rend`, `splash`,  `teleport`, `thousand-arrows`, `after-you`,  `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,    `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
+ `fissure`, `hyperspace-hole`,  `sky-uppercut`, `spacial-rend`, `splash`,  `teleport`, `thousand-arrows`, `after-you`,  `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,    `memento`, `parting-shot`, `quash`,  `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
 
 Known source/contract blockers are limited to affected moves: Splash has unspecified landing/elevation duration; Teleport needs a chosen point command and wild-flee outcome; charge-stage targeting depends on charge/target integration; several area Ground moves need consistent area/save/terrain behavior; switch and roster moves need movement/history/entry callback contracts. Implement compatible moves and contracts as their focused tests permit; do not mark source-conflicted moves executable.
 
@@ -66,4 +66,13 @@ Completed:  `magnitude`.
 Mechanic: Earthquake affects its 20-foot radius with DEX saves, 4d4 + MOVE ground damage, half damage on a save, prone on a failure, and doubles damage to a Dig-stage target. It permanently marks traversed area tiles difficult in grid encounters. Magnitude affects its 30-foot radius with DEX saves, half damage on a save, and the source d100 table (1d4, 1d8, 1d10, 1d12, 2d6, 2d8 or 2d12, each plus MOVE).
 
 Focused test: `node tests/move-ground-area-family.test.cjs` — passed saves, damage, prone rider, terrain mutation, Dig double damage and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-ground-area-family.test.cjs` — passed. Current catalog count: 528/673 executable; 145 pending.
+
+
+## Checkpoint: Thousand Waves
+
+Completed: `thousand-waves`.
+
+Mechanic: a directed 60-foot Ground cone makes a DEX save and deals 2d8 + MOVE ground damage, halved on a success. Failed saves receive a persistent switch lock linked to the caster; existing concentration cleanup removes it when the caster faints or leaves battle.
+
+Focused test: `node tests/move-switch-restriction-family.test.cjs` — passed failed/successful saves, lock application and cleanup, deterministic replay, and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-switch-restriction-family.test.cjs` — passed. Current catalog count: 529/673 executable; 144 pending.
 
