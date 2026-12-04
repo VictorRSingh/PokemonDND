@@ -3,6 +3,7 @@
 Branch: `feat/move-zones`
 Base: `9dbcfba`
 Checkpoint: persistent-zone engine plus five previously completed assigned moves; save-only zone trigger extension validated for Sludge Bomb follow-up.
+Latest local commit: `5ca6313` (`feat(moves): support save-only persistent zones`).
 
 ## Completed IDs
 
