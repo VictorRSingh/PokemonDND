@@ -1,65 +1,136 @@
-# Grounding and untargetable states worker report
+# Grounding, turn order and movement worker report
 
 Branch: `feat/move-states`
-Base: `9dbcfbaeae7988fefb1b282e4c1e3079805e8561`
 
-## Move status
+## Checkpoint: Smack Down
 
-Completed: none.
+Completed: `smack-down` (assignment source hash retained under the reviewed move audit).
 
-Pending: earthquake, fissure, hyperspace-hole, magnitude, sky-uppercut, smack-down, spacial-rend, splash, telekinesis, teleport, thousand-arrows.
+Mechanic: 80 ft ranged rock attack; damage scales 1d8 / 2d6 / 4d4 / 3d10 at levels 1, 5, 10 and 17. On a hit against a raised target only, it applies prone and a grounded modifier through that target's next turn. The shared grounded predicate suppresses Ground immunity while active, and effective flying speed is zero during the effect. Misses and non-raised targets do not receive the rider.
 
-No move was enabled partially. The assigned descriptions rely on unresolved cross-command behavior that is not yet complete: terrain mutation and Ground-specific area exceptions; untargetable charge stages; legal teleport/placement and wild flee; shared area selection; or an Ethereal state with exact return timing. Telekinesis also needs concentration-linked Raised state and target/attack exceptions. These remain pending until the relevant whole behavior can be registered and tested.
+Focused test: `node tests/move-grounding-family.test.cjs` — passed hit/miss, raised checks, prone/grounded state, flight suppression and all four levels. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-grounding-family.test.cjs` — passed compiler generation, coverage/capability audits, normalized source integrity and scope, focused test, TypeScript and diff checks. Current catalog count: 521/673 executable; 152 pending.
 
-## Shared state contract added
+Local implementation commit: `b9e420e` (`feat(moves): implement Smack Down grounding rider`).
 
-`src/engine/core/grounding.ts` defines:
+## Shared contract
 
-- `isRaised(state, target, registry?)` and `isGrounded(state, target, registry?)` as the shared predicates. Native Flying typing, positive elevation, Magnet Rise and serialized `raised` state contribute to raised status. The explicit `grounded` modifier overrides those sources.
-- `applyRaisedState(target, sourceId, moveId, appliedRound, expiresRound)` for charge/state owners. It stores source, move ID and expiry on the combatant snapshot; callers remain responsible for command timing and cleanup.
-- `groundUntilNextTurn(target, sourceId, round, expiresRound)` for grounding effects. Its current move attribution is `thousand-arrows`; once Thousand Arrows is implemented this helper should be called only after a failed save and should use expiry at the target's next own turn.
+`src/engine/core/grounding.ts` exports `isRaised`, `isGrounded`, `applyRaisedState`, and `groundUntilNextTurn`. `groundUntilNextTurn` accepts an optional move ID, defaulting to `thousand-arrows`. Direct-move riders can apply the serializable `grounded` modifier with `throughNextTurn`; `effectiveSpeed(..., 'flying')` returns zero while that modifier is active. Existing charge/target workers can continue using the shared predicate and raised-state helper. Sky Uppercut's exact eligible charge stages still require charge-worker state integration.
 
-Charge-worker integration contract: a charge move should use `applyRaisedState` with its own move ID, actor ID as `sourceId`, activation round, and the release/cancel expiry round. A release command must validate the expected move ID and target legality before removing that matching raised modifier. Do not clear another move's state. Sky Uppercut must be allowed to select an untargetable target only when its raised modifier's `moveId` is `fly`, `bounce`, or `sky-drop` and its source actor is in range. This worker did not change charge commands or their UI/AI.
+## Remaining assigned IDs
 
-`src/engine/core/immunity-effects.ts` now shares the raised predicate for Ground immunity, while preserving the existing Roost and Miracle Eye behavior and allowing an explicit grounded state to remove native Flying Ground immunity. `src/engine/core/environment.ts` routes terrain ground checks through the shared predicate. The combatant modifier union includes the serializable `raised` and `grounded` kinds.
+ `fissure`, `hyperspace-hole`,  `sky-uppercut`, `spacial-rend`, `splash`,  `teleport`, `thousand-arrows`, `after-you`,  `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,    `memento`, `parting-shot`, `quash`,  `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
 
-## Checks
+Known source/contract blockers are limited to affected moves: Splash has unspecified landing/elevation duration; Teleport needs a chosen point command and wild-flee outcome; charge-stage targeting depends on charge/target integration; several area Ground moves need consistent area/save/terrain behavior; switch and roster moves need movement/history/entry callback contracts. Implement compatible moves and contracts as their focused tests permit; do not mark source-conflicted moves executable.
 
-- `node tests/grounding-state.test.cjs` — passed (raised/Flying immunity, grounded override, Magnet Rise, serialized charge state and terrain activation).
-- `node tests/move-immunity-family.test.cjs` — passed after preserving existing Miracle Eye behavior.
-- `node tests/move-sweep-compatible.test.cjs` — passed after preserving Roost's Flying-type immunity override.
-- `node scripts/inspect-normalized-pending-moves.cjs --summary` — catalog validation passed; 179 snapshot entries and source hashes verified.
-- `node tests/move-coverage.test.cjs --audit` — passed; 496 executable, 177 pending.
-- `node scripts/audit-move-capabilities.cjs --write` — passed; generated counts remain 496/177.
-- `node scripts/test-move-automation.cjs` — passed 61/61 checks and 1,920 smoke executions across levels 1, 5, 10 and 17.
-- `node scripts/test-engine.mjs` — passed 14/14 suites.
-- `node tests/rf2b-v2-combat.test.cjs` — passed all V2 combat assertions.
-- `node scripts/test-phase-7a.cjs` — passed 21 lifecycle assertions.
-- `npx.cmd --no-install tsc --noEmit --incremental false` — passed.
-- `git diff --check` — passed.
-- Expanded parity: 5,817 existing deterministic responses compared, 0 mismatches; 496 registered IDs retained and no new move IDs.
-- Commit: `14d1f72` (`feat(moves): add grounding state contract`).
+## Checkpoint: Fairy Lock
 
-## Manual acceptance checklist
+Completed: `fairy-lock`.
 
-- [ ] Flying type and positive elevation report raised; ordinary grounded target reports grounded.
-- [ ] Magnet Rise makes its recipient raised and immune to ordinary Ground attacks.
-- [ ] A matching serialized grounded effect overrides Flying and Magnet Rise immunity and enables grounded terrain behavior.
-- [ ] Roost's temporary Flying immunity removal and Miracle Eye behavior retain their prior results.
-- [ ] Future charge state expiry removes only the modifier whose move ID and source match; release target exceptions follow the assigned move's exact rules.
-- [ ] Each of the 11 assigned moves receives full sandbox and V2 command coverage before being marked executable.
+Mechanic: bonus action creates a 40-foot radius centered on the user. Every living active Pokémon in the radius, including allies, receives a serializable `switch-lock` modifier through that Pokémon's next turn; the existing V1 and V2 switch guards enforce it. The range uses the encounter's battlefield distance policy.
 
-## Resume plan and dependencies
+Focused test: `node tests/move-switch-lock-family.test.cjs` — passed in/out of radius, expiry metadata and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-switch-lock-family.test.cjs` — passed. Current catalog count: 522/673 executable; 151 pending.
 
-1. **Smack Down** - add a direct-hit rider that checks raised state before the hit, applies prone and grounded state, suppresses Flying movement and Ground immunity, and clears the effect when the target next gets to move. Verify target turn ordering and command validation so grounding does not expire before movement.
-2. **Thousand Arrows** - add a point-centered 30-foot area with one DEX save per target. Bypass only raised/Ground immunity for this move; on failed saves call `groundUntilNextTurn` with target-next-turn expiry. Test Flying types, Magnet Rise, dual types, both save outcomes, allies, walls/cover and V1/V2 replay.
-3. **Telekinesis** - add a custom support definition and three-round concentration entry. A failed CON save links source, move ID and expiry to grapple, restraint and raised state. Add concentration cancellation/recall cleanup and prevent self-escape while the source remains concentrating. Verify move targeting and AI against the state.
-4. **Earthquake / Magnitude** - implement caster-centered save areas, burrowed/Dig damage exception and difficult-terrain mutation. Terrain mutation needs a shared persistence/expiry contract; do not add a second zone store.
-5. **Fissure** - implement the level gate, natural-20 faint and Flying-target restriction. Resolve when difficult terrain appears before registering the move.
-6. **Sky Uppercut** - wait for charge worker untargetable-state integration; then allow only Fly, Bounce or Sky Drop stage targeting, with source and range checks.
-7. **Spacial Rend** - needs an area CON save plus serialized Ethereal state that prevents interaction and returns the target to its same location at the beginning of its next turn.
-8. **Splash** - implement the 50-foot leap only after legal vertical placement/movement is supported; do not register an effectless move.
-9. **Teleport** - implement unoccupied legal placement and wild-battle group DEX flee success. Keep pending unless both grid placement and wild flee semantics are available.
-10. **Hyperspace Hole** - implement target selection and legal placement at the target, guaranteed damage, and bypass only damage-negating reactions.
 
-Assignment status remains 11 pending, 0 completed. Terrain mutation needs a shared persistence/zone design; untargetable stage entry/exit belongs with charge worker using `applyRaisedState` and matching move/source cleanup. Target attack eligibility must be enforced in authoritative validation and AI candidate selection. Every move needs deterministic replay and V1/V2 command tests before registration.
+## Checkpoint: Ally Switch
+
+Completed: `ally-switch`.
+
+Mechanic: targets one other active ally within 50 feet and atomically exchanges their serializable battlefield positions. Self and non-ally targets are rejected by existing target eligibility plus the move-specific guard. PP and action use the normal move path.
+
+Focused test: `node tests/move-position-swap-family.test.cjs` — passed target selection, 50-foot placement swap, PP and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-position-swap-family.test.cjs` — passed. Current catalog count: 523/673 executable; 150 pending.
+
+
+## Checkpoint: Telekinesis
+
+Completed: `telekinesis`.
+
+Mechanic: targets another creature within 20 feet with a CON save. On failure, the target becomes grappled, restrained and raised for up to three rounds while the user concentrates. The concentration links all three target modifiers to its source and move ID; cancellation, incapacitation or the owner leaving battle cleans up linked state. A successful save replaces the user's previous concentration but applies no target condition.
+
+Focused test: `node tests/move-concentration-family.test.cjs` — passed save success/failure, linked state, concentration interruption cleanup and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-concentration-family.test.cjs` — passed. Current catalog count: 524/673 executable; 149 pending.
+
+
+
+## Checkpoint: Healing Wish and Lunar Dance
+
+Completed:  `lunar-dance`.
+
+Mechanic: both moves faint their user and retain a one-use pending effect on that owner's battle record. On the next conscious teammate release, Healing Wish restores HP equal to the user's remaining HP at activation and clears status; Lunar Dance fully restores HP and clears status. The pending effect is removed after application. V1 replacement and V2 reserve activation share `applySwitchEntryEffects`.
+
+Focused test: `node tests/move-roster-transition-family.test.cjs` — passed fainting, reserve release, healing amount/full healing, status cleanup, one-use consumption and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-roster-transition-family.test.cjs` — passed. Current catalog count: 526/673 executable; 147 pending.
+
+
+## Checkpoint: Earthquake and Magnitude
+
+Completed:  `magnitude`.
+
+Mechanic: Earthquake affects its 20-foot radius with DEX saves, 4d4 + MOVE ground damage, half damage on a save, prone on a failure, and doubles damage to a Dig-stage target. It permanently marks traversed area tiles difficult in grid encounters. Magnitude affects its 30-foot radius with DEX saves, half damage on a save, and the source d100 table (1d4, 1d8, 1d10, 1d12, 2d6, 2d8 or 2d12, each plus MOVE).
+
+Focused test: `node tests/move-ground-area-family.test.cjs` — passed saves, damage, prone rider, terrain mutation, Dig double damage and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-ground-area-family.test.cjs` — passed. Current catalog count: 528/673 executable; 145 pending.
+
+
+## Checkpoint: Thousand Waves
+
+Completed: `thousand-waves`.
+
+Mechanic: a directed 60-foot Ground cone makes a DEX save and deals 2d8 + MOVE ground damage, halved on a success. Failed saves receive a persistent switch lock linked to the caster; existing concentration cleanup removes it when the caster faints or leaves battle.
+
+Focused test: `node tests/move-switch-restriction-family.test.cjs` — passed failed/successful saves, lock application and cleanup, deterministic replay, and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-switch-restriction-family.test.cjs` — passed. Current catalog count: 529/673 executable; 144 pending.
+
+
+## Checkpoint: Memento
+
+Completed: `memento`.
+
+Mechanic: Memento faints its user and applies a two-round incapacitation modifier to the target. Incapacitation blocks actions and movement; the modifier also grants attackers advantage, forces STR/DEX saves to fail, and prevents switching in V1 and V2.
+
+Focused test: `node tests/move-memento-family.test.cjs` � passed fainting, incapacitation, duration flags, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-memento-family.test.cjs` � passed focused test, TypeScript and integrity checks. Current catalog count: 530/673 executable; 143 pending.
+
+Integration note: Teleport's normalized record marks `starterPriority: true`, while the generated capability audit marks it false. The focused gate's normalized integrity check fails on that mismatch if Teleport is enabled. Teleport stays pending until the coordinator reconciles the shared normalization/audit metadata; no shared ledger was edited.
+
+## Checkpoint: Fissure
+
+Completed: `fissure`.
+
+Mechanic: the move rolls an unmodified d20, only a natural 20 affects the target, raised targets are immune, and targets at least 10 levels above the user cause automatic failure. A successful fissure faints the target and marks the 20-foot radius around its position as difficult terrain on grid battlefields.
+
+Focused test: `node tests/move-fissure-family.test.cjs` � passed natural-20 success, non-20 failure, level cutoff, raised-target exclusion, terrain radius, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-fissure-family.test.cjs` � passed. Current catalog count: 531/673 executable; 142 pending.
+
+## Checkpoint: Thousand Arrows
+
+Completed: `thousand-arrows`.
+
+Mechanic: a 30-foot radius within 100 feet receives a DEX save and 2d8/2d10/3d10/4d12 + MOVE Ground damage, half on a save. The move can affect airborne/Flying targets despite Ground immunity. Failed saves leave a target grounded through the end of its next turn; successful saves do not.
+
+Focused test: `node tests/move-thousand-arrows-family.test.cjs` � passed raised Flying target damage, failed-save grounding, successful-save half damage without grounding, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-thousand-arrows-family.test.cjs` � passed. Current catalog count: 532/673 executable; 141 pending.
+
+## Checkpoint: Thousand Arrows
+
+Completed: `thousand-arrows`.
+
+Mechanic: a 30-foot radius within 100 feet receives a DEX save and 2d8/2d10/3d10/4d12 + MOVE Ground damage, half on a save. Airborne and Flying targets can be hit despite Ground immunity. Failed saves leave the target grounded through the end of its next turn; successful saves do not apply grounded.
+
+Focused test: `node tests/move-thousand-arrows-family.test.cjs` � passed airborne target damage, failed-save grounding, successful-save half damage without grounding, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-thousand-arrows-family.test.cjs` � passed. Current catalog count: 532/673 executable; 141 pending.
+
+## Current worker checkpoint: 12 of 32 assigned moves complete
+
+Current audit: 532/673 executable (79.0%); 141 catalog moves pending. This worker has implemented 12/32 assigned moves; 20 assigned moves remain. Most recent verified functional commit: `37d443f` (Thousand Arrows). The consolidated worker gate passed before the last two family batches; focused gates passed for Fissure and Thousand Arrows. No additional consolidated regression was run after the coordinator's instruction.
+
+### Remaining assigned work and exact prerequisites
+
+- `hyperspace-hole`: needs a validated legal adjacent placement command/API for teleporting to the chosen target before the guaranteed melee strike; the move command currently has no destination choice.
+- `sky-uppercut`: needs the charge worker's serialized Fly/Bounce/Sky Drop invulnerable-stage identity and activation location/history so this move can select those otherwise untargetable targets.
+- `spacial-rend`: source conflict in the same entry: header says a 30-foot circle while prose says creatures within 50 feet. It also needs an ethereal untargetability state with deterministic return to the saved location next turn.
+- `splash`: source says leap up to 50 feet in the air, but gives no landing timing or elevation duration; record this ruling before enabling it.
+- `teleport`: normalized pending snapshot has `starterPriority: true`, generated capability audit has `starterPriority: false`; focused normalized integrity gate rejects the mismatch. Reconcile shared normalization metadata, then use teleport placement and wild-flee contracts.
+- `after-you`, `quash`, `trick-room`: require a shared turn-order override contract across V1 and V2. Trick Room's repeat-activation behavior is unspecified in the source.
+- `assist`: requires an explicit Pok�mon-only authorization/action-delegation policy and nested move dispatch contract.
+- `baton-pass`: needs reserve selection plus a switch-entry transfer contract for all stat/status/substitute and concentration ownership.
+- `beat-up`: source says one attack per conscious creature currently carried; no carried-creature roster mechanic exists. Define the roster query and variable multi-hit contract.
+- `circle-throw`, `dragon-tail`: require forced-switch reserve selection/entry callbacks and a wild-battle flee check.
+- `parting-shot`: requires reserve selection for the immediate voluntary switch after its save.
+- `u-turn`, `volt-switch`: require a post-move free switch-selection callback; source does not specify the outcome when no reserve is available.
+- `whirlwind`: requires the wild-battle group flee-check contract in addition to the local AC bonus and area prone effect.
+- `horn-attack`, `megahorn`: require directional path history to establish that movement traversed at least 20 feet toward the target; current movement budget does not retain path vectors.
+- `destiny-bond`: requires shared typed lethal-damage history and a faint/reaction ordering contract from the reaction-history owner.
+
+These blockers and the source conflict for Teleport are recorded without enabling partial registrations. The coordinator can resume once those contracts or rulings are available.

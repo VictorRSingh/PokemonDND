@@ -17,6 +17,7 @@ import {captureDifficulty} from '../handbook-capture';
 import {medicineHealing,medicines,medicineNames} from '../shop-items';
 import {captureAdvantage} from '../capture-status';
 import { rosterCombatant, type RosterEntry } from '../roster-prototype';
+import {applySwitchEntryEffects} from '../switch-entry-effects';
 import { statusRestrictions } from '../status-rules';
 import { routeCandidates, tacticalAction, tacticalRoute, type TerrainMap } from '../tactical-prototype';
 import type { EncounterState, Position } from '../types';
@@ -132,8 +133,11 @@ function payAction(state: V2Encounter,actor: V2Pokemon) {
 }
 
 function activate(state: V2Encounter,incoming: V2Pokemon,position: Position,entries: EntryEvent[]) {
-  const actor: V2Pokemon = {...incoming,deployment:'active',position:{...position},enteredTurn:(state.turnNumber??0)+1};
-  return rollEntry({...state,reactionAvailable:{...state.reactionAvailable,[actor.id]:false}},actor,state.round+1,entries);
+  const candidates=state.combatants.filter(actor=>actor.teamId===incoming.teamId&&actor.sideId===incoming.sideId);
+  const handoff=applySwitchEntryEffects(incoming,candidates);
+  const actor: V2Pokemon = {...handoff.incoming as V2Pokemon,deployment:'active',position:{...position},enteredTurn:(state.turnNumber??0)+1};
+  const prepared={...state,combatants:state.combatants.map(c=>c.id===handoff.sourceId?{...c,modifiers:c.modifiers?.filter(m=>m!==handoff.effect)}:c.id===actor.id?actor:c)};
+  return rollEntry({...prepared,reactionAvailable:{...prepared.reactionAvailable,[actor.id]:false}},actor,state.round+1,entries);
 }
 
 function recall(state: V2Encounter,actor: V2Pokemon): V2Encounter {
@@ -151,7 +155,7 @@ function switchPokemon(state: V2Encounter,c: Extract<V2Command,{action:'switch'}
   const outgoing = currentActor(state,c.actorId);
   if(outgoing.modifiers?.some(m=>m.kind==='slack-off'))throw Error('Slack Off prevents switching');
   if(outgoing.modifiers?.some(m=>m.kind==='ingrain'))throw Error('Ingrain prevents switching');
-  if(outgoing.modifiers?.some(m=>m.kind==='anchor'||m.kind==='switch-lock'||m.kind==='mean-look'||m.kind==='spider-web'))throw Error('Trapped Pok?mon cannot switch');
+  if(outgoing.modifiers?.some(m=>m.kind==='anchor'||m.kind==='switch-lock'||m.kind==='mean-look'||m.kind==='spider-web'||m.kind==='memento'))throw Error('Trapped Pok?mon cannot switch');
   const incoming = teamReserve(state,outgoing,c.incomingId);
   const position = outgoing.position!;
   if (!legalPlacement(state,position,outgoing.id) || !activeCapacity(state,incoming,outgoing.id)) throw Error('Outgoing position cannot accept a reserve');

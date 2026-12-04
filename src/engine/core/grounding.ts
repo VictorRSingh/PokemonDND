@@ -18,11 +18,11 @@ export function isGrounded(state: EncounterState, target: Combatant, registry?: 
   return (target.position?.elevation ?? 0) === 0 && !isRaised(state, target, registry);
 }
 
-export function groundUntilNextTurn(target: PokemonCombatant, sourceId: string, round: number, expiresRound: number): PokemonCombatant {
+export function groundUntilNextTurn(target: PokemonCombatant, sourceId: string, round: number, expiresRound: number, moveId = 'thousand-arrows'): PokemonCombatant {
   return {
     ...target,
     modifiers: [...(target.modifiers ?? []).filter(effect => effect.kind !== 'grounded'),
-      { kind: 'grounded', sourceId, moveId: 'thousand-arrows', appliedRound: round, expiresRound, expiresOnTurn: true }],
+      { kind: 'grounded', sourceId, moveId, appliedRound: round, expiresRound, expiresOnTurn: true }],
   };
 }
 

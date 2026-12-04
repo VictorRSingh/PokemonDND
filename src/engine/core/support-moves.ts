@@ -5,12 +5,17 @@ import {areaMoves,type AreaRule} from './area-moves';
 import {environmentAt} from './environment';
 import type {Combatant,EncounterState} from './types';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
-export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'effective-type'|'effective-ability'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment'|'instant-faint'|'charge'|'zone'|'clear-zones';offensive?:boolean;grassy?:boolean;chargeAcBonus?:number;pointRange?:number;radius?:number;rounds?:number;zoneKind?:'diamond-storm'|'hail'|'sandstorm'|'magma-storm';zoneDamageType?:'ice'|'rock'|'fire';zoneExcludedTypes?:readonly ('ice'|'rock'|'ground'|'steel')[];zoneDiceByLevel?:readonly [string,string,string,string];zoneAcBonus?:number;zoneSave?:'con';zoneHalfOnSave?:boolean;zoneMoveBonus?:boolean};
+export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'switch-lock'|'position-swap'|'effective-type'|'effective-ability'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment'|'instant-faint'|'charge'|'zone'|'clear-zones';offensive?:boolean;grassy?:boolean;chargeAcBonus?:number;pointRange?:number;radius?:number;rounds?:number;zoneKind?:'diamond-storm'|'hail'|'sandstorm'|'magma-storm';zoneDamageType?:'ice'|'rock'|'fire';zoneExcludedTypes?:readonly ('ice'|'rock'|'ground'|'steel')[];zoneDiceByLevel?:readonly [string,string,string,string];zoneAcBonus?:number;zoneSave?:'con';zoneHalfOnSave?:boolean;zoneMoveBonus?:boolean};
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
  'conversion':customSupportRules['conversion'],
  'camouflage':customSupportRules['camouflage'],
+ 'fairy-lock':{range:0,target:'self',effect:'switch-lock'},
+ 'ally-switch':{range:50,target:'ally',effect:'position-swap'},
+ 'healing-wish':{range:0,target:'self',effect:'concentration'},
+ 'lunar-dance':{range:0,target:'self',effect:'concentration'},
+ memento:customSupportRules.memento,
  'reflect-type':customSupportRules['reflect-type'],
  'worry-seed':customSupportRules['worry-seed'],
  'entrainment':customSupportRules['entrainment'],
@@ -55,11 +60,13 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'flatter':customSupportRules['flatter'],
  'play-nice':customSupportRules['play-nice'],
  'magnet-rise':customSupportRules['magnet-rise'],
+ 'telekinesis':customSupportRules['telekinesis'],
  'guard-split':customSupportRules['guard-split'],
  'guard-swap':customSupportRules['guard-swap'],
  'speed-swap':customSupportRules['speed-swap'],
  'natures-madness':customSupportRules['natures-madness'],'cotton-spore':customSupportRules['cotton-spore'],spotlight:customSupportRules['spotlight'],
  guillotine:customSupportRules['guillotine'],'horn-drill':customSupportRules['horn-drill'],'sheer-cold':customSupportRules['sheer-cold'],
+ fissure:customSupportRules.fissure,
  ...Object.fromEntries(Object.keys(defensiveMoves).filter(id=>id!=='diamond-storm').map(id=>[id,{range:0,target:'self',effect:'defense' as const}])),
  'diamond-storm':{range:50,target:'self',effect:'zone',pointRange:50,radius:30,rounds:3,zoneKind:'diamond-storm',zoneDamageType:'rock',zoneDiceByLevel:['4d4','2d12','4d8','8d6'],zoneAcBonus:2},
  hail:{range:100,target:'self',effect:'zone',pointRange:100,radius:50,rounds:5,zoneKind:'hail',zoneDamageType:'ice',zoneExcludedTypes:['ice']},

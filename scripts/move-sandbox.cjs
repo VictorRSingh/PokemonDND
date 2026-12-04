@@ -41,7 +41,7 @@ function command(state,cmd,options={}){
 }
 function create(spec={}){
  let s=createV2Encounter('internal-lab','fixture','custom',spec.seed??42,createRulesetSnapshot('classic',{abilities:false,rollMode:'manual',...spec.rules,trackPP:true}));
- s={...s,teams:[{id:'lab-team',memberId:'lab-member',trainerName:'Internal fixture',sideId:'side-0'}],combatants:[makeActor('a',0,spec.a),makeActor('b',1,spec.b),...(spec.extra??[]).map(x=>makeActor(x.id,x.side,x.spec))],...(spec.terrain?{battlefieldTerrain:spec.terrain}:{}),...(spec.environment?{environment:spec.environment}:{})};
+ s={...s,teams:[{id:'lab-team',memberId:'lab-member',trainerName:'Internal fixture',sideId:'side-0'}],combatants:[makeActor('a',0,spec.a),makeActor('b',1,spec.b),...(spec.extra??[]).map(x=>{const actor=makeActor(x.id,x.side,x.spec);return x.reserve?{...actor,deployment:'recalled',position:undefined}:actor})],...(spec.terrain?{battlefieldTerrain:spec.terrain}:{}),...(spec.environment?{environment:spec.environment}:{})};
  s=readV2Snapshot(s);
  return command(s,{action:'start'},{faces:spec.initiative??[20,1],policy:spec.startPolicy??'seeded'}).result.state;
 }
