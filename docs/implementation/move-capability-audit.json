@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 522,
-    "pending": 151,
+    "automatedExecution": 524,
+    "pending": 149,
     "starterPending": 6,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 365
+    "executableAwaitingParityReview": 367
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -25,18 +25,18 @@
       "pendingStarters": 2
     },
     {
-      "capability": "persistent-zone",
-      "state": "partial",
-      "affectedMoves": 13,
-      "possibleSingleDependencyMoves": 6,
-      "pendingStarters": 1
-    },
-    {
       "capability": "inventory-interaction",
       "state": "partial",
       "affectedMoves": 12,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 0
+    },
+    {
+      "capability": "persistent-zone",
+      "state": "partial",
+      "affectedMoves": 12,
+      "possibleSingleDependencyMoves": 5,
+      "pendingStarters": 1
     },
     {
       "capability": "untargetability",
@@ -361,7 +361,7 @@
     {"id":"echoed-voice","name":"Echoed Voice","path":"compiled-direct","starterPriority":false,"sourceHash":"0ee09a2634aa7d059f106214db0641e074cc536e1867fa28760f7382955ce715","components":["damage","damage-roll","attack-roll","turn-boundary","persistent-zone","level-scaling"],"verification":"automated-execution"},
     {"id":"eerie-impulse","name":"Eerie Impulse","path":"compiled-area","starterPriority":false,"sourceHash":"dde74404264bb4396798690ca4447160c577e9e8e54550684d07ca1c062c6a38","components":["save","conditions","circle-targeting"],"verification":"original-handbook-pokemon-only"},
     {"id":"egg-bomb","name":"Egg Bomb","path":"compiled-direct","starterPriority":false,"sourceHash":"bdea57091729eb427dba87a8efd2558ed7d883dcf2ae8b3735eb85573558e4f7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"electric-terrain","name":"Electric Terrain","path":"pending","starterPriority":false,"sourceHash":"1969e992ffb86ec581abfec74f7c2be18fa436e38c225400a6ad2b9594163b72","components":["damage","conditions","persistent-zone","circle-targeting"],"candidateDependencies":["persistent-zone"],"review":"whole-description-required"},
+    {"id":"electric-terrain","name":"Electric Terrain","path":"shared-or-custom","starterPriority":false,"sourceHash":"1969e992ffb86ec581abfec74f7c2be18fa436e38c225400a6ad2b9594163b72","components":["damage","conditions","persistent-zone","circle-targeting"],"verification":"automated-execution"},
     {"id":"electrify","name":"Electrify","path":"pending","starterPriority":false,"sourceHash":"4c47b22f06bc78bf4b42e4c816fef62446f545454437810b9e550dbc2908876a","components":["save","attack-roll","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
     {"id":"electro-ball","name":"Electro Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"fa463bb09ba9af97c93d7e73780acc202ebd99031cf6312bbd0cd30e68a86ad4","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"electroweb","name":"Electroweb","path":"compiled-direct","starterPriority":false,"sourceHash":"e5ec413facae701c1f346a04397130cd1b0f2cb99b671018cc7c6f1baa4dbbe9","components":["damage","damage-roll","attack-roll","conditions","stat-modifiers","level-scaling"],"verification":"original-handbook-pokemon-only"},
@@ -573,7 +573,7 @@
     {"id":"mirror-shot","name":"Mirror Shot","path":"compiled-direct","starterPriority":false,"sourceHash":"fbf8785a6b07abcc0a378c2c1a6c2d26894801097be84cd2f209fbd07662b85f","components":["damage","damage-roll","save","attack-roll","disadvantage","level-scaling"],"verification":"automated-execution"},
     {"id":"mist","name":"Mist","path":"shared-or-custom","starterPriority":false,"sourceHash":"1d6e188773ee541f7187773a7926f8fa3dfc9f4696710b1cc69686afe8623763","components":["handbook-review"],"verification":"automated-execution"},
     {"id":"mist-ball","name":"Mist Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"2d71213c809a29b5de47ebf713cfacb880316893d114d5135fc40cb039f5bf21","components":["damage","damage-roll","attack-roll","disadvantage","turn-boundary","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"misty-terrain","name":"Misty Terrain","path":"pending","starterPriority":false,"sourceHash":"bbd3066fdca7bb37c32cc17510e028df1affac6f9b91fc378350f585d73596a4","components":["healing","circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"misty-terrain","name":"Misty Terrain","path":"shared-or-custom","starterPriority":false,"sourceHash":"bbd3066fdca7bb37c32cc17510e028df1affac6f9b91fc378350f585d73596a4","components":["healing","circle-targeting"],"verification":"automated-execution"},
     {"id":"moonblast","name":"Moonblast","path":"compiled-direct","starterPriority":false,"sourceHash":"ac47ed7d7a5dcbf167a04156cf8176f5a3b4908fe1dd9a6513fe5fd52d9b5b67","components":["damage","damage-roll","attack-roll","disadvantage","level-scaling"],"verification":"automated-execution"},
     {"id":"moongeist-beam","name":"Moongeist Beam","path":"compiled-area","starterPriority":false,"sourceHash":"4ddf67b39301d995d9f667f356f10728fcdfc2a1c231e9dc3bb0d14b2a7a80d9","components":["damage","damage-roll","save","save-half","line-targeting","ability-interaction","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"moonlight","name":"Moonlight","path":"shared-or-custom","starterPriority":false,"sourceHash":"19567d7aab7623e665bea638fc8030bfe16ddeade276b304528f31900aa5ab11","components":["healing","level-scaling"],"verification":"automated-execution"},

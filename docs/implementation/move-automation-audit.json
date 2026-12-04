@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 522,
+    "automated": 524,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 144,
     "starterMoves": 78
@@ -281,14 +281,6 @@
       "timing": "1 action",
       "range": "Self (20ft circle)",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "electric-terrain",
-      "name": "Electric Terrain",
-      "timing": "1 action",
-      "range": "Self (40ft circle)",
-      "duration": "3 rounds",
       "starterMove": false
     },
     {
@@ -633,14 +625,6 @@
       "timing": "1 action",
       "range": "50ft, Move varies",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "misty-terrain",
-      "name": "Misty Terrain",
-      "timing": "1 action",
-      "range": "Self (60ft circle)",
-      "duration": "3 rounds",
       "starterMove": false
     },
     {
