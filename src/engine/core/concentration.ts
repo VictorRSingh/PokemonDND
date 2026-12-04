@@ -6,9 +6,9 @@ import {effectiveSpeed,defensiveMoves} from './defensive-effects';
 import type {Combatant,EncounterState} from './types';
 export const concentrationMoves=['curse','uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth','spotlight','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','gear-up','reflect-type','diamond-storm','hail','sandstorm','magma-storm','smokescreen','telekinesis'] as const;
 export type ConcentrationMove=typeof concentrationMoves[number];
-export function concentration(p:Combatant){return p.modifiers?.find(m=>m.kind==='move-charge'||concentrationMoves.some(k=>k===m.kind))}
+export function concentration(p:Combatant){return p.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId!=='beak-blast'||concentrationMoves.some(k=>k===m.kind))}
 export function concentrating(p:Combatant,kind:ConcentrationMove){return concentration(p)?.kind===kind}
-export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>m.kind!=='flower-shield-eligible'&&m.kind!=='gear-up-eligible'&&m.kind!=='move-charge'&&!concentrationMoves.some(k=>k===m.kind))}:p}
+export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>m.kind!=='flower-shield-eligible'&&m.kind!=='gear-up-eligible'&&(m.kind!=='move-charge'||m.moveId==='beak-blast')&&!concentrationMoves.some(k=>k===m.kind))}:p}
 export function withinField(s:EncounterState,owner:Combatant,target:Combatant,radius:number){return s.rules.battlefield!=='grid'||!!owner.position&&!!target.position&&Math.max(Math.abs(owner.position.x-target.position.x),Math.abs(owner.position.y-target.position.y),Math.abs(owner.position.elevation-target.position.elevation))<=radius}
 export function barrierBonus(p:Combatant,s?:EncounterState){
  if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0||p.modifiers?.some(m=>m.kind==='miracle-eye'))return 0;
@@ -60,11 +60,14 @@ export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,t
  if(['spit-up','swallow'].includes(moveId)&&!actor.modifiers?.some(m=>m.kind==='stockpile'))return 'Stockpile required';
  if(moveId==='aurora-veil'&&(!s.rules.weather||s.environment?.weather!=='hail'||s.environment.weatherUntil<=(s.turn?.round??0)))return 'Aurora Veil requires hail';
  if(['sunny-day','rain-dance'].includes(moveId)&&!s.rules.weather)return 'Weather disabled by campaign rules';
+ if(actor.modifiers?.some(m=>m.kind==='amnesia'&&m.targetId===moveId))return 'Move forgotten by Amnesia';
  if(moveId==='dream-eater'&&targetId&&!s.combatants.some(p=>p.id===targetId&&p.kind==='pokemon'&&p.volatile.some(m=>m.kind==='asleep')))return 'Dream Eater requires a sleeping target';
  if(moveId==='snore'&&(actor.kind!=='pokemon'||!actor.volatile.some(effect=>effect.kind==='asleep')))return 'Snore requires the user to be asleep';
  if(moveId==='endeavor'&&(s.turn?.round??0)<=1)return 'Endeavor cannot be used in round one';
  if(moveId==='first-impression'&&actor.kind==='pokemon'&&(actor.lastFinishedTurn??0)>=(actor.enteredTurn??1))return 'First Impression requires first turn after entering';
  if(moveId==='fake-out'&&s.turn?.round!==1)return 'Fake Out is only usable in round one';
+ if(moveId==='tickle'&&(actor.kind!=='pokemon'||actor.lastMeleeAttackTurn!==(s.turnNumber??1)))return 'Tickle requires a melee attack this turn';
+ if(moveId==='last-resort'&&actor.kind==='pokemon'){const required=actor.pokemon.learnedMoves.map(m=>m.moveId).filter(id=>id!=='last-resort');if(required.some(id=>!actor.usedMoveIds?.includes(id)))return 'Last Resort requires using every other known move this combat';}
  if(linkedConcentration(s,actor.id,'disable').some(c=>concentration(c)?.moveId===moveId))return 'Disabled by Disable';
  if(linkedConcentration(s,actor.id,'imprison').some(c=>c.kind==='pokemon'&&c.pokemon.learnedMoves.some(m=>m.moveId===moveId)))return 'Blocked by Imprison';
  if(linkedConcentration(s,actor.id,'taunt').some(c=>!damaging||targetId!==undefined&&targetId!==c.id))return 'Taunt requires a damaging attack against its caster';

@@ -21,6 +21,11 @@ function compile(x,review){
   return {range:5,type:'normal',dice:[base[1],...tiers.slice(1)],loyaltyBonus:review.loyaltyBonus};
  }
  const range=normalize(x.range),d=normalize(x.description),higher=normalize(x.higher_levels);
+ if(review.beakBlast){
+  const tiers=higher.match(/changes to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17/i);
+  if(x.name!=='Beak Blast'||normalize(x.type)!=='Flying'||range!=='Melee'||normalize(x.move_time)!=='1 action'||normalize(x.duration)!=='Instantaneous'||!/^You heat up your beak and strike out at a target\. When you activate this move, you spend your action to charge up your beak\. If you are hit with a melee attack before the action of your next turn, the target is burned\. On your next turn, spend an action to make a melee attack on a creature, dealing 3d8 \+ MOVE flying damage on a hit\.$/i.test(d)||!tiers||review.beakBlast!==true)throw Error('Unsupported Beak Blast source: '+x.name);
+  return {range:5,type:'flying',dice:['3d8',...tiers.slice(1)],charge:true};
+ }
  const matchText=review.reconciledTiers?d.replace(/ground 4d12 at level 17\.$/i,'ground damage on a hit.'):d;
  const match=[...matchText.matchAll(review.noMoveBonus?/([0-9]+d[0-9]+)\s+(\w+)\s+damage/gi:/(\d+d\d+)\s*\+\s*MOVE\s+(\w+)\s+damage/gi)];
  const scales=review.scaling==='single-die-tier'?higher.match(/^The damage dice changes to a (d\d+) at level 5, a (d\d+) at level 10, and a (d\d+) at level 17\.?$/i):higher.match(/^The damage dice rolls? for this move changes? to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17\.?$/i);
@@ -44,7 +49,7 @@ function compile(x,review){
  if(review.charge){
   const base=d.match(/(\d+d\d+)\s*\+\s*MOVE\s+(\w+)\s+damage/i),chargedTiers=higher.match(/changes? to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17/i);
   if(!base||!chargedTiers||normalize(x.duration).toLowerCase()!=='1 round, concentration'||normalize(x.move_time)!==(review.chargeTiming??'1 action, charge')||!validTypes.has(type)||base[2].toLowerCase()!==type)throw Error('Unsupported charged direct attack: '+x.name);
-  return {range:/^melee$/i.test(range)?5:parseInt(range,10),type,dice:[base[1],...chargedTiers.slice(1)],charge:true,...(review.sunDoubleMove?{sunDoubleMove:true}:{}),...(review.status?{status:{kind:review.status,threshold:review.threshold}}:{})};
+  return {range:/^melee$/i.test(range)?5:parseInt(range,10),type,dice:[base[1],...chargedTiers.slice(1)],charge:true,...(review.approach?{approach:review.approach}:{}),...(review.save?{save:review.save}:{}),...(review.sunDoubleMove?{sunDoubleMove:true}:{}),...(review.status?{status:{kind:review.status,threshold:review.threshold}}:{})};
  }
  if(review.statusOnly){
   if(normalize(x.move_time)!=='1 action'||(normalize(x.duration)!=='Instantaneous'&&!(review.timedDuration&&normalize(x.duration)==='1 minute'))||!/^\d+ft$/.test(range)||higher||match.length||!validTypes.has(type)||review.threshold!==1||(!['confused','burned','ability-suppression'].includes(review.status)&&review.binding!=='toxic-thread'))throw Error('Unsupported status-only attack: '+x.name);

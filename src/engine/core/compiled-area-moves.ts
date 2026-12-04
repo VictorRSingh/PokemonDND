@@ -915,6 +915,31 @@ export const compiledAreaMoves = {
       "8d8"
     ]
   },
+  "fusion-bolt": {
+    "radius": 30,
+    "type": "electric",
+    "pointRange": 100,
+    "roundMoveBonus": true,
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ]
+  },
+  "fusion-flare": {
+    "radius": 30,
+    "type": "fire",
+    "pointRange": 100,
+    "roundMoveBonus": true,
+    "thawUser": true,
+    "dice": [
+      "5d6",
+      "4d10",
+      "6d10",
+      "8d12"
+    ]
+  },
   "acid": {
     "radius": 30,
     "type": "poison",

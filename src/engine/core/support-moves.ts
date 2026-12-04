@@ -6,7 +6,7 @@ import {environmentAt,terrainPreventsBonusAction} from './environment';
 import type {Combatant,EncounterState} from './types';
 import type {GameDataRegistry} from '../data/registry';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
-export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'switch-lock'|'position-swap'|'effective-type'|'effective-ability'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment'|'instant-faint'|'charge'|'zone'|'terrain-zone'|'clear-zones';offensive?:boolean;grassy?:boolean;chargeAcBonus?:number;pointRange?:number;radius?:number;rounds?:number;zoneKind?:'diamond-storm'|'hail'|'sandstorm'|'magma-storm'|'electric-terrain'|'misty-terrain'|'psychic-terrain'|'rototiller';zoneDamageType?:'ice'|'rock'|'fire';zoneExcludedTypes?:readonly ('ice'|'rock'|'ground'|'steel')[];zoneDiceByLevel?:readonly [string,string,string,string];zoneAcBonus?:number;zoneSave?:'con';zoneHalfOnSave?:boolean;zoneMoveBonus?:boolean};
+export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'switch-lock'|'position-swap'|'effective-type'|'effective-ability'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment'|'instant-faint'|'charge'|'zone'|'terrain-zone'|'clear-zones'|'move-lock';offensive?:boolean;grassy?:boolean;chargeAcBonus?:number;pointRange?:number;radius?:number;rounds?:number;zoneKind?:'diamond-storm'|'hail'|'sandstorm'|'magma-storm'|'electric-terrain'|'misty-terrain'|'psychic-terrain'|'rototiller';zoneDamageType?:'ice'|'rock'|'fire';zoneExcludedTypes?:readonly ('ice'|'rock'|'ground'|'steel')[];zoneDiceByLevel?:readonly [string,string,string,string];zoneAcBonus?:number;zoneSave?:'con';zoneHalfOnSave?:boolean;zoneMoveBonus?:boolean};
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
@@ -28,6 +28,12 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'razor-wind':{range:0,target:'self',effect:'charge',chargeAcBonus:2},
  'solar-beam':{range:80,target:'self',effect:'charge'},
  'solar-blade':{range:5,target:'self',effect:'charge'},
+ amnesia:{range:0,target:'self',effect:'move-lock'},
+ 'sky-attack':{range:80,target:'self',effect:'charge'},
+ 'skull-bash':{range:50,target:'self',effect:'charge'},
+ 'beak-blast':{range:0,target:'self',effect:'charge'},
+ bide:{range:0,target:'self',effect:'charge'},
+ wish:{range:50,target:'any',effect:'delayed'},
  'heal-order':{range:0,target:'self',heal:['4d4','3d6','5d6','8d6']},rest:{range:0,target:'self',heal:['4d6','6d6','8d6','8d10']},swallow:{range:0,target:'self',heal:['1d6','1d12','2d8','4d6']},
  'lock-on':customSupportRules['lock-on'],'mind-reader':customSupportRules['mind-reader'],'aromatic-mist':customSupportRules['aromatic-mist'],
  foresight:customSupportRules['foresight'],'miracle-eye':customSupportRules['miracle-eye'],'odor-sleuth':customSupportRules['odor-sleuth'],
@@ -84,7 +90,7 @@ export function battleAreaSelectionRule(s:EncounterState,actor:Combatant,moveId:
  const support=supportMoves[moveId],rule=areaMoves[moveId];
  if(support?.effect==='zone'&&support.pointRange!==undefined&&support.radius!==undefined&&support.zoneDamageType)return {pointRange:support.pointRange,radius:support.radius,type:support.zoneDamageType,includeCaster:true};
  if(support?.effect==='charge'){
-  const charged=actor.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId===moveId);
+  const charged=actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide')&&m.moveId===moveId);
   const instant=!charged&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';
   if(charged?.amount!==1&&!instant)return undefined;
  }
@@ -93,7 +99,7 @@ export function battleAreaSelectionRule(s:EncounterState,actor:Combatant,moveId:
 export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['hyperspace-fury'].includes(moveId)?'any':['switcheroo','trick','present','pollen-puff'].includes(moveId)?'other':'enemy')}
 export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0)return false;
- const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId===moveId):undefined;
+ const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide')&&m.moveId===moveId):undefined;
  if(charged)return charged.amount===1?(areaMoves[moveId]?target.id===actor.id:target.id!==actor.id):target.id===actor.id;
  if(allowImmediateChargeTarget&&moveId==='solar-beam')return true;
  if(allowImmediateChargeTarget&&moveId==='solar-blade')return target.id!==actor.id;

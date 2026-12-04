@@ -52,7 +52,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),definition.mo
   ?actor.modifiers?.find(m=>m.kind==='power-up-punch'&&m.targetId===target.id)?.amount??0
   :0;
  const multi=handler?.multi;
- let updatedActor:PokemonCombatant={...recordActivity(acting),helped:false,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&!struggle&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
+ let updatedActor:PokemonCombatant={...recordActivity(acting),helped:false,...(handler&&handler.dice.length>0&&definition.range.trim().toLowerCase()==='melee'?{lastMeleeAttackTurn:s.turnNumber??1}:{}),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&!struggle&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
  let updatedTarget=target;
  if(handler?.itemEffect==='swap-on-failed-save'){
   const save=rollMoveSave(updatedTarget,updatedActor,s,'dex');
@@ -90,7 +90,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),definition.mo
  const reactiveEvents:string[]=[];
  const attackKind=definition.description.match(/\bmake (?:an? |two |three )?(melee|ranged) attacks?\b/i)?.[1].toLowerCase()
   ?? (definition.range.trim().toLowerCase()==='melee'?'melee':'ranged');
- const damagingAttack=!continuation&&(struggle||!!(handler?.dice.length||handler?.damageFormula==='target-level')&&!['string-shot','spider-web'].includes(input.moveId));
+ const damagingAttack=!continuation&&(struggle||!!(handler?.dice.length||handler?.damageFormula==='target-level'||handler?.delayedAttack)&&!['string-shot','spider-web'].includes(input.moveId));
  const leafPenalty=!continuation&&damagingAttack&&updatedActor.modifiers?.some(m=>m.kind==='leaf-storm');
  let shield:ReturnType<typeof beforeAttackRoll>['shield'];
  let retaliated=false,guarded=false;
@@ -162,10 +162,19 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),definition.mo
     updatedTarget={...updatedTarget,modifiers:[...(updatedTarget.modifiers??[]).filter(m=>m.kind!=='spider-web'||m.sourceId!==actor.id),{kind:'spider-web',sourceId:actor.id,dc:stats.saveDC,expiresRound:s.turn!.round+10}]};
    }else if(input.moveId==='string-shot'){
     if(!protectedBy(updatedTarget,'mist'))updatedTarget={...updatedTarget,modifiers:[...(updatedTarget.modifiers??[]),{kind:'string-shot',sourceId:actor.id,amount:stats.saveDC,expiresRound:s.turn!.round+10,expiresOnTurn:true}]};
+   }else if(handler?.delayedAttack){
+    const old=updatedActor.modifiers?.filter(m=>m.kind==='move-charge'&&m.moveId==='doom-desire')??[];
+    updatedActor=stopConcentration(updatedActor);
+    updatedActor={...updatedActor,modifiers:[...(updatedActor.modifiers??[]),{kind:'move-charge',moveId:'doom-desire',targetId:updatedTarget.id,sourceId:updatedTarget.trainerId,sourceLevel:actor.level,dc:stats.modifier,amount:1,appliedRound:s.turn!.round+2,expiresRound:s.turn!.round+3,expiresOnTurn:false},...old.filter(m=>m.moveId!=='doom-desire')]};
+    damage=resolveFixedDamage(0,1,false);
+    reactiveEvents.push(definition.name+' will strike '+updatedTarget.name+' at the beginning of round '+(s.turn!.round+2));
    }else if(handler?.statusOnly){/* No damage dice or damage evidence for a status-only attack. */}
    else if(struggle)amount=Math.max(0,2+stats.modifier+statDamageBonus(updatedActor));
    else{
-    if(handler.damageFormula==='target-level'){
+    if(handler.damageFormula==='bide'){
+     const stored=actor.modifiers?.find(m=>m.kind==='bide'&&m.moveId==='bide');
+     damage=resolveFixedDamage(Math.max(0,(stored?.damageBonus??0)*2),1,false);
+    }else if(handler.damageFormula==='target-level'){
      damage=resolveFixedDamage(updatedTarget.level,sportEffectiveness(updatedTarget,handler.type,moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),critical);
     }else{
     const tier=actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0;const faster=handler.speedTier&&Math.max(...Object.keys(updatedActor.speed).map(mode=>effectiveSpeed(updatedActor,mode as keyof PokemonCombatant['speed'],currentState)))>Math.max(...Object.keys(updatedTarget.speed).map(mode=>effectiveSpeed(updatedTarget,mode as keyof PokemonCombatant['speed'],currentState)));
@@ -226,6 +235,11 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),definition.mo
    if(damage&&amount!==damage.amount)damage=Object.freeze({...damage,amount});
    if(pollenHealing){const restored=Math.min(updatedTarget.maximumHP-updatedTarget.currentHP,Math.max(0,amount));updatedTarget={...updatedTarget,currentHP:updatedTarget.currentHP+restored};reactiveEvents.push(updatedTarget.name+' restored '+restored+' HP from Pollen Puff');amount=0;}
    else updatedTarget=concentrationDamage(applyDamage(updatedTarget,amount,true,currentState,updatedActor.id),amount,rng,registry,currentState);
+   const beakCharge=updatedTarget.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId==='beak-blast'&&m.amount===0);
+   if(attack.hit&&beakCharge&&definition.range.trim().toLowerCase()==='melee'){
+    updatedActor=inflictStatus(updatedActor,'burned',updatedTarget.id,currentState,registry);
+    reactiveEvents.push(updatedActor.name+' was burned by Beak Blast');
+   }
    if(handler?.recoil){const recoil=Math.floor(amount*handler.recoil);recoilDamage+=recoil;updatedActor=concentrationDamage(applyDamage(updatedActor,recoil,true,currentState),recoil,rng,registry,{...currentState,combatants:currentState.combatants.map(c=>c.id===updatedTarget.id?updatedTarget:c)});}
    if(handler?.drain){const dealt=before.currentHP-updatedTarget.currentHP+before.temporaryHP-updatedTarget.temporaryHP;updatedActor={...updatedActor,currentHP:Math.min(updatedActor.maximumHP,updatedActor.currentHP+Math.floor(dealt*(typeof handler.drain==='number'?handler.drain:0.5)))};}
   }

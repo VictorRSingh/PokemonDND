@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const {create,command}=require('../scripts/move-sandbox.cjs');
+const use=(s,move,target='b',options={})=>command(s,{action:'attack',actorId:'a',targetId:target,moveId:move,...(options.buffChoice?{buffChoice:options.buffChoice}:{})},{policy:options.policy??'min'}).result;
+const base=create({a:{species:'machop',scores:{str:18,dex:18,con:10},moves:['tackle','tickle']},b:{species:'squirtle'}});
+assert.throws(()=>use(base,'tickle'),/Tickle requires a melee attack this turn/);
+const attack=use(base,'tackle');
+assert.equal(attack.state.turn.resources.bonusActionAvailable,true);
+const tickle=use(attack.state,'tickle');
+assert.equal(tickle.state.combatants.find(c=>c.id==='b').volatile[0]?.kind,'flinched');
+assert.equal(tickle.state.combatants.find(c=>c.id==='a').pokemon.learnedMoves.find(m=>m.moveId==='tickle').pp.remaining,9);
+assert.equal(tickle.state.turn.resources.bonusActionAvailable,false);
+const missSaveBase=create({a:{species:'machop',scores:{str:18},moves:['tackle','tickle']},b:{species:'squirtle'}});
+const missSaveAttack=use(missSaveBase,'tackle');
+const saved=use(missSaveAttack.state,'tickle','b',{policy:'max'});
+assert(!saved.state.combatants.find(c=>c.id==='b').volatile.some(m=>m.kind==='flinched'),'successful CON save resists Tickle');
+console.log('Tickle melee prerequisite, bonus action, CON save, flinch and PP PASS');

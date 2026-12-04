@@ -34,7 +34,9 @@ export function resolveAreaMove(context: MoveContext) {
  let { s, next, v, registry, input, actor, acting, target, definition, species, rng, penaltySources, useForesight, completeOnOutcome } = context;
 
   const rule=areaMoves[input.moveId];
-  const used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
+  const historyKind=input.moveId==='fusion-bolt'?'fusion-bolt-used' as const:'fusion-flare-used' as const;
+  const repeatedThisRound=rule.roundMoveBonus&&s.combatants.some(c=>c.modifiers?.some(m=>m.kind===historyKind&&m.appliedRound===s.turn!.round));
+  const used:PokemonCombatant={...recordActivity(acting),...(rule.roundMoveBonus?{modifiers:[...(acting.modifiers??[]).filter(m=>m.kind!==historyKind),{kind:historyKind,appliedRound:s.turn!.round,expiresRound:Number.MAX_SAFE_INTEGER}]}:{}),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
   const caster:PokemonCombatant=rule.releaseBindings?releaseBindings(used,spinBindings):rule.recharge?startRecharge(used,rule.recharge,input.moveId,s.turn!.round):used;
   let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)};
   let targets=areaTargets(state,used,rule,registry,input.areaPoint);
@@ -140,7 +142,7 @@ export function resolveAreaMove(context: MoveContext) {
      const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,damageTarget,rule.type,targetSpecies,registry,useForesight));
      const extraMove=(rule.doubleMoveMargin!==undefined&&stats.saveDC-(save?.total??stats.saveDC)>=rule.doubleMoveMargin?stats.modifier:0)+(rule.doubleMoveSunlight&&environmentAt(state).weather==='sun'?stats.modifier:0);
      const burrowed=rule.burrowDouble&&p.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId==='dig'&&m.amount===1||m.kind==='raised'&&m.moveId==='dig');
-     const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(burrowed?2:1)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
+     const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(burrowed?2:1)*(repeatedThisRound?2:1)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
      amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type,registry));
      for(const effect of rule.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
      amount=moveDamageAfterDefense(p,amount,rule.type,mult,state);

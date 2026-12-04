@@ -142,7 +142,7 @@ function activate(state: V2Encounter,incoming: V2Pokemon,position: Position,entr
 
 function recall(state: V2Encounter,actor: V2Pokemon): V2Encounter {
   return changedActor({...state,reactionAvailable:{...state.reactionAvailable,[actor.id]:false}},
-    {...clearAcupressure(actor.modifiers?.some(m=>m.kind==='toxic-thread')?releaseBindings(actor,['toxic-thread']):actor),workUpActivity:false,deployment:'recalled',position:undefined,dodging:false,...(actor.modifiers?{modifiers:actor.modifiers.filter(m=>!m.expiresOnTurn)}:{})});
+    {...clearAcupressure(actor.modifiers?.some(m=>m.kind==='toxic-thread')?releaseBindings(actor,['toxic-thread']):actor),workUpActivity:false,usedMoveIds:[],deployment:'recalled',position:undefined,dodging:false,...(actor.modifiers?{modifiers:actor.modifiers.filter(m=>!m.expiresOnTurn)}:{})});
 }
 
 function teamReserve(state: V2Encounter,actor: V2Pokemon,id: string) {

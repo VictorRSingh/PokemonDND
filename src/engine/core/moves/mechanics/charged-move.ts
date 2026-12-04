@@ -2,7 +2,7 @@ import type { PokemonCombatant } from '../../types';
 import { concentration, stopConcentration } from '../../concentration';
 
 export function chargedMove(p:PokemonCombatant,moveId:string){
- return p.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId===moveId);
+ return p.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide')&&m.moveId===moveId);
 }
 
 export function chargedMoveReady(p:PokemonCombatant,moveId:string){
@@ -16,7 +16,8 @@ export function beginChargedMove(p:PokemonCombatant,moveId:string,round:number,a
 
 export function finishChargedMove(p:PokemonCombatant,moveId:string){
  const effect=chargedMove(p,moveId);if(!effect)return p;
- return stopConcentration({...p,modifiers:p.modifiers?.filter(m=>m!==effect)});
+ const cleared={...p,modifiers:p.modifiers?.filter(m=>m!==effect)};
+ return effect.kind==='bide'?cleared:stopConcentration(cleared);
 }
 
 export function hasChargedConcentration(p:PokemonCombatant){return concentration(p)?.kind==='move-charge';}

@@ -41,6 +41,8 @@ export function assertPokemon(actor: V2Pokemon) {
   const attempts=actor.attemptedDefensiveReactions;
   if(attempts!==undefined&&(!Array.isArray(attempts)||new Set(attempts).size!==attempts.length
     ||attempts.some(id=>!isRepeatDefenseMove(id))))throw Error('Invalid defensive reaction history');
+  if(actor.usedMoveIds!==undefined&&(!Array.isArray(actor.usedMoveIds)||actor.usedMoveIds.some(id=>typeof id!=='string'||!id)
+    ||new Set(actor.usedMoveIds).size!==actor.usedMoveIds.length))throw Error('Invalid move-use history');
   const history=actor.damageHistory;
   if(history!==undefined&&(!history||!positiveInteger(history.round)||!Array.isArray(history.sources)
     ||history.sources.some(source=>!source||typeof source.id!=='string'||!source.id||!positiveInteger(source.turn)
