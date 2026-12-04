@@ -2,7 +2,7 @@
 
 Branch: `feat/move-zones`
 Base: `9dbcfba`
-Checkpoint: persistent-zone engine plus five assigned moves.
+Checkpoint: persistent-zone engine plus five previously completed assigned moves; save-only zone trigger extension validated for Sludge Bomb follow-up.
 
 ## Completed IDs
 
@@ -14,9 +14,11 @@ Checkpoint: persistent-zone engine plus five assigned moves.
 
 ## Pending IDs
 
-`electric-terrain`, `grassy-terrain`, `gravity`, `ion-deluge`, `magic-room`, `misty-terrain`, `psychic-terrain`, `rototiller`, `sludge-bomb`, `smokescreen`, `wonder-room`.
+`electric-terrain`, `grassy-terrain`, `gravity`, `ion-deluge`, `magic-room`, `misty-terrain`, `psychic-terrain`, `rototiller`, `sludge-bomb`, `smokescreen`, `wonder-room`, `curse`, `leech-seed`, `double-team`, `substitute`, `nightmare`, `signal-beam`, `roar-of-time`, `dragon-ascent`, `dragon-hammer`, `heart-swap`, `power-split`, `power-swap`, `psych-up`, `topsy-turvy`, `belly-drum`.
 
-Terrain moves and Rototiller depend on the states worker's grounded predicate and the types worker's effective typing. Gravity needs the states worker's grounding contract. Ion Deluge needs the types worker's effective damage-type contract. Wonder Room must remap every save resolver and is deferred until a shared save-remapping boundary is agreed. Sludge Bomb can now use the zone scheduler but still needs hit-only creation and recurring poison saves. Smokescreen needs line geometry, blinded-state support, repeat saves, and ranged attack wall-crossing checks. Magic Room needs a temporary held-item suppression contract.
+Sludge Bomb remains pending: a save-only persistent-zone trigger now supports its recurring CON save and poison result, but hit-only placement, exact next-own-turn expiry, and end-to-end replay coverage are not yet implemented. Smokescreen remains pending because the engine has no oriented-wall geometry and cross-wall ranged-attack test.
+
+Terrain moves and Rototiller need the states worker's grounded predicate and types worker's effective typing; Gravity needs the grounding contract and Ion Deluge the effective damage-type contract. Wonder Room needs a shared boundary that remaps every save resolver. Magic Room needs temporary held-item suppression. Curse source reconciliation and linked ticking, Leech Seed transfer, Substitute interception, decoys, stat transfers, and the remaining direct attacks still need their listed family mechanics.
 
 ## Shared contracts and paths
 
@@ -29,11 +31,18 @@ Terrain moves and Rototiller depend on the states worker's grounded predicate an
 
 ## Verification
 
+- `node scripts/check-worker-batch.cjs zones tests/persistent-zones.test.cjs`: PASS (worker scope, compiler, coverage/capability audits, focused zones test, TypeScript and diff check). No newly executable IDs at this checkpoint.
+- `node tests/persistent-zones.test.cjs`: PASS.
+- `node tests/move-zones-weather.test.cjs`: PASS.
+- `npx.cmd --no-install tsc --noEmit --incremental false`: PASS.
+- `git diff --check`: PASS.
+
 - `node tests/persistent-zones.test.cjs`: PASS (record creation, geometry, trigger identity, expiry, concentration cleanup, refresh and clear).
 - `node tests/move-zones-weather.test.cjs`: PASS (Hail, Sandstorm, entry and turn-start ticks, Defog, PP, exclusions, V2 replay).
 - `node tests/move-diamond-storm.test.cjs`: PASS (all four dice tiers, AC rider and V2 replay).
 - `node tests/move-magma-storm.test.cjs`: PASS (all four dice tiers, Move bonus, CON success/failure, half damage and V2 replay).
-- `node tests/move-coverage.test.cjs --audit`: PASS, 501 executable / 673, 172 pending.
+- Historical pre-wave checkpoints below record earlier totals and are retained as provenance; current totals are reported by the focused worker gate.
+- `node tests/move-coverage.test.cjs --audit`: PASS, 501 executable / 673, 172 pending (historical checkpoint).
 - `node scripts/test-move-automation.cjs`: PASS, 64/64 move automation checks; 1,940/1,940 smoke scenarios.
 - `node scripts/test-engine.mjs`: PASS, 14/14 suites.
 - `node tests/rf2b-v2-combat.test.cjs`: PASS.

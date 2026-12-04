@@ -14,6 +14,7 @@ import { effectiveScores, saveBoost } from './advanced-modifiers';
 import { concentrationAdvantage, concentrationRollDice } from './concentration';
 import { statusDisadvantages } from './status-rules';
 import { rollD20 } from './d20';
+import { inflictStatus } from './moves/mechanics';
 
 export type PersistentZoneKind = 'diamond-storm'|'hail'|'sandstorm'|'magma-storm'|'sludge-bomb'|'smokescreen'|'misty-terrain'|'electric-terrain'|'grassy-terrain'|'psychic-terrain'|'gravity'|'magic-room'|'wonder-room'|'ion-deluge';
 export type PersistentZone = {
@@ -23,6 +24,7 @@ export type PersistentZone = {
  readonly triggered:readonly {combatantId:string;turn:number}[];
  readonly damage?:{type:Exclude<DamageType,'typeless'>;dice?:string;bonus?:number;flat?:number;dc?:number;excludedTypes?:readonly Exclude<DamageType,'typeless'>[];save?:'con';halfOnSave?:boolean};
  readonly poisonOnSaveFailure?:boolean;
+ readonly saveDC?:number;
  readonly acBonus?:number;
 };
 
@@ -82,6 +84,15 @@ export function triggerZones(s:EncounterState,combatantId:string,registry:GameDa
   if(!zoneContains(state,zone,current.position)||zoneAlreadyTriggered(zone,combatantId,turn))continue;
   const nextZone=markZoneTrigger(zone,combatantId,turn);
   state={...state,zones:(state.zones??[]).map(z=>z.id===zone.id?nextZone:z)};
+  if(zone.poisonOnSaveFailure&&current.kind==='pokemon'){
+   const species=registry.getSpecies(current.pokemon.speciesId);if(!species)throw Error('Unknown species');
+   const score=effectiveScores(current).con,bonus=getAbilityModifier(score)+(species.savingThrows.includes('con')?getProficiencyBonus(current.level):0)+saveBoost(current);
+   const save=diceOwner(current.name,'sludge-bomb CON save',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(current,'save'),disadvantage:statusDisadvantages(current,'save','con'),bonusDice:concentrationRollDice(current,'save',state)},'digital')).total;
+   if(save<(zone.saveDC??10)){
+    const poisoned=inflictStatus(current,'poisoned',zone.ownerId,state,registry);
+    state={...state,combatants:state.combatants.map(c=>c.id===poisoned.id?poisoned:c),environmentEvents:[...(state.environmentEvents??[]),`${current.name}: sludge-bomb CON ${save} vs DC ${zone.saveDC??10} failed; poisoned` ]};
+   }else state={...state,environmentEvents:[...(state.environmentEvents??[]),`${current.name}: sludge-bomb CON ${save} vs DC ${zone.saveDC??10} succeeded` ]};
+  }
   if(!zone.damage)continue;
   let amount=zone.damage.flat??0;
   if(zone.damage.dice){const [count,sides]=zone.damage.dice.split('d').map(Number);amount=diceOwner(state.combatants.find(c=>c.id===zone.ownerId)?.name??zone.ownerId,zone.kind+' recurring damage',()=>diceLabel(zone.damage!.dice!,()=>rollDice({count,sides,modifier:zone.damage!.bonus??0},rng,'digital'))).total;}
