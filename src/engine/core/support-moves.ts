@@ -4,6 +4,7 @@ import {concentrationMoves,moveRestriction} from './concentration';
 import {defensiveMoves} from './defensive-effects';
 import {areaMoves,type AreaRule} from './area-moves';
 import {environmentAt,terrainPreventsBonusAction} from './environment';
+import {effectivePokemonTypes} from './effective-types';
 import type {Combatant,EncounterState} from './types';
 import type {GameDataRegistry} from '../data/registry';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
@@ -131,9 +132,13 @@ export function battleAreaSelectionRule(s:EncounterState,actor:Combatant,moveId:
  return rule;
 }
 export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['hyperspace-fury'].includes(moveId)?'any':['switcheroo','trick','present','pollen-puff','swift'].includes(moveId)?'other':'enemy')}
-export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false){
+export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false,registry?:GameDataRegistry){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0||target.id!==actor.id&&!phaseTargetAllowed(target,moveId))return false;
  if(phaseState(actor)&&phaseState(actor)?.moveId!==moveId)return false;
+ if(moveId==='curse'&&actor.kind==='pokemon'&&registry){
+  const species=registry.getSpecies(actor.pokemon.speciesId);
+  return !!species&&(target.id===actor.id||effectivePokemonTypes(actor,species.types).includes('ghost'));
+ }
  if(moveId==='assist')return target.id!==actor.id&&target.sideId===actor.sideId;
  if(moveId==='helping-hand')return target.id!==actor.id&&target.sideId===actor.sideId;
  if(moveId==='bestow')return actor.kind==='pokemon'&&actor.id!==target.id&&actor.sideId===target.sideId&&!!actor.pokemon.heldItemId&&!target.pokemon.heldItemId;
@@ -150,4 +155,4 @@ export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId
  default:return target.sideId!==actor.sideId;
  }
 }
-export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string,registry?:GameDataRegistry){const sunnyImmediate=actor.kind==='pokemon'&&!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===moveId)&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';if(registry?.getMove(moveId)?.actionKind==='bonus-action'&&terrainPreventsBonusAction(s,actor,registry))return [];return s.combatants.filter(t=>battleMoveTargetEligible(actor,t,moveId,sunnyImmediate)&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}
+export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string,registry?:GameDataRegistry){const sunnyImmediate=actor.kind==='pokemon'&&!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===moveId)&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';if(registry?.getMove(moveId)?.actionKind==='bonus-action'&&terrainPreventsBonusAction(s,actor,registry))return [];return s.combatants.filter(t=>battleMoveTargetEligible(actor,t,moveId,sunnyImmediate,registry)&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}

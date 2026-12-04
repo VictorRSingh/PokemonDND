@@ -36,7 +36,9 @@ export const curse:CustomSupportDefinition={id:'curse',rule:{range:10,target:'an
    const damage=s.rules.rollMode==='manual'?recordManualRoll({count,sides,modifier:0},input.manualDamage?.[0]??[]):diceOwner(actor.name,'Curse self damage',()=>rollDice({count,sides,modifier:0},rng,'digital'));
    caster=concentrationDamage(applyDamage(caster,damage.total,true,s,actor.id),damage.total,rng,registry,s);
    caster={...caster,modifiers:[...(caster.modifiers??[]),concentrationMod]};
+   if(recipient.id===caster.id)recipient=caster;
    recipient={...recipient,modifiers:[...(recipient.modifiers??[]).filter(m=>m.kind!=='curse-target'||m.sourceId!==actor.id),{kind:'curse-target',sourceId:actor.id,dc,amount:tier(actor.level),expiresRound,expiresOnTurn:true}]};
+   if(recipient.id===caster.id)caster=recipient;
   }
   message=save.success?target.name+' resisted Curse (WIS '+roll.total+' vs DC '+dc+')':target.name+' was cursed; '+caster.name+' took '+(actor.currentHP-caster.currentHP)+' initial damage';
  }else{
