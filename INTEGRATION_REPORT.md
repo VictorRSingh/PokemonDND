@@ -1,0 +1,71 @@
+# Pokémon DnD move integration validation
+
+Branch integration/moves-20261204T184214Z at 85adc0482547ff511f57daa5848643c6912ce325. This report records local integration validation only. No commit, push, deployment, database, browser, or network action was performed.
+
+## Catalogue and status
+
+- Distinct source catalogue: **673/673**.
+- Registered IDs: **673/673**.
+- Executable routes: **673/673**. Mind Blown and Plasma Fists are two unavailable learnset references outside these 673 source rows. A route does not prove complete behavior.
+- Worker finish-report mechanic evidence: **39**; another **477** moves have progress-ledger evidence only, and **157** have no worker record. Ledger status strings are stale metadata, not current verdicts.
+- Moves with a named focused test cited in preserved worker evidence and whose suite passed here: **334**. The other **339** have aggregate-suite evidence but no per-move focused citation reconciled here.
+- Hash-pinned exact handbook verification: **157**. This is separate from runtime implementation and test status.
+- Turns-origin assignments reconciled from worker finish reports: **31**; the full move list is in INTEGRATION_PROGRESS.json.
+- Reported local interpretations/source conflicts: **11**; documented limitation records: **25**.
+
+The strict normalized-move validator reports 673 unsupported by that legacy normalization path; this is distinct from move-engine runtime coverage. The move capability audit covers the full 673-row catalog with executable routes; Mind Blown and Plasma Fists are two unavailable learnset references outside those source rows. Registration and routing are not proof of complete behavior.
+
+## Tests
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript | npx tsc --noEmit --incremental false | PASS (exit 0) |
+| Move aggregate | node scripts/test-move-automation.cjs | PASS 145/145: compiler, capability audit, 142 test files, smoke |
+| Smoke | node scripts/move-sandbox.cjs --smoke 1,5,10,17 | PASS 2,508/2,508 execution attempts (627 per level); smoke only, not rules acceptance |
+| Delegated/copy focused rerun | Instruct, Copycat/Mirror Move, Mimic, Nature Power/Sleep Talk, and final stateful suites | PASS; Instruct includes selected multi-target repeat and deterministic replay |
+| Engine | node scripts/test-engine.mjs | PASS 14/14 suites |
+| V2 / Phase 7 | all eight node scripts/test-phase-7*.cjs runners listed in JSON | PASS 8/8 runners, 106 assertions |
+| Whitespace | git diff --check | PASS |
+| Browser/manual acceptance | — | NOT RUN |
+| Database/deployment | — | NOT RUN (excluded) |
+
+The first aggregate run exposed three integration defects. Bide's turn-end cleanup helper was never called; two parity tests imported worker-local WORKER_QUEUE.json files excluded from the snapshots; and the smoke harness supplied an area point during Solar Beam's charge activation. These were fixed in this checkout. Focused reruns passed for Bide, both source-pinned parity suites, and the full smoke. The complete aggregate then passed.
+
+## Turns assignment reconciliation
+
+The finish reports identify **31** Turns-origin moves. Each row in INTEGRATION_PROGRESS.json contains the worker(s), named focused suites, current aggregate-run result, and documented limitations. Every cited suite was part of the 142 suites that passed. Delegated execution limits covered by this integration are resolved as described below. Separate limits include automatic roster replacement, wild escape settlement, and move-specific transfer semantics. Trainer combat and shared initiative are excluded by the approved Pokémon-only combat and individual initiative scope.
+
+## Remaining implementation queue
+
+1. **Resolved for the assigned shared contracts.** A registry-based delegated dispatcher now routes Assist, Instruct, Copycat, Mirror Move, Nature Power, Sleep Talk, and Metronome through shared execution. Assist and Instruct forward area and selected-target choices, preserve the granted actor's PP, and account for the caller's action/bonus action once. Copycat and Mirror Move can start and release charged moves and execute delayed moves; copied charge slots are serialized and removed on release. Me First supports eligible damaging direct, area, and selected multi-projectile moves through the same dispatcher, with its reaction and PP charged once. Nested delegated recursion, unsupported plans, reactions, and Me First charging/delayed attacks remain guarded out by their move-specific rules. Mimic continues through its existing shared move resolver and validated temporary slot.
+2. **Wild escape settlement implemented locally.** See the local ruling in `docs/GAME_RULES.md`: three accumulated team successes, one per Pokémon credit, action-costed escape command, Block/Pursuit departure reactions, and a non-victory terminal result. Successful Circle Throw/Dragon Tail displacement makes a wild target flee when it has no eligible reserve; Pursuit may react. `tests/wild-escape-settlement.test.cjs` covers threshold, interrupted and successful escape, forced-flee completion, reward exclusion and replay. The three-success threshold is an explicit project ruling because the local reference does not define one. Battle XP, prize money and victory-linked objectives remain gated to a side-0 victory.
+3. **Add trainer-selected reserve choice** for self-switch/forced-replacement moves including U-turn, Volt Switch, Parting Shot, Circle Throw, and Dragon Tail. Current automatic choice is playable but not trainer-selected; cover cancellation, fainting, and no-reserve cases.
+4. **Resolve reported move-specific behavior limits** in the JSON, including Baton Pass linked effects, Recycle non-berry consumables, Sketch exclusions, and Spectral Thief linked effects, after source semantics are determined.
+
+Interpretations are explicit and do not claim exact handbook parity. Examples include Lunge's Bug/Water conflict, Roar of Time's conflicting header/description, entry-hazard range conflicts, Curse self-target/type wording, multi-caster Taunt, genderless Captivate eligibility, delayed Encore targeting, and Swords Dance release semantics. Per-move detail is in the machine-readable backlog. In-scope work remains, so no “all blockers resolved” claim is made.
+
+## Delegated execution update
+
+The Instruct repeat path no longer rejects all `targetIds` and `areaPoint` choices. It validates selected active targets, then dispatches the recorded move through the normal shared move executor as a granted action. This lets repeatable multi-projectile moves use fresh target selections without charging the target native PP or consuming a second action. `node tests/move-instruct.test.cjs` now covers a two-projectile Swift repeat, unchanged Swift PP, consumed Instruct action, and deterministic replay. Neighboring Copycat/Mirror Move, Mimic, Nature Power/Sleep Talk, and stateful move suites plus TypeScript and whitespace checks passed.
+
+Manual acceptance checklist (not run): verify an Instruct user selects its ally and fresh valid projectile targets; confirm target PP stays unchanged, Instruct PP/action are spent once, initiative/reactions remain unchanged, and replay reproduces the same damage and move history.
+
+## Shared delegated execution architecture update
+
+- Added a common delegated move dispatch table for Assist, Instruct, Copycat, Mirror Move, Nature Power, Sleep Talk, and Metronome. Existing Mimic and Sketch flows continue through their established resolver/reaction contracts.
+- Copycat and Mirror Move accept executable charged and delayed routes. A copied charge keeps a serializable unlimited temporary move slot through its release; the slot is removed after release. Regression coverage includes Solar Beam and Future Sight release, plus Doom Desire delayed scheduling and round-three resolution, with Copycat PP spent once.
+- Me First now supports eligible damaging direct attacks, area attacks and selected multi-projectile attacks. It uses the shared executor and consumes its own reaction and PP once. Its move rule still excludes charging, delayed, repeated and recursive delegated actions.
+- After You resume contexts now form a validated parent stack. Nested turns resume in LIFO order, restoring the interrupted actor's saved action, bonus action and movement state.
+- Assist spends its bonus action once. Accepting the ally's granted action no longer spends the caller's action; the ally's selected move spends native PP once. Instruct keeps its action cost and does not spend the instructed Pokémon's native PP.
+- Recursion is guarded by the delegated move registry, the copied-move history exclusion list, and rejection of nested temporary copy slots. Unsupported/reaction routes fail closed.
+
+Verification after these changes: `npx tsc --noEmit --incremental false` passed; `node scripts/test-move-automation.cjs` passed **145/145** checks, including **142** move test files, compiler, capability audit and **2,508/2,508** smoke attempts; focused stateful, Instruct, copied-history and final-interaction suites passed (**14/14**, PASS, PASS, **24/24**); `git diff --check` passed. Results are also stored in INTEGRATION_PROGRESS.json.
+
+Manual acceptance checklist (not run):
+
+- [ ] Copy Solar Beam through Copycat, confirm one Copycat PP is spent, the copied slot remains through charge, then release and confirm the slot is removed without a second Copycat PP cost.
+- [ ] Copy Future Sight through Copycat and verify the charge/release sequence and deterministic replay.
+- [ ] Use Me First against Swift, confirm the copied projectiles target the source actor, then confirm the incoming move resolves and each move's PP is charged once.
+- [ ] Nest two After You turns and verify each interrupted turn resumes in order with its saved resources.
+- [ ] Accept and decline Assist; confirm its bonus action and PP are charged once, the caller's action remains available, and the ally spends PP only when the granted move executes.
+- [ ] Repeat a multi-target move through Instruct and confirm the instructed Pokémon's native PP is unchanged and the caller spends one action and one Instruct PP.

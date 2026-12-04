@@ -9,7 +9,7 @@ export type SavedCombatCommand = V2Command | { action: 'ready'; ready: boolean }
 
 export function v2OnlyCommand(command: SavedCombatCommand) {
   return command.action === 'move-reaction' || command.action === 'use-potion' || command.action === 'capture' || command.action === 'deploy' || command.action === 'replace-fainted'
-    || command.action === 'decline-replacement' || command.action === 'encounter-policy';
+    || command.action === 'decline-replacement' || command.action === 'encounter-policy' || command.action === 'escape';
 }
 
 export function authorizeV2(state: PublicV2Encounter, lobby: Lobby | null, principal: Principal, command: SavedCombatCommand, rosterMember?: string): string | undefined {

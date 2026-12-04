@@ -17,7 +17,7 @@ const statusCases = {
   ember: ['burned', 19], lick: ['paralyzed', 18], 'poison-sting': ['poisoned', 18],
   'powder-snow': ['frozen', 18], spark: ['paralyzed', 18],
 };
-const queue = require('../WORKER_QUEUE.json');
+const queue = require('../docs/implementation/move-capability-audit.json').catalog;
 const sourceMoves = require('../public/data/move_list.json');
 const scores = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
 

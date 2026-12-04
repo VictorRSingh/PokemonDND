@@ -50,7 +50,7 @@ export function resolveAreaMove(context: MoveContext) {
   let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)};
   if(input.moveId==='whirlwind'&&input.buffChoice==='escape'){
    state=freeze(normalizeConcentration({...state,rngState:rng.snapshot(),combatants:state.combatants.map(c=>c.id===caster.id?{...caster,wildEscapeCredit:true}:c)},s));
-   return freeze({state,attack:undefined,damage:undefined,save:undefined,amount:0,supportMessage:'Whirlwind contributed one automatic success toward wild battle escape',outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
+   return freeze({state,attack:undefined,damage:undefined,save:undefined,amount:0,supportMessage:'Whirlwind contributed one automatic success toward wild battle escape (3 group successes required)',outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
   }
   let targets=areaTargets(state,used,rule,registry,input.areaPoint);
   const messages:string[]=dynamicType?[definition.name+' damage type: '+dynamicType]:[],select=input.selectMoveReaction;

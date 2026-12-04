@@ -1,6 +1,6 @@
 import {sql} from 'drizzle-orm';
 import type {AdventureTx} from './adventure-store';
-import type {V2Encounter} from '@/engine/core/v2/types';
+import {hasV2SideVictory,type V2Encounter} from '@/engine/core/v2/types';
 import {encounterProgressionContext} from './encounter-progression';
 import {readProgressionPolicy} from './progression-policy';
 import {pinnedProgressionRules,awardPokemonXp} from './campaign-advancement';
@@ -15,7 +15,7 @@ export async function finishBattleXp(tx:AdventureTx,state:V2Encounter,soloAutoma
  const rules=pinnedProgressionRules(policy);
  if(!rules?.pokemon||!soloAutomated)return [];
  const {campaignId,id}=state;
- if(state.status!=='completed'||state.result?.kind!=='victory'||state.result.winner!=='side-0')return [];
+ if(!hasV2SideVictory(state,'side-0'))return [];
  const {rows:roster}=await tx.execute<{pokemon_id:string;trainer_id:string;first_entry_version:number|null}>(sql`
  select pokemon_id,trainer_id,first_entry_version from encounter_progression_roster
  where campaign_id=${campaignId} and encounter_id=${id} and reserved order by pokemon_id`);

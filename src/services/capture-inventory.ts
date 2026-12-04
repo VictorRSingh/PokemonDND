@@ -15,7 +15,7 @@ import {trainerSkillModifier} from '@/engine/core/trainer-skill';
 import {getProficiencyBonus} from '@/engine/core/progression';
 import {speciesData} from './campaign-onboarding';
 import {captureConditions} from '@/engine/core/capture-status';
-import type {V2Encounter,V2Pokemon} from '@/engine/core/v2/types';
+import {hasV2SideVictory,type V2Encounter,type V2Pokemon} from '@/engine/core/v2/types';
 import {encounterSpecies,type AdventureEncounterTemplate} from '@/engine/core/adventure-encounter';
 
 type Stock=Record<BallId,number>;
@@ -146,7 +146,7 @@ export async function useWorldMedicine(tx:AdventureTx,access:CampaignAccess,item
  return {kind:'medicine-used',detail:{message:row.name+' recovered '+healed+' HP.',item,pokemonId,healed,faces},result:{item,pokemonId,healed,hp:hp+healed,faces}};
 }
 export async function finishBattleMoney(tx:AdventureTx,access:CampaignAccess,state:V2Encounter){
- if(access.campaign.playMode!=='solo'||access.campaign.dmMode!=='automated'||!access.membership.isPlayer||state.status!=='completed'||state.result?.kind!=='victory'||state.result.winner!=='side-0'||!await economyReady(tx))return 0;
+ if(access.campaign.playMode!=='solo'||access.campaign.dmMode!=='automated'||!access.membership.isPlayer||!hasV2SideVictory(state,'side-0')||!await economyReady(tx))return 0;
  const {rows:[linked]}=await tx.execute<{id:string}>(sql`select encounter_id as id from adventure_encounter_links where campaign_id=${state.campaignId} and encounter_id=${state.id} and status='linked'`);
  if(!linked)return 0;
  const trainer=await ownTrainer(tx,access);

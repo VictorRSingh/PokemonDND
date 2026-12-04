@@ -54,13 +54,19 @@ export interface V2Encounter extends Omit<EncounterState, 'rules' | 'combatants'
   readonly nextIndex: number;
   readonly nextOpponentId: number;
   readonly pendingMoveReaction?:V2PendingMoveReaction;
-  readonly afterYouResume?:{readonly actorId:string;readonly targetId:string;readonly turn:NonNullable<EncounterState['turn']>};
+  readonly afterYouResume?:{readonly actorId:string;readonly targetId:string;readonly turn:NonNullable<EncounterState['turn']>;readonly parent?:V2Encounter['afterYouResume']};
   readonly pendingReplacements: readonly string[];
+}
+
+/** Shared terminal gate for victory-only reward settlement. */
+export function hasV2SideVictory(state:Pick<V2Encounter,'status'|'result'>,side:V2Side){
+  return state.status==='completed'&&state.result?.kind==='victory'&&state.result.winner===side;
 }
 
 export type PublicV2Encounter = Omit<V2Encounter, 'rngState'>;
 
 export type V2Command =
+  | {action:'escape';actorId:string}
   | Exclude<CombatAction, { action: 'trainer' | 'register' }>
   | { action: 'register'; side: 0 | 1; selection: Selection; reserve?: boolean }
   | {action:'move-reaction';actorId:string;moveId?:string}
@@ -71,7 +77,7 @@ export type V2Command =
   | { action: 'decline-replacement'; outgoingId: string }
   | { action: 'deploy'; actorId: string; incomingId: string; position: Position };
 
-const reactionTriggers=['attack','ai','move','end-turn','switch','replace-fainted','decline-replacement','use-potion'] as const;
+const reactionTriggers=['attack','ai','move','end-turn','switch','replace-fainted','decline-replacement','use-potion','escape'] as const;
 type V2ReactionTrigger=Extract<V2Command,{action:(typeof reactionTriggers)[number]}>;
 export function isV2ReactionTrigger(command:V2Command):command is V2ReactionTrigger{
  return reactionTriggers.some(action=>action===command?.action);

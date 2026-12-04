@@ -124,7 +124,8 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(s.rules.rollMode!=='manual'&&(input.manualAttack||input.manualDamage))throw new Error('Manual rolls disabled');
  let next=grantedAction||chargeRelease&&input.moveId==='future-sight'?{...s,version:v+1}:input.reaction?spendReaction(s,v,actor.id):spendTurnResource(s,v,actor.id,bonusContinuation||chargeRelease&&input.moveId==='swords-dance'?'bonus-action':moveResource(definition.timing));let rng=restoreRandom(s.rngState);let acting=actor;if(actor.volatile.some(x=>x.kind==='confused')){const result=confusionOutcome(diceOwner(actor.name,'Confusion check',()=>statusFace(s,rng,20,input.manualConfusion)),actor.level);if(result.recovered)acting=recover(actor,'confused',2);if(result.forfeit){const hurt={...concentrationDamage(applyDamage(actor,result.selfDamage,false,s),result.selfDamage,rng,registry,s),actionForfeited:true};let state:EncounterState=freeze({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?hurt:c),turn:{...next.turn!,resources:s.rules.initiative==='shared'?s.turn!.resources:{actionAvailable:false,bonusActionAvailable:false}}});const outcome=battleOutcome(state);if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});}} if(quickPath.length||phaseDestination){acting={...acting,position:attackPosition};next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};} if(phaseRelease){acting=clearPhase(acting);next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};} const support=plan.support;
  if(thawUser){acting=recover(acting,'frozen');next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};}
- if(!input.meFirstCopy&&input.selectMoveReaction&&actor.id!==target.id&&s.rules.reactions&&next.reactionAvailable[target.id]&&statusRestrictions(target).reactions&&!target.mimicSlot&&!delegatedMoveIds.includes(input.moveId)&&!['fake-out','sucker-punch'].includes(input.moveId)&&['direct','status'].includes(plan.kind)&&!handler?.charge&&!handler?.delayedAttack&&!handler?.repeat&&!chosenTargetMoves[input.moveId]&&withinField(s,target,acting,40)){
+ const meFirstDamage=!!handler&&(handler.dice.length>0||!!handler.damageFormula)&&!handler.statusOnly&&!handler.charge&&!handler.delayedAttack&&!handler.repeat||!!currentAreaRule?.dice&&!currentAreaRule.cloud;
+ if(!input.meFirstCopy&&input.selectMoveReaction&&actor.id!==target.id&&s.rules.reactions&&next.reactionAvailable[target.id]&&statusRestrictions(target).reactions&&!target.mimicSlot&&!target.delegatedMoveSlot&&!['fake-out','sucker-punch'].includes(input.moveId)&&meFirstDamage&&['direct','status','area'].includes(plan.kind)&&!handler?.charge&&!handler?.delayedAttack&&!handler?.repeat&&withinField(s,target,acting,40)){
   const learned=target.pokemon.learnedMoves.find(m=>m.moveId==='me-first');
   const range=battleMoveRange(registry,target,input.moveId);
   if(learned&&!imprisonBlocksMove(s,target,'me-first')&&(!s.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0)&&battleMoveTargetEligible(target,acting,input.moveId)&&range!==undefined&&withinField(s,target,acting,range)&&(!target.position||!acting.position||tacticalCover(s,target.position,acting.position)!=='full')){
@@ -133,7 +134,8 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
     const paid=spendReaction(next,next.version,target.id),original=target.pokemon.learnedMoves.find(m=>m.moveId===input.moveId);
     const prepared={...target,pokemon:{...target.pokemon,learnedMoves:[...target.pokemon.learnedMoves.filter(m=>m.moveId!==input.moveId).map(m=>s.rules.trackPP&&m.moveId==='me-first'&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m),{moveId:input.moveId,pp:{kind:'unlimited' as const}}]}};
     const copyState={...paid,rngState:rng.snapshot(),combatants:paid.combatants.map(p=>p.id===target.id?prepared:p)};
-    const copied=executeBattleMoveCore(copyState,copyState.version,registry,{actorId:target.id,targetId:actor.id,moveId:input.moveId,meFirstCopy:true},false,false,true);
+    const copiedTargetIds=chosenTargetMoves[input.moveId]&&input.targetIds?input.targetIds.map((_,i)=>chosenTargetMoves[input.moveId].distinct&&i>0?next.combatants.find(c=>c.kind==='pokemon'&&c.sideId===actor.sideId&&c.id!==actor.id&&c.deployment==='active'&&c.currentHP>0)?.id??actor.id:actor.id):undefined;
+    const copied=executeBattleMove(copyState,copyState.version,registry,{actorId:target.id,targetId:actor.id,moveId:input.moveId,meFirstCopy:true,...(copiedTargetIds?{targetIds:copiedTargetIds}:{}),...(input.areaPoint?{areaPoint:input.areaPoint}:{}),...(input.damageTypeChoice?{damageTypeChoice:input.damageTypeChoice}:{})},false,false,true);
     next={...copied.state,version:v+1,combatants:copied.state.combatants.map(p=>{
      if(p.kind!=='pokemon'||p.id!==target.id)return p;
      const moves=p.pokemon.learnedMoves.filter(m=>m.moveId!==input.moveId);
@@ -221,7 +223,7 @@ function executeCopiedMove(s:EncounterState,v:number,registry:GameDataRegistry,i
  if(restriction)throw Error(restriction);
  const original=actor.pokemon.learnedMoves.find(m=>m.moveId===input.moveId);
  if(!original||s.rules.trackPP&&original.pp.kind==='limited'&&original.pp.remaining<=0)throw Error('No PP or copying move not learned');
- if(actor.mimicSlot)throw Error('Nested temporary copying is not supported');
+ if(actor.mimicSlot||actor.delegatedMoveSlot)throw Error('Nested temporary copying is not supported');
  if(input.moveId!=='sleep-talk'&&(statusRestrictions(actor).incapacitated||actor.actionForfeited))throw Error('Incapacitated');
  const rng=restoreRandom(s.rngState);
  const moveId=input.moveId==='metronome'?metronomeMove(actor,rng):input.moveId==='nature-power'?naturePowerMove(input.buffChoice):input.moveId==='sleep-talk'?sleepTalkMove(actor,registry,rng):copiedMove(s,actor,target,input.moveId);
@@ -231,9 +233,9 @@ function executeCopiedMove(s:EncounterState,v:number,registry:GameDataRegistry,i
   const state=freeze({...spent,rngState:rng.snapshot(),combatants:spent.combatants.map(c=>c.id===actor.id?{...actor,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}}:c)});
   return recordMoveUse({state,save:undefined,attack:undefined,damage:undefined,amount:0,supportMessage:reason,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id},actor.id,input.moveId,input.targetId);
  };
- if(!moveId||!definition||delegatedMoveIds.includes(moveId)||definition.timing.trim().toLowerCase()!=='1 action'||plan.kind==='unsupported'||plan.kind==='reaction'||plan.support?.effect==='charge'||plan.handler?.charge){
+ if(!moveId||!definition||delegatedMoveIds.includes(moveId)||plan.kind==='unsupported'||plan.kind==='reaction'){
   if(randomOrTerrain)return failed('Selected move cannot be executed: '+(definition?.name??moveId??'no eligible move'));
-  throw Error('Copied move requires an executable one-action move without charging');
+  throw Error('Copied move requires an executable non-recursive move');
  }
  if(actor.modifiers?.some(m=>m.kind==='move-recharge'&&m.moveId===input.moveId))throw Error('Recharging prevents copying');
  const existing=actor.pokemon.learnedMoves.find(m=>m.moveId===moveId);
@@ -248,6 +250,7 @@ function executeCopiedMove(s:EncounterState,v:number,registry:GameDataRegistry,i
  try{result=executeBattleMove(state,v,registry,delegatedInput,completeOnOutcome,input.moveId==='sleep-talk');}catch(error){if(input.moveId==='metronome'&&error instanceof Error&&/Target out of range|full cover|No legal|Choose a legal area point|Unexpected area point|Invalid move target|requires a held item|requires a known held berry|Choose Flying Press|Invalid buff choice/.test(error.message))return failed(definition.name+' failed: '+error.message);throw error;}
  const restored=result.state.combatants.map(c=>{
   if(c.kind!=='pokemon'||c.id!==actor.id)return c;
+  if(hasPendingDelegatedCharge(c,moveId))return {...c,delegatedMoveSlot:{moveId,sourceMoveId:input.moveId},pokemon:{...c.pokemon,learnedMoves:c.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:Math.max(0,m.pp.remaining-1)}}:m)}};
   const learnedMoves=c.pokemon.learnedMoves.filter(m=>m.moveId!==moveId);
   const originalIndex=actor.pokemon.learnedMoves.findIndex(m=>m.moveId===moveId);
   if(existing)learnedMoves.splice(originalIndex,0,existing);
@@ -255,6 +258,13 @@ function executeCopiedMove(s:EncounterState,v:number,registry:GameDataRegistry,i
  });
  const resolved={...result,state:{...result.state,combatants:restored},moveId:input.moveId,supportMessage:'Copied '+definition.name+('supportMessage' in result&&result.supportMessage?': '+result.supportMessage:'')};
  return recordMoveUse(resolved,actor.id,input.moveId,input.targetId);
+}
+function hasPendingDelegatedCharge(actor:PokemonCombatant,moveId:string){return actor.modifiers?.some(m=>['move-charge','bide','phase-charge','vital-throw'].includes(m.kind)&&m.moveId===moveId)??false;}
+function clearDelegatedMoveSlot<T extends ReturnType<typeof executeBattleMoveCore>>(result:T,actorId:string,moveId:string):T{
+ const actor=result.state.combatants.find(c=>c.kind==='pokemon'&&c.id===actorId);
+ if(actor?.kind!=='pokemon'||actor.delegatedMoveSlot?.moveId!==moveId||hasPendingDelegatedCharge(actor,moveId))return result;
+ const {delegatedMoveSlot:_,...rest}=actor;
+ return {...result,state:{...result.state,combatants:result.state.combatants.map(c=>c.id===actorId?{...rest,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.filter(m=>m.moveId!==moveId)}}:c)}} as T;
 }
 function executeAssist(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome:boolean):ReturnType<typeof executeBattleMoveCore>{
  active(s,v);
@@ -268,7 +278,7 @@ function executeAssist(s:EncounterState,v:number,registry:GameDataRegistry,input
  if(input.buffChoice&&!explicit)throw Error('Invalid Assist recipient');
  const choices=ally.pokemon.learnedMoves.flatMap(m=>{
   const definition=registry.getMove(m.moveId),plan=getMovePlan(m.moveId),range=battleMoveRange(registry,ally,m.moveId);
-  if(!definition||definition.timing.trim().toLowerCase()!=='1 action'||delegatedMoveIds.includes(m.moveId)||!['direct','status'].includes(plan.kind)||plan.handler?.charge||plan.handler?.repeat||plan.handler?.delayedAttack||chosenTargetMoves[m.moveId]||range===undefined||s.rules.trackPP&&m.pp.kind==='limited'&&m.pp.remaining<=0)return [];
+  if(!definition||definition.timing.trim().toLowerCase()!=='1 action'||delegatedMoveIds.includes(m.moveId)||!['direct','status','area','support'].includes(plan.kind)||plan.kind==='reaction'||range===undefined||s.rules.trackPP&&m.pp.kind==='limited'&&m.pp.remaining<=0)return [];
   const victim=(explicit?[explicit]:candidates).find(p=>battleMoveTargetEligible(ally,p,m.moveId)&&withinField(s,ally,p,range)&&(!ally.position||!p.position||tacticalCover(s,ally.position,p.position)!=='full'));
   return victim?[{moveId:m.moveId,victim}]:[];
  });
@@ -278,9 +288,8 @@ function executeAssist(s:EncounterState,v:number,registry:GameDataRegistry,input
  const choice=choices.length&&input.selectMoveReaction?input.selectMoveReaction({key:JSON.stringify(['assist',actor.id,ally.id,explicit?.id??'automatic',s.turnNumber]),actorId:ally.id,moveIds:choices.map(c=>c.moveId),incomingMove:'Assist: choose an action'+(explicit?' against '+explicit.name:'')}):undefined;
  const selected=choices.find(c=>c.moveId===choice);
  if(!selected)return recordMoveUse({state:prepared,save:undefined,attack:undefined,damage:undefined,amount:0,outcome:battleOutcome(prepared),moveId:'assist',actorId:actor.id,targetId:ally.id,supportMessage:'Assist was declined or had no eligible action'},actor.id,'assist',ally.id);
- const action=spendTurnResource(prepared,prepared.version,actor.id,'action');
- const result=executeBattleMoveCore(action,action.version,registry,{actorId:ally.id,targetId:selected.victim.id,moveId:selected.moveId,selectMoveReaction:input.selectMoveReaction},false,false,true);
- let state=recordLastMove({...result.state,version:v+1,turn:result.state.turn&&action.turn?{...result.state.turn,resources:action.turn.resources}:result.state.turn},ally.id,selected.moveId,selected.victim.id);
+ const result=executeBattleMove(prepared,prepared.version,registry,{actorId:ally.id,targetId:selected.victim.id,moveId:selected.moveId,...(input.targetIds?{targetIds:input.targetIds}:{}),...(input.areaPoint?{areaPoint:input.areaPoint}:{}),...(input.damageTypeChoice?{damageTypeChoice:input.damageTypeChoice}:{}),selectMoveReaction:input.selectMoveReaction},false,false,true);
+ let state=recordLastMove({...result.state,version:v+1,turn:result.state.turn&&prepared.turn?{...result.state.turn,resources:prepared.turn.resources}:result.state.turn},ally.id,selected.moveId,selected.victim.id);
  const outcome=battleOutcome(state);
  if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
  return recordMoveUse({...result,state,outcome,moveId:'assist',actorId:actor.id,targetId:ally.id,supportMessage:ally.name+' performed '+selected.moveId+' for Assist'},actor.id,'assist',ally.id);
@@ -298,22 +307,31 @@ function executeInstruct(s:EncounterState,v:number,registry:GameDataRegistry,inp
  if(!history)throw Error('Instruct requires a previous action or bonus-action move');
  const id=history.moveId,plan=getMovePlan(id),definition=registry.getMove(id);
  const original=target.pokemon.learnedMoves.find(m=>m.moveId===id);
- if(!original||!definition||!['1 action','1 bonus action'].includes(definition.timing.trim().toLowerCase())||delegatedMoveIds.includes(id)||!['direct','status'].includes(plan.kind)||plan.handler?.charge||plan.handler?.delayedAttack||plan.handler?.repeat||chosenTargetMoves[id]||target.mimicSlot)throw Error('Instruct repeat requires an executable single-target direct or status move');
- if(input.areaPoint||input.targetIds||input.damageTypeChoice||input.defensiveTypeChoice)throw Error('Unsupported Instruct repeat choice');
+ if(!original||!definition||!['1 action','1 bonus action'].includes(definition.timing.trim().toLowerCase())||delegatedMoveIds.includes(id)||!['direct','status','area','support'].includes(plan.kind)||plan.kind==='reaction'||target.mimicSlot||target.delegatedMoveSlot)throw Error('Instruct repeat requires an executable non-recursive move');
+ if(input.damageTypeChoice||input.defensiveTypeChoice)throw Error('Unsupported Instruct repeat choice');
  const victim=pokemon(s,input.buffChoice??history.targetId);
  if(!battleMoveTargetEligible(target,victim,id))throw Error('Invalid Instruct repeat target');
+ // Repeated moves can require a fresh destination/area selection. Keep the
+ // command's targetId for the Instruct recipient and pass the selected move's
+ // target list separately to the nested move dispatcher.
+ if(input.targetIds&&(input.targetIds[0]!==victim.id||input.targetIds.some(id=>!s.combatants.some(c=>c.kind==='pokemon'&&c.id===id&&c.deployment==='active'&&c.currentHP>0))))throw Error('Invalid Instruct repeat target selection');
  const paid=spendTurnResource(s,v,actor.id,'action');
  const used={...actor,pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId==='instruct'&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
  const prepared={...target,pokemon:{...target.pokemon,learnedMoves:target.pokemon.learnedMoves.map(m=>m.moveId===id?{...m,pp:{kind:'unlimited' as const}}:m)}};
  const state={...paid,combatants:paid.combatants.map(c=>c.id===actor.id?used:c.id===target.id?prepared:c)};
- const result=executeBattleMoveCore(state,state.version,registry,{actorId:target.id,targetId:victim.id,moveId:id,selectMoveReaction:input.selectMoveReaction},false,false,true);
+ const result=executeBattleMove(state,state.version,registry,{actorId:target.id,targetId:victim.id,moveId:id,...(input.targetIds?{targetIds:input.targetIds}:{}),...(input.areaPoint?{areaPoint:input.areaPoint}:{}),...(input.damageTypeChoice?{damageTypeChoice:input.damageTypeChoice}:{}),...(input.defensiveTypeChoice?{defensiveTypeChoice:input.defensiveTypeChoice}:{}),selectMoveReaction:input.selectMoveReaction},false,false,true);
  const combatants=result.state.combatants.map(c=>c.kind==='pokemon'&&c.id===target.id?{...c,pokemon:{...c.pokemon,learnedMoves:c.pokemon.learnedMoves.map(m=>m.moveId===id?original:m)}}:c);
- let restored:EncounterState=recordLastMove({...result.state,version:v+1,turn:result.state.turn&&paid.turn?{...result.state.turn,resources:paid.turn.resources}:result.state.turn,combatants},target.id,id,victim.id);
+ let restored:EncounterState={...result.state,version:v+1,turn:result.state.turn&&paid.turn?{...result.state.turn,resources:paid.turn.resources}:result.state.turn,combatants};
  const outcome=battleOutcome(restored);
  if(completeOnOutcome&&outcome.finished)restored=freeze({...completeEncounter(restored,restored.version),version:v+1});
  return recordMoveUse({...result,state:restored,outcome,moveId:'instruct',actorId:actor.id,targetId:target.id,supportMessage:target.name+' repeated '+definition.name+' without spending PP'},actor.id,'instruct',target.id);
 }
-function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true,sleepDelegated=false):ReturnType<typeof executeBattleMoveCore>{
+type DelegatedMoveExecutor=(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome:boolean)=>ReturnType<typeof executeBattleMoveCore>;
+const delegatedMoveExecutors:Readonly<Record<string,DelegatedMoveExecutor>>=Object.freeze({
+ assist:executeAssist,instruct:executeInstruct,
+ copycat:executeCopiedMove,'mirror-move':executeCopiedMove,'nature-power':executeCopiedMove,'sleep-talk':executeCopiedMove,metronome:executeCopiedMove,
+});
+function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true,sleepDelegated=false,grantedAction=false):ReturnType<typeof executeBattleMoveCore>{
  const owner=pokemon(s,input.actorId),extra=owner.roarOfTime;
  if(!input.reaction&&extra?.turn===(s.turnNumber??1)&&extra.remaining>0&&!s.turn?.resources.actionAvailable&&input.moveId!=='roar-of-time'){
   const plan=getMovePlan(input.moveId),definition=registry.getMove(input.moveId);
@@ -323,9 +341,8 @@ function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,i
    return recordMoveUse({...result,state:{...result.state,combatants:result.state.combatants.map(c=>c.kind==='pokemon'&&c.id===owner.id?{...c,roarOfTime:remaining>0?{...extra,remaining,targetIds}:undefined}:c)}},owner.id,input.moveId,input.targetId);
   }
  }
- if(input.moveId==='assist')return executeAssist(s,v,registry,input,completeOnOutcome);
- if(input.moveId==='instruct')return executeInstruct(s,v,registry,input,completeOnOutcome);
- if(['copycat','mirror-move','nature-power','sleep-talk','metronome'].includes(input.moveId))return executeCopiedMove(s,v,registry,input,completeOnOutcome);
+ const delegated=delegatedMoveExecutors[input.moveId];
+ if(delegated)return delegated(s,v,registry,input,completeOnOutcome);
  const selected=input.moveId==='psycho-shift'?undefined:input.targetIds??(input.moveId==='swift'?Array(chosenTargetCount('swift',pokemon(s,input.actorId).level)!).fill(input.targetId):undefined);
  if(selected){
   const rule=chosenTargetMoves[input.moveId];
@@ -348,7 +365,7 @@ function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,i
     const current=pokemon(state,input.actorId);if(initialMove){const restored={...current,pokemon:{...current.pokemon,learnedMoves:current.pokemon.learnedMoves.map(move=>move.moveId===input.moveId?initialMove:move)}};state={...state,combatants:state.combatants.map(combatant=>combatant.id===restored.id?restored:combatant)};}
    }
    const {targetIds:_,...single}=input;
-   const beforeTarget=pokemon(state,targetId),result=executeBattleMoveCore(state,state.version,registry,{...single,...(handlers[input.moveId]?.bypassAvoidance?{selectMoveReaction:undefined}:{}),targetId},false,sleepDelegated);
+   const beforeTarget=pokemon(state,targetId),result=executeBattleMoveCore(state,state.version,registry,{...single,...(handlers[input.moveId]?.bypassAvoidance?{selectMoveReaction:undefined}:{}),targetId},false,sleepDelegated,grantedAction);
    finalResult??=result;state=result.state;const afterTarget=state.combatants.find(combatant=>combatant.id===targetId);if(afterTarget?.kind!=='pokemon')throw Error('Selected target disappeared');results.push({targetId,attack:result.attack,damage:result.damage,save:result.save,amount:result.amount,hpLost:Math.max(0,beforeTarget.currentHP-afterTarget.currentHP),temporaryHpLost:Math.max(0,beforeTarget.temporaryHP-afterTarget.temporaryHP),...('supportMessage'in result&&result.supportMessage?{supportMessage:result.supportMessage}:{})});
   }
   state=freeze({...state,version:v+1});
@@ -365,7 +382,8 @@ function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,i
  if(s.rules.rollMode==='manual'&&(handlers[input.moveId]?.save||handlers[input.moveId]?.itemEffect==='steal-on-failed-save'||handlers[input.moveId]?.itemEffect==='swap-on-failed-save'))throw Error('Saving throw damage move requires ordered manualSequence');
  if(s.rules.rollMode==='manual'&&handlers[input.moveId]?.multi)throw new Error('Multi-hit move requires ordered manualSequence');
  if(s.rules.rollMode==='manual'&&input.moveId==='hidden-power')throw Error('Hidden Power requires ordered manualSequence');
- return recordMoveUse(executeBattleMoveCore(s,v,registry,input,completeOnOutcome,sleepDelegated),input.actorId,input.moveId,input.reaction?undefined:input.targetId);
+ const result=recordMoveUse(executeBattleMoveCore(s,v,registry,input,completeOnOutcome,sleepDelegated,grantedAction),input.actorId,input.moveId,input.reaction?undefined:input.targetId);
+ return clearDelegatedMoveSlot(result,input.actorId,input.moveId);
 }
 /** Escape one caster's String Shot stacks (highest stored DC first). */
 
@@ -502,7 +520,8 @@ export function resolveBattleTurnEnd(s:EncounterState,ids:readonly string[],manu
  const before=s;
  s=landMoveJumps(s,ids);
  const poison=concentrationTickDamage(s,tickStatus(resolveStatusTurn(s,ids,'end',manual,registry),ids,'poisoned'),registry);const env=tickLeechSeed(tickRagePowder(recurringMoveTurnEnd(tickGrassyTerrain(concentrationTickDamage(poison,tickEnvironment(poison,ids,registry),registry),ids,registry),ids,registry),ids,registry),ids,registry);const events=[...(env.concentrationEvents??[])];const ticked={...env,combatants:env.combatants.map(c=>{if(c.kind!=='pokemon'||!ids.includes(c.id)||c.currentHP<=0||!concentrating(c,'aqua-ring'))return c;const hp=Math.min(c.maximumHP,c.currentHP+getProficiencyBonus(c.level));if(hp>c.currentHP)events.push(c.name+' Aqua Ring restored '+(hp-c.currentHP)+' HP');return {...c,currentHP:hp};}),...(events.length?{concentrationEvents:events}:{})};const scheduled=resolveDestinyBonds(resolveWishes(ticked,ids,registry));const finished={...scheduled,combatants:scheduled.combatants.map(c=>{if(c.modifiers?.some(m=>(m.kind==='fake-tears'||m.kind==='metal-sound'||m.kind==='area-exposed')&&m.sourceId&&ids.includes(m.sourceId)&&m.expiresRound<=s.turn!.round+1))c={...c,modifiers:c.modifiers.filter(m=>!((m.kind==='fake-tears'||m.kind==='metal-sound'||m.kind==='area-exposed')&&m.sourceId&&ids.includes(m.sourceId)&&m.expiresRound<=s.turn!.round+1))};if(c.modifiers?.some(m=>m.kind==='power-swap'&&m.targetId&&ids.includes(m.targetId)&&m.expiresRound<=s.turn!.round))c={...c,modifiers:c.modifiers.filter(m=>!(m.kind==='power-swap'&&m.targetId&&ids.includes(m.targetId)&&m.expiresRound<=s.turn!.round))};if(!ids.includes(c.id))return c;const {workUpActivity,...rest}=c;let ended=!workUpActivity||(c.kind==='pokemon'&&statusRestrictions(c).incapacitated)?withoutWorkUp(rest):rest;if(concentrating(ended,'rage')&&(!workUpActivity||ended.kind==='pokemon'&&statusRestrictions(ended).incapacitated))ended=stopConcentration(ended);if(ended.kind==='pokemon'){ended={...ended,roarOfTime:undefined,lastFinishedTurn:s.turnNumber??1};const rest=ended.modifiers?.find(m=>m.kind==='slack-off');if(rest&&ended.currentHP>0&&ended.deployment==='active'&&s.turn!.round>(rest.appliedRound??0)){const left=(rest.amount??2)-1;ended={...ended,currentHP:left<=0?Math.min(ended.maximumHP,ended.currentHP+Math.floor(ended.maximumHP/2)):ended.currentHP,modifiers:ended.modifiers!.flatMap(m=>m!==rest?[m]:left>0?[{...m,amount:left}]:[])};}}if(ended.kind==='pokemon'&&ended.currentHP>0&&ended.modifiers?.some(m=>m.kind==='petal-dance-confuse')&&registry)ended=inflictStatus(ended,'confused',ended.id,ticked,registry);if(ended.kind==='pokemon'&&ended.modifiers?.some(m=>m.kind==='yawn'&&(m.amount??0)<=s.turn!.round)){const yawns=ended.modifiers.filter(m=>m.kind==='yawn');ended={...ended,modifiers:ended.modifiers.filter(m=>m.kind!=='yawn')};if(ended.deployment==='active'&&ended.currentHP>0)ended=applyVolatile(ended,'asleep',yawns[0].sourceId!,s.turn!.round,ticked,registry);}return ended.modifiers?.some(m=>m.kind!=='power-swap'&&m.expiresAtEnd&&m.expiresRound<=s.turn!.round)?{...ended,modifiers:ended.modifiers.filter(m=>m.kind==='power-swap'||!m.expiresAtEnd||m.expiresRound>s.turn!.round)}:ended;})};
-  return select?interceptHealing(before,finished,select,'turn-end'):finished;
+  const bideFinished={...finished,combatants:finished.combatants.map(c=>c.kind==='pokemon'&&ids.includes(c.id)?finishBideTurn(c,s.turn!.round,s.turn!.resources.actionAvailable):c)};
+  return select?interceptHealing(before,bideFinished,select,'turn-end'):bideFinished;
 }
 function resolveWishes(s:EncounterState,ids:readonly string[],registry?:GameDataRegistry):EncounterState{
  if(!registry)return s;const rng=restoreRandom(s.rngState),updates=new Map<string,PokemonCombatant>(),events=[...(s.concentrationEvents??[])];

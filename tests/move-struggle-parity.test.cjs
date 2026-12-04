@@ -6,7 +6,7 @@ const { getMoveStats } = require('../src/engine/core/move-power.ts');
 const { battleMoveRange } = require('../src/engine/core/battle.ts');
 
 const source = require('../public/data/move_list.json').find(move => move.name === 'Struggle');
-const pin = require('../WORKER_QUEUE.json').find(move => move.id === 'struggle');
+const pin = require('../docs/implementation/move-capability-audit.json').catalog.find(move => move.id === 'struggle');
 assert(source && pin);
 assert.equal(crypto.createHash('sha256').update(JSON.stringify(source)).digest('hex'), pin.sourceHash);
 assert.match(source.description, /known by all Pokémon, and can be\s+used at any time/i);

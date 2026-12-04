@@ -72,6 +72,7 @@ export interface PokemonCombatant extends CombatantBase {
   readonly sketchedMoveId?:string;
   readonly transformOriginal?:import('./transform').TransformOriginal;
   readonly mimicSlot?:import('./mimic').MimicSlot;
+  readonly delegatedMoveSlot?:{readonly moveId:string;readonly sourceMoveId:string};
   readonly substituteAttempted?:boolean;
   readonly destinyBondFaint?: import('./destiny-bond').DestinyBondFaint;
   readonly helpingHand?: import('./helping-hand').HelpingHandGrant;

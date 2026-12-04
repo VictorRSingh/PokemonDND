@@ -23,4 +23,13 @@ assert.equal(b.lastActionMove.moveId,'tackle');assert.equal(a.lastActionMove.mov
 assert.equal(b.lastActionMove.turn,ready.turnNumber);
 assert.throws(()=>cast(ready,'a','b','instruct',[],{buffChoice:'b'}),/Invalid Instruct repeat target/);
 assert.throws(()=>readV2Snapshot({...ready,combatants:ready.combatants.map(p=>p.id==='b'?{...p,lastActionMove:{...p.lastActionMove,targetId:'missing'}}:p)}),/Invalid last action move history/);
+// Instruct forwards a repeated move's fresh projectile target list while
+// retaining the outer target as the instructed Pokémon.
+let repeated=create({a:{species:'machop',moves:['instruct']},b:{species:'machop',moves:['swift']},rules:{activePokemonLimit:2},extra:[{id:'c',side:0,spec:{species:'machop',hp:200,position:{x:0,y:5,elevation:0}}}]});
+repeated=readV2Snapshot({...repeated,combatants:repeated.combatants.map(p=>p.id==='b'?{...p,lastActionMove:{moveId:'swift',turn:1,order:1,targetId:'c'}}:p)});
+const swift=cast(repeated,'a','b','instruct',[1,1],{buffChoice:'c',targetIds:['c','c']}),swiftB=get(swift.state,'b');
+assert.ok(get(swift.state,'c').currentHP<200,'the target repeats both selected Swift projectiles');
+assert.equal(swiftB.pokemon.learnedMoves[0].pp.remaining,10,'the instructed Pokémon does not spend native PP');
+assert.equal(swiftB.lastMove.order,1,'the repeated move is recorded once');
+assert.equal(swift.state.turn.resources.actionAvailable,false,'Instruct consumes the current action');
 console.log('Instruct: previous action history, zero-PP repeat, target validation, preserved initiative/reactions, action economy and deterministic replay PASS');

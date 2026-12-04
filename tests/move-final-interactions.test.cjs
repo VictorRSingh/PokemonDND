@@ -66,6 +66,15 @@ check('Me First preemptive copy uses own reaction and PP',()=>{
 check('Me First excludes Fake Out',()=>{
  let s=create({a:{species:'machop',moves:['me-first']},b:{species:'machop',moves:['fake-out']}});s=end(s,'a');const r=cast(s,'b','fake-out','a');assert.ok(!r.pendingMoveReaction?.offer.moveIds.includes('me-first'));
 });
+check('Me First dispatches a selected multi-projectile attack at its source',()=>{
+ let s=create({a:{species:'machop',moves:['me-first']},b:{species:'machop',moves:['swift']}});s=end(s,'a');
+ const pending=command(s,{action:'attack',actorId:'b',targetId:'a',moveId:'swift',targetIds:['a','a']},{faces:[],policy:'hit'}).result.state;
+ assert.ok(pending.pendingMoveReaction.offer.moveIds.includes('me-first'));
+ const r=reaction(pending,'a','me-first',[1,1,1,1]);
+ assert.ok(get(r,'b').currentHP<200,'The copied Swift projectiles hit the incoming attacker');
+ assert.equal(pp(r,'a','me-first'),pp(s,'a','me-first')-1);
+ assert.equal(pp(r,'b','swift'),pp(s,'b','swift')-1,'the original Swift spends PP once after Me First');
+});
 check('Snatch transfers a positive status cure and prevents its source move',()=>{
  let s=create({a:{moves:['snatch']},b:{moves:['heal-bell']}});
  s={...s,combatants:s.combatants.map(p=>({...p,nonvolatile:{kind:'burned',sourceId:p.id==='a'?'b':'a',appliedRound:1}}))};

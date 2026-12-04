@@ -130,6 +130,20 @@ function currentActor(state: V2Encounter,id: string,freeFutureSight=false) {
   return actor;
 }
 
+function escapeWildBattle(state:V2Encounter,c:Extract<V2Command,{action:'escape'}>,context:Context){
+  if(state.kind!=='wild')throw Error('Wild battle escape unavailable');
+  const actor=currentActor(state,c.actorId);
+  if(actor.sideId!=='side-0')throw Error('Only the player side can escape a wild battle');
+  const successes=state.combatants.filter(p=>p.sideId==='side-0'&&p.wildEscapeCredit).length;
+  if(successes<3)throw Error(`Wild escape requires 3 group successes (${successes}/3)`);
+  const paid=payAction(state,actor);
+  const departure=switchReactions(battleView(paid),actor.id,'escape',context.registry,context.selectMoveReaction,state.round);
+  const next=resolvedState(paid,departure.state);
+  const escaping=findActor(next,actor.id);
+  if(departure.blocked||escaping.currentHP<=0)return {state:next,message:departure.blocked?'Block prevented the party from escaping':'Escape was interrupted'};
+  return {state:{...next,status:'completed' as const,result:{kind:'terminated' as const,winner:null},combatants:next.combatants.map(stopConcentration),turn:undefined,pendingReplacements:[],pendingMoveReaction:undefined,reactionAvailable:{}},message:'The party escaped the wild encounter'};
+}
+
 function payAction(state: V2Encounter,actor: V2Pokemon) {
   if (actor.actionForfeited || statusRestrictions(actor).incapacitated) throw Error('Action unavailable');
   const view = battleView(state);
@@ -207,7 +221,18 @@ function resolveMoveSwitches(state:V2Encounter,context:Context,entries:EntryEven
   if(!outgoing||outgoing.deployment!=='active'||outgoing.currentHP<=0||!outgoing.position)continue;
   if(request.kind!=='forced'&&outgoing.modifiers?.some(m=>['slack-off','ingrain','anchor','switch-lock','mean-look','spider-web','memento'].includes(m.kind)))continue;
   const incoming=reservesFor(next,outgoing).sort((a,b)=>a.id.localeCompare(b.id)).find(p=>activeCapacity(next,p,outgoing.id)&&legalPlacement(next,outgoing.position!,outgoing.id));
-  if(!incoming)continue;
+  if(!incoming){
+   if(request.kind==='forced'&&next.kind==='wild'&&outgoing.sideId==='side-1'){
+    next=resolvedState(next,switchReactions(battleView(next),outgoing.id,'wild-flee',context.registry,context.selectMoveReaction,next.round).state);
+    const fleeing=findActor(next,outgoing.id);
+    if(fleeing.currentHP>0){
+     next=recall(next,fleeing);
+     next={...next,concentrationEvents:[...(next.concentrationEvents??[]),fleeing.name+' fled the wild encounter']};
+     if(!next.combatants.some(actor=>actor.sideId==='side-1'&&deployed(actor)))next={...next,status:'completed',result:{kind:'terminated',winner:null},combatants:next.combatants.map(stopConcentration),turn:undefined,pendingReplacements:[],pendingMoveReaction:undefined,reactionAvailable:{}};
+    }
+   }
+   continue;
+  }
   const departure=switchReactions(battleView(next),outgoing.id,'departure',context.registry,context.selectMoveReaction,next.round);
   next=resolvedState(next,departure.state);
   const after=findActor(next,outgoing.id);
@@ -298,6 +323,7 @@ function resolve(state: V2Encounter,c: V2Command,context: Context,entries: Entry
       if (view.version === state.version) throw Error('No environment changes');
       return {state:resolvedState(state,view),message:'Environment updated'};
     }
+    case 'escape': return escapeWildBattle(state,c,context);
     case 'attack': case 'move': case 'ai': case 'end-turn': case 'dash': case 'dodge': case 'disengage': case 'ruling': case 'escape-strings': case 'end-concentration': case 'stand': case 'clear-mud': case 'escape-web': case 'remove-web': case 'warm-up': case 'remove-threads':
       return resolvePokemonCommand(state,c,context,entries);
     default: throw Error('Unsupported v2 combat command');

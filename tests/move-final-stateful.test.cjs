@@ -28,6 +28,13 @@ check('After You immediately interrupts and restores original action budget',()=
  let s=create({a:{moves:['after-you','tackle']},extra:[{id:'c',side:0,spec:{position:{x:0,y:5,elevation:0}}}],initiative:[20,10,1]});
  s=cast(s,'a','after-you','c');assert.equal(turn(s),'c');assert.equal(s.afterYouResume.actorId,'a');s=end(s,'c');assert.equal(turn(s),'a');assert.equal(s.turn.resources.actionAvailable,true);assert.equal(s.turn.resources.bonusActionAvailable,false);assert.equal(s.afterYouResume,undefined);s=end(s,'a');assert.equal(turn(s),'b');s=end(s,'b');assert.equal(s.round,2);assert.equal(turn(s),'a');
 });
+check('After You nests and resumes each interrupted turn in order',()=>{
+ let s=create({a:{moves:['after-you']},b:{moves:['after-you']},extra:[{id:'c',side:0,spec:{moves:['after-you'],position:{x:0,y:5,elevation:0}}}],initiative:[20,10,1]});
+ s=cast(s,'a','after-you','c');assert.equal(turn(s),'c');
+ s=cast(s,'c','after-you','b');assert.equal(turn(s),'b');assert.equal(s.afterYouResume.parent.actorId,'a');
+ s=end(s,'b');assert.equal(turn(s),'c');assert.equal(s.afterYouResume.actorId,'a');
+ s=end(s,'c');assert.equal(turn(s),'a');assert.equal(s.afterYouResume,undefined);
+});
 check('Sky Drop initial grapple, automatic release, PP only once',()=>{
  const s=create({a:{species:'machop',moves:['sky-drop']},b:{species:'machop'}});
  const a=cast(s,'a','sky-drop','b',[19]);assert.equal(get(a,'b').currentHP,200);assert.ok(has(a,'b','grapple'));assert.ok(has(a,'a','move-charge'));
@@ -73,7 +80,7 @@ check('Outrage follow-up respects full cover',()=>{
 check('Assist asks ally for consent; consumes actor action and ally PP only on acceptance',()=>{
  const s=create({a:{moves:['assist']},extra:[{id:'c',side:0,spec:{moves:['tackle'],position:{x:0,y:5,elevation:0}}}],initiative:[20,10,1]});
  const p=cast(s,'a','assist','c');assert.deepEqual(p.pendingMoveReaction.offer.moveIds,['tackle']);
- const r=reaction(p,'c','tackle');assert.ok(get(r,'b').currentHP<200);assert.equal(pp(r,'c','tackle'),pp(s,'c','tackle')-1);assert.equal(r.turn.resources.actionAvailable,false);assert.equal(r.turn.resources.bonusActionAvailable,false);
+ const r=reaction(p,'c','tackle');assert.ok(get(r,'b').currentHP<200);assert.equal(pp(r,'c','tackle'),pp(s,'c','tackle')-1);assert.equal(r.turn.resources.actionAvailable,true,'Assist grants the ally action without spending the user action');assert.equal(r.turn.resources.bonusActionAvailable,false);
  const decline=reaction(p,'c',undefined);assert.equal(decline.turn.resources.actionAvailable,true);assert.equal(get(decline,'b').currentHP,200);
 });
 check('Sketch copies TM once and replaces its slot',()=>{

@@ -140,6 +140,7 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
     const turnNumber=state.turnNumber??1;
     if(actor.lastActionMove&&(actor.lastActionMove.turn>turnNumber||!state.combatants.some(c=>c.id===actor.lastActionMove!.targetId)))throw Error('Invalid last action move history');
     if(actor.lastMove&&actor.lastMove.turn>turnNumber)throw Error('Move history is ahead of encounter');
+    if(actor.delegatedMoveSlot&&(!actor.pokemon.learnedMoves.some(m=>m.moveId===actor.delegatedMoveSlot!.moveId&&m.pp.kind==='unlimited')||!['copycat','mirror-move','me-first'].includes(actor.delegatedMoveSlot.sourceMoveId)))throw Error('Invalid delegated move slot');
     if(actor.helpingHand&&(actor.helpingHand.grantedTurn>turnNumber||actor.helpingHand.expiresRound>state.round+100||!state.combatants.some(c=>c.id===actor.helpingHand!.sourceId&&c.id!==actor.id&&c.sideId===actor.sideId)))throw Error('Invalid Helping Hand source or duration');
     if(actor.pledgeHits&&actor.pledgeHits.round>state.round)throw Error('Pledge history is ahead of the encounter');
     if((actor.lastFinishedTurn??0)>turnNumber||actor.damageHistory&&(actor.damageHistory.round>state.round
@@ -186,7 +187,7 @@ export function validateV2Snapshot<State extends PublicV2Encounter>(state: State
       || !state.combatants.some(actor => actor.teamId === outgoing.teamId && actor.deployment === 'recalled' && actor.currentHP > 0)) throw Error('Invalid pending replacement');
     pending.add(id);
   }
-  if(state.afterYouResume){const r=state.afterYouResume;if(!state.turn||r.targetId!==state.initiative[state.turn.slotIndex]?.id||r.actorId===r.targetId||state.initiative[r.turn?.slotIndex]?.id!==r.actorId||r.turn.round!==state.round||typeof r.turn.resources?.actionAvailable!=='boolean'||typeof r.turn.resources?.bonusActionAvailable!=='boolean'||!nonnegativeInteger(r.turn.movementRemaining?.[r.actorId]))throw Error('Invalid After You resume');}
+  for(let r=state.afterYouResume,child:typeof state.afterYouResume,depth=0;r;child=r,r=r.parent,depth++){const currentTarget=depth===0?state.initiative[state.turn?.slotIndex??-1]?.id:child?.actorId;if(depth>state.combatants.length||!state.turn||r.targetId!==currentTarget||r.actorId===r.targetId||!state.initiative.some(slot=>slot.id===r.actorId)||r.turn.round!==state.round||typeof r.turn.resources?.actionAvailable!=='boolean'||typeof r.turn.resources?.bonusActionAvailable!=='boolean'||!nonnegativeInteger(r.turn.movementRemaining?.[r.actorId]))throw Error('Invalid After You resume');}
   if (state.turn) {
     const slot = state.initiative[state.turn.slotIndex];
     const actor = slot && actors.get(slot.id);

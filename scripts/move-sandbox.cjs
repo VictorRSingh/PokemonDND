@@ -59,7 +59,9 @@ function run(spec){
  for(const [i,step] of (spec.steps??[]).entries()){
   const cmd={...step.command},actor=state.initiative[state.turn?.slotIndex]?.id;
   if(cmd.actorId==='current')cmd.actorId=actor;
-  if(cmd.action==='attack'&&areaMoves[cmd.moveId]?.pointRange!==undefined&&state.rules.battlefield==='grid'&&!cmd.areaPoint)cmd.areaPoint=state.combatants.find(p=>p.kind==='pokemon'&&p.id!==cmd.actorId&&p.position)?.position;
+  const planActor=state.combatants.find(p=>p.id===cmd.actorId);
+  const charging= supportMoves[cmd.moveId]?.effect==='charge'&&!planActor?.modifiers?.some(m=>m.moveId===cmd.moveId&&(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge')&&m.amount===1)&&!(['solar-beam','solar-blade'].includes(cmd.moveId)&&state.environment?.weather==='sun');
+  if(cmd.action==='attack'&&areaMoves[cmd.moveId]?.pointRange!==undefined&&state.rules.battlefield==='grid'&&!cmd.areaPoint&&!charging)cmd.areaPoint=state.combatants.find(p=>p.kind==='pokemon'&&p.id!==cmd.actorId&&p.position)?.position;
   if(cmd.action==='attack'&&supportMoves[cmd.moveId]?.effect==='zone'&&state.rules.battlefield==='grid'&&!cmd.areaPoint)cmd.areaPoint=state.combatants.find(p=>p.id===cmd.actorId)?.position;
   if(cmd.action==='attack'&&!cmd.targetId){const mode=battleTargetMode(cmd.moveId);cmd.targetId=['self','any','ally'].includes(mode)?cmd.actorId:cmd.actorId==='a'?'b':'a';}
   const before=clone(state);

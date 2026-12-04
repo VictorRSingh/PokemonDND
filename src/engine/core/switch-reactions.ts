@@ -23,22 +23,23 @@ import {phaseState} from './phase-state';
 import {coverBonus,tacticalCover} from './targeting';
 const departureIds=['block','pursuit'] as const;
 const entryIds=['spikes','stealth-rock','sticky-web','toxic-spikes'] as const;
-export function switchReactions(s:EncounterState,targetId:string,stage:'departure'|'entry',registry:GameDataRegistry,select?:SelectMoveReaction,round=s.turn?.round??1){
+export function switchReactions(s:EncounterState,targetId:string,stage:'departure'|'entry'|'escape'|'wild-flee',registry:GameDataRegistry,select?:SelectMoveReaction,round=s.turn?.round??1){
  if(!select||!s.rules.reactions)return {state:s,blocked:false};
  let next=s,blocked=false;
  const rng=restoreRandom(s.rngState);
- const ids=stage==='departure'?departureIds:entryIds;
+ const ids=stage==='departure'||stage==='escape'?departureIds:stage==='wild-flee'?['pursuit'] as const:entryIds;
  for(const reactorId of s.initiative.flatMap(slot=>slot.combatantIds)){
   const p=next.combatants.find(c=>c.id===reactorId),t=next.combatants.find(c=>c.id===targetId);
   if(blocked||t?.kind!=='pokemon'||t.currentHP<=0)break;
   if(p?.kind!=='pokemon'||p.id===t.id||p.currentHP<=0||p.deployment!=='active'||phaseState(p)||!next.reactionAvailable[p.id]||!statusRestrictions(p).reactions||concentrating(p,'uproar')||ragePowderSources(next,p).length)continue;
+  if(stage==='escape'&&p.sideId!=='side-1'||stage==='wild-flee'&&p.sideId!=='side-0')continue;
   const cover=p.position&&t.position?tacticalCover(next,p.position,t.position):'none';
   const choices=ids.filter(id=>{
    const rule=compiledReactionMoves[id],learned=p.pokemon.learnedMoves.find(m=>m.moveId===id);
    return cover!=='full'&&withinField(next,p,t,rule.range)&&!!learned&&!imprisonBlocksMove(next,p,id)&&(!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
   });
   if(!choices.length)continue;
-  const choice=select({key:JSON.stringify(['switch',stage,t.id,p.id,s.turnNumber]),actorId:p.id,moveIds:choices,incomingMove:stage==='departure'?'Switch departure':'Switch entry'});
+  const choice=select({key:JSON.stringify([stage==='escape'||stage==='wild-flee'?'escape':'switch',stage,t.id,p.id,s.turnNumber]),actorId:p.id,moveIds:choices,incomingMove:stage==='escape'?'Wild battle escape':stage==='wild-flee'?'Wild Pokémon fleeing':stage==='departure'?'Switch departure':'Switch entry'});
   if(!choice)continue;
   const id=choices.find(x=>x===choice);if(!id)throw Error('Invalid switch reaction');
   const paid=spendReaction(next,next.version,p.id);
