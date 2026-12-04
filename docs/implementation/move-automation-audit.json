@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 527,
+    "automated": 529,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -56,14 +56,6 @@
       "name": "Baton Pass",
       "timing": "1 bonus action",
       "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "beak-blast",
-      "name": "Beak Blast",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1169,14 +1161,6 @@
       "timing": "1 reaction",
       "range": "50ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "wish",
-      "name": "Wish",
-      "timing": "1 action, charge",
-      "range": "50ft",
-      "duration": "1 round",
       "starterMove": false
     },
     {

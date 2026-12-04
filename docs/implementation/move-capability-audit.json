@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 527,
-    "pending": 146,
+    "automatedExecution": 529,
+    "pending": 144,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 370
+    "executableAwaitingParityReview": 372
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -253,7 +253,7 @@
     {"id":"barrage","name":"Barrage","path":"shared-or-custom","starterPriority":false,"sourceHash":"648a8a85f42bbe753bdae404a955f3863158a26dbe5ab441760957fc0a797ac1","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},
     {"id":"barrier","name":"Barrier","path":"shared-or-custom","starterPriority":false,"sourceHash":"18f6e22c7987d12070b7cda2c385be5e83d640884da157638dc5cc9ace1ab7cb","components":["concentration","circle-targeting"],"verification":"automated-execution"},
     {"id":"baton-pass","name":"Baton Pass","path":"pending","starterPriority":false,"sourceHash":"5b4f615f3de0d5f0737260b8141d6bec39dfc1ec6f755b372bcb16e0ece7e4e5","components":["stat-modifiers","concentration","recall-lifecycle","optional-effect"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
-    {"id":"beak-blast","name":"Beak Blast","path":"pending","starterPriority":false,"sourceHash":"a0d2deb20fdcae84a5af3f4d82a4c139d00599472d840d8c5f8388c8c3bdcd12","components":["damage","damage-roll","attack-roll","conditions","charge-release","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"beak-blast","name":"Beak Blast","path":"compiled-direct","starterPriority":false,"sourceHash":"a0d2deb20fdcae84a5af3f4d82a4c139d00599472d840d8c5f8388c8c3bdcd12","components":["damage","damage-roll","attack-roll","conditions","charge-release","level-scaling"],"verification":"automated-execution"},
     {"id":"beat-up","name":"Beat Up","path":"pending","starterPriority":false,"sourceHash":"0081bcdbfb1aad264435d476202bcf447127ca87fbe91056a531b18e581bb404","components":["damage","damage-roll","attack-roll","multi-hit"],"candidateDependencies":["multi-hit"],"review":"whole-description-required"},
     {"id":"belch","name":"Belch","path":"pending","starterPriority":false,"sourceHash":"80efb87fbe1e3c7b5695226a35fe3ce4021940f02ddc688b85b5963fc4dd1bc3","components":["damage","damage-roll","save","save-half","inventory-interaction","optional-effect","level-scaling"],"candidateDependencies":["inventory-interaction","optional-effect"],"review":"whole-description-required"},
     {"id":"belly-drum","name":"Belly Drum","path":"pending","starterPriority":false,"sourceHash":"81008b4c9e78eb1422d6d94a2ce658158c2168f7effbf0deca67f77c6bc317ad","components":["damage","damage-formula","healing"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
@@ -875,7 +875,7 @@
     {"id":"wild-charge","name":"Wild Charge","path":"compiled-direct","starterPriority":false,"sourceHash":"3082c68b062dda666e407c9527c31ae7739d1050165715c057ddd0e4c41bb3d2","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"automated-execution"},
     {"id":"will-o-wisp","name":"Will-O-Wisp","path":"compiled-direct","starterPriority":false,"sourceHash":"fe4f019ffc10097d1562af6e4e5d37c96a6ddff7c8c60fa1c42f8bcbf02d8911","components":["attack-roll"],"verification":"original-handbook-pokemon-only"},
     {"id":"wing-attack","name":"Wing Attack","path":"shared-or-custom","starterPriority":false,"sourceHash":"6dc5362e5be96ba8d455c52e8937c13e420207b92f2708e54002aff7d4cb9d24","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"wish","name":"Wish","path":"pending","starterPriority":false,"sourceHash":"d42b7edde310ea22698d66dfb522968490034fbe5138f06627cebf412d269ad1","components":["healing","turn-boundary","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"wish","name":"Wish","path":"shared-or-custom","starterPriority":false,"sourceHash":"d42b7edde310ea22698d66dfb522968490034fbe5138f06627cebf412d269ad1","components":["healing","turn-boundary","level-scaling"],"verification":"automated-execution"},
     {"id":"withdraw","name":"Withdraw","path":"compiled-reaction","starterPriority":false,"sourceHash":"7d56dd0a2364244b9d33557e00e3151db28be50e82ba99b1dc09a63c3a74864b","components":["attack-roll","stat-modifiers","reaction-window","level-scaling"],"reactionWindows":["move-targeted","confirmed-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"wonder-room","name":"Wonder Room","path":"pending","starterPriority":false,"sourceHash":"4e2e44cb94b98a479bb2fd954a20a839a23e79b626a160e4a3cba1cdf9243ab9","components":["save","concentration","circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"wood-hammer","name":"Wood Hammer","path":"compiled-direct","starterPriority":false,"sourceHash":"77c5749bb28d79b5ffc207991ecd6898c0fcfd11c58d22075d5bf6d54d86524c","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"automated-execution"},

@@ -1,4 +1,9 @@
 {
+  "Beak Blast": {
+    "beakBlast": true,
+    "charge": true,
+    "sourceHash": "dfeeacca67b5087dc3b1723ec49d6d38ff7e8ab95794b8361a88680284999309"
+  },
   "Attack Order": {
     "crit": 19,
     "sourceHash": "98ce022ce0b7a435dbd6b7b656d03bfb8fd449aaef5b54fbc3b1f45e393fb222"

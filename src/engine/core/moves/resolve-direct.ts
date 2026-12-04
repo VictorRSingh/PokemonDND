@@ -223,6 +223,11 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
    if(damage&&amount!==damage.amount)damage=Object.freeze({...damage,amount});
    if(pollenHealing){const restored=Math.min(updatedTarget.maximumHP-updatedTarget.currentHP,Math.max(0,amount));updatedTarget={...updatedTarget,currentHP:updatedTarget.currentHP+restored};reactiveEvents.push(updatedTarget.name+' restored '+restored+' HP from Pollen Puff');amount=0;}
    else updatedTarget=concentrationDamage(applyDamage(updatedTarget,amount,true,currentState,updatedActor.id),amount,rng,registry,currentState);
+   const beakCharge=updatedTarget.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId==='beak-blast'&&m.amount===0);
+   if(attack.hit&&beakCharge&&definition.range.trim().toLowerCase()==='melee'){
+    updatedActor=inflictStatus(updatedActor,'burned',updatedTarget.id,currentState,registry);
+    reactiveEvents.push(updatedActor.name+' was burned by Beak Blast');
+   }
    if(handler?.recoil){const recoil=Math.floor(amount*handler.recoil);recoilDamage+=recoil;updatedActor=concentrationDamage(applyDamage(updatedActor,recoil,true,currentState),recoil,rng,registry,{...currentState,combatants:currentState.combatants.map(c=>c.id===updatedTarget.id?updatedTarget:c)});}
    if(handler?.drain){const dealt=before.currentHP-updatedTarget.currentHP+before.temporaryHP-updatedTarget.temporaryHP;updatedActor={...updatedActor,currentHP:Math.min(updatedActor.maximumHP,updatedActor.currentHP+Math.floor(dealt*(typeof handler.drain==='number'?handler.drain:0.5)))};}
   }

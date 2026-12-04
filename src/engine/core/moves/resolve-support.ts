@@ -32,6 +32,11 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
   let customSave: SupportEffectResult['save'];
   if(custom){
    ({next,caster,recipient,message,save:customSave}=custom.resolve({context,next,caster,recipient}));
+  }else if(support.effect==='delayed'&&input.moveId==='wish'){
+   const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
+   caster={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!=='wish'),{kind:'wish',moveId:'wish',targetId:target.id,sourceLevel:actor.level,amount:stats.modifier,expiresRound:s.turn!.round+1,expiresOnTurn:true,expiresAtEnd:true}]};
+   recipient=caster;
+   message='Wish will restore HP to '+target.name+' at the end of your next turn';
   }else if(support.effect==='charge'){
    caster=beginChargedMove(used,input.moveId,s.turn!.round,support.chargeAcBonus??0);
    recipient=caster;

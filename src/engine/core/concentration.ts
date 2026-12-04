@@ -6,9 +6,9 @@ import {effectiveSpeed,defensiveMoves} from './defensive-effects';
 import type {Combatant,EncounterState} from './types';
 export const concentrationMoves=['uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth','spotlight','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','gear-up','reflect-type','diamond-storm','hail','sandstorm','magma-storm','smokescreen'] as const;
 export type ConcentrationMove=typeof concentrationMoves[number];
-export function concentration(p:Combatant){return p.modifiers?.find(m=>m.kind==='move-charge'||concentrationMoves.some(k=>k===m.kind))}
+export function concentration(p:Combatant){return p.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId!=='beak-blast'||concentrationMoves.some(k=>k===m.kind))}
 export function concentrating(p:Combatant,kind:ConcentrationMove){return concentration(p)?.kind===kind}
-export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>m.kind!=='flower-shield-eligible'&&m.kind!=='gear-up-eligible'&&m.kind!=='move-charge'&&!concentrationMoves.some(k=>k===m.kind))}:p}
+export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>m.kind!=='flower-shield-eligible'&&m.kind!=='gear-up-eligible'&&(m.kind!=='move-charge'||m.moveId==='beak-blast')&&!concentrationMoves.some(k=>k===m.kind))}:p}
 export function withinField(s:EncounterState,owner:Combatant,target:Combatant,radius:number){return s.rules.battlefield!=='grid'||!!owner.position&&!!target.position&&Math.max(Math.abs(owner.position.x-target.position.x),Math.abs(owner.position.y-target.position.y),Math.abs(owner.position.elevation-target.position.elevation))<=radius}
 export function barrierBonus(p:Combatant,s?:EncounterState){
  if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0||p.modifiers?.some(m=>m.kind==='miracle-eye'))return 0;
