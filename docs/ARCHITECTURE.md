@@ -38,7 +38,7 @@ Drizzle schema modules are under `src/db/schema/`. The journal in `drizzle/meta/
 4. Digital rolls use persisted deterministic RNG. Physical or hybrid commands can return HTTP 202 with a pending die prompt. The browser resubmits the command and faces at the same encounter version. No combat transition commits until all required rolls resolve. Hybrid can substitute digital results.
 5. Completion writes a server-derived history summary in the same transaction. The campaign history endpoint exposes up to 50 recent rows to active members. Combat results operate on encounter snapshots and have no roster writeback.
 
-The engine covers initiative and turn resources, d20 and damage rolls, PP, selected moves and abilities, status effects, weather/terrain, movement/cover, opportunity reactions, switching/replacement, trainer attack/help/potion, and difficulty-based enemy AI. Manual rulings cover selected unsupported cases. Registered encounter kinds share the current command engine and the arena's create control requests wild encounters.
+The engine covers initiative and turn resources, d20 and damage rolls, PP, selected moves and abilities, status effects, weather/terrain, movement/cover, opportunity reactions, switching/replacement, trainer attack/help/potion, and difficulty-based enemy AI. Wild AI scores legal moves using type effectiveness and target eligibility, area coverage and friendly fire, charge state, status control, healing need, defensive setup, positioning, and available action resources. Choices are deterministic for a fixed encounter snapshot. Manual rulings cover selected unsupported cases. Registered encounter kinds share the current command engine and the arena's create control requests wild encounters.
 
 ## Multiplayer coordination
 
