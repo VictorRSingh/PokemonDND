@@ -10,7 +10,7 @@ const end=(s,id)=>command(s,{action:'end-turn',actorId:id},{policy:'seeded'}).re
 const attack=(s,move,faces,choice)=>command(s,{action:'attack',actorId:'a',targetId:'b',moveId:move,...(choice?{damageTypeChoice:choice}:{})},{faces}).result;
 const pp=(s,id,move)=>get(s,id).pokemon.learnedMoves.find(m=>m.moveId===move).pp.remaining;
 for(const [level,count,sides] of [[1,2,6],[5,2,8],[10,4,6],[17,6,6]]){
- const s=create({a:{level,species:'machop',moves:['throat-chop']},b:{moves:['hyper-voice','tackle','noble-roar'],maxHP:500}});
+ const s=create({a:{level,species:'machop',moves:['throat-chop']},b:{moves:['hyper-voice','tackle','noble-roar','chatter'],maxHP:500}});
  const duration=level===17?4:level===10?3:level===5?2:1;
  const hit=attack(s,'throat-chop',[19,...Array(count).fill(sides),duration]);
  assert.equal(hit.events.attackBreakdown.damage.final,count*sides);
@@ -20,10 +20,11 @@ for(const [level,count,sides] of [[1,2,6],[5,2,8],[10,4,6],[17,6,6]]){
  assert.equal(get(hit.state,'b').modifiers.find(m=>m.kind==='throat-chop').expiresRound,duration);
  let t=end(hit.state,'a');
  for(let n=0;n<duration;n++){
-  assert.throws(()=>command(t,{action:'attack',actorId:'b',targetId:'a',moveId:'hyper-voice'}),/Throat Chop/);
+  for(const moveId of ['hyper-voice','chatter'])assert.throws(()=>command(t,{action:'attack',actorId:'b',targetId:'a',moveId},{faces:[15]}),/Throat Chop/);
   t=end(end(t,'b'),'a');
  }
  assert(!moveRestriction(t,get(t,'b'),'hyper-voice'));
+ assert(!moveRestriction(t,get(t,'b'),'chatter'));
  assert.equal(get(t,'b').modifiers?.some(m=>m.kind==='throat-chop'),false);
  assert(!get(attack(s,'throat-chop',[1]).state,'b').modifiers?.some(m=>m.kind==='throat-chop'));
 }

@@ -45,6 +45,10 @@ import { approachedTarget } from '../approach-history';
 import {isPhaseMove} from '../phase-state';
 import {scatterPayDay} from '../battle-money';
 import {berryType} from './mechanics/berry-types';
+function limitNonlethalDamage(target: PokemonCombatant, amount: number) {
+ return Math.min(amount, substituteHP(target) + target.temporaryHP + Math.max(0, target.currentHP - 1));
+}
+
 export function resolveDirectMove(context: DirectMoveContext) {
  let { s, next, v, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight, completeOnOutcome, handler, struggle, continuation, bonusContinuation, repeatEffect, cover, attackPosition, quickPath, meleeReach } = context;
 if(handler){const type=fieldDamageType(s,acting,handler.type);if(type!==handler.type)handler={...handler,type};}
@@ -252,7 +256,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
    }
    if(leafPenalty)amount=Math.floor(amount/2);
    if(partingPenalty)amount=Math.floor(amount/2);
-   const beforeDefense=amount;amount=pollenHealing?amount:matBlockActive(updatedTarget,currentState)?0:handler?.ignoreDefense?amount:guarded?0:moveDamageAfterDefense(updatedTarget,amount,handler?.type??'typeless',damage?.multiplier??1,currentState);defenseReduction=beforeDefense-amount;if(handler?.nonlethal)amount=Math.min(amount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));
+   const beforeDefense=amount;amount=pollenHealing?amount:matBlockActive(updatedTarget,currentState)?0:handler?.ignoreDefense?amount:guarded?0:moveDamageAfterDefense(updatedTarget,amount,handler?.type??'typeless',damage?.multiplier??1,currentState);defenseReduction=beforeDefense-amount;if(handler?.nonlethal)amount=limitNonlethalDamage(updatedTarget,amount);
    if(handler?.ignoreDefense&&(guarded||kingsShieldActive(updatedTarget)))reactiveEvents.push(definition.name+' ignored damage prevention');
    if(shield&&handler?.ignoreDefense)reactiveEvents.push(definition.name+' ignored '+shield+' damage prevention');
    if(shield&&!handler?.ignoreDefense&&!pollenHealing){
@@ -277,7 +281,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
     }
    }else if(!pollenHealing&&input.selectMoveReaction&&amount>0&&!continuation){
     const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-    const rerollDamage=damage?.rolls.length?()=>{const repeated=diceOwner(actor.name,definition.name+' damage reroll',()=>resolveDamage(damage!.rolls[0].expression,0,damage!.multiplier,false,rng,{...(damage!.preTypeMultiplier!==undefined?{preTypeMultiplier:damage!.preTypeMultiplier}:{}),burned:damage!.rolls.length>1,digital:true}));let repeatedAmount=repeated.amount;if(leafPenalty)repeatedAmount=Math.floor(repeatedAmount/2);if(partingPenalty)repeatedAmount=Math.floor(repeatedAmount/2);if(!(handler?.ignoreDefense||input.moveId==='psychic-fangs'))repeatedAmount=moveDamageAfterDefense(updatedTarget,repeatedAmount,handler?.type??'typeless',damage!.multiplier,currentState);if(handler?.nonlethal)repeatedAmount=Math.min(repeatedAmount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));return repeatedAmount;}:undefined;
+    const rerollDamage=damage?.rolls.length?()=>{const repeated=diceOwner(actor.name,definition.name+' damage reroll',()=>resolveDamage(damage!.rolls[0].expression,0,damage!.multiplier,false,rng,{...(damage!.preTypeMultiplier!==undefined?{preTypeMultiplier:damage!.preTypeMultiplier}:{}),burned:damage!.rolls.length>1,digital:true}));let repeatedAmount=repeated.amount;if(leafPenalty)repeatedAmount=Math.floor(repeatedAmount/2);if(partingPenalty)repeatedAmount=Math.floor(repeatedAmount/2);if(!(handler?.ignoreDefense||input.moveId==='psychic-fangs'))repeatedAmount=moveDamageAfterDefense(updatedTarget,repeatedAmount,handler?.type??'typeless',damage!.multiplier,currentState);if(handler?.nonlethal)repeatedAmount=limitNonlethalDamage(updatedTarget,repeatedAmount);return repeatedAmount;}:undefined;
     const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,registry,handler?.ignoreDefense||input.moveId==='psychic-fangs',rerollDamage,input.moveId);
     next=reactions.state;
     updatedActor=pokemon(next,updatedActor.id);
