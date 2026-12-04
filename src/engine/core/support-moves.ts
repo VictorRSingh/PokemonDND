@@ -62,6 +62,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'speed-swap':customSupportRules['speed-swap'],
  'natures-madness':customSupportRules['natures-madness'],'cotton-spore':customSupportRules['cotton-spore'],spotlight:customSupportRules['spotlight'],
  guillotine:customSupportRules['guillotine'],'horn-drill':customSupportRules['horn-drill'],'sheer-cold':customSupportRules['sheer-cold'],
+ fissure:customSupportRules.fissure,
  ...Object.fromEntries(Object.keys(defensiveMoves).filter(id=>id!=='diamond-storm').map(id=>[id,{range:0,target:'self',effect:'defense' as const}])),
  'diamond-storm':{range:50,target:'self',effect:'zone',pointRange:50,radius:30,rounds:3,zoneKind:'diamond-storm',zoneDamageType:'rock',zoneDiceByLevel:['4d4','2d12','4d8','8d6'],zoneAcBonus:2},
  hail:{range:100,target:'self',effect:'zone',pointRange:100,radius:50,rounds:5,zoneKind:'hail',zoneDamageType:'ice',zoneExcludedTypes:['ice']},

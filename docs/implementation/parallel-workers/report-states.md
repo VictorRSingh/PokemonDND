@@ -86,3 +86,11 @@ Mechanic: Memento faints its user and applies a two-round incapacitation modifie
 Focused test: `node tests/move-memento-family.test.cjs` — passed fainting, incapacitation, duration flags, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-memento-family.test.cjs` — passed focused test, TypeScript and integrity checks. Current catalog count: 530/673 executable; 143 pending.
 
 Integration note: Teleport's normalized record marks `starterPriority: true`, while the generated capability audit marks it false. The focused gate's normalized integrity check fails on that mismatch if Teleport is enabled. Teleport stays pending until the coordinator reconciles the shared normalization/audit metadata; no shared ledger was edited.
+
+## Checkpoint: Fissure
+
+Completed: `fissure`.
+
+Mechanic: the move rolls an unmodified d20, only a natural 20 affects the target, raised targets are immune, and targets at least 10 levels above the user cause automatic failure. A successful fissure faints the target and marks the 20-foot radius around its position as difficult terrain on grid battlefields.
+
+Focused test: `node tests/move-fissure-family.test.cjs` — passed natural-20 success, non-20 failure, level cutoff, raised-target exclusion, terrain radius, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-fissure-family.test.cjs` — passed. Current catalog count: 531/673 executable; 142 pending.
