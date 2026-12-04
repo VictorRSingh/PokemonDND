@@ -8,6 +8,7 @@ import { rollDice, recordManualRoll } from "../dice";
 import { environmentAt, setEnvironment } from "../environment";
 import { createZone, clearZonesInRadius } from '../persistent-zones';
 import { areaMoves } from '../area-moves';
+import {effectivePokemonTypes} from '../effective-types';
 import { getAbilityModifier } from "../ability-scores";
 import type { AbilityKey } from "../../data/types";
 import type { PokemonCombatant } from "../types";
@@ -63,7 +64,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    const kind=support.zoneKind,damageType=support.zoneDamageType,point=input.areaPoint??actor.position??{x:0,y:0,elevation:0};
    if(!kind||!damageType||support.radius===undefined||support.rounds===undefined)throw Error('Incomplete zone definition');
    const expiresRound=s.turn!.round+support.rounds;
-   const zoneStats=support.zoneMoveBonus?getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,damageType,input.movePower):undefined;
+   const zoneStats=support.zoneMoveBonus?getMoveStats(actor.level,effectiveScores(actor),definition.movePower,effectivePokemonTypes(actor,species.types),damageType,input.movePower):undefined;
    const diamondRoll=kind==='diamond-storm'?diceOwner(actor.name,'Diamond Storm AC bonus',()=>rng.nextInt(1,4)):undefined;
    const acBonus=diamondRoll!==undefined&&diamondRoll>=3?support.zoneAcBonus:0;
    caster=stopConcentration(caster);

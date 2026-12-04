@@ -2,23 +2,15 @@
 
 Branch: feat/move-targets
 
-Read WORKER-RULES.md, AGENTS.md and ../Normalized-Pending-Moves.md from the checkout. Start by verifying git status and branch. This is the exclusive assigned move list (10 IDs). You are authorized to implement and commit only these moves and supporting mechanics on your branch, using the shared rules. Do not expand into other groups.
+Current shared baseline: **520/673 executable, 153 pending** after first-wave integration. Read WORKER-RULES.md, AGENTS.md, ../Normalized-Pending-Moves.md and your report-targets.md before editing. The report is historical, not the current coverage audit. Exclusive pending IDs: 2. Completed in first wave: dual-chop, fire-blast, gear-grind, hyperspace-fury, origin-pulse, precipice-blades, twineedle, zing-zap.
 
-First candidates: dual-chop, gear-grind, origin-pulse, precipice-blades, twineedle, zing-zap, fire-blast.
+First candidates: psycho-shift, swift.
 
-Own the targetIds command contract and validation through V1/V2, API and UI, deterministic per-target rolls and independent hit/status/damage resolution with one resource/PP debit. Distinct-vs-repeat selections must follow source. Do not reuse same-target multi-hit as a substitute. Swift requires states' untargetability exceptions; defer it until integrated. Psycho Shift also requires status selection/consent. Preserve old targetId input behavior and test authorization.
+The chosen-target resolver is integrated. Before new moves, review authoritative multi-target selection and AI paths: legacy targetId-only requests currently resolve a single hit, and repeated hits on an already-fainted target need a tested policy. Fix these within your scope. Psycho Shift requires condition/source selection and consent. Swift still needs the actual untargetability eligibility contract, not merely Raised.
 
-## Assigned IDs
+## Exclusive remaining IDs
 
-- dual-chop
-- fire-blast
-- gear-grind
-- hyperspace-fury
-- origin-pulse
-- precipice-blades
 - psycho-shift
 - swift
-- twineedle
-- zing-zap
 
-Write your report to docs/implementation/parallel-workers/report-targets.md. Include exact completed/pending IDs, shared contract names/paths, dependency blockers, tests and commit hashes. No merge to main.
+Write subsequent milestones to report-targets.md. Missing shared infrastructure within your assigned scope is the task, not a reason to stop. Work in independently verified, locally committed functional milestones. Defer only moves with a genuine unresolved dependency or source conflict. Do not merge or push.

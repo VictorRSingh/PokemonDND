@@ -2,29 +2,24 @@
 
 Branch: feat/move-zones
 
-Read WORKER-RULES.md, AGENTS.md and ../Normalized-Pending-Moves.md from the checkout. Start by verifying git status and branch. This is the exclusive assigned move list (16 IDs). You are authorized to implement and commit only these moves and supporting mechanics on your branch, using the shared rules. Do not expand into other groups.
+Current shared baseline: **520/673 executable, 153 pending** after first-wave integration. Read WORKER-RULES.md, AGENTS.md, ../Normalized-Pending-Moves.md and your report-zones.md before editing. The report is historical, not the current coverage audit. Exclusive pending IDs: 11. Completed in first wave: defog, diamond-storm, hail, magma-storm, sandstorm.
 
-First candidates: diamond-storm, hail, sandstorm, magma-storm, sludge-bomb, defog.
+First candidates: sludge-bomb, electric-terrain, grassy-terrain, misty-terrain, psychic-terrain, rototiller.
 
-Own serializable persistent zone creation, point geometry, once-per-turn entry/tick identity, expiration and concentration cleanup, movement triggers and save/damage/healing integration. Start with non-grounding zones; terrain, Gravity and Ion Deluge depend on states/types; keep those pending until shared prerequisites are merged. Do not add separate effective-type or grounding systems. Wonder Room must remap all saves, not just one resolver.
+Persistent zones now use the merged effective type helper. Reuse shared grounding and effective typing for terrain and recurring effects. Extend zone geometry, item suppression and terrain hooks in your scope; do not duplicate grounding/type state. Check UI/AI/persistence paths, and verify shared save remapping before Wonder Room. A zone must not silently replace or clear unrelated concentration.
 
-## Assigned IDs
+## Exclusive remaining IDs
 
-- defog
-- diamond-storm
 - electric-terrain
 - grassy-terrain
 - gravity
-- hail
 - ion-deluge
 - magic-room
-- magma-storm
 - misty-terrain
 - psychic-terrain
 - rototiller
-- sandstorm
 - sludge-bomb
 - smokescreen
 - wonder-room
 
-Write your report to docs/implementation/parallel-workers/report-zones.md. Include exact completed/pending IDs, shared contract names/paths, dependency blockers, tests and commit hashes. No merge to main.
+Write subsequent milestones to report-zones.md. Missing shared infrastructure within your assigned scope is the task, not a reason to stop. Work in independently verified, locally committed functional milestones. Defer only moves with a genuine unresolved dependency or source conflict. Do not merge or push.

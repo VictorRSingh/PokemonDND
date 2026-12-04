@@ -1,0 +1,48 @@
+// Cross-worker integration checks: type replacement, grounding, zones, charge selection and replay.
+'use strict';
+const assert=require('node:assert/strict');
+const {create,command,registry}=require('../scripts/move-sandbox.cjs');
+const {effectivePokemonTypes}=require('../src/engine/core/effective-types.ts');
+const {isRaised,isGrounded}=require('../src/engine/core/grounding.ts');
+const {moveEffectiveness}=require('../src/engine/core/immunity-effects.ts');
+const {battleAreaSelectionRule,battleMoveTargets}=require('../src/engine/core/support-moves.ts');
+const {decideEnemy}=require('../src/engine/core/combat-ai.ts');
+const actor=(s,id)=>s.combatants.find(c=>c.id===id);
+const shift=types=>[{kind:'type-shift',types,sourceId:'a',expiresRound:10,expiresOnTurn:true}];
+let s=create({b:{species:'pidgey',modifiers:shift(['water'])}});
+let b=actor(s,'b'),native=registry.getSpecies(b.pokemon.speciesId);
+assert.deepEqual(effectivePokemonTypes(b,native.types),['water']);
+assert.equal(isRaised(s,b,registry),false);
+assert.equal(isGrounded(s,b,registry),true);
+assert.equal(moveEffectiveness(s,actor(s,'a'),b,'ground',native,registry),1);
+s=create({b:{species:'squirtle',modifiers:shift(['flying'])}});
+b=actor(s,'b');native=registry.getSpecies(b.pokemon.speciesId);
+assert.equal(isRaised(s,b,registry),true);
+assert.equal(moveEffectiveness(s,actor(s,'a'),b,'ground',native,registry),0);
+for(const [species,types,expected] of [['squirtle',['ice'],200],['snover',['water'],198]]){
+ let state=create({a:{level:10,moves:['hail']},b:{species,modifiers:shift(types)}});
+ const rule=battleAreaSelectionRule(state,actor(state,'a'),'hail');
+ assert.equal(rule.pointRange,100);assert.equal(rule.radius,50);
+ state=command(state,{action:'attack',actorId:'a',targetId:'a',moveId:'hail',areaPoint:{x:0,y:0,elevation:0}}).result.state;
+ state=command(state,{action:'end-turn',actorId:'a'}).result.state;
+ assert.equal(actor(state,'b').currentHP,expected,'zone exclusion and damage use effective typing');
+}
+let charge=create({a:{species:'exeggcute',moves:[{id:'solar-beam',pp:1}]},b:{species:'squirtle'}});
+assert.equal(battleAreaSelectionRule(charge,actor(charge,'a'),'solar-beam'),undefined);
+charge=command(charge,{action:'attack',actorId:'a',targetId:'a',moveId:'solar-beam'}).result.state;
+assert.equal(actor(charge,'a').pokemon.learnedMoves[0].pp.remaining,0);
+charge=command(command(charge,{action:'end-turn',actorId:'a'}).result.state,{action:'end-turn',actorId:'b'}).result.state;
+assert.equal(battleAreaSelectionRule(charge,actor(charge,'a'),'solar-beam').pointRange,80);
+assert.deepEqual(battleMoveTargets(charge,actor(charge,'a'),'solar-beam').map(p=>p.id),['a']);
+charge=command(charge,{action:'attack',actorId:'a',targetId:'a',moveId:'solar-beam',areaPoint:{x:40,y:0,elevation:0}},{policy:'min'}).result.state;
+assert.equal(actor(charge,'a').pokemon.learnedMoves[0].pp.remaining,0);
+assert(actor(charge,'b').currentHP<200);
+let sun=create({rules:{weather:true},environment:{weather:'sun',terrain:'none',weatherUntil:10,terrainUntil:0},a:{moves:['solar-beam']},b:{species:'squirtle'}});
+assert.equal(battleAreaSelectionRule(sun,actor(sun,'a'),'solar-beam').pointRange,80);
+assert(battleMoveTargets(sun,actor(sun,'a'),'solar-beam').some(p=>p.id==='a'));
+sun=command(sun,{action:'attack',actorId:'a',targetId:'a',moveId:'solar-beam',areaPoint:{x:40,y:0,elevation:0}},{policy:'min'}).result.state;
+assert(actor(sun,'b').currentHP<200);
+const tactical=create({a:{moves:['hail'],position:{x:-30,y:0,elevation:0}},b:{position:{x:40,y:0,elevation:0}}});
+const decision=decideEnemy(tactical,registry,'a',{}, {minX:-30,maxX:40,minY:-10,maxY:10},'normal');
+assert.equal(decision.kind,'attack');assert.equal(decision.moveId,'hail');assert.deepEqual(decision.areaPoint,actor(tactical,'b').position);
+console.log('Parallel integration: effective typing + Ground immunity and terrain, zone exclusions/damage, phase-aware area selection, PP-zero charge release, sunlight and zone AI PASS');

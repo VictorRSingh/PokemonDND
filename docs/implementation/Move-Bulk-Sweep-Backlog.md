@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 56 newly executable, 177 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs are accounted for: 80 newly executable, 153 deferred. Categories are triage, not proof of a missing subsystem. Source hashes remain unchanged.
 
-Newly executable: Clanging Scales, Crush Grip, Disarming Voice, Eerie Impulse, Eruption, Fire Lash, First Impression, Flash, Flatter, Guard Split, Guard Swap, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Moongeist Beam, Play Nice, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Snarl, Speed Swap, Sunsteel Strike, Tearful Look, Tri Attack, Final Gambit, Present, Psychic Fangs, Thrash, Flower Shield, Follow Me, Electroweb, Glaciate, Toxic Thread, Rapid Spin, Slack Off, Petal Dance, Infestation, Mat Block, Rage Powder, Storm Throw, Gear Up, Magnetic Flux, Perish Song, Darkest Lariat, Clear Smog, Haze, High Horsepower, Explosion, Snore, Pollen Puff, Frustration, Return.
+Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap.
 
 ## turn-switch-delegation (16)
 
@@ -34,18 +34,15 @@ Teleport destination or vertical movement, movement-aware targeting, untargetabi
 - Sky Uppercut (sky-uppercut)
 - Smack Down (smack-down)
 - Spectral Thief (spectral-thief)
-- Splash (splash) — starter priority
-- Teleport (teleport) — starter priority
+- Splash (splash)
+- Teleport (teleport)
 
-## ready-follow-up (8)
+## ready-follow-up (5)
 
 Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description.
 
 - Amnesia (amnesia)
-- Clear Smog (clear-smog)
-- Darkest Lariat (darkest-lariat)
 - Destiny Bond (destiny-bond)
-- Haze (haze)
 - Telekinesis (telekinesis)
 - Throat Chop (throat-chop)
 - Wonder Room (wonder-room)
@@ -85,30 +82,24 @@ A new authorized trigger, pre/post-roll timing, retaliation, healing/status or d
 - Toxic Spikes (toxic-spikes)
 - Wide Guard (wide-guard)
 
-## charge-release (23)
+## charge-release (17)
 
 Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release.
 
 - Beak Blast (beak-blast)
-- Bide (bide) — starter priority
+- Bide (bide)
 - Bounce (bounce)
 - Dig (dig)
 - Dive (dive)
 - Doom Desire (doom-desire)
 - Fly (fly)
-- Focus Punch (focus-punch)
-- Freeze Shock (freeze-shock)
 - Future Sight (future-sight)
-- Ice Burn (ice-burn)
 - Outrage (outrage)
 - Phantom Force (phantom-force)
-- Razor Wind (razor-wind)
 - Shadow Force (shadow-force)
 - Skull Bash (skull-bash)
 - Sky Attack (sky-attack)
 - Sky Drop (sky-drop)
-- Solar Beam (solar-beam)
-- Solar Blade (solar-blade)
 - Swords Dance (swords-dance)
 - Vital Throw (vital-throw)
 - Wish (wish)
@@ -129,7 +120,7 @@ Held-item metadata, berry identification/effects, consent, restorative history o
 - Pluck (pluck)
 - Recycle (recycle)
 
-## economy-loyalty (5)
+## economy-loyalty (3)
 
 Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement.
 
@@ -137,7 +128,7 @@ Pokémon-only campaign economy/loyalty policy and authoritative reward or held i
 - Happy Hour (happy-hour)
 - Pay Day (pay-day)
 
-## type-ability-mutation (21)
+## type-ability-mutation (16)
 
 Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed.
 
@@ -147,21 +138,16 @@ Temporary typing/ability changes, dynamic STAB and all affected immunity/status/
 - Conversion 2 (conversion-2)
 - Entrainment (entrainment)
 - Flying Press (flying-press)
-- Forest's Curse (forests-curse)
 - Hidden Power (hidden-power)
 - Ion Deluge (ion-deluge)
 - Multi-Attack (multi-attack)
-- Reflect Type (reflect-type)
 - Revelation Dance (revelation-dance)
 - Role Play (role-play)
 - Simple Beam (simple-beam)
 - Skill Swap (skill-swap)
-- Soak (soak)
 - Techno Blast (techno-blast)
 - Transform (transform)
-- Trick-or-Treat (trick-or-treat)
 - Weather Ball (weather-ball)
-- Worry Seed (worry-seed)
 
 ## choice-copy-history (18)
 
@@ -169,7 +155,7 @@ Explicit move/ability choices, historical usage and replay, move copy authorizat
 
 - Copycat (copycat)
 - Heart Swap (heart-swap)
-- Helping Hand (helping-hand) — starter priority
+- Helping Hand (helping-hand)
 - Horn Attack (horn-attack)
 - Last Resort (last-resort)
 - Megahorn (megahorn)
@@ -186,40 +172,34 @@ Explicit move/ability choices, historical usage and replay, move copy authorizat
 - Tickle (tickle)
 - Topsy-Turvy (topsy-turvy)
 
-## source-reconciliation (9)
+## source-reconciliation (8)
 
 Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling.
 
-- Curse (curse) — starter priority
+- Curse (curse)
 - Dragon Ascent (dragon-ascent)
-- Encore (encore) — starter priority
-- High Horsepower (high-horsepower)
+- Encore (encore)
 - Lunge (lunge)
 - Nightmare (nightmare)
 - Roar of Time (roar-of-time)
 - Signal Beam (signal-beam)
 - Spacial Rend (spacial-rend)
 
-## persistent-area (17)
+## persistent-area (12)
 
 Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction.
 
-- Defog (defog)
-- Diamond Storm (diamond-storm)
 - Earthquake (earthquake)
 - Electric Terrain (electric-terrain)
 - Fissure (fissure)
 - Grassy Terrain (grassy-terrain)
 - Gravity (gravity)
-- Hail (hail)
-- Magma Storm (magma-storm)
 - Magnitude (magnitude)
 - Misty Terrain (misty-terrain)
 - Psychic Terrain (psychic-terrain)
 - Rototiller (rototiller)
-- Sandstorm (sandstorm)
 - Sludge Bomb (sludge-bomb)
-- Smokescreen (smokescreen) — starter priority
+- Smokescreen (smokescreen)
 - Thousand Arrows (thousand-arrows)
 
 ## special-state (5)
@@ -232,21 +212,13 @@ Dedicated combatant/encounter state, atomic effects, or condition exceptions bey
 - Substitute (substitute)
 - Thousand Waves (thousand-waves)
 
-## multi-target-selection (11)
+## multi-target-selection (3)
 
 Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target.
 
 - Dragon Hammer (dragon-hammer)
-- Dual Chop (dual-chop)
-- Fire Blast (fire-blast)
-- Gear Grind (gear-grind)
-- Hyperspace Fury (hyperspace-fury)
-- Origin Pulse (origin-pulse)
-- Precipice Blades (precipice-blades)
 - Psycho Shift (psycho-shift)
 - Swift (swift)
-- Twineedle (twineedle)
-- Zing Zap (zing-zap)
 
 ## manual-review (2)
 
@@ -255,4 +227,4 @@ Complete description requires individual review; no unsupported-subsystem claim 
 - Fusion Bolt (fusion-bolt)
 - Fusion Flare (fusion-flare)
 
-Throat Chop requires a handbook-verified sound-move classification. Amnesia requires an explicit learned-move selection; Destiny Bond requires source-typed lethal-damage provenance. Wonder Room needs a shared save-ability remapping path; Telekinesis needs Raised-state and non-escapable restraint support. Machine-readable companion: move-bulk-sweep-backlog.json. Keep source reconciliation separate from engineering blockers. Do not claim partial behavior as automation.
+The five worker branches supplied shared charge, ordered target selection, zone, grounding and effective-type/ability foundations. Some moves still need cross-worker integration or source rulings. Throat Chop requires handbook-verified sound-move classification; Amnesia requires explicit learned-move selection; Destiny Bond requires typed lethal-damage provenance. Wonder Room requires shared save remapping; Telekinesis requires a complete concentration-linked restraint/Raised contract. See parallel-workers/COORDINATOR.md and the individual reports. Machine-readable companion: move-bulk-sweep-backlog.json. Keep source reconciliation separate from engineering blockers. Do not register incomplete moves.

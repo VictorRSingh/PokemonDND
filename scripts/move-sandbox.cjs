@@ -83,7 +83,7 @@ function smoke(levels=[1]){
 }
 function smokeLevel(level){
  const specs=supportedBattleMoves().filter(id=>id!=='struggle'&&!reactionMoveIds.includes(id)).map(id=>({name:id,a:{moves:[{id,pp:3}],hp:100,level,...(id==='snore'?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{}),...(['spit-up','swallow'].includes(id)?{modifiers:[{kind:'stockpile',expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true}]}:{})},b:{hp:100,...(id==='synchronoise'?{species:'exeggcute'}:{}),...(['dream-eater','snore'].includes(id)?{volatile:[{kind:'asleep',sourceId:'a',appliedRound:1,remainingRounds:3}]}:{})},...(['aurora-veil','rain-dance','sunny-day'].includes(id)?{rules:{weather:true},environment:{weather:'hail',weatherUntil:10,terrain:'none',terrainUntil:0}}:{}),steps:[...(id==='endeavor'?[{command:{action:'end-turn',actorId:'a'}},{command:{action:'end-turn',actorId:'b'}}]:[]),{command:{action:'attack',actorId:'a',moveId:id,...(id==='bulk-up'?{buffChoice:'attack'}:id==='power-trick'?{buffChoice:'str'}:{})},policy:'seeded'}]}));
- const r=batch(specs);return {level,passed:r.passed,failed:r.failed,failures:r.results.filter(x=>!x.pass).map(({name,error,prompt})=>({name,error,prompt})),note:'Smoke execution only; not handbook-rule acceptance.'};
+ const chunks=[];for(let i=0;i<specs.length;i+=500)chunks.push(batch(specs.slice(i,i+500)));const r={passed:chunks.reduce((n,c)=>n+c.passed,0),failed:chunks.reduce((n,c)=>n+c.failed,0),results:chunks.flatMap(c=>c.results)};return {level,passed:r.passed,failed:r.failed,failures:r.results.filter(x=>!x.pass).map(({name,error,prompt})=>({name,error,prompt})),note:'Smoke execution only; not handbook-rule acceptance.'};
 }
 if(require.main===module){
  try{

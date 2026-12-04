@@ -2,13 +2,13 @@
 
 Branch: feat/move-types
 
-Read WORKER-RULES.md, AGENTS.md and ../Normalized-Pending-Moves.md from the checkout. Start by verifying git status and branch. This is the exclusive assigned move list (23 IDs). You are authorized to implement and commit only these moves and supporting mechanics on your branch, using the shared rules. Do not expand into other groups.
+Current shared baseline: **520/673 executable, 153 pending** after first-wave integration. Read WORKER-RULES.md, AGENTS.md, ../Normalized-Pending-Moves.md and your report-types.md before editing. The report is historical, not the current coverage audit. Exclusive pending IDs: 18. Completed in first wave: forests-curse, reflect-type, soak, trick-or-treat, worry-seed.
 
-First candidates: forests-curse, soak, trick-or-treat, conversion, reflect-type, hidden-power, flying-press.
+First candidates: conversion, hidden-power, flying-press, simple-beam, entrainment, role-play, skill-swap.
 
-Own temporary effective type/ability resolution, type-derived STAB, resistance/immunity and suppression, restoration/recall, validated type/ability choices and dynamic damage typing. Inspect existing single selected ability model; do not fabricate multiple slots or mutate species/catalog definitions. Supply pure effective-type/ability query contracts for states and zones. Defer ambiguous typing, item tables and Transform if not fully supported. No duplicate grounding store or persistent-zone scheduler.
+Reuse the merged combatant-local effective typing and ability overrides. Implement validated selected-type/ability choices and deterministic damage typing within your assigned scope. Check all necessary consumers, including the merged grounding and zone paths. Do not mutate shared species, invent extra ability slots or silently resolve source conflicts.
 
-## Assigned IDs
+## Exclusive remaining IDs
 
 - burn-up
 - camouflage
@@ -17,21 +17,16 @@ Own temporary effective type/ability resolution, type-derived STAB, resistance/i
 - electrify
 - entrainment
 - flying-press
-- forests-curse
 - hidden-power
 - judgment
 - multi-attack
 - natural-gift
-- reflect-type
 - revelation-dance
 - role-play
 - simple-beam
 - skill-swap
-- soak
 - techno-blast
 - transform
-- trick-or-treat
 - weather-ball
-- worry-seed
 
-Write your report to docs/implementation/parallel-workers/report-types.md. Include exact completed/pending IDs, shared contract names/paths, dependency blockers, tests and commit hashes. No merge to main.
+Write subsequent milestones to report-types.md. Missing shared infrastructure within your assigned scope is the task, not a reason to stop. Work in independently verified, locally committed functional milestones. Defer only moves with a genuine unresolved dependency or source conflict. Do not merge or push.

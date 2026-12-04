@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 504,
+    "automated": 520,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -220,27 +220,11 @@
       "starterMove": true
     },
     {
-      "id": "defog",
-      "name": "Defog",
-      "timing": "1 action",
-      "range": "Self (50ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "destiny-bond",
       "name": "Destiny Bond",
       "timing": "1 action",
       "range": "100ft",
       "duration": "Rest of encounter",
-      "starterMove": false
-    },
-    {
-      "id": "diamond-storm",
-      "name": "Diamond Storm",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "3 rounds, Concentration",
       "starterMove": false
     },
     {
@@ -388,30 +372,6 @@
       "starterMove": false
     },
     {
-      "id": "focus-punch",
-      "name": "Focus Punch",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "forests-curse",
-      "name": "Forest's Curse",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
-      "id": "freeze-shock",
-      "name": "Freeze Shock",
-      "timing": "1 action, charge",
-      "range": "50ft",
-      "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "fusion-bolt",
       "name": "Fusion Bolt",
       "timing": "1 action",
@@ -457,14 +417,6 @@
       "timing": "1 reaction",
       "range": "50ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "hail",
-      "name": "Hail",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "5 rounds, Concentration",
       "starterMove": false
     },
     {
@@ -537,14 +489,6 @@
       "timing": "1 action",
       "range": "40ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "ice-burn",
-      "name": "Ice Burn",
-      "timing": "1 action",
-      "range": "Self (30ft circle)",
-      "duration": "1 round, Concentration",
       "starterMove": false
     },
     {
@@ -625,14 +569,6 @@
       "timing": "1 action",
       "range": "Self (50ft circle)",
       "duration": "5 rounds, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "magma-storm",
-      "name": "Magma Storm",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "1 minute, Concentration",
       "starterMove": false
     },
     {
@@ -852,27 +788,11 @@
       "starterMove": false
     },
     {
-      "id": "razor-wind",
-      "name": "Razor Wind",
-      "timing": "1 action, charge",
-      "range": "Self (20ft circle)",
-      "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "recycle",
       "name": "Recycle",
       "timing": "1 bonus action",
       "range": "Self",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "reflect-type",
-      "name": "Reflect Type",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "1 minute, Concentration",
       "starterMove": false
     },
     {
@@ -929,14 +849,6 @@
       "timing": "1 action",
       "range": "40ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "sandstorm",
-      "name": "Sandstorm",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "5 rounds, Concentration",
       "starterMove": false
     },
     {
@@ -1057,30 +969,6 @@
       "timing": "1 reaction",
       "range": "30ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "soak",
-      "name": "Soak",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
-      "id": "solar-beam",
-      "name": "Solar Beam",
-      "timing": "1 action, charge",
-      "range": "Self (80ft line)",
-      "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "solar-blade",
-      "name": "Solar Blade",
-      "timing": "1 action, charge",
-      "range": "Melee",
-      "duration": "1 round, Concentration",
       "starterMove": false
     },
     {
@@ -1292,14 +1180,6 @@
       "starterMove": false
     },
     {
-      "id": "trick-or-treat",
-      "name": "Trick-or-Treat",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
       "id": "u-turn",
       "name": "U-Turn",
       "timing": "1 action",
@@ -1361,14 +1241,6 @@
       "timing": "1 action",
       "range": "Self (50ft circle)",
       "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "worry-seed",
-      "name": "Worry Seed",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "1 minute",
       "starterMove": false
     }
   ]

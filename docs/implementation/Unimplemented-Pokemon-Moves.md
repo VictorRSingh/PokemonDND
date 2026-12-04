@@ -1,6 +1,6 @@
 # Unimplemented Pokémon Moves
 
-Pending moves: **177 of 673**. Source: move-automation-audit.json.
+Pending moves: **153 of 673**. Source: move-capability-audit.json.
 
 - After You
 - Ally Switch
@@ -27,9 +27,7 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Counter
 - Crafty Shield
 - Curse
-- Defog
 - Destiny Bond
-- Diamond Storm
 - Dig
 - Dive
 - Doom Desire
@@ -37,7 +35,6 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Dragon Ascent
 - Dragon Hammer
 - Dragon Tail
-- Dual Chop
 - Earthquake
 - Electric Terrain
 - Electrify
@@ -45,22 +42,16 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Encore
 - Entrainment
 - Fairy Lock
-- Fire Blast
 - Fissure
 - Fling
 - Fly
 - Flying Press
-- Focus Punch
-- Forest's Curse
-- Freeze Shock
 - Fusion Bolt
 - Fusion Flare
 - Future Sight
-- Gear Grind
 - Grassy Terrain
 - Gravity
 - Grudge
-- Hail
 - Happy Hour
 - Heal Block
 - Healing Wish
@@ -69,9 +60,7 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Hidden Power
 - Hold Hands
 - Horn Attack
-- Hyperspace Fury
 - Hyperspace Hole
-- Ice Burn
 - Incinerate
 - Instruct
 - Ion Deluge
@@ -82,7 +71,6 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Lunge
 - Magic Coat
 - Magic Room
-- Magma Storm
 - Magnitude
 - Me First
 - Megahorn
@@ -97,7 +85,6 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Natural Gift
 - Nature Power
 - Nightmare
-- Origin Pulse
 - Outrage
 - Parting Shot
 - Pay Day
@@ -106,15 +93,12 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Powder
 - Power Split
 - Power Swap
-- Precipice Blades
 - Psych Up
 - Psychic Terrain
 - Psycho Shift
 - Pursuit
 - Quash
-- Razor Wind
 - Recycle
-- Reflect Type
 - Retaliate
 - Revelation Dance
 - Revenge
@@ -122,7 +106,6 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Role Play
 - Rototiller
 - Round
-- Sandstorm
 - Shadow Force
 - Shell Trap
 - Signal Beam
@@ -138,9 +121,6 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Smack Down
 - Smokescreen
 - Snatch
-- Soak
-- Solar Beam
-- Solar Blade
 - Spacial Rend
 - Spectral Thief
 - Spikes
@@ -167,8 +147,6 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Toxic Spikes
 - Transform
 - Trick Room
-- Trick-or-Treat
-- Twineedle
 - U-Turn
 - Vital Throw
 - Volt Switch
@@ -177,5 +155,3 @@ Pending moves: **177 of 673**. Source: move-automation-audit.json.
 - Wide Guard
 - Wish
 - Wonder Room
-- Worry Seed
-- Zing Zap

@@ -2,7 +2,7 @@ import type { EncounterState, Position } from './types';
 import type { DamageType } from '../data/types';
 import { areaPreview } from './targeting';
 import type { GameDataRegistry } from '../data/registry';
-import { typeMultiplier } from './resolution';
+import { effectivePokemonTypes,effectiveTypeMultiplier } from './effective-types';
 import { moveDamageAfterDefense } from './defensive-effects';
 import { applyDamage, concentrationDamage } from './moves/mechanics';
 import { restoreRandom } from './random';
@@ -88,8 +88,8 @@ export function triggerZones(s:EncounterState,combatantId:string,registry:GameDa
   let multiplier=1;
   if(current.kind==='pokemon'){
    const species=registry.getSpecies(current.pokemon.speciesId);if(!species)throw Error('Unknown species');
-   if(zone.damage.excludedTypes?.some(t=>species.types.includes(t)))continue;
-   multiplier=typeMultiplier(zone.damage.type,species);
+   if(zone.damage.excludedTypes?.some(t=>effectivePokemonTypes(current,species.types).includes(t)))continue;
+   multiplier=effectiveTypeMultiplier(zone.damage.type,current,species,registry);
   }
   let save:number|undefined;
   if(zone.damage.save&&current.kind==='pokemon'){

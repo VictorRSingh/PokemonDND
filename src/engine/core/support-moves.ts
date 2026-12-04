@@ -1,7 +1,7 @@
 import { customSupportRules } from './moves/definitions/custom-support';
 import {concentrationMoves,moveRestriction} from './concentration';
 import {defensiveMoves} from './defensive-effects';
-import {areaMoves} from './area-moves';
+import {areaMoves,type AreaRule} from './area-moves';
 import {environmentAt} from './environment';
 import type {Combatant,EncounterState} from './types';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
@@ -63,12 +63,24 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'magma-storm':{range:80,target:'self',effect:'zone',pointRange:80,radius:20,rounds:10,zoneKind:'magma-storm',zoneDamageType:'fire',zoneDiceByLevel:['3d8','5d6','4d12','8d8'],zoneSave:'con',zoneHalfOnSave:true,zoneMoveBonus:true},
  defog:{range:0,target:'self',effect:'clear-zones',radius:50}
 });
+/** Selection geometry, including support zones and phase-aware charged lines. Not a runtime resolver registration. */
+export function battleAreaSelectionRule(s:EncounterState,actor:Combatant,moveId:string):AreaRule|undefined {
+ const support=supportMoves[moveId],rule=areaMoves[moveId];
+ if(support?.effect==='zone'&&support.pointRange!==undefined&&support.radius!==undefined&&support.zoneDamageType)return {pointRange:support.pointRange,radius:support.radius,type:support.zoneDamageType,includeCaster:true};
+ if(support?.effect==='charge'){
+  const charged=actor.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId===moveId);
+  const instant=!charged&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';
+  if(charged?.amount!==1&&!instant)return undefined;
+ }
+ return rule;
+}
 export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['hyperspace-fury'].includes(moveId)?'any':['switcheroo','trick','present','pollen-puff'].includes(moveId)?'other':'enemy')}
 export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0)return false;
  const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId===moveId):undefined;
  if(charged)return charged.amount===1?(areaMoves[moveId]?target.id===actor.id:target.id!==actor.id):target.id===actor.id;
- if(allowImmediateChargeTarget&&(moveId==='solar-beam'||moveId==='solar-blade'))return target.id!==actor.id;
+ if(allowImmediateChargeTarget&&moveId==='solar-beam')return true;
+ if(allowImmediateChargeTarget&&moveId==='solar-blade')return target.id!==actor.id;
  switch(battleTargetMode(moveId)){
  case 'self':return target.id===actor.id;
  case 'any':return true;
@@ -77,4 +89,4 @@ export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId
  default:return target.sideId!==actor.sideId;
  }
 }
-export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string){const sunnyImmediate=actor.kind==='pokemon'&&!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===moveId)&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';return s.combatants.filter(t=>(sunnyImmediate?t.kind==='pokemon'&&t.sideId!==actor.sideId&&t.deployment==='active'&&t.currentHP>0:battleMoveTargetEligible(actor,t,moveId))&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}
+export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string){const sunnyImmediate=actor.kind==='pokemon'&&!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===moveId)&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';return s.combatants.filter(t=>battleMoveTargetEligible(actor,t,moveId,sunnyImmediate)&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}

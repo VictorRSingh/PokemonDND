@@ -225,23 +225,119 @@
     {
       "id": "tri-attack",
       "name": "Tri Attack"
+    },
+    {
+      "id": "defog",
+      "name": "Defog"
+    },
+    {
+      "id": "diamond-storm",
+      "name": "Diamond Storm"
+    },
+    {
+      "id": "dual-chop",
+      "name": "Dual Chop"
+    },
+    {
+      "id": "fire-blast",
+      "name": "Fire Blast"
+    },
+    {
+      "id": "focus-punch",
+      "name": "Focus Punch"
+    },
+    {
+      "id": "forests-curse",
+      "name": "Forest's Curse"
+    },
+    {
+      "id": "freeze-shock",
+      "name": "Freeze Shock"
+    },
+    {
+      "id": "gear-grind",
+      "name": "Gear Grind"
+    },
+    {
+      "id": "hail",
+      "name": "Hail"
+    },
+    {
+      "id": "hyperspace-fury",
+      "name": "Hyperspace Fury"
+    },
+    {
+      "id": "ice-burn",
+      "name": "Ice Burn"
+    },
+    {
+      "id": "magma-storm",
+      "name": "Magma Storm"
+    },
+    {
+      "id": "origin-pulse",
+      "name": "Origin Pulse"
+    },
+    {
+      "id": "precipice-blades",
+      "name": "Precipice Blades"
+    },
+    {
+      "id": "razor-wind",
+      "name": "Razor Wind"
+    },
+    {
+      "id": "reflect-type",
+      "name": "Reflect Type"
+    },
+    {
+      "id": "sandstorm",
+      "name": "Sandstorm"
+    },
+    {
+      "id": "soak",
+      "name": "Soak"
+    },
+    {
+      "id": "solar-beam",
+      "name": "Solar Beam"
+    },
+    {
+      "id": "solar-blade",
+      "name": "Solar Blade"
+    },
+    {
+      "id": "trick-or-treat",
+      "name": "Trick-or-Treat"
+    },
+    {
+      "id": "twineedle",
+      "name": "Twineedle"
+    },
+    {
+      "id": "worry-seed",
+      "name": "Worry Seed"
+    },
+    {
+      "id": "zing-zap",
+      "name": "Zing Zap"
     }
   ],
-  "remaining": 177,
+  "remaining": 153,
   "categoryCounts": {
     "turn-switch-delegation": 16,
     "movement-untargetable": 7,
     "ready-follow-up": 5,
     "reaction-extension": 30,
-    "charge-release": 23,
+    "charge-release": 17,
     "inventory-consent": 11,
     "economy-loyalty": 3,
-    "type-ability-mutation": 21,
+    "type-ability-mutation": 16,
     "choice-copy-history": 18,
     "source-reconciliation": 8,
-    "persistent-area": 17,
+    "persistent-area": 12,
     "special-state": 5,
-    "multi-target-selection": 11,
+    "multi-target-selection": 3,
     "manual-review": 2
   },
   "entries": [
@@ -673,22 +769,6 @@
       "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
     },
     {
-      "id": "defog",
-      "name": "Defog",
-      "starterPriority": false,
-      "sourceHash": "68390e993ed226a76476afab5dbb596e3694f345465a0e9d603046e72c450239",
-      "moveTime": "1 action",
-      "range": "Self (50ft circle)",
-      "duration": "Instantaneous",
-      "components": [
-        "persistent-zone",
-        "circle-targeting",
-        "weather-or-terrain"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
       "id": "destiny-bond",
       "name": "Destiny Bond",
       "starterPriority": false,
@@ -703,28 +783,6 @@
       ],
       "category": "ready-follow-up",
       "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
-      "id": "diamond-storm",
-      "name": "Diamond Storm",
-      "starterPriority": false,
-      "sourceHash": "d0f95c925ae2f31e79ade2fae8e64763f1dad948fe8abfede5bf626d6caf2247",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "3 rounds, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "stat-modifiers",
-        "concentration",
-        "turn-boundary",
-        "area-entry-trigger",
-        "point-targeting",
-        "circle-targeting",
-        "level-scaling"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
     },
     {
       "id": "dig",
@@ -860,24 +918,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "dual-chop",
-      "name": "Dual Chop",
-      "starterPriority": false,
-      "sourceHash": "1882c530bfc05fd2157af312ecc0298b742204947af294dba814d6a2ad4fc6c9",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "multi-hit",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
-    },
-    {
       "id": "earthquake",
       "name": "Earthquake",
       "starterPriority": false,
@@ -996,27 +1036,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "fire-blast",
-      "name": "Fire Blast",
-      "starterPriority": false,
-      "sourceHash": "80053137b75be849ba8d39c35a7dab2b1c6da9a7e463c57656ad77a2553ecc00",
-      "moveTime": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "save-margin",
-        "conditions",
-        "select-multiple-targets",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
-    },
-    {
       "id": "fissure",
       "name": "Fissure",
       "starterPriority": false,
@@ -1086,59 +1105,6 @@
       "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
     },
     {
-      "id": "focus-punch",
-      "name": "Focus Punch",
-      "starterPriority": false,
-      "sourceHash": "9eab2feeea2604226492815f15cd2fb274d34f90c617b0ccf13708d8f37529ca",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "1 round, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "concentration",
-        "charge-release",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "forests-curse",
-      "name": "Forest's Curse",
-      "starterPriority": false,
-      "sourceHash": "d5cf7d614ebabe2d5761d768aa6b985f77e09c9302eaf622d3d40f762edae4e4",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "3 rounds",
-      "components": [
-        "save"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "freeze-shock",
-      "name": "Freeze Shock",
-      "starterPriority": false,
-      "sourceHash": "1ded212845f3b59ba6b9b5562ff2331ca1ebb06e636c5e5ef9cb3ec827b4b2e8",
-      "moveTime": "1 action, charge",
-      "range": "50ft",
-      "duration": "1 round, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "conditions",
-        "concentration",
-        "charge-release",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
       "id": "fusion-bolt",
       "name": "Fusion Bolt",
       "starterPriority": false,
@@ -1200,24 +1166,6 @@
       "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
-      "id": "gear-grind",
-      "name": "Gear Grind",
-      "starterPriority": false,
-      "sourceHash": "e72c79741f44412b951c29de00e7a415637cd534e19245a46e5cd1c0ad10c64a",
-      "moveTime": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "multi-hit",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
-    },
-    {
       "id": "grassy-terrain",
       "name": "Grassy Terrain",
       "starterPriority": false,
@@ -1267,27 +1215,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "hail",
-      "name": "Hail",
-      "starterPriority": false,
-      "sourceHash": "bd140a1834780eabc2e3234f3f0ec4aa1543b4f65ae2da62ecd67210d45fab0d",
-      "moveTime": "1 action",
-      "range": "100ft",
-      "duration": "5 rounds, Concentration",
-      "components": [
-        "damage",
-        "damage-formula",
-        "concentration",
-        "turn-boundary",
-        "area-entry-trigger",
-        "point-targeting",
-        "circle-targeting",
-        "weather-or-terrain"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
     },
     {
       "id": "happy-hour",
@@ -1421,25 +1348,6 @@
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
-      "id": "hyperspace-fury",
-      "name": "Hyperspace Fury",
-      "starterPriority": false,
-      "sourceHash": "f0d4e967cfe17c1c24557dfaa00ef8424d0eb587e564c991cfd5c96051bae638",
-      "moveTime": "1 action",
-      "range": "60ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "advantage",
-        "select-multiple-targets",
-        "turn-boundary",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
-    },
-    {
       "id": "hyperspace-hole",
       "name": "Hyperspace Hole",
       "starterPriority": false,
@@ -1456,29 +1364,6 @@
       ],
       "category": "movement-untargetable",
       "reason": "Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state."
-    },
-    {
-      "id": "ice-burn",
-      "name": "Ice Burn",
-      "starterPriority": false,
-      "sourceHash": "3852a851ba412b1756e78ca495d7a74ca6ee0d8eae2c8ab1d50c88c682e56dae",
-      "moveTime": "1 action",
-      "range": "Self (30ft circle)",
-      "duration": "1 round, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "save-margin",
-        "conditions",
-        "concentration",
-        "circle-targeting",
-        "charge-release",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
       "id": "incinerate",
@@ -1650,29 +1535,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "magma-storm",
-      "name": "Magma Storm",
-      "starterPriority": false,
-      "sourceHash": "74a319fb8b37126e42299c7f903736ba2a4c98bc0165bbe5bb41b43d0d40d726",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "1 minute, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "concentration",
-        "turn-boundary",
-        "area-entry-trigger",
-        "point-targeting",
-        "circle-targeting",
-        "level-scaling"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
     },
     {
       "id": "magnitude",
@@ -1911,25 +1773,6 @@
       "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
     },
     {
-      "id": "origin-pulse",
-      "name": "Origin Pulse",
-      "starterPriority": false,
-      "sourceHash": "99729440f42198a79706c21a232cd9a2f259c55e838b5a20c03730300f46ed75",
-      "moveTime": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "multi-hit",
-        "select-multiple-targets",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
-    },
-    {
       "id": "outrage",
       "name": "Outrage",
       "starterPriority": false,
@@ -2071,25 +1914,6 @@
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
-      "id": "precipice-blades",
-      "name": "Precipice Blades",
-      "starterPriority": false,
-      "sourceHash": "9a3e74bb701adece664099cf2f8e576459dc81ced47ca35170f0674a2b206259",
-      "moveTime": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "multi-hit",
-        "select-multiple-targets",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
-    },
-    {
       "id": "psych-up",
       "name": "Psych Up",
       "starterPriority": false,
@@ -2171,26 +1995,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "razor-wind",
-      "name": "Razor Wind",
-      "starterPriority": false,
-      "sourceHash": "365be8246ba00abc5ecab94fb983d46f1058bc3720d51346c1f72425533e834e",
-      "moveTime": "1 action, charge",
-      "range": "Self (20ft circle)",
-      "duration": "1 round, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "concentration",
-        "circle-targeting",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
       "id": "recycle",
       "name": "Recycle",
       "starterPriority": false,
@@ -2205,20 +2009,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "reflect-type",
-      "name": "Reflect Type",
-      "starterPriority": false,
-      "sourceHash": "3cca91530cb6841746c5a1f68b7aff251fd66f1adb490c5c78787bc38138cde9",
-      "moveTime": "1 action",
-      "range": "40ft",
-      "duration": "1 minute, Concentration",
-      "components": [
-        "concentration"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
     },
     {
       "id": "retaliate",
@@ -2343,27 +2133,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "sandstorm",
-      "name": "Sandstorm",
-      "starterPriority": false,
-      "sourceHash": "334e71bcd2dc5d901f6defe64000af2bd216850009782e439319dcf930064239",
-      "moveTime": "1 action",
-      "range": "100ft",
-      "duration": "5 rounds, Concentration",
-      "components": [
-        "damage",
-        "damage-formula",
-        "concentration",
-        "turn-boundary",
-        "area-entry-trigger",
-        "point-targeting",
-        "circle-targeting",
-        "weather-or-terrain"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
     },
     {
       "id": "shadow-force",
@@ -2641,63 +2410,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "soak",
-      "name": "Soak",
-      "starterPriority": false,
-      "sourceHash": "8cba2ba03748e54d9be084a985b20ad007bc44c6a5830d70034b45b67b0ca624",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "3 rounds",
-      "components": [
-        "save",
-        "damage-type-change"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "solar-beam",
-      "name": "Solar Beam",
-      "starterPriority": false,
-      "sourceHash": "39f12f27c309e07f7409b0c41d95ac078784fa9f0637888c82952a1c7b3521ad",
-      "moveTime": "1 action, charge",
-      "range": "Self (80ft line)",
-      "duration": "1 round, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "concentration",
-        "line-targeting",
-        "charge-release",
-        "weather-or-terrain",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "solar-blade",
-      "name": "Solar Blade",
-      "starterPriority": false,
-      "sourceHash": "2c6eb9e381de130113ba5f6434a143eb2d858eed29a7cc5ca832d0d4e6f8c4ea",
-      "moveTime": "1 action, charge",
-      "range": "Melee",
-      "duration": "1 round, Concentration",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "concentration",
-        "charge-release",
-        "weather-or-terrain",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
       "id": "spacial-rend",
@@ -3173,40 +2885,6 @@
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
     },
     {
-      "id": "trick-or-treat",
-      "name": "Trick-or-Treat",
-      "starterPriority": false,
-      "sourceHash": "24d33c576f858bf7d0770ebc022800529beb25adfb730cf62c2329e9ade57a41",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "3 rounds",
-      "components": [
-        "save"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "twineedle",
-      "name": "Twineedle",
-      "starterPriority": false,
-      "sourceHash": "2b60b98a4ea16390a9201a3ac7ccf7cef99183ac628b933d26121ca38d1e0051",
-      "moveTime": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "conditions",
-        "multi-hit",
-        "select-multiple-targets",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
-    },
-    {
       "id": "u-turn",
       "name": "U-Turn",
       "starterPriority": false,
@@ -3346,41 +3024,6 @@
       ],
       "category": "ready-follow-up",
       "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
-    },
-    {
-      "id": "worry-seed",
-      "name": "Worry Seed",
-      "starterPriority": false,
-      "sourceHash": "eeae8ae4169138d2f247c8997d0af4eec7fcb9e2fa926e708d7255042650930c",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "1 minute",
-      "components": [
-        "save",
-        "conditions"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
-      "id": "zing-zap",
-      "name": "Zing Zap",
-      "starterPriority": false,
-      "sourceHash": "dae67e010aebf9c1b586837092858d355315a58d68eee965e9f0e9e175cbf136",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "conditions",
-        "multi-hit",
-        "select-multiple-targets",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
     }
   ]
 }
