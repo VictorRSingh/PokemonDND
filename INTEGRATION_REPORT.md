@@ -85,3 +85,25 @@ Manual acceptance checklist (not run):
 - [ ] Attempt an opponent's or fainted reserve and confirm the choice is rejected without state change.
 - [ ] Choose Stay and confirm the move remains resolved while the switch is canceled.
 - [ ] Replay the same command and selection and confirm identical encounter state, RNG and initiative.
+
+## Encounter lifecycle validation
+
+Local isolated regression on 2026-12-04 found no reproducible lifecycle defect and required no source change. The checkout was clean before validation. Passing checks:
+
+| Check | Result |
+|---|---|
+| `node scripts/test-engine.mjs` | PASS, 14/14 engine/data suites, including deterministic replay, encounter transitions, combat and environment scenarios |
+| `node scripts/test-phase-7a.cjs` | PASS, 21 lifecycle assertions |
+| `node scripts/test-phase-7b.cjs` | PASS, 18 combat/history assertions |
+| `node scripts/test-phase-7b-completion.cjs` | PASS, 14 command assertions |
+| `node scripts/test-phase-7c2.cjs` | PASS, 13 assertions |
+| `node scripts/test-phase-7d.cjs` | PASS, 6 assertions |
+| `node tests/wild-escape-settlement.test.cjs` | PASS: escape threshold, interruption, forced flee, terminal outcome, reward exclusion and replay |
+| `node tests/encounter-management.test.cjs` | PASS: identity/scope, role checks, stale versions and completion |
+| `node tests/world-roster.test.cjs` | PASS: ownership, healthy filtering and travelling slots |
+| `node tests/encounter-history.test.cjs <temporary compiled module>` | PASS, 8 assertions; compiled in `/tmp` following the documented invocation |
+| `npx tsc --noEmit --incremental false` | PASS |
+
+Database-backed RF.4 acceptance was not run. `tests/battle-xp.integration.cjs`, `tests/capture-inventory.integration.cjs`, and `tests/rf4b-progression.integration.cjs` require explicit opt-in and a loopback disposable PostgreSQL database named `rf4b`, preflighted as empty. No database URL or disposable target was established for this validation, so XP awards, leveling, evolution, capture inventory, persistent caught-Pokémon roster state, defeat/draw reward exclusion and transaction-level replay remain unverified in this run. Their integration assertions and intended fixtures are present in the named suites; this is an environment/acceptance gap, not a test failure.
+
+Manual acceptance still required: exercise saved encounter preparation and resume in the app; complete a battle through victory and verify results/history; check defeat, simultaneous-faint draw, live termination and wild escape produce their respective outcomes; in the isolated `rf4b` fixture verify victory XP allocation and level/evolution updates, failed and successful capture costs and roster persistence, and that non-victory outcomes grant no victory rewards; refresh results and revisit the journal to confirm reads do not grant rewards again; confirm campaign copies change while personal records remain unchanged. Browser and authenticated two-profile checks were not run here.
