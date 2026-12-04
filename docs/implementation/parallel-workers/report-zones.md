@@ -41,7 +41,7 @@ Terrain moves and Rototiller depend on the states worker's grounded predicate an
 - `npx.cmd --no-install tsc --noEmit --incremental false`: PASS at the current implementation checkpoint.
 - Expanded deterministic parity: PASS, all 5,817 baseline cases matched; 60 additional cases across five new moves.
 - `node scripts/inspect-normalized-pending-moves.cjs --summary` and `node scripts/audit-move-capabilities.cjs --check`: PASS.
-- `git diff --check`: pending final staged verification.
+- `git diff --check`: PASS on the staged implementation commit.
 
 ## Manual acceptance
 
@@ -53,4 +53,4 @@ In the sandbox, cast each zone at the maximum legal range; check boundary square
 2. Implement Magic Room with temporary held-item suppression; preserve item ownership and restore effects on expiry.
 3. Leave the listed types/states-dependent moves pending until the states/types branches provide their contracts. Implement Wonder Room only after save remapping is shared across all resolvers.
 
-Implementation commit: pending.
+Implementation commit: `711eec2` (`feat(moves): add persistent zone capability`).
