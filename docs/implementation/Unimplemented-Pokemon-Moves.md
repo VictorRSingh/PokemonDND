@@ -1,11 +1,10 @@
 # Unimplemented Pokémon Moves
 
-Pending moves: **107 of 673**. Source: move-capability-audit.json.
+Pending moves: **104 of 673**. Source: move-capability-audit.json.
 
 - After You
 - Assist
 - Baton Pass
-- Beat Up
 - Belch
 - Belly Drum
 - Bestow
@@ -26,7 +25,6 @@ Pending moves: **107 of 673**. Source: move-capability-audit.json.
 - Dragon Tail
 - Electrify
 - Embargo
-- Encore
 - Fling
 - Fly
 - Future Sight
@@ -92,7 +90,6 @@ Pending moves: **107 of 673**. Source: move-capability-audit.json.
 - Sticky Web
 - Strength Sap
 - Substitute
-- Sucker Punch
 - Super Fang
 - Swift
 - Swords Dance

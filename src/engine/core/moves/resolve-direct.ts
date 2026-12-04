@@ -51,8 +51,11 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),definition.mo
  const punchHits=handler?.repeatDamage==='power-up-punch'
   ?actor.modifiers?.find(m=>m.kind==='power-up-punch'&&m.targetId===target.id)?.amount??0
   :0;
- const multi=handler?.multi;
- let updatedActor:PokemonCombatant={...recordActivity(acting),helped:false,...(actor.pokemon.learnedMoves.some(m=>m.moveId==='tickle')&&handler&&handler.dice.length>0&&definition.range.trim().toLowerCase()==='melee'?{lastMeleeAttackTurn:s.turnNumber??1}:{}),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&!struggle&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
+ const configuredMulti=handler?.multi;
+ const rosterOwner=(p:PokemonCombatant)=>p.trainerId??(p as PokemonCombatant&{teamId?:string}).teamId;
+ const owner=configuredMulti?.kind==='roster'?rosterOwner(actor):undefined;
+ const multi=configuredMulti?.kind==='roster'?{kind:'fixed' as const,count:1+(owner?s.combatants.filter(c=>c.kind==='pokemon'&&c.id!==actor.id&&c.sideId===actor.sideId&&rosterOwner(c)===owner&&c.deployment==='recalled'&&c.currentHP>0&&!c.volatile.some(m=>m.kind==='asleep')).length:0),moveBonus:true,stopOnMiss:false}:configuredMulti;
+ let updatedActor:PokemonCombatant={...recordActivity(acting),helped:false,...(actor.pokemon.learnedMoves.some(m=>m.moveId==='tickle')&&handler&&handler.dice.length>0&&definition.range.trim().toLowerCase()==='melee'?{lastMeleeAttackTurn:s.turnNumber??1}:{}),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&!context.reactionAlreadyPaid&&!struggle&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
  let updatedTarget=target;
  if(handler?.itemEffect==='swap-on-failed-save'){
   const save=rollMoveSave(updatedTarget,updatedActor,s,'dex');
@@ -103,8 +106,13 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),definition.mo
   const reactionEffects:string[]=[];
   if(input.selectMoveReaction&&!automatic&&!continuation){
    const beforeRoll={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-   const reactions=beforeAttackRoll(beforeRoll,updatedActor,updatedTarget,input.selectMoveReaction,i,!guaranteed,damagingAttack,definition.range.trim().toLowerCase()==='melee',rng,registry);
+   const reactions=beforeAttackRoll(beforeRoll,updatedActor,updatedTarget,input.selectMoveReaction,i,!guaranteed,damagingAttack,definition.range.trim().toLowerCase()==='melee',rng,registry,attackKind==='melee');
    next=reactions.state;
+   const interrupted=next.combatants.find((c):c is PokemonCombatant=>c.kind==='pokemon'&&(c.id===updatedActor.id||c.id===updatedTarget.id)&&c.currentHP===0);
+   if(interrupted){
+    const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),concentrationEvents:[...(next.concentrationEvents??[]),...(reactions.message?[reactions.message]:[]),interrupted.name+' fainted before the incoming attack']},s));
+    const outcome=battleOutcome(state);return freeze({state:completeOnOutcome&&outcome.finished?freeze({...completeEncounter(state,state.version),version:v+1}):state,save:undefined,attack:undefined,damage:undefined,amount:total,supportMessage:reactions.message??'Attack interrupted by a reaction',outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
+   }
    updatedActor=pokemon(next,updatedActor.id);
    updatedTarget=pokemon(next,updatedTarget.id);
    shield=reactions.shield;

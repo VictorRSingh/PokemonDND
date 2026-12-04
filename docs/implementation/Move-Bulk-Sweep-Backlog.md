@@ -1,17 +1,16 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 126 newly executable, 107 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 129 newly executable, 104 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
 
-Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish.
+Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch.
 
-## turn-switch-delegation (13)
+## turn-switch-delegation (12)
 
 Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority.
 
 - After You (after-you)
 - Assist (assist)
 - Baton Pass (baton-pass)
-- Beat Up (beat-up)
 - Circle Throw (circle-throw)
 - Dragon Tail (dragon-tail)
 - Instruct (instruct)
@@ -40,7 +39,7 @@ Existing-system extension candidates; not yet implemented or verified. Do not ma
 - Throat Chop (throat-chop)
 - Wonder Room (wonder-room)
 
-## reaction-extension (22)
+## reaction-extension (21)
 
 A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay.
 
@@ -63,7 +62,6 @@ A new authorized trigger, pre/post-roll timing, retaliation, healing/status or d
 - Stealth Rock (stealth-rock)
 - Sticky Web (sticky-web)
 - Strength Sap (strength-sap)
-- Sucker Punch (sucker-punch)
 - Toxic Spikes (toxic-spikes)
 - Wide Guard (wide-guard)
 
@@ -141,12 +139,11 @@ Explicit move/ability choices, historical usage and replay, move copy authorizat
 - Super Fang (super-fang)
 - Topsy-Turvy (topsy-turvy)
 
-## source-reconciliation (6)
+## source-reconciliation (5)
 
 Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling.
 
 - Dragon Ascent (dragon-ascent)
-- Encore (encore)
 - Nightmare (nightmare)
 - Roar of Time (roar-of-time)
 - Signal Beam (signal-beam)

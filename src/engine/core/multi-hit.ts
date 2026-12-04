@@ -1,5 +1,5 @@
 import type {DamageType} from '../data/types';
-export type MultiHitRule={kind:'barrage';moveBonus:false}|{kind:'chain';moveBonus:true}|{kind:'fixed';count:number;moveBonus:boolean;stopOnMiss?:boolean};
+export type MultiHitRule={kind:'roster';moveBonus:true}|{kind:'barrage';moveBonus:false}|{kind:'chain';moveBonus:true}|{kind:'fixed';count:number;moveBonus:boolean;stopOnMiss?:boolean};
 type Spec={range:number;type:DamageType;dice:readonly string[];multi:MultiHitRule;status?:{kind:'flinched';threshold:number;onMiss?:boolean}};
 const short=['1d4','1d6','1d8','2d6'],long=['1d4','2d4','1d12','4d4'],kicks=['1d6','1d10','2d8','5d4'];
 const chain=(range:number,type:DamageType,dice:readonly string[]):Spec=>({range,type,dice,multi:{kind:'chain',moveBonus:true}});

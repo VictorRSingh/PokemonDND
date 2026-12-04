@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 566,
+    "automated": 569,
     "starterWithNativeMove": 156,
-    "starterFullyAutomated": 148,
-    "starterMoves": 79
+    "starterFullyAutomated": 149,
+    "starterMoves": 80
   },
   "pending": [
     {
@@ -40,14 +40,6 @@
       "name": "Baton Pass",
       "timing": "1 bonus action",
       "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "beat-up",
-      "name": "Beat Up",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -210,14 +202,6 @@
       "range": "30ft",
       "duration": "1 minute",
       "starterMove": false
-    },
-    {
-      "id": "encore",
-      "name": "Encore",
-      "timing": "1 reaction",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": true
     },
     {
       "id": "fling",
@@ -737,14 +721,6 @@
       "timing": "1 action",
       "range": "Self",
       "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "sucker-punch",
-      "name": "Sucker Punch",
-      "timing": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

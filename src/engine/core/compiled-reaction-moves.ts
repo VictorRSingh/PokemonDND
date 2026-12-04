@@ -48,6 +48,19 @@ export const compiledReactionMoves = {
     "effect": "avoid",
     "repeatThreshold": 15
   },
+  "encore": {
+    "stage": "before-move-effect",
+    "target": "self-range",
+    "range": 100,
+    "effect": "encore-lock",
+    "ability": "wis",
+    "turns": [
+      1,
+      1,
+      2,
+      3
+    ]
+  },
   "endure": {
     "stage": "before-attack-damage",
     "target": "self",
@@ -166,6 +179,19 @@ export const compiledReactionMoves = {
     "effect": "status-reaction",
     "ability": "con",
     "status": "paralyzed"
+  },
+  "sucker-punch": {
+    "stage": "before-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "preemptive-attack",
+    "type": "dark",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ]
   },
   "torment": {
     "stage": "after-attack-roll",

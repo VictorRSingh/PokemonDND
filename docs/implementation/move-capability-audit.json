@@ -2,25 +2,25 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 566,
-    "pending": 107,
-    "starterPending": 5,
+    "automatedExecution": 569,
+    "pending": 104,
+    "starterPending": 4,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 409
+    "executableAwaitingParityReview": 412
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 24,
+      "affectedMoves": 22,
       "possibleSingleDependencyMoves": 7,
-      "pendingStarters": 1
+      "pendingStarters": 0
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 29,
+      "affectedMoves": 28,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 1
     },
@@ -118,9 +118,9 @@
     {
       "capability": "action-selection-or-denial",
       "state": "partial",
-      "affectedMoves": 3,
+      "affectedMoves": 2,
       "possibleSingleDependencyMoves": 1,
-      "pendingStarters": 1
+      "pendingStarters": 0
     },
     {
       "capability": "condition-cure",
@@ -128,13 +128,6 @@
       "affectedMoves": 2,
       "possibleSingleDependencyMoves": 1,
       "pendingStarters": 1
-    },
-    {
-      "capability": "multi-hit",
-      "state": "partial",
-      "affectedMoves": 2,
-      "possibleSingleDependencyMoves": 1,
-      "pendingStarters": 0
     },
     {
       "capability": "weather-or-terrain",
@@ -160,7 +153,7 @@
     {
       "capability": "roll-stage-choice",
       "state": "missing",
-      "affectedMoves": 8,
+      "affectedMoves": 7,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 1
     },
@@ -170,6 +163,13 @@
       "affectedMoves": 1,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 1
+    },
+    {
+      "capability": "multi-hit",
+      "state": "partial",
+      "affectedMoves": 1,
+      "possibleSingleDependencyMoves": 0,
+      "pendingStarters": 0
     },
     {
       "capability": "precise-shape",
@@ -240,7 +240,7 @@
     {"id":"barrier","name":"Barrier","path":"shared-or-custom","starterPriority":false,"sourceHash":"18f6e22c7987d12070b7cda2c385be5e83d640884da157638dc5cc9ace1ab7cb","components":["concentration","circle-targeting"],"verification":"automated-execution"},
     {"id":"baton-pass","name":"Baton Pass","path":"pending","starterPriority":false,"sourceHash":"5b4f615f3de0d5f0737260b8141d6bec39dfc1ec6f755b372bcb16e0ece7e4e5","components":["stat-modifiers","concentration","recall-lifecycle","optional-effect"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
     {"id":"beak-blast","name":"Beak Blast","path":"compiled-direct","starterPriority":false,"sourceHash":"a0d2deb20fdcae84a5af3f4d82a4c139d00599472d840d8c5f8388c8c3bdcd12","components":["damage","damage-roll","attack-roll","conditions","charge-release","level-scaling"],"verification":"automated-execution"},
-    {"id":"beat-up","name":"Beat Up","path":"pending","starterPriority":false,"sourceHash":"0081bcdbfb1aad264435d476202bcf447127ca87fbe91056a531b18e581bb404","components":["damage","damage-roll","attack-roll","multi-hit"],"candidateDependencies":["multi-hit"],"review":"whole-description-required"},
+    {"id":"beat-up","name":"Beat Up","path":"shared-or-custom","starterPriority":false,"sourceHash":"0081bcdbfb1aad264435d476202bcf447127ca87fbe91056a531b18e581bb404","components":["damage","damage-roll","attack-roll","multi-hit"],"verification":"automated-execution"},
     {"id":"belch","name":"Belch","path":"pending","starterPriority":false,"sourceHash":"80efb87fbe1e3c7b5695226a35fe3ce4021940f02ddc688b85b5963fc4dd1bc3","components":["damage","damage-roll","save","save-half","inventory-interaction","optional-effect","level-scaling"],"candidateDependencies":["inventory-interaction","optional-effect"],"review":"whole-description-required"},
     {"id":"belly-drum","name":"Belly Drum","path":"pending","starterPriority":false,"sourceHash":"81008b4c9e78eb1422d6d94a2ce658158c2168f7effbf0deca67f77c6bc317ad","components":["damage","damage-formula","healing"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
     {"id":"bestow","name":"Bestow","path":"pending","starterPriority":false,"sourceHash":"702f2c232d19714c12ec7295ff9e63c49f7c7724f3fb45624e26ca583fb97843","components":["inventory-interaction","optional-effect"],"candidateDependencies":["inventory-interaction","optional-effect"],"review":"whole-description-required"},
@@ -360,7 +360,7 @@
     {"id":"electroweb","name":"Electroweb","path":"compiled-direct","starterPriority":false,"sourceHash":"e5ec413facae701c1f346a04397130cd1b0f2cb99b671018cc7c6f1baa4dbbe9","components":["damage","damage-roll","attack-roll","conditions","stat-modifiers","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"embargo","name":"Embargo","path":"pending","starterPriority":false,"sourceHash":"73fefd5685e9126daef2e4e37845776cba853d8fdcf46c1349282b5aeaa03781","components":["save","inventory-interaction"],"candidateDependencies":["inventory-interaction"],"review":"whole-description-required"},
     {"id":"ember","name":"Ember","path":"shared-or-custom","starterPriority":false,"sourceHash":"1cda4d16fee664282427876549dfe7f99d2ca602a9e156c0ebea028662affeb7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"encore","name":"Encore","path":"pending","starterPriority":true,"sourceHash":"0003c8442cfcf2a0e30304749ff0bee8e53979de74029ee1fd43b9723006e090","components":["save","reaction-window","action-selection-or-denial","level-scaling"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","action-selection-or-denial"],"review":"whole-description-required"},
+    {"id":"encore","name":"Encore","path":"compiled-reaction","starterPriority":true,"sourceHash":"0003c8442cfcf2a0e30304749ff0bee8e53979de74029ee1fd43b9723006e090","components":["save","reaction-window","action-selection-or-denial","level-scaling"],"reactionWindows":["move-targeted"],"verification":"automated-execution"},
     {"id":"endeavor","name":"Endeavor","path":"shared-or-custom","starterPriority":false,"sourceHash":"0ad48d6a1d8cb3b128328e42909dd2938433b75273b9ff54620f02019cfc6ec5","components":["hp-assignment","save"],"verification":"original-handbook-pokemon-only"},
     {"id":"endure","name":"Endure","path":"compiled-reaction","starterPriority":false,"sourceHash":"4441d160c7012d51b13b53e6e7d887ba80d7d46d937e2e53ee669790d3332494","components":["reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["damage-proposed","faint"],"verification":"original-handbook-pokemon-only"},
     {"id":"energy-ball","name":"Energy Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"56b674a4e77e2e19d0576398a76c33dda68992ae1947dccec92a5209b4328ee4","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
@@ -780,7 +780,7 @@
     {"id":"stun-spore","name":"Stun Spore","path":"compiled-reaction","starterPriority":false,"sourceHash":"c7e570840d9759c6d619294b8249670320a7d3d2e1ee5854327d22e0f87ce4c8","components":["save","attack-roll","conditions","reaction-window"],"reactionWindows":["move-targeted"],"verification":"automated-execution"},
     {"id":"submission","name":"Submission","path":"compiled-direct","starterPriority":false,"sourceHash":"3d9974c8005c44a57a93c569f56a5f6f6b6372e71e0085b64d0c3f4d299ffe64","components":["damage","damage-roll","save","attack-roll","conditions","recoil","turn-boundary","damage-type-change","level-scaling"],"verification":"automated-execution"},
     {"id":"substitute","name":"Substitute","path":"pending","starterPriority":false,"sourceHash":"118f373a89ac6883b019c83166715c761676f15557d3aa63bc3f1539eb86c47c","components":["damage","concentration"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"sucker-punch","name":"Sucker Punch","path":"pending","starterPriority":false,"sourceHash":"474b45e39e70a77d30801d1d2a6fae61929ddb29edf2d92d03a8ed92e2888eec","components":["damage","damage-roll","attack-roll","reaction-window","roll-stage-choice","optional-effect","level-scaling"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
+    {"id":"sucker-punch","name":"Sucker Punch","path":"compiled-reaction","starterPriority":false,"sourceHash":"474b45e39e70a77d30801d1d2a6fae61929ddb29edf2d92d03a8ed92e2888eec","components":["damage","damage-roll","attack-roll","reaction-window","roll-stage-choice","optional-effect","level-scaling"],"reactionWindows":["move-targeted"],"verification":"automated-execution"},
     {"id":"sunny-day","name":"Sunny Day","path":"shared-or-custom","starterPriority":false,"sourceHash":"5168243f876658a50eea668067546600aaa5dfe418b0c4c0c832cce8700a8729","components":["weather-or-terrain"],"verification":"automated-execution"},
     {"id":"sunsteel-strike","name":"Sunsteel Strike","path":"compiled-direct","starterPriority":false,"sourceHash":"9832796b12f46789971ab8fcca1bbad01a74fa4536779b2f0c610a9499e564ca","components":["damage","damage-roll","attack-roll","ability-interaction","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"super-fang","name":"Super Fang","path":"pending","starterPriority":false,"sourceHash":"37245e6cb95bec861144e96db1d310b4c0ed6cbdc016ed82e12de175e490ea9f","components":["damage","damage-roll","damage-formula","attack-roll","optional-effect","level-scaling"],"candidateDependencies":["damage-formula","optional-effect"],"review":"whole-description-required"},

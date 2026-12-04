@@ -505,20 +505,32 @@
     {
       "id": "wish",
       "name": "Wish"
+    },
+    {
+      "id": "beat-up",
+      "name": "Beat Up"
+    },
+    {
+      "id": "encore",
+      "name": "Encore"
+    },
+    {
+      "id": "sucker-punch",
+      "name": "Sucker Punch"
     }
   ],
-  "remaining": 107,
+  "remaining": 104,
   "categoryCounts": {
-    "turn-switch-delegation": 13,
+    "turn-switch-delegation": 12,
     "movement-untargetable": 5,
     "ready-follow-up": 3,
-    "reaction-extension": 22,
+    "reaction-extension": 21,
     "charge-release": 11,
     "inventory-consent": 11,
     "economy-loyalty": 3,
     "type-ability-mutation": 8,
     "choice-copy-history": 16,
-    "source-reconciliation": 6,
+    "source-reconciliation": 5,
     "persistent-area": 3,
     "special-state": 3,
     "multi-target-selection": 3
@@ -565,23 +577,6 @@
         "concentration",
         "recall-lifecycle",
         "optional-effect"
-      ],
-      "category": "turn-switch-delegation",
-      "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "beat-up",
-      "name": "Beat Up",
-      "starterPriority": false,
-      "sourceHash": "0081bcdbfb1aad264435d476202bcf447127ca87fbe91056a531b18e581bb404",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "multi-hit"
       ],
       "category": "turn-switch-delegation",
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
@@ -949,23 +944,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "encore",
-      "name": "Encore",
-      "starterPriority": true,
-      "sourceHash": "0003c8442cfcf2a0e30304749ff0bee8e53979de74029ee1fd43b9723006e090",
-      "moveTime": "1 reaction",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "components": [
-        "save",
-        "reaction-window",
-        "action-selection-or-denial",
-        "level-scaling"
-      ],
-      "category": "source-reconciliation",
-      "reason": "Resolve contradictory/truncated range, type, scaling or rule text against original handbook before compiling."
     },
     {
       "id": "fling",
@@ -2108,26 +2086,6 @@
       ],
       "category": "special-state",
       "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
-    },
-    {
-      "id": "sucker-punch",
-      "name": "Sucker Punch",
-      "starterPriority": false,
-      "sourceHash": "474b45e39e70a77d30801d1d2a6fae61929ddb29edf2d92d03a8ed92e2888eec",
-      "moveTime": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "reaction-window",
-        "roll-stage-choice",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "reaction-extension",
-      "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
     },
     {
       "id": "super-fang",

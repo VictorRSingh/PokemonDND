@@ -56,6 +56,7 @@ export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,t
  const damagingSingle=moveId==='struggle'||!!attackRule&&!attackRule.statusOnly&&!!(attackRule.dice.length||attackRule.damageFormula);
  if(lures.length&&(!damagingSingle||targetId!==undefined&&!lures.some(m=>m.sourceId===targetId)))return 'Rage Powder requires a damaging move against its caster';
  if(odorBlocksMove(s,actor,moveId,buffChoice))return 'AC increase blocked by Odor Sleuth';
+ if(s.turn&&s.initiative[s.turn.slotIndex]?.combatantIds.includes(actor.id)&&actor.modifiers?.some(m=>m.kind==='encore'&&m.moveId!==moveId&&(m.appliedRound??0)<=s.turn!.round&&m.expiresRound>=s.turn!.round))return 'Encore requires the previously used move';
  if(s.turn&&s.initiative[s.turn.slotIndex]?.combatantIds.includes(actor.id)&&actor.modifiers?.some(m=>m.kind==='torment'&&m.moveId===moveId&&m.expiresRound===s.turn!.round))return 'Blocked by Torment on this turn';
  if(['spit-up','swallow'].includes(moveId)&&!actor.modifiers?.some(m=>m.kind==='stockpile'))return 'Stockpile required';
  if(moveId==='aurora-veil'&&(!s.rules.weather||s.environment?.weather!=='hail'||s.environment.weatherUntil<=(s.turn?.round??0)))return 'Aurora Veil requires hail';

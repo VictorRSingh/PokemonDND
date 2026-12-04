@@ -102,8 +102,9 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  }
  if(plan.kind==='area')return resolveMove(plan,{s, next, v, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight, completeOnOutcome, handler, struggle, continuation, bonusContinuation, repeatEffect, cover, attackPosition, quickPath, meleeReach});
  if(input.selectMoveReaction&&actor.id!==target.id){
-  const reaction=beforeMoveEffect(next,acting,target,input.selectMoveReaction,definition.name,rng,'target',handler?.bypassAvoidance);
+  const reaction=beforeMoveEffect(next,acting,target,input.selectMoveReaction,definition.name,rng,'target',handler?.bypassAvoidance,{registry,moveId:input.moveId});
   next=reaction.state;
+  if(reaction.encored)acting=reaction.encored;
   target=pokemon(next,target.id);
   if(reaction.avoided){
    let used:PokemonCombatant={...recordActivity(acting),...(!support&&!debuffs[input.moveId]&&!statusSaves[input.moveId]?{helped:false}:{}),
