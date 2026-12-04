@@ -21,6 +21,7 @@ import { freeze, battleOutcome, statusFace, applyVolatile } from "./mechanics";
 import type { MoveContext } from './context';
 import type { SupportRule } from '../support-moves';
 import { beginChargedMove } from './mechanics/charged-move';
+import { throughNextTurn } from './mechanics/timed-effects';
 
 export function resolveSupportMove(context: MoveContext, support: SupportRule) {
  let { s, next, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight } = context;
@@ -101,6 +102,12 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
     next={...next,combatants:next.combatants.map(c=>c.kind==='pokemon'&&ids.has(c.id)?protect(c):c)};
     message='Safeguard protects '+affected.map(c=>c.name).join(', ')+' from new negative conditions for 3 rounds';
    }
+  }else if(support.effect==='switch-lock'){
+   const affected=s.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&withinField(s,actor,c,40));
+   const ids=new Set(affected.map(c=>c.id));
+   next={...next,combatants:next.combatants.map(c=>c.kind==='pokemon'&&ids.has(c.id)?throughNextTurn(c,s,'switch-lock',{sourceId:actor.id,moveId:input.moveId,appliedRound:s.turn!.round}):c)};
+   recipient=next.combatants.find((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.id===actor.id)!;
+   message='Fairy Lock prevents '+affected.map(c=>c.name).join(', ')+' from switching until their next turn';
   }else if(support.heal){
    const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
    const [baseCount,sides]=support.heal[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);const count=baseCount*(input.moveId==='swallow'?recipient.modifiers?.filter(m=>m.kind==='stockpile').length??0:1);

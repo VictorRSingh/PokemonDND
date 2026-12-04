@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 521,
-    "pending": 152,
+    "automatedExecution": 522,
+    "pending": 151,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 364
+    "executableAwaitingParityReview": 365
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -25,18 +25,18 @@
       "pendingStarters": 2
     },
     {
-      "capability": "persistent-zone",
-      "state": "partial",
-      "affectedMoves": 13,
-      "possibleSingleDependencyMoves": 6,
-      "pendingStarters": 1
-    },
-    {
       "capability": "inventory-interaction",
       "state": "partial",
       "affectedMoves": 12,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 0
+    },
+    {
+      "capability": "persistent-zone",
+      "state": "partial",
+      "affectedMoves": 12,
+      "possibleSingleDependencyMoves": 5,
+      "pendingStarters": 1
     },
     {
       "capability": "untargetability",
@@ -384,7 +384,7 @@
     {"id":"extrasensory","name":"Extrasensory","path":"compiled-direct","starterPriority":false,"sourceHash":"f6757e936e89fffbd03b1a4a3924dfe18e39ab576c3537762b7c6bcd7117c02f","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"extreme-speed","name":"Extreme Speed","path":"compiled-direct","starterPriority":false,"sourceHash":"ab4bffff2572a781eba806dca82f278d463590d626ec2078ea7efde099e59bfe","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
     {"id":"facade","name":"Facade","path":"compiled-direct","starterPriority":false,"sourceHash":"c88bfa9deafba4f80c828f0bdcabfe9f2a8f452052bbbdfd9dfc6e1059c6ec0b","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"fairy-lock","name":"Fairy Lock","path":"pending","starterPriority":false,"sourceHash":"514c362f728d57fc0a6ed0365ff87a3813c58f7095e7a99ce4975ea1bb52b3fb","components":["persistent-zone","circle-targeting","recall-lifecycle"],"candidateDependencies":["persistent-zone"],"review":"whole-description-required"},
+    {"id":"fairy-lock","name":"Fairy Lock","path":"shared-or-custom","starterPriority":false,"sourceHash":"514c362f728d57fc0a6ed0365ff87a3813c58f7095e7a99ce4975ea1bb52b3fb","components":["persistent-zone","circle-targeting","recall-lifecycle"],"verification":"automated-execution"},
     {"id":"fairy-wind","name":"Fairy Wind","path":"shared-or-custom","starterPriority":false,"sourceHash":"599c163129620708937e605abf64684615a64f0aba1becddd2a9150551f07ece","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"fake-out","name":"Fake Out","path":"shared-or-custom","starterPriority":false,"sourceHash":"4a5da18ae1b6b63d7bb2715aed27b7040fadcc44b2a1cf3baec54480a98f9570","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"fake-tears","name":"Fake Tears","path":"shared-or-custom","starterPriority":false,"sourceHash":"6cf8fcc768b1880ee90cbfb0001eee5fe00edd31897cf5311be32b2ab0de73f5","components":["save","attack-roll","turn-boundary"],"verification":"automated-execution"},

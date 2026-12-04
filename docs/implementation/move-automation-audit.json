@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 521,
+    "automated": 522,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -329,14 +329,6 @@
       "timing": "1 action",
       "range": "60ft",
       "duration": "1 minute",
-      "starterMove": false
-    },
-    {
-      "id": "fairy-lock",
-      "name": "Fairy Lock",
-      "timing": "1 bonus action",
-      "range": "Self (40ft circle)",
-      "duration": "1 round",
       "starterMove": false
     },
     {

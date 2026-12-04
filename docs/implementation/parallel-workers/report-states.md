@@ -1,4 +1,4 @@
-﻿# Grounding, turn order and movement worker report
+# Grounding, turn order and movement worker report
 
 Branch: `feat/move-states`
 
@@ -18,6 +18,15 @@ Local implementation commit: `b9e420e` (`feat(moves): implement Smack Down groun
 
 ## Remaining assigned IDs
 
-`earthquake`, `fissure`, `hyperspace-hole`, `magnitude`, `sky-uppercut`, `spacial-rend`, `splash`, `telekinesis`, `teleport`, `thousand-arrows`, `after-you`, `ally-switch`, `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`, `fairy-lock`, `healing-wish`, `lunar-dance`, `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
+`earthquake`, `fissure`, `hyperspace-hole`, `magnitude`, `sky-uppercut`, `spacial-rend`, `splash`, `telekinesis`, `teleport`, `thousand-arrows`, `after-you`, `ally-switch`, `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,  `healing-wish`, `lunar-dance`, `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
 
 Known source/contract blockers are limited to affected moves: Splash has unspecified landing/elevation duration; Teleport needs a chosen point command and wild-flee outcome; charge-stage targeting depends on charge/target integration; several area Ground moves need consistent area/save/terrain behavior; switch and roster moves need movement/history/entry callback contracts. Implement compatible moves and contracts as their focused tests permit; do not mark source-conflicted moves executable.
+
+## Checkpoint: Fairy Lock
+
+Completed: `fairy-lock`.
+
+Mechanic: bonus action creates a 40-foot radius centered on the user. Every living active Pokémon in the radius, including allies, receives a serializable `switch-lock` modifier through that Pokémon's next turn; the existing V1 and V2 switch guards enforce it. The range uses the encounter's battlefield distance policy.
+
+Focused test: `node tests/move-switch-lock-family.test.cjs` — passed in/out of radius, expiry metadata and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-switch-lock-family.test.cjs` — passed. Current catalog count: 522/673 executable; 151 pending.
+
