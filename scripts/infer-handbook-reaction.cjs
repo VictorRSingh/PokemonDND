@@ -2,8 +2,34 @@
 const clean=text=>String(text??'').replace(/\s+/g,' ').trim();
 
 function inferReaction(move){
- if(clean(move.move_time)!=='1 reaction'||clean(move.duration)!=='Instantaneous')return;
+ if(clean(move.move_time)!=='1 reaction'||clean(move.duration).toLowerCase()!=='instantaneous')return;
  const text=clean(move.description),range=clean(move.range);
+ if(move.name==='Attract'&&range==='Self'&&clean(move.move_power)==='CHA'&&clean(move.pp)==='5'&&!clean(move.higher_levels)
+   &&/^As a reaction, when dealt damage by an attack, you may force the attacker to make a CHA save against your Move DC\. On a fail, the creature must roll the damage again and use the lower result\.$/.test(text))
+  return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-reroll',ability:'cha'};
+ if(move.name==='Grudge'&&range==='50ft'&&clean(move.move_power)==='WIS/CHA'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
+   &&/^When you take damage from a move that reduces you to zero hit points, you may use your reaction to force the attacker to make a WIS saving throw against your Move DC\. On a failure, all PP from the move that caused you to faint is depleted\s+\.$/.test(text))
+  return {stage:'before-attack-damage',target:'self-range',range:50,effect:'deplete-attacking-move-pp',ability:'wis'};
+ if(move.name==='Metal Burst'&&range==='Melee'&&clean(move.move_power)==='STR/DEX'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
+   &&/^You lash out in retaliation with a bust of harsh metal shards\. As a reaction, when you are hit with a melee attack that deals damage, make a melee attack roll against your attacker, with disadvantage\. On a hit, deal the same amount of steel type damage back at your attacker \(maximum of 5x your current level\)\.$/.test(text))
+  return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-retaliation',attack:'melee',type:'steel',disadvantage:true,maximumLevelMultiplier:5};
+ const counterTiers=clean(move.higher_levels).match(/^The damage dice roll for this move changes to (1d6) at level 5, (1d8) at level 10, and (2d6) at level 17\.$/i);
+ if(move.name==='Counter'&&range==='Melee'&&clean(move.move_power)==='DEX/STR'&&clean(move.pp)==='5'&&counterTiers&&/^When you are hit by a melee attack, you can use your reaction to make a melee attack of opportunity against the creature, doing 1d4 \+ MOVE fighting damage on a successful hit\.$/.test(text))
+  return {stage:'after-attack-roll',target:'self',range:0,effect:'counterattack',attack:'melee',opportunity:true,type:'fighting',dice:['1d4',...counterTiers.slice(1)]};
+ const struggleTiers=clean(move.higher_levels).match(/^The damage dice roll for this move changes to (1d10) at level 5, (2d8) at level 10, and (5d4) at level 17\.$/i);
+ if(move.name==='Struggle Bug'&&range==='Melee'&&clean(move.move_power)==='STR/DEX'&&clean(move.pp)==='3'&&struggleTiers&&/^You resist an attack, fighting back against a creature\. When hit by a melee attack, you may use a reaction to immediately retaliate with an attack roll of your own, dealing 1d6 \+ MOVE bug damage on a hit\.$/.test(text))
+  return {stage:'after-attack-roll',target:'self',range:0,effect:'counterattack',attack:'melee',type:'bug',dice:['1d6',...struggleTiers.slice(1)]};
+ if(move.name==='Crafty Shield'&&range==='5ft'&&clean(move.move_power)==='None'&&clean(move.pp)==='3'&&!clean(move.higher_levels)&&/^You summon forth a mysterious power that blocks an incoming status condition\. When you or an ally within 5 feet of you are subject to a status condition from a move, you may use your reaction to nullify the condition\.$/.test(text))
+  return {stage:'before-status-application',target:'ally',range:5,effect:'cancel-status'};
+ if(move.name==='Spore'&&range==='Melee'&&clean(move.move_power)==='DEX/CON'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
+   &&/^When you are targeted by a melee attack, you can use your reaction to release a spore that attempts to put your attacker to sleep\. The creature must make a WIS save against your Move DC, falling asleep on a fail\.$/.test(text)){
+  return {stage:'before-attack-roll',target:'self',range:0,effect:'status-reaction',ability:'wis',status:'asleep'};
+ }
+ if(move.name==='Stun Spore'&&range==='Melee'&&clean(move.move_power)==='CON'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
+   &&text.startsWith('When you are subject to a melee attack, you can use your reaction to release a spore that attempts to stun your attacker.')
+   &&text.endsWith('The creature must make a CON save against your Move DC, becoming paralyzed on a fail.')){
+  return {stage:'before-attack-roll',target:'self',range:0,effect:'status-reaction',ability:'con',status:'paralyzed'};
+ }
  const tiers=clean(move.higher_levels);
  if(range==='Self'&&clean(move.move_power)==='None'&&clean(move.pp)==='3'){
   if(!tiers&&/^When a creature scores a critical hit on you, you may use your reaction to quickly recite a magical incantation that treats the attack like a normal hit, preventing the extra damage\.$/.test(text)){

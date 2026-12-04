@@ -140,12 +140,20 @@ function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,i
   let state=s;let finalResult:ReturnType<typeof executeBattleMoveCore>|undefined;const results:unknown[]=[];
   for(const targetId of selected){
    if(state.status!=='active')break;
+   const selectedTarget=state.combatants.find(combatant=>combatant.id===targetId);
+   // A repeated projectile may select a creature that an earlier projectile
+   // has already fainted. Keep the ordered result, but do not resolve another
+   // attack or spend resources against a target that is no longer active.
+   if(selectedTarget?.kind!=='pokemon'||selectedTarget.deployment!=='active'||selectedTarget.currentHP<=0){
+    results.push({targetId,amount:0,hpLost:0,temporaryHpLost:0,skipped:'target-unavailable'});
+    continue;
+   }
    if(results.length){const key=moveResource(registry.getMove(input.moveId)?.timing??'1 action')==='bonus-action'?'bonusActionAvailable':'actionAvailable';state={...state,turn:{...state.turn!,resources:{...state.turn!.resources,[key]:true}}};
     const current=pokemon(state,input.actorId);if(initialMove){const restored={...current,pokemon:{...current.pokemon,learnedMoves:current.pokemon.learnedMoves.map(move=>move.moveId===input.moveId?initialMove:move)}};state={...state,combatants:state.combatants.map(combatant=>combatant.id===restored.id?restored:combatant)};}
    }
    const {targetIds:_,...single}=input;
    const beforeTarget=pokemon(state,targetId),result=executeBattleMoveCore(state,state.version,registry,{...single,...(handlers[input.moveId]?.bypassAvoidance?{selectMoveReaction:undefined}:{}),targetId},false);
-   finalResult??=result;state=result.state;const afterTarget=pokemon(state,targetId);results.push({targetId,attack:result.attack,damage:result.damage,save:result.save,amount:result.amount,hpLost:Math.max(0,beforeTarget.currentHP-afterTarget.currentHP),temporaryHpLost:Math.max(0,beforeTarget.temporaryHP-afterTarget.temporaryHP),...('supportMessage'in result&&result.supportMessage?{supportMessage:result.supportMessage}:{})});
+   finalResult??=result;state=result.state;const afterTarget=state.combatants.find(combatant=>combatant.id===targetId);if(afterTarget?.kind!=='pokemon')throw Error('Selected target disappeared');results.push({targetId,attack:result.attack,damage:result.damage,save:result.save,amount:result.amount,hpLost:Math.max(0,beforeTarget.currentHP-afterTarget.currentHP),temporaryHpLost:Math.max(0,beforeTarget.temporaryHP-afterTarget.temporaryHP),...('supportMessage'in result&&result.supportMessage?{supportMessage:result.supportMessage}:{})});
   }
   state=freeze({...state,version:v+1});
   if(completeOnOutcome&&battleOutcome(state).finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
