@@ -21,17 +21,24 @@ for(const [move,counts,sides] of families)for(const [i,level] of [1,5,10,17].ent
  next=end(next,'b');assert.equal(phaseState(get(next,'a')).amount,1);
  assert.throws(()=>cast(next,'a','tackle','b'),/eligible target|Finish the phased move|Invalid move target/);
  const faces=[17,12,...Array(counts[i]).fill(sides[i])];
- const result=cast(next,'a',move,'b',faces),evidence=result.events.attackBreakdown;
+ const chosenPoint=move==='shadow-force'?at(30):undefined;
+ const result=cast(next,'a',move,'b',faces,'strict',chosenPoint?{areaPoint:chosenPoint}:{}),evidence=result.events.attackBreakdown;
  assert.equal(evidence.accuracy.condition,'advantage');
  assert(evidence.accuracy.hit);
  assert(!phaseState(get(result.state,'a')));
  assert.equal(pp(result.state,'a',move),0);
  assert.equal(result.state.turn.resources.actionAvailable,false);
  const p=get(result.state,'a').position,q=get(result.state,'b').position;assert(Math.max(Math.abs(p.x-q.x),Math.abs(p.y-q.y))<=5);
+ if(chosenPoint)assert.deepEqual(p,chosenPoint,'Shadow Force uses the selected legal point');
  const miss=cast(next,'a',move,'b',[1,1]).state;
  assert(!phaseState(get(miss,'a')));assert.equal(pp(miss,'a',move),0);
  const expired=end(next,'a');assert(!phaseState(get(expired,'a')));
  if(move==='bounce')assert.equal(get(result.state,'b').nonvolatile?.kind,'paralyzed');
+}
+{
+ const s=create({a:{moves:[{id:'shadow-force',pp:1}]},b:{position:at(25)}});
+ const ready=end(end(cast(s,'a','shadow-force','a').state,'a'),'b');
+ assert.throws(()=>cast(ready,'a','shadow-force','b',[17,12,6,6,6,6],'strict',{areaPoint:at(40)}),/No legal reappearance/);
 }
 const dig=create({a:{moves:['dig']},b:{species:'diglett',position:at(5)}});
 const ready=end(end(cast(dig,'a','dig','a').state,'a'),'b');

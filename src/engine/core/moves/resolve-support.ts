@@ -48,9 +48,9 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    message='Wish will restore HP to '+target.name+' at the end of your next turn';
   }else if(support.effect==='charge'){
    caster=beginChargedMove(used,input.moveId,s.turn!.round,support.chargeAcBonus??0);
-   if(input.moveId==='bide')caster={...caster,modifiers:caster.modifiers?.map(m=>m.kind==='move-charge'&&m.moveId==='bide'?{...m,kind:'bide' as const,expiresRound:s.turn!.round+(actor.level>=10?3:2),expiresOnTurn:false,expiresAtEnd:false,appliedRound:s.turn!.round}:m)};
    recipient=caster;
-   message=input.moveId==='vital-throw'?'Vital Throw held until your next turn':isPhaseMove(input.moveId)?definition.name+' phased; reappear and attack on your next turn':definition.name+' charged; release it as an action on your next turn while concentration holds';
+   message=input.moveId==='bide'?'Bide is storing damage'+(actor.level>=10?'; release next turn or end that turn with an unused action to hold once more':''):
+    input.moveId==='vital-throw'?'Vital Throw held until your next turn':isPhaseMove(input.moveId)?definition.name+' phased; reappear and attack on your next turn':definition.name+' charged; release it as an action on your next turn while concentration holds';
   }else if(support.effect==='move-lock'){
    const chosen=input.buffChoice;if(!chosen||chosen==='amnesia'||!actor.pokemon.learnedMoves.some(m=>m.moveId===chosen))throw new Error('Choose another learned move to forget');
    caster={...recordActivity(used),modifiers:[...(used.modifiers??[]).filter(m=>m.kind!=='amnesia'),{kind:'amnesia',targetId:chosen,amount:2,expiresRound:s.turn!.round+10,expiresOnTurn:true}]};recipient=caster;message=definition.name+' grants +2 to saving throws; '+chosen+' is forgotten for 10 rounds';

@@ -12,6 +12,7 @@ import {substituteOverflow} from './substitute';
 import {normalizeConcentration,stopConcentration,withinField} from './concentration';
 import {statusRestrictions} from './status-rules';
 import {phaseTargetAllowed} from './phase-state';
+import {tacticalCover} from './targeting';
 export function outrageTurn(s:EncounterState,ids:readonly string[],registry?:GameDataRegistry):EncounterState{
  if(!registry)return s;
  let next=s;
@@ -26,7 +27,8 @@ export function outrageTurn(s:EncounterState,ids:readonly string[],registry?:Gam
   const species=registry.getSpecies(actor.pokemon.speciesId),definition=registry.getMove('outrage');
   if(!species||!definition)throw Error('Outrage requires registered species and move');
   const reach=['huge','gargantuan'].includes(species.size)?10:5;
-  const valid=(p:typeof next.combatants[number]):p is PokemonCombatant=>p.kind==='pokemon'&&p.sideId!==actor.sideId&&p.deployment==='active'&&p.currentHP>0&&phaseTargetAllowed(p,'outrage')&&withinField(next,actor,p,reach);
+  const valid=(p:typeof next.combatants[number]):p is PokemonCombatant=>p.kind==='pokemon'&&p.sideId!==actor.sideId&&p.deployment==='active'&&p.currentHP>0&&phaseTargetAllowed(p,'outrage')&&withinField(next,actor,p,reach)
+   &&(!actor.position||!p.position||tacticalCover(next,actor.position,p.position)!=='full');
   const targets=next.combatants.filter(valid);
   const target=targets.find(p=>p.id===effect.targetId)??targets[0];
   let updated=actor;

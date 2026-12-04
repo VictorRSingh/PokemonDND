@@ -38,3 +38,27 @@ for(const id of ['mean-look','spider-web']){
  assert.throws(()=>command(s,{action:'switch',actorId:'a',incomingId:'reserve'}),/cannot switch/);
 }
 console.log('Air Slash turn order, Mud-Slap stack and clear, Mean Look expiry, Spider Web escape and switching: four level bands PASS');
+
+const prison=create({rules:{activePokemonLimit:2},a:{moves:['imprison','tackle','protect']},b:{moves:['water-gun','tackle','protect']},extra:[{id:'c',side:0,spec:{moves:['tackle'],position:{x:0,y:5,elevation:0}}}]});
+const advanceTo=(s,id)=>{for(let i=0;i<s.initiative.length;i++){if(s.initiative[s.turn.slotIndex].combatantIds.includes(id))return s;const current=s.initiative[s.turn.slotIndex].combatantIds[0];s=end(s,current);}throw Error('Turn unavailable for '+id);};
+const saved=act(prison,'imprison',[20]).result.state;
+assert.equal(mods(saved,'a','imprison').length,0);
+const failed=act(prison,'imprison',[1]).result.state;
+assert.equal(mods(failed,'a','imprison')[0].expiresRound,11);
+assert.equal(actor(failed,'a').pokemon.learnedMoves[0].pp.remaining,4);
+const confined=advanceTo(failed,'b');
+assert.throws(()=>act(confined,'tackle',[19,4],'b','a'),/Blocked by Imprison/);
+const exposed={...confined,reactionAvailable:{...confined.reactionAvailable,a:false}};
+const unaffected=act(exposed,'water-gun',[1],'b','a').result.state;
+assert.equal(unaffected.turn.resources.actionAvailable,false);
+const cTurn=advanceTo(unaffected,'c');
+assert.equal(cTurn.initiative[cTurn.turn.slotIndex].id,'c');
+const hit=act(cTurn,'tackle',[19,4],'c','b').result.state;
+assert.equal(hit.pendingMoveReaction,undefined,'A shared reaction move is also imprisoned');
+assert.equal(hit.reactionAvailable.b,true);
+const aTurn=advanceTo(hit,'a');
+const released=command(aTurn,{action:'end-concentration',actorId:'a'}).result.state;
+const bTurn=advanceTo(released,'b');
+const offered=act(bTurn,'tackle',[],'b','a').result.state;
+assert.deepEqual(offered.pendingMoveReaction.offer.moveIds,['protect']);
+console.log('Imprison: successful and failed saves, shared action and reaction restrictions, unshared action, PP, concentration release and replay PASS');

@@ -5,7 +5,7 @@ import {triggerCombatBerry} from './berry-effects';
 import {statDeltaFor,statKeys,type StatKey} from './stat-transfer';
 import {fieldSaveAbility} from './battle-fields';
 import {compiledReactionMoves} from './compiled-reaction-moves';
-import {concentrating,withinField,concentrationAdvantage,concentrationRollDice,odorBlocksMove,ragePowderSources} from './concentration';
+import {concentrating,withinField,concentrationAdvantage,concentrationRollDice,odorBlocksMove,ragePowderSources,imprisonBlocksMove} from './concentration';
 import {effectiveScores,saveBoost} from './advanced-modifiers';
 import {getAbilityModifier} from './ability-scores';
 import {getProficiencyBonus} from './progression';
@@ -339,7 +339,7 @@ function activationReactors(state:EncounterState,source:PokemonCombatant,id:'pow
   const p=next.combatants.find(x=>x.id===actorId);
   if(p?.kind!=='pokemon'||p.id===source.id||p.currentHP<=0||p.deployment!=='active'||phaseState(p)||!next.reactionAvailable[p.id]||!statusRestrictions(p).reactions||concentrating(p,'uproar')||ragePowderSources(next,p).length||!eligible(p))continue;
   const learned=p.pokemon.learnedMoves.find(m=>m.moveId===id);
-  if(!learned||next.rules.trackPP&&learned.pp.kind==='limited'&&learned.pp.remaining<=0)continue;
+  if(!learned||imprisonBlocksMove(next,p,id)||next.rules.trackPP&&learned.pp.kind==='limited'&&learned.pp.remaining<=0)continue;
   const choice=select({key:JSON.stringify([id,source.id,p.id,state.turnNumber,scope]),actorId:p.id,moveIds:[id],incomingMove:id==='sketch'?scope:id==='powder'?'Fire move activation':id==='wide-guard'?'Damaging area activation':id==='heal-block'?'HP recovery':id==='round'?'Join Round':id==='retaliate'?'Ally fainted':id==='snatch'?'Positive self effect':'Stat increase'});
   if(!choice)continue;
   if(choice!==id)throw Error('Invalid activation reaction');
@@ -526,7 +526,7 @@ function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,tar
    if(id==='hold-hands'&&(reactor.id===target.id||effects.includes(id))||soundMoveBlocked(reactor,id)||!eligible(rule)||!next.reactionAvailable[actorId]&&id!=='quick-guard'||id==='quick-guard'&&(reactor.openingGuardUsed||effects.includes('quick-guard')))return false;
    if(rule.target==='any'?false:rule.target==='self'?reactor.id!==target.id:rule.target==='self-range'?reactor.id!==target.id||!withinField(next,reactor,attacker,rule.range):reactor.sideId!==target.sideId||!withinField(next,reactor,target,rule.range))return false;
    const learned=reactor.pokemon.learnedMoves.find(m=>m.moveId===id);
-   return learned&&(id==='shell-trap'?!!reactor.modifiers?.some(m=>m.kind==='shell-trap'):!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
+   return learned&&!imprisonBlocksMove(next,reactor,id)&&(id==='shell-trap'?!!reactor.modifiers?.some(m=>m.kind==='shell-trap'):!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
   });
   if(!moveIds.length)continue;
   const stage=details.incomingMove?['effect',details.incomingMove,scope]:details.incomingDamage===undefined?[]:['damage'];

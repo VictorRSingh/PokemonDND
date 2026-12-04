@@ -41,6 +41,24 @@ s=end(s,'b');
 const heldRelease=command(s,{action:'attack',actorId:'a',targetId:'b',moveId:'bide'},{policy:'hit'}).result;
 assert.equal(200-get(heldRelease.state,'b').currentHP,(first+second)*2);
 
+// Holding again uses the release turn. A different action cancels that option.
+for(const level of [1,10]){
+ const initial=create({a:{species:'machop',level,moves:['bide','tackle'],modifiers:[{kind:'aqua-ring',expiresRound:10,expiresOnTurn:true}]}});
+ const bide=command(initial,{action:'attack',actorId:'a',targetId:'a',moveId:'bide'},{faces:[]}).result.state;
+ assert(get(bide,'a').modifiers.some(m=>m.kind==='aqua-ring'),'Bide preserves existing concentration');
+ const ready=cycle(bide);
+ const spent=command(ready,{action:'attack',actorId:'a',targetId:'b',moveId:'tackle'},{policy:'hit'}).result.state;
+ assert(!get(end(spent,'a'),'a').modifiers.some(m=>m.kind==='bide'));
+ const waited=end(ready,'a');
+ assert.equal(get(waited,'a').modifiers.find(m=>m.kind==='bide')?.amount,level===10?0:undefined);
+ if(level===10){
+  const stored=get(waited,'a').modifiers.find(m=>m.kind==='bide').damageBonus??0;
+  let hit=command(waited,{action:'attack',actorId:'b',targetId:'a',moveId:'tackle'},{policy:'hit'}).result.state;
+  assert(get(hit,'a').modifiers.find(m=>m.kind==='bide').damageBonus>stored,'Bide records damage during its one extra held turn');
+  hit=end(hit,'b');assert(!get(end(hit,'a'),'a').modifiers.some(m=>m.kind==='bide'),'Bide cannot be held a third turn');
+ }
+}
+
 // Misses do not schedule Doom Desire and a Bide release still consumes its
 // stored charge without dealing damage.
 s=create({a:{species:'machop',scores:{str:1},moves:['doom-desire']},b:{species:'squirtle',ac:30}});

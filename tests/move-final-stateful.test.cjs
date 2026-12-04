@@ -33,6 +33,22 @@ check('Sky Drop initial grapple, automatic release, PP only once',()=>{
  const a=cast(s,'a','sky-drop','b',[19]);assert.equal(get(a,'b').currentHP,200);assert.ok(has(a,'b','grapple'));assert.ok(has(a,'a','move-charge'));
  const b=nextRound(a),r=cast(b,'a','sky-drop','b',[5,5]);assert.ok(get(r,'b').currentHP<200);assert.ok(!has(r,'b','grapple'));assert.ok(!has(r,'a','move-charge'));assert.equal(pp(r,'a','sky-drop'),pp(s,'a','sky-drop')-1);
 });
+check('Sky Drop escape uses an action and ends the linked charge only on success',()=>{
+ const s=create({a:{species:'machop',moves:['sky-drop'],scores:{str:18}},b:{species:'machop'}});
+ const grappled=end(cast(s,'a','sky-drop','b',[19]),'a');
+ for(const [face,success] of [[1,false],[20,true]]){
+  const r=command(grappled,{action:'escape-web',actorId:'b'},{faces:[face]}).result;
+  assert.equal(r.state.turn.resources.actionAvailable,false);
+  assert.match(r.message,/Sky Drop escape/);
+  assert.equal(!!has(r.state,'a','move-charge'),!success);
+  assert.equal(!!has(r.state,'b','grapple'),!success);
+ }
+ const flying=create({a:{species:'machop',moves:['sky-drop']},b:{species:'pidgey'}});
+ const ready=nextRound(cast(flying,'a','sky-drop','b',[19]));
+ const released=command(ready,{action:'attack',actorId:'a',targetId:'b',moveId:'sky-drop'},{faces:[]}).result.state;
+ assert.equal(get(released,'b').currentHP,get(flying,'b').currentHP);
+ assert(!has(released,'b','grapple'));
+});
 check('Future Sight immediate damage and delayed charge/release',()=>{
  const s=create({a:{moves:['future-sight']},b:{}}),r=cast(s,'a','future-sight','b',[19,5,5]);assert.ok(get(r,'b').currentHP<200);
  const a=cast(s,'a','future-sight','b',[],{buffChoice:'delay'});assert.equal(get(a,'b').currentHP,200);assert.ok(has(a,'a','move-charge'));const n=nextRound(a),z=cast(n,'a','future-sight','b',[19,5,5]);assert.ok(get(z,'b').currentHP<200);assert.equal(z.turn.resources.actionAvailable,true);assert.equal(pp(z,'a','future-sight'),pp(s,'a','future-sight')-1);
@@ -43,6 +59,15 @@ check('Swords Dance +1 AC while charged, releases with bonus action and one PP',
 check('Outrage automatic three rounds then confusion',()=>{
  const s=create({a:{species:'machop',moves:['outrage']},b:{species:'machop'}});
  const first=cast(s,'a','outrage','b',[4]);assert.ok(has(first,'a','outrage'));assert.ok(get(first,'b').currentHP<200);const second=nextRound(first);assert.ok(get(second,'b').currentHP<get(first,'b').currentHP);assert.equal(second.turn.resources.actionAvailable,false);const third=nextRound(second);assert.ok(get(third,'b').currentHP<get(second,'b').currentHP);assert.ok(!has(third,'a','outrage'));assert.ok(get(third,'a').volatile.some(m=>m.kind==='confused'));assert.equal(pp(third,'a','outrage'),pp(s,'a','outrage')-1);
+});
+check('Outrage follow-up respects full cover',()=>{
+ const s=create({a:{species:'gyarados',moves:['outrage']},b:{position:{x:10,y:0,elevation:0}}});
+ const first=cast(s,'a','outrage','b',[4]);
+ const blocked={...first,battlefieldTerrain:{'5,0':'wall'}};
+ const second=nextRound(blocked);
+ assert.equal(get(second,'b').currentHP,get(first,'b').currentHP);
+ assert.ok(!has(second,'a','outrage'));
+ assert.ok(get(second,'a').volatile.some(m=>m.kind==='confused'));
 });
 check('Assist asks ally for consent; consumes actor action and ally PP only on acceptance',()=>{
  const s=create({a:{moves:['assist']},extra:[{id:'c',side:0,spec:{moves:['tackle'],position:{x:0,y:5,elevation:0}}}],initiative:[20,10,1]});
