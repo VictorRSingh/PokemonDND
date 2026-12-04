@@ -12,6 +12,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
  'conversion':customSupportRules['conversion'],
+ bestow:customSupportRules.bestow,
  'power-split':customSupportRules['power-split'],'power-swap':customSupportRules['power-swap'],'belly-drum':customSupportRules['belly-drum'],gravity:customSupportRules.gravity,
  'vital-throw':{range:5,target:'self',effect:'charge'},
  'camouflage':customSupportRules['camouflage'],
@@ -105,6 +106,7 @@ export function battleTargetMode(moveId:string):TargetMode{return supportMoves[m
 export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0||target.id!==actor.id&&!phaseTargetAllowed(target,moveId))return false;
  if(phaseState(actor)&&phaseState(actor)?.moveId!==moveId)return false;
+ if(moveId==='bestow')return actor.kind==='pokemon'&&actor.id!==target.id&&actor.sideId===target.sideId&&!!actor.pokemon.heldItemId&&!target.pokemon.heldItemId;
  const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge'||m.kind==='vital-throw')&&m.moveId===moveId):undefined;
  if(charged)return charged.amount===1?(areaMoves[moveId]?target.id===actor.id:target.id!==actor.id):target.id===actor.id;
  if(allowImmediateChargeTarget&&moveId==='solar-beam')return true;

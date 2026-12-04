@@ -45,6 +45,7 @@ import {tacticalRoutes,tacticalRoute,routeCandidates,type TacticalMode,tacticalR
 import {concentrating,concentration,cancelConcentration,moveRestriction} from '@/engine/core/concentration';
 import {effectiveScores} from '@/engine/core/advanced-modifiers';
 import {currentAttackTypes} from '@/engine/core/moves/mechanics/dynamic-typing';
+import {berryType} from '@/engine/core/moves/mechanics/berry-types';
 import {attackApproachPath,moveApproach,type BuffChoice} from '@/engine/core/special-moves';
 import {effectiveAC,effectiveSpeed,moveResourceAvailable,moveResource} from '@/engine/core/defensive-effects';
 import {battleMoveTargets,battleTargetMode,battleMoveTargetEligible,battleAreaSelectionRule} from '@/engine/core/support-moves';
@@ -638,6 +639,8 @@ function cancelTargeting(){setSelectedPoint(undefined);setBuffChoice('');setDama
  <button onClick={cancelTargeting}>Cancel Targeting</button>
  {['power-split','power-swap'].includes(selectedMove)&&<label>Choose ability <select value={buffChoice} onChange={e=>setBuffChoice(e.target.value as BuffChoice|'')}><option value="">Choose ability</option>{(selectedMove==='power-split'?['str','dex','wis']:['str','dex','con','int','wis','cha']).map(k=><option key={k} value={k}>{k.toUpperCase()}</option>)}</select></label>}
  {selectedMove==='power-trick'&&<label>Swap AC with <select value={buffChoice} onChange={e=>setBuffChoice(e.target.value as BuffChoice|'')}><option value="">Choose ability</option>{['str','dex','int','wis','cha'].map(k=><option key={k} value={k}>{k.toUpperCase()}</option>)}</select></label>}
+ {selectedMove==='belch'&&actor.kind==='pokemon'&&berryType(actor.pokemon.heldItemId)&&<label><input type="checkbox" checked={buffChoice==='consume-berry'} onChange={e=>setBuffChoice(e.target.checked?'consume-berry':'')}/> Consume held berry to force a failed save</label>}
+ {selectedMove==='super-fang'&&<label><input type="checkbox" checked={buffChoice==='half-hp'} onChange={e=>setBuffChoice(e.target.checked?'half-hp':'')}/> On critical hit, use half current HP (level cap)</label>}
  {selectedMove==='strength'&&<label><input type="checkbox" checked={buffChoice!=='no-push'} onChange={event=>setBuffChoice(event.target.checked?'':'no-push')}/> Push on hit</label>}
  {selectedMove==='bulk-up'&&<label>Boost <select value={buffChoice} onChange={e=>setBuffChoice(e.target.value as BuffChoice|'')}><option value="">Choose boost</option><option value="attack">+1 Attack rolls</option><option value="ac">+1 AC</option></select></label>}
  {selectedMove==='flying-press'&&<label>Damage type <select value={damageTypeChoice} onChange={e=>setDamageTypeChoice(e.target.value as ElementalType|'')}><option value="">Choose type</option><option value="fighting">Fighting</option><option value="flying">Flying</option></select></label>}

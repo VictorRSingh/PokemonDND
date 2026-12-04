@@ -32,6 +32,7 @@ import {recordApproach} from './approach-history';
 import {tickLeechSeed} from './moves/mechanics/leech-seed';
 import {phaseState,isPhaseMove,phaseLanding,preparePhaseTurn,clearPhase} from './phase-state';
 import {multiAttackType,revelationDanceType} from './moves/mechanics/dynamic-typing';
+import {berryType,naturalGiftType} from './moves/mechanics/berry-types';
 import { statusRestrictions, statusDisadvantages, paralysisBlocksTurn, sleepRecovery, confusionOutcome, frozenRecovery, opportunityCandidates } from "./status-rules";
 import { createRulesetSnapshot, type RulesetOverrides, type RulesetPreset } from "./rules";
 import { freeze, active, pokemon, battlefieldDistance, inflictStatus, startRecharge, applyDamage, battleOutcome, concentrationDamage, statusFace, applyVolatile, recover } from "./moves/mechanics";
@@ -70,7 +71,10 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(input.moveId==='amnesia'&&(input.buffChoice==='amnesia'||!input.buffChoice||!actor.pokemon.learnedMoves.some(m=>m.moveId===input.buffChoice)))throw new Error('Choose another learned move to forget');
  if(input.moveId==='bulk-up'&&(input.buffChoice!=='attack'&&input.buffChoice!=='ac'))throw new Error('Choose Bulk Up attack or AC');
  if(input.moveId==='power-trick'&&!powerChoices.some(k=>k===input.buffChoice))throw new Error('Choose a non-Constitution ability score');
- if(!['bulk-up','power-trick','amnesia','power-split','power-swap'].includes(input.moveId)&&input.buffChoice!==undefined&&(input.moveId!=='strength'||input.buffChoice!=='no-push'))throw new Error('Invalid buff choice');
+ if(!['bulk-up','power-trick','amnesia','power-split','power-swap','belch','super-fang'].includes(input.moveId)&&input.buffChoice!==undefined&&(input.moveId!=='strength'||input.buffChoice!=='no-push'))throw new Error('Invalid buff choice');
+ if(input.moveId==='belch'&&input.buffChoice!==undefined&&(input.buffChoice!=='consume-berry'||!berryType(actor.pokemon.heldItemId)))throw Error('Belch requires a held berry to consume');
+ if(input.moveId==='super-fang'&&input.buffChoice!==undefined&&input.buffChoice!=='half-hp')throw Error('Invalid Super Fang choice');
+ if(input.moveId==='natural-gift')naturalGiftType(actor.pokemon.heldItemId);
  if(input.moveId==='multi-attack')multiAttackType(actor,registry,input.damageTypeChoice);
  else if(input.moveId==='flying-press'?(input.damageTypeChoice!=='fighting'&&input.damageTypeChoice!=='flying'):input.damageTypeChoice!==undefined)throw new Error('Choose Flying Press fighting or flying damage');
  if(input.defensiveTypeChoice!==undefined&&!ELEMENTAL_TYPES.includes(input.defensiveTypeChoice))throw Error('Invalid defensive type choice');
@@ -97,7 +101,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(s.rules.rollMode!=='manual'&&(input.manualAttack||input.manualDamage))throw new Error('Manual rolls disabled');
  let next=input.reaction?spendReaction(s,v,actor.id):spendTurnResource(s,v,actor.id,bonusContinuation?'bonus-action':moveResource(definition.timing));const rng=restoreRandom(s.rngState);let acting=actor;if(actor.volatile.some(x=>x.kind==='confused')){const result=confusionOutcome(diceOwner(actor.name,'Confusion check',()=>statusFace(s,rng,20,input.manualConfusion)),actor.level);if(result.recovered)acting=recover(actor,'confused',2);if(result.forfeit){const hurt={...concentrationDamage(applyDamage(actor,result.selfDamage,false,s),result.selfDamage,rng,registry,s),actionForfeited:true};let state:EncounterState=freeze({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?hurt:c),turn:{...next.turn!,resources:s.rules.initiative==='shared'?s.turn!.resources:{actionAvailable:false,bonusActionAvailable:false}}});const outcome=battleOutcome(state);if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});}} if(quickPath.length||phaseDestination){acting={...acting,position:attackPosition};next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};} if(phaseRelease){acting=clearPhase(acting);next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};} const support=plan.support;
  if(thawUser){acting=recover(acting,'frozen');next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};}
- const activationType=input.moveId==='multi-attack'?multiAttackType(acting,registry,input.damageTypeChoice):input.moveId==='revelation-dance'?revelationDanceType(acting):definition.typing.kind==='fixed'?definition.typing.type:undefined;
+ const activationType=input.moveId==='natural-gift'?naturalGiftType(acting.pokemon.heldItemId):input.moveId==='multi-attack'?multiAttackType(acting,registry,input.damageTypeChoice):input.moveId==='revelation-dance'?revelationDanceType(acting):definition.typing.kind==='fixed'?definition.typing.type:undefined;
  const useForesight=activationType!==undefined&&foresightType(activationType)&&!!acting.modifiers?.some(m=>m.kind==='foresight');
  if(useForesight){acting={...acting,modifiers:acting.modifiers?.filter(m=>m.kind!=='foresight')};next={...next,combatants:next.combatants.map(c=>c.id===acting.id?acting:c)};}
  const offensive=!!(handler&&!handler.charge||struggle||debuffs[input.moveId]||statusSaves[input.moveId]||

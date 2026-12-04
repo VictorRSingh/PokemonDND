@@ -1,12 +1,10 @@
 # Unimplemented Pokémon Moves
 
-Pending moves: **83 of 673**. Source: move-capability-audit.json.
+Pending moves: **78 of 673**. Source: move-capability-audit.json.
 
 - After You
 - Assist
 - Baton Pass
-- Belch
-- Bestow
 - Block
 - Bug Bite
 - Burn Up
@@ -28,7 +26,6 @@ Pending moves: **83 of 673**. Source: move-capability-audit.json.
 - Heart Swap
 - Helping Hand
 - Hold Hands
-- Incinerate
 - Instruct
 - Ion Deluge
 - Judgment
@@ -39,7 +36,6 @@ Pending moves: **83 of 673**. Source: move-capability-audit.json.
 - Mimic
 - Mirror Coat
 - Mirror Move
-- Natural Gift
 - Nature Power
 - Nightmare
 - Outrage
@@ -72,7 +68,6 @@ Pending moves: **83 of 673**. Source: move-capability-audit.json.
 - Sticky Web
 - Strength Sap
 - Substitute
-- Super Fang
 - Swords Dance
 - Techno Blast
 - Teleport

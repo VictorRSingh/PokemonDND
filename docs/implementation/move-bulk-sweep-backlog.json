@@ -601,19 +601,39 @@
     {
       "id": "vital-throw",
       "name": "Vital Throw"
+    },
+    {
+      "id": "bestow",
+      "name": "Bestow"
+    },
+    {
+      "id": "belch",
+      "name": "Belch"
+    },
+    {
+      "id": "incinerate",
+      "name": "Incinerate"
+    },
+    {
+      "id": "natural-gift",
+      "name": "Natural Gift"
+    },
+    {
+      "id": "super-fang",
+      "name": "Super Fang"
     }
   ],
-  "remaining": 83,
+  "remaining": 78,
   "categoryCounts": {
     "turn-switch-delegation": 12,
     "movement-untargetable": 3,
     "ready-follow-up": 2,
     "reaction-extension": 21,
     "charge-release": 4,
-    "inventory-consent": 11,
+    "inventory-consent": 7,
     "economy-loyalty": 2,
     "type-ability-mutation": 6,
-    "choice-copy-history": 12,
+    "choice-copy-history": 11,
     "source-reconciliation": 5,
     "persistent-area": 1,
     "special-state": 2,
@@ -664,41 +684,6 @@
       ],
       "category": "turn-switch-delegation",
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "belch",
-      "name": "Belch",
-      "starterPriority": false,
-      "sourceHash": "80efb87fbe1e3c7b5695226a35fe3ce4021940f02ddc688b85b5963fc4dd1bc3",
-      "moveTime": "1 action",
-      "range": "15ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "save-half",
-        "inventory-interaction",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "inventory-consent",
-      "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "bestow",
-      "name": "Bestow",
-      "starterPriority": false,
-      "sourceHash": "702f2c232d19714c12ec7295ff9e63c49f7c7724f3fb45624e26ca583fb97843",
-      "moveTime": "1 bonus action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "components": [
-        "inventory-interaction",
-        "optional-effect"
-      ],
-      "category": "inventory-consent",
-      "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
     },
     {
       "id": "block",
@@ -1067,25 +1052,6 @@
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
     },
     {
-      "id": "incinerate",
-      "name": "Incinerate",
-      "starterPriority": false,
-      "sourceHash": "9610b524d3987acfe6e16bac0e30439282ba6183baa213327465412f83692cc1",
-      "moveTime": "1 action",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "conditions",
-        "inventory-interaction",
-        "level-scaling"
-      ],
-      "category": "inventory-consent",
-      "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
       "id": "instruct",
       "name": "Instruct",
       "starterPriority": false,
@@ -1246,25 +1212,6 @@
       ],
       "category": "choice-copy-history",
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "natural-gift",
-      "name": "Natural Gift",
-      "starterPriority": false,
-      "sourceHash": "e5f099e1404bf8b6e720fe7da6cd5126410ab47977f63c883d672f3db5afe129",
-      "moveTime": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "inventory-interaction",
-        "damage-type-change",
-        "level-scaling"
-      ],
-      "category": "inventory-consent",
-      "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
     },
     {
       "id": "nature-power",
@@ -1836,25 +1783,6 @@
       ],
       "category": "special-state",
       "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
-    },
-    {
-      "id": "super-fang",
-      "name": "Super Fang",
-      "starterPriority": false,
-      "sourceHash": "37245e6cb95bec861144e96db1d310b4c0ed6cbdc016ed82e12de175e490ea9f",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "damage-formula",
-        "attack-roll",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "choice-copy-history",
-      "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
       "id": "swords-dance",

@@ -34,6 +34,7 @@ import { effectivePokemonTypes } from '../effective-types';
 import { createZone } from '../persistent-zones';
 import { approachedTarget } from '../approach-history';
 import {isPhaseMove} from '../phase-state';
+import {berryType} from './mechanics/berry-types';
 export function resolveDirectMove(context: DirectMoveContext) {
  let { s, next, v, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight, completeOnOutcome, handler, struggle, continuation, bonusContinuation, repeatEffect, cover, attackPosition, quickPath, meleeReach } = context;
 const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId==='swift'?['dex']:definition.movePower,effectivePokemonTypes(actor,species.types),handler?.type??'typeless',input.movePower);const attackStats=actor.modifiers?.some(m=>m.kind==='power-swap')?getMoveStats(actor.level,effectiveAttackScores(actor),input.moveId==='swift'?['dex']:definition.movePower,effectivePokemonTypes(actor,species.types),handler?.type??'typeless',input.movePower):initialStats;const swappedStats={...attackStats,saveDC:initialStats.saveDC};const stats=input.moveId==='swift'?{...swappedStats,modifier:0,attackBonus:0,damageBonus:0,stab:0}:input.moveId==='flying-press'&&handler?.type==='flying'?{...swappedStats,stab:0}:swappedStats;const loyaltyBonus=handler?.loyaltyBonus==='positive'?Math.max(0,actor.pokemon.loyalty??0):handler?.loyaltyBonus==='negative'?Math.max(0,-(actor.pokemon.loyalty??0)):0;const boosted=evaluateAbility({hook:'before-attack',state:s,owner:actor,counterpart:target,moveId:input.moveId,damageType:handler?.type??'typeless'},registry).some(effect=>effect.kind==='double-stab');
@@ -69,7 +70,9 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
   return freeze({state,save,attack:undefined,damage:undefined,amount:0,supportMessage:save.success?'Held item swap resisted':'Held items exchanged',outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
  }
  if(saveRule?.mode==='damage'&&!continuation){
-  const save=rollMoveSave(target,updatedActor,s,saveRule.ability);
+  const consumedBerry=input.moveId==='belch'&&input.buffChoice==='consume-berry';
+  if(consumedBerry)updatedActor=withHeldItem(updatedActor,undefined);
+  const save=consumedBerry?{roll:{rolls:[],natural:0,total:0,modifier:0,condition:'normal' as const,selectedIndex:0},dc:stats.saveDC,success:false,ability:saveRule.ability}:rollMoveSave(target,updatedActor,s,saveRule.ability);
   if(handler.saveNoHalf&&save.success){const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?updatedActor:c)},s));return freeze({state,save,attack:undefined,damage:undefined,amount:0,outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});}
   const fixedHP=handler.damageFormula==='actor-hp';
   const [count,sides]=fixedHP?[0,0]:handler.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
@@ -185,6 +188,8 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
     if(handler.damageFormula==='bide'){
      const stored=actor.modifiers?.find(m=>m.kind==='bide'&&m.moveId==='bide');
      damage=resolveFixedDamage(Math.max(0,(stored?.damageBonus??0)*2),1,false);
+    }else if(input.moveId==='super-fang'&&critical&&input.buffChoice==='half-hp'){
+     damage=resolveFixedDamage(Math.min(Math.floor(updatedTarget.currentHP/2),actor.level*5),sportEffectiveness(updatedTarget,handler.type,moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),false);
     }else if(handler.damageFormula==='target-level'){
      damage=resolveFixedDamage(updatedTarget.level,sportEffectiveness(updatedTarget,handler.type,moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),critical);
     }else{
@@ -258,7 +263,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
   }
   if(attack.hit&&updatedTarget.pokemon.heldItemId){
    const item=updatedTarget.pokemon.heldItemId;
-   if(handler?.itemEffect==='remove')updatedTarget=withHeldItem(updatedTarget,undefined);
+   if(handler?.itemEffect==='remove'||input.moveId==='incinerate'&&berryType(item))updatedTarget=withHeldItem(updatedTarget,undefined);
    if(!updatedActor.pokemon.heldItemId&&(handler?.itemEffect==='steal'||handler?.itemEffect==='steal-on-failed-save')){
     if(handler.itemEffect==='steal-on-failed-save')secondarySave=rollMoveSave(updatedTarget,updatedActor,currentState,'dex');
     if(!secondarySave?.success){
@@ -375,6 +380,6 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
  if(strikes.length)updatedActor=recordAttackResult(updatedActor,input.moveId,s.turn!.round,strikes.some(strike=>strike.attack.hit));
  let state:EncounterState=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),...(reactiveEvents.length?{concentrationEvents:[...(next.concentrationEvents??[]),...reactiveEvents]}:{}),combatants:next.combatants.map(c=>c.id===actor.id?updatedActor:c.id===target.id?updatedTarget:c)},s));
  if(input.moveId==='sludge-bomb'&&attack.hit){const point=updatedTarget.position??target.position??{x:0,y:0,elevation:0};state=freeze(createZone(state,{id:`${actor.id}:sludge-bomb:${s.turnNumber??1}`,kind:'sludge-bomb',ownerId:actor.id,point,radius:5,expiresRound:s.turn!.round+1,createdTurn:s.turnNumber??1,concentration:false,triggered:[],poisonOnSaveFailure:true,saveDC:stats.saveDC}));}
- const outcome=battleOutcome(state);if(completeOnOutcome&&outcome.finished){const completed=completeEncounter(state,state.version);state=freeze({...completed,version:v+1});}return freeze({state,save:undefined,...(secondarySave?{secondarySave}:{}),...(guaranteed||continuation?{automaticHit:true}:{}),attack,damage,amount,afterType,abilityEvents,...(['hidden-power','multi-attack','revelation-dance'].includes(input.moveId)?{resolvedDamageType:handler.type}:{}),...(recoilDamage?{recoilDamage}:{}),...(input.moveId==='string-shot'&&attack.hit&&protectedBy(target,'mist')?{effectPrevented:'Mist prevented the speed reduction'}:{}),...(quickPath.length?{quickMovement:quickPath.length*5}:{}),defenseReduction:strikes.reduce((n,h)=>n+h.defenseReduction,0),...(multi?{multiHit:{strikes,controlRolls}}:{}),outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
+ const outcome=battleOutcome(state);if(completeOnOutcome&&outcome.finished){const completed=completeEncounter(state,state.version);state=freeze({...completed,version:v+1});}return freeze({state,save:undefined,...(secondarySave?{secondarySave}:{}),...(guaranteed||continuation?{automaticHit:true}:{}),attack,damage,amount,afterType,abilityEvents,...(['hidden-power','multi-attack','revelation-dance','natural-gift'].includes(input.moveId)?{resolvedDamageType:handler.type}:{}),...(recoilDamage?{recoilDamage}:{}),...(input.moveId==='string-shot'&&attack.hit&&protectedBy(target,'mist')?{effectPrevented:'Mist prevented the speed reduction'}:{}),...(quickPath.length?{quickMovement:quickPath.length*5}:{}),defenseReduction:strikes.reduce((n,h)=>n+h.defenseReduction,0),...(multi?{multiHit:{strikes,controlRolls}}:{}),outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
 
 }

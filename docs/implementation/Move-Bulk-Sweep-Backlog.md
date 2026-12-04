@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 150 newly executable, 83 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 155 newly executable, 78 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
 
-Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch, Horn Attack, Megahorn, Throat Chop, Multi-Attack, Revelation Dance, Grassy Terrain, Bounce, Dig, Dive, Fly, Phantom Force, Shadow Force, Sky Uppercut, Swift, Hyperspace Hole, Power Split, Power Swap, Belly Drum, Leech Seed, Gravity, Vital Throw.
+Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch, Horn Attack, Megahorn, Throat Chop, Multi-Attack, Revelation Dance, Grassy Terrain, Bounce, Dig, Dive, Fly, Phantom Force, Shadow Force, Sky Uppercut, Swift, Hyperspace Hole, Power Split, Power Swap, Belly Drum, Leech Seed, Gravity, Vital Throw, Bestow, Belch, Incinerate, Natural Gift, Super Fang.
 
 ## turn-switch-delegation (12)
 
@@ -71,19 +71,15 @@ Two-turn commitment, continuation target selection and interruption; may require
 - Sky Drop (sky-drop)
 - Swords Dance (swords-dance)
 
-## inventory-consent (11)
+## inventory-consent (7)
 
 Held-item metadata, berry identification/effects, consent, restorative history or item suppression.
 
-- Belch (belch)
-- Bestow (bestow)
 - Bug Bite (bug-bite)
 - Embargo (embargo)
 - Fling (fling)
-- Incinerate (incinerate)
 - Judgment (judgment)
 - Magic Room (magic-room)
-- Natural Gift (natural-gift)
 - Pluck (pluck)
 - Recycle (recycle)
 
@@ -105,7 +101,7 @@ Temporary typing/ability changes, dynamic STAB and all affected immunity/status/
 - Techno Blast (techno-blast)
 - Transform (transform)
 
-## choice-copy-history (12)
+## choice-copy-history (11)
 
 Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision.
 
@@ -119,7 +115,6 @@ Explicit move/ability choices, historical usage and replay, move copy authorizat
 - Psych Up (psych-up)
 - Sketch (sketch)
 - Sleep Talk (sleep-talk)
-- Super Fang (super-fang)
 - Topsy-Turvy (topsy-turvy)
 
 ## source-reconciliation (5)

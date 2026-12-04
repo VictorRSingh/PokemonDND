@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 590,
+    "automated": 595,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 149,
     "starterMoves": 80
@@ -40,22 +40,6 @@
       "name": "Baton Pass",
       "timing": "1 bonus action",
       "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "belch",
-      "name": "Belch",
-      "timing": "1 action",
-      "range": "15ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "bestow",
-      "name": "Bestow",
-      "timing": "1 bonus action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -228,14 +212,6 @@
       "starterMove": false
     },
     {
-      "id": "incinerate",
-      "name": "Incinerate",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "instruct",
       "name": "Instruct",
       "timing": "1 action",
@@ -312,14 +288,6 @@
       "name": "Mirror Move",
       "timing": "1 action",
       "range": "50ft, Move varies",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "natural-gift",
-      "name": "Natural Gift",
-      "timing": "1 action",
-      "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -577,14 +545,6 @@
       "timing": "1 action",
       "range": "Self",
       "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "super-fang",
-      "name": "Super Fang",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

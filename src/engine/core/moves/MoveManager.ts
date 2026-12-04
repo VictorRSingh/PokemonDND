@@ -16,6 +16,7 @@ import { chargedMove, chargedMoveReady } from './mechanics/charged-move';
 import { environmentAt, weatherBallType } from '../environment';
 import type { ElementalType } from '../../data/types';
 import {multiAttackType,revelationDanceType} from './mechanics/dynamic-typing';
+import {naturalGiftType} from './mechanics/berry-types';
 
 const hiddenPowerTypes:readonly ElementalType[]=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
 export function resolveHiddenPowerType(rng:Pick<DirectMoveContext['rng'],'nextInt'>):ElementalType{let roll:number;do{roll=rng.nextInt(1,20);}while(roll>=19);return hiddenPowerTypes[roll-1];}
@@ -72,6 +73,7 @@ export function canThawWithMove(actor:Combatant,moveId:string){
 /** Called only after common command validation, resource reservation and applicable target reactions. */
 export function resolveMove(plan:MovePlan,context:DirectMoveContext){
  if(plan!==getMovePlan(context.input.moveId))throw Error('Move plan does not match the validated command');
+ if(context.input.moveId==='natural-gift'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:naturalGiftType(context.actor.pokemon.heldItemId)}});
  if(context.input.moveId==='multi-attack'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:multiAttackType(context.actor,context.registry,context.input.damageTypeChoice)}});
  if(context.input.moveId==='revelation-dance'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:revelationDanceType(context.actor)}});
  if(context.input.moveId==='weather-ball'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:weatherBallType(environmentAt(context.s).weather)}});
