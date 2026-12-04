@@ -10,6 +10,7 @@ export type BattleMoveInput={actorId:string;targetId:string;targetIds?:readonly 
 export interface MoveContext {
  s: EncounterState; next: EncounterState; v: number; registry: GameDataRegistry;
  input: BattleMoveInput; actor: PokemonCombatant; acting: PokemonCombatant; target: PokemonCombatant;
+ chargeRelease?: boolean;
  definition: NormalizedMove; species: PokemonSpeciesDefinition; defender: PokemonSpeciesDefinition;
  rng: RandomSource; penaltySources: string[]; useForesight: boolean; completeOnOutcome: boolean;
 }

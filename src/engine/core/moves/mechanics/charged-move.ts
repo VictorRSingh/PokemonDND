@@ -1,0 +1,22 @@
+import type { PokemonCombatant } from '../../types';
+import { concentration, stopConcentration } from '../../concentration';
+
+export function chargedMove(p:PokemonCombatant,moveId:string){
+ return p.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId===moveId);
+}
+
+export function chargedMoveReady(p:PokemonCombatant,moveId:string){
+ return chargedMove(p,moveId)?.amount===1;
+}
+
+export function beginChargedMove(p:PokemonCombatant,moveId:string,round:number,acBonus=0){
+ const focused=stopConcentration(p);
+ return {...focused,modifiers:[...(focused.modifiers??[]),{kind:'move-charge' as const,moveId,amount:0,damageBonus:acBonus,expiresRound:round+1,expiresOnTurn:true,expiresAtEnd:true}]};
+}
+
+export function finishChargedMove(p:PokemonCombatant,moveId:string){
+ const effect=chargedMove(p,moveId);if(!effect)return p;
+ return stopConcentration({...p,modifiers:p.modifiers?.filter(m=>m!==effect)});
+}
+
+export function hasChargedConcentration(p:PokemonCombatant){return concentration(p)?.kind==='move-charge';}

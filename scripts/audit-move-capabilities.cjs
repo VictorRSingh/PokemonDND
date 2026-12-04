@@ -55,7 +55,7 @@ const rules = {
  'precise-shape': [/\b(?:cube|wall|spikes?|barrier|line of smoke)\b.{0,35}(?:feet|foot|ft|point|direction|tile)/i, 'partial'],
  'reaction-window': [/\breaction\b/i, 'partial'],
  'roll-stage-choice': [/before the (?:result|roll)|after (?:seeing|you see|rolling)|when (?:hit|damaged|targeted|you are attacked)/i, 'missing'],
- 'charge-release': [/charge up|prepare (?:for|to)|(?:on|until) your next turn.{0,90}(?:emerge|use (?:an|your) action|make an? attack|reappear)|hold this move until next turn|soak in solar energy/is, 'missing'],
+ 'charge-release': [/charge up|prepare (?:for|to)|(?:on|until) your next turn.{0,90}(?:emerge|use (?:an|your) action|make an? attack|reappear)|hold this move until next turn|soak in solar energy/is, 'available'],
  'untargetability': [/cannot be (?:the target|targeted)|invulnerable|ethereal plane|invisib/i, 'missing'],
  'recharge': [/recharge|cannot be used on consecutive|may not make any attack until/i, 'available'],
  'displacement': [/push\w*|knock\w*.{0,20}back|move up to (?:its|their) speed.{0,35}away/i, 'available'],

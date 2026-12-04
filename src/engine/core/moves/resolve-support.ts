@@ -17,6 +17,7 @@ import { statusDisadvantages } from "../status-rules";
 import { freeze, battleOutcome, statusFace, applyVolatile } from "./mechanics";
 import type { MoveContext } from './context';
 import type { SupportRule } from '../support-moves';
+import { beginChargedMove } from './mechanics/charged-move';
 
 export function resolveSupportMove(context: MoveContext, support: SupportRule) {
  let { s, next, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight } = context;
@@ -28,6 +29,10 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
   let customSave: SupportEffectResult['save'];
   if(custom){
    ({next,caster,recipient,message,save:customSave}=custom.resolve({context,next,caster,recipient}));
+  }else if(support.effect==='charge'){
+   caster=beginChargedMove(used,input.moveId,s.turn!.round,support.chargeAcBonus??0);
+   recipient=caster;
+   message=definition.name+' charged; release it as an action on your next turn while concentration holds';
   }else if(support.effect==='concentration'){
    const kind=input.moveId as ConcentrationMove;
    if(['disable','feather-dance','imprison','taunt'].includes(kind)){

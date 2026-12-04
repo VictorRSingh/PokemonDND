@@ -10,7 +10,7 @@ import { effectiveSpeed, moveDamageAfterDefense, moveResource, sportEffectivenes
 import { battleMoveTargetEligible } from "./support-moves";
 import { beforeMoveEffect, type SelectMoveReaction } from "./move-reactions";
 import { rollDice } from "./dice";
-import { environmentMultiplier, tickEnvironment } from "./environment";
+import { environmentAt, environmentMultiplier, tickEnvironment } from "./environment";
 import { tacticalCover } from "./targeting";
 import { getAbilityModifier } from "./ability-scores";
 import { evaluateAbility } from "./ability-effects";
@@ -30,6 +30,7 @@ import { createRulesetSnapshot, type RulesetOverrides, type RulesetPreset } from
 import { freeze, active, pokemon, battlefieldDistance, inflictStatus, startRecharge, applyDamage, battleOutcome, concentrationDamage, statusFace, applyVolatile, recover } from "./moves/mechanics";
 import { handlers, statusSaves, debuffs } from "./moves/definitions";
 import { getMovePlan, resolveMove, battleMoveRange, moveBlockedByRecharge, canThawWithMove } from './moves/MoveManager';
+import { chargedMoveReady } from './moves/mechanics/charged-move';
 import type { BattleMoveInput } from './moves/context';
 import { chosenTargetMoves, chosenTargetCount, chosenTargetMinimum } from './moves/multi-target';
 
@@ -47,11 +48,12 @@ export function disengageBattlePokemon(s:EncounterState,v:number,id:string):Enco
 export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&statusRestrictions(c).incapacitated)throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?{...x,position:{...destination}}:x)});}
 
 function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true){
- active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);if(!battleMoveTargetEligible(actor,target,input.moveId))throw new Error('Invalid move target');
+ active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);const plan=getMovePlan(input.moveId);const sunnyImmediate=!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===input.moveId)&&['solar-beam','solar-blade'].includes(input.moveId)&&environmentAt(s).weather==='sun';if(!battleMoveTargetEligible(actor,target,input.moveId,sunnyImmediate))throw new Error('Invalid move target');
  if(concentrating(actor,'uproar'))throw Error('Uproar prevents using other moves');
- const plan=getMovePlan(input.moveId),{handler,struggle}=plan;
+ const {handler,struggle}=plan;
+ const chargeRelease=chargedMoveReady(actor,input.moveId);
  const definition=registry.getMove(input.moveId);if(!definition||plan.kind==='reaction'||plan.kind==='unsupported')throw new Error('Manual resolution required: unsupported move');
- const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||(handler.damageFormula==='target-level'||handler.damageFormula==='actor-hp'))&&!['string-shot','spider-web'].includes(input.moveId)||struggle,input.buffChoice);if(restriction)throw Error(restriction);
+ const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||(handler.damageFormula==='target-level'||handler.damageFormula==='actor-hp'))&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler.charge||chargeRelease)||struggle,input.buffChoice);if(restriction)throw Error(restriction);
  for(const [owner,counterpart] of (plan.area?.ignoreAbilities||handler?.ignoreAbilities?[[actor,target]]:[[actor,target],[target,actor]])){const effects=evaluateAbility({hook:'before-attack',state:s,owner,counterpart,moveId:input.moveId},registry);const manual=effects.find(effect=>effect.kind==='manual');if(manual?.kind==='manual')throw new Error(`Manual resolution required: ${manual.reason}`);}
  const thawUser=!input.reaction&&canThawWithMove(actor,input.moveId);
  const snoreWhileAsleep=!!plan.area?.requiresSleep&&actor.volatile.some(effect=>effect.kind==='asleep')&&actor.nonvolatile?.kind!=='frozen'&&!actor.paralysisBlocked&&!actor.modifiers?.some(effect=>effect.kind==='slack-off');
@@ -63,10 +65,10 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const currentAreaRule=plan.area;
  if(moveBlockedByRecharge(actor,input.moveId))throw Error('Recharging prevents attacks');
  const areaPointRange=currentAreaRule?.pointRange;
- if(areaPointRange!==undefined&&s.rules.battlefield==='grid'){
+ if(areaPointRange!==undefined&&s.rules.battlefield==='grid'&&(plan.support?.effect!=='charge'||chargeRelease||sunnyImmediate)){
   if(!actor.position||!input.areaPoint||!validAreaPoint(s,actor.position,input.areaPoint,areaPointRange,directionalArea(currentAreaRule)))throw Error('Choose a legal area point in range');
   if(currentAreaRule?.explosion&&(!target.position||target.position.x!==input.areaPoint.x||target.position.y!==input.areaPoint.y||target.position.elevation!==input.areaPoint.elevation))throw Error('Explosion point must match the selected target');
- }else if(input.areaPoint)throw Error('Unexpected area point');
+ }else if(input.areaPoint&&plan.support?.effect!=='charge')throw Error('Unexpected area point');
  const meleeReach=species.size==='huge'||species.size==='gargantuan'?10:5;
  const approach=moveApproach(input.moveId);
  const quickPath=approach?attackApproachPath(s,actor,target,meleeReach,approach):[];
@@ -81,7 +83,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(thawUser){acting=recover(acting,'frozen');next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};}
  const useForesight=definition.typing.kind==='fixed'&&foresightType(definition.typing.type)&&!!acting.modifiers?.some(m=>m.kind==='foresight');
  if(useForesight){acting={...acting,modifiers:acting.modifiers?.filter(m=>m.kind!=='foresight')};next={...next,combatants:next.combatants.map(c=>c.id===acting.id?acting:c)};}
- const offensive=!!(handler||struggle||debuffs[input.moveId]||statusSaves[input.moveId]||
+ const offensive=!!(handler&&!handler.charge||struggle||debuffs[input.moveId]||statusSaves[input.moveId]||
   (support?.effect==='concentration'&&['disable','feather-dance','imprison','taunt'].includes(input.moveId))||support?.effect==='miracle-eye'||support?.offensive||
   ((currentAreaRule?.ability||currentAreaRule?.automatic)&&!currentAreaRule.cloud));
  const penalized=offensive&&acting.modifiers?.some(m=>m.kind===nextOffensePenalty);
@@ -97,12 +99,12 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
   target=pokemon(next,target.id);
   if(reaction.avoided){
    let used:PokemonCombatant={...recordActivity(acting),...(!support&&!debuffs[input.moveId]&&!statusSaves[input.moveId]?{helped:false}:{}),
-    pokemon:{...acting.pokemon,learnedMoves:acting.pokemon.learnedMoves.map(move=>s.rules.trackPP&&!struggle&&move.moveId===input.moveId&&move.pp.kind==='limited'?{...move,pp:{kind:'limited' as const,remaining:move.pp.remaining-1}}:move)}};
+    pokemon:{...acting.pokemon,learnedMoves:acting.pokemon.learnedMoves.map(move=>s.rules.trackPP&&!chargeRelease&&!struggle&&move.moveId===input.moveId&&move.pp.kind==='limited'?{...move,pp:{kind:'limited' as const,remaining:move.pp.remaining-1}}:move)}};
    if(input.moveId==='final-gambit')used=stopConcentration({...used,currentHP:0,temporaryHP:0});
    if(handler?.petalDance&&!input.reaction)used=petalDanceAfterUse(used,s);
 if(input.moveId==='thrash')used=inflictStatus(used,'confused',used.id,s,registry);
    if(handler?.recharge)used=startRecharge(used,handler.recharge,input.moveId,s.turn!.round);
-   if(support?.effect==='concentration'||support?.effect==='odor-sleuth'||['spotlight','guard-split','guard-swap','speed-swap'].includes(input.moveId)||input.moveId==='fire-spin')used=stopConcentration(used);
+   if(chargeRelease||support?.effect==='concentration'||support?.effect==='odor-sleuth'||['spotlight','guard-split','guard-swap','speed-swap'].includes(input.moveId)||input.moveId==='fire-spin')used=stopConcentration(used);
    if(handler?.selfEffect){const kind=handler.selfEffect;used={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!==kind),{kind,...(kind==='close-combat'?{targetId:target.id}:{}),expiresRound:kind==='superpower'?Number.MAX_SAFE_INTEGER:s.turn!.round+1,expiresOnTurn:true}]};}
    let state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===used.id?used:c)},s));
    if(input.moveId==='final-gambit'&&completeOnOutcome&&battleOutcome(state).finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
@@ -325,7 +327,7 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
 export function resolveBattleTurnStart(s:EncounterState,ids:readonly string[],manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction){
  const doomed=s.combatants.filter(c=>c.kind==='pokemon'&&c.currentHP>0&&c.deployment==='active'&&ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='perish-song'&&m.expiresRound<=s.turn!.round));
  if(doomed.length)s=normalizeConcentration({...s,combatants:s.combatants.map(c=>doomed.some(p=>p.id===c.id)?{...c,currentHP:0,temporaryHP:0,modifiers:c.modifiers?.filter(m=>m.kind!=='perish-song')}:c),concentrationEvents:[...(s.concentrationEvents??[]),...doomed.map(c=>c.name+' fainted from Perish Song')]},s);
- const expired=expireTurnDefenses({...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&concentrating(c,'charge')&&concentration(c)!.expiresRound<=s.turn!.round?{...c,modifiers:c.modifiers!.map(m=>m.kind==='charge'?{...m,amount:1}:m)}:c)},ids);const clouded=resolvePoisonClouds(expired,ids,registry,select);const burned=concentrationTickDamage(clouded,tickStatus(clouded,ids,'burned'),registry);const started=escapeLinkedTraps(uproarTurn(normalizeConcentration(resolveStatusTurn(burned,ids,'start',manual,registry)),ids,registry,select),ids,registry);const infested=tickInfestation(started,ids,registry);return {...infested,combatants:infested.combatants.map(c=>c.kind==='pokemon'&&statusRestrictions(c).incapacitated?withoutWorkUp(c):c)};
+ const expired=expireTurnDefenses({...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&(concentrating(c,'charge')||concentration(c)?.kind==='move-charge')&&concentration(c)!.expiresRound<=s.turn!.round?{...c,modifiers:c.modifiers!.map(m=>(m.kind==='charge'||m.kind==='move-charge')?{...m,amount:1}:m)}:c)},ids);const clouded=resolvePoisonClouds(expired,ids,registry,select);const burned=concentrationTickDamage(clouded,tickStatus(clouded,ids,'burned'),registry);const started=escapeLinkedTraps(uproarTurn(normalizeConcentration(resolveStatusTurn(burned,ids,'start',manual,registry)),ids,registry,select),ids,registry);const infested=tickInfestation(started,ids,registry);return {...infested,combatants:infested.combatants.map(c=>c.kind==='pokemon'&&statusRestrictions(c).incapacitated?withoutWorkUp(c):c)};
 }
 /** Internal turn-entry processing, shared by encounter start and turn advancement. */
 export function initializeBattleTurn(s:EncounterState,manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction):EncounterState{if(s.status!=='active'||!s.turn)throw new Error('Active turn required');const ids=s.initiative[s.turn.slotIndex].combatantIds;const state=resolveBattleTurnStart(s,ids,manual,registry,select);if(battleOutcome(state).finished)return freeze({...completeEncounter(state,state.version),version:s.version});return state;}

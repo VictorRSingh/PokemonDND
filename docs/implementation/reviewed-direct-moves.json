@@ -1072,5 +1072,21 @@
   "Frustration": {
     "sourceHash": "838f317fed3085b32499cd1a79b092f38a2b9045fe557ea104e849c89ea64d10",
     "loyaltyBonus": "negative"
+  },
+  "Focus Punch": {
+    "sourceHash": "b66570dbf5d8d29c3ada68a3968b88f692a2eb9d09be76c8fddd6f4bad28369e",
+    "charge": true,
+    "chargeTiming": "1 action"
+  },
+  "Freeze Shock": {
+    "sourceHash": "46cb71a9e9757bbe3e848f28101aacd9d2867e900ec3b46efd2ddbeb552ff7f2",
+    "charge": true,
+    "status": "paralyzed",
+    "threshold": 15
+  },
+  "Solar Blade": {
+    "sourceHash": "cdf6e3bb18ab4bcf31e6255ff589e74867372ae6784363bc6ae09dc2dc4e0a4a",
+    "charge": true,
+    "sunDoubleMove": true
   }
 }

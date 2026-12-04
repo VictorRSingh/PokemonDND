@@ -868,6 +868,53 @@ export const compiledAreaMoves = {
     "timedDuration": "3 rounds",
     "perishSong": true
   },
+  "ice-burn": {
+    "radius": 30,
+    "type": "ice",
+    "charge": true,
+    "chargeTiming": "1 action",
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5,
+    "includeCaster": true,
+    "dice": [
+      "2d12",
+      "3d10",
+      "7d6",
+      "8d8"
+    ]
+  },
+  "razor-wind": {
+    "radius": 20,
+    "type": "normal",
+    "charge": true,
+    "ability": "dex",
+    "half": true,
+    "includeCaster": true,
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
+  },
+  "solar-beam": {
+    "radius": 80,
+    "type": "grass",
+    "pointRange": 80,
+    "lineWidth": 5,
+    "charge": true,
+    "ability": "dex",
+    "half": true,
+    "doubleMoveSunlight": true,
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ]
+  },
   "acid": {
     "radius": 30,
     "type": "poison",

@@ -12,6 +12,8 @@ import { areaMoves } from "../area-moves";
 import type { Combatant, EncounterState, PokemonCombatant } from "../types";
 import { handlers, statusSaves, debuffs } from './definitions';
 import { moveRegistryAdditions } from './registry-additions';
+import { chargedMove, chargedMoveReady } from './mechanics/charged-move';
+import { environmentAt } from '../environment';
 
 export function battleMoveRange(registry:GameDataRegistry,actor:PokemonCombatant,moveId:string):number|undefined {
  const plan=getMovePlan(moveId),definition=registry.getMove(moveId),species=registry.getSpecies(actor.pokemon.speciesId);if(!definition||!species||plan.kind==='unsupported'||plan.kind==='reaction')return undefined;
@@ -43,7 +45,7 @@ let registered: {ids:readonly string[];plans:ReadonlyMap<string,MovePlan>;unsupp
 // Lazily initialize after the engine's legacy imports have completed.
 function moveRegistry(){
  if(!registered){
-  const registeredIds=[...Object.keys(handlers),...Object.keys(debuffs),...Object.keys(statusSaves),...Object.keys(supportMoves),...reactionMoveIds,'struggle'];
+  const registeredIds=[...new Set([...Object.keys(handlers),...Object.keys(debuffs),...Object.keys(statusSaves),...Object.keys(supportMoves),...reactionMoveIds,'struggle'])];
   const additions=new Set<string>(moveRegistryAdditions);
   const ids=Object.freeze([...registeredIds.filter(id=>!additions.has(id)),...moveRegistryAdditions.filter(id=>registeredIds.includes(id))]);
   const plans=new Map(ids.map(id=>[id,buildMovePlan(id)]));
@@ -65,6 +67,15 @@ export function canThawWithMove(actor:Combatant,moveId:string){
 /** Called only after common command validation, resource reservation and applicable target reactions. */
 export function resolveMove(plan:MovePlan,context:DirectMoveContext){
  if(plan!==getMovePlan(context.input.moveId))throw Error('Move plan does not match the validated command');
+ if(plan.support?.effect==='charge'){
+  const ready=chargedMoveReady(context.actor,context.input.moveId);
+  const sunnyInstant=!chargedMove(context.actor,context.input.moveId)&&['solar-beam','solar-blade'].includes(context.input.moveId)&&environmentAt(context.s).weather==='sun';
+  if(!ready&&!sunnyInstant)return resolveSupportMove(context,plan.support);
+  const release=ready?{...context,chargeRelease:true}:context;
+  if(plan.area)return resolveAreaMove(release);
+  if(plan.handler)return resolveDirectMove(release);
+  throw Error('Charged move has no release resolver');
+ }
  switch(plan.kind){
   case 'area': return resolveAreaMove(context);
   case 'support': return resolveSupportMove(context,plan.support);

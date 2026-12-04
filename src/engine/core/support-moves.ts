@@ -2,15 +2,22 @@ import { customSupportRules } from './moves/definitions/custom-support';
 import {concentrationMoves,moveRestriction} from './concentration';
 import {defensiveMoves} from './defensive-effects';
 import {areaMoves} from './area-moves';
+import {environmentAt} from './environment';
 import type {Combatant,EncounterState} from './types';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
-export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'effective-type'|'effective-ability'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment'|'instant-faint';offensive?:boolean;grassy?:boolean};
+export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'effective-type'|'effective-ability'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment'|'instant-faint'|'charge';offensive?:boolean;grassy?:boolean;chargeAcBonus?:number};
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
  'reflect-type':customSupportRules['reflect-type'],
  'worry-seed':customSupportRules['worry-seed'],
  'explosion':{range:80,target:'enemy'},
+ 'focus-punch':{range:5,target:'self',effect:'charge'},
+ 'freeze-shock':{range:50,target:'self',effect:'charge'},
+ 'ice-burn':{range:0,target:'self',effect:'charge'},
+ 'razor-wind':{range:0,target:'self',effect:'charge',chargeAcBonus:2},
+ 'solar-beam':{range:80,target:'self',effect:'charge'},
+ 'solar-blade':{range:5,target:'self',effect:'charge'},
  'heal-order':{range:0,target:'self',heal:['4d4','3d6','5d6','8d6']},rest:{range:0,target:'self',heal:['4d6','6d6','8d6','8d10']},swallow:{range:0,target:'self',heal:['1d6','1d12','2d8','4d6']},
  'lock-on':customSupportRules['lock-on'],'mind-reader':customSupportRules['mind-reader'],'aromatic-mist':customSupportRules['aromatic-mist'],
  foresight:customSupportRules['foresight'],'miracle-eye':customSupportRules['miracle-eye'],'odor-sleuth':customSupportRules['odor-sleuth'],
@@ -52,8 +59,11 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.keys(defensiveMoves).map(id=>[id,{range:0,target:'self',effect:'defense' as const}]))
 });
 export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['hyperspace-fury'].includes(moveId)?'any':['switcheroo','trick','present','pollen-puff'].includes(moveId)?'other':'enemy')}
-export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string){
+export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0)return false;
+ const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId===moveId):undefined;
+ if(charged)return charged.amount===1?(areaMoves[moveId]?target.id===actor.id:target.id!==actor.id):target.id===actor.id;
+ if(allowImmediateChargeTarget&&(moveId==='solar-beam'||moveId==='solar-blade'))return target.id!==actor.id;
  switch(battleTargetMode(moveId)){
  case 'self':return target.id===actor.id;
  case 'any':return true;
@@ -62,4 +72,4 @@ export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId
  default:return target.sideId!==actor.sideId;
  }
 }
-export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string){return s.combatants.filter(t=>battleMoveTargetEligible(actor,t,moveId)&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}
+export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string){const sunnyImmediate=actor.kind==='pokemon'&&!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===moveId)&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';return s.combatants.filter(t=>(sunnyImmediate?t.kind==='pokemon'&&t.sideId!==actor.sideId&&t.deployment==='active'&&t.currentHP>0:battleMoveTargetEligible(actor,t,moveId))&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}

@@ -1,0 +1,55 @@
+# Charge and release worker report
+
+Branch: `feat/move-charge`
+
+## Completed IDs
+
+- `focus-punch`: spends PP while charging, then makes its normal melee attack as an action on the user's next turn while concentration remains.
+- `freeze-shock`: ranged charged attack; natural attack roll 15+ paralyzes. PP is spent once at activation.
+- `ice-burn`: next-turn self-centered 30-foot DEX-save area, half damage on success, burn on a save failure by 5+. Includes the user caught at the center.
+- `razor-wind`: next-turn self-centered 20-foot DEX-save area, half damage on success; its concentration grants +2 AC until release/cancellation.
+- `solar-beam`: next-turn 80-foot by 5-foot line with DEX save and half damage. Harsh sunlight permits same-turn use and doubles MOVE damage.
+- `solar-blade`: next-turn melee attack; harsh sunlight permits same-turn use and doubles MOVE damage.
+
+Charge is stored as a serializable `move-charge` concentration modifier with move ID, readiness round, and source move-specific state. Activation debits PP once. A valid release spends its action but no extra PP, uses the shared direct or area resolver, then clears the stored effect. Failed concentration checks and explicit cancellation clear it; an unused charge expires at the end of the release turn. The shared V1/V2 and local sandbox command paths use the same lifecycle.
+
+## Exact pending IDs
+
+`beak-blast`, `bide`, `bounce`, `dig`, `dive`, `doom-desire`, `fly`, `future-sight`, `outrage`, `phantom-force`, `shadow-force`, `shell-trap`, `skull-bash`, `sky-attack`, `sky-drop`, `swords-dance`, `vital-throw`, `wish`.
+
+Within this list, `bounce`, `dig`, `dive`, `fly`, `phantom-force`, `shadow-force` and `sky-drop` require the states worker's untargetable/placement contract. Do not implement a second airborne/underground/vanishing state.
+
+## Shared contract and paths
+
+- Stored move state and typed modifier: `src/engine/core/types.ts`, helper functions in `src/engine/core/moves/mechanics/charged-move.ts`.
+- Concentration interruption/cancellation: `src/engine/core/concentration.ts` and existing `end-concentration` command.
+- Readiness at the user's next turn: `src/engine/core/battle.ts` turn-start scheduler.
+- Activation/release routing and target mode: `src/engine/core/moves/MoveManager.ts`, `src/engine/core/support-moves.ts`, and `src/engine/core/moves/resolve-support.ts`.
+- PP-once release handling: `src/engine/core/moves/resolve-direct.ts` and `src/engine/core/moves/resolve-area.ts`.
+- Transient charge AC bonus: `src/engine/core/defensive-effects.ts`.
+- Reviewed definitions and source pins: `docs/implementation/reviewed-direct-moves.json`, `docs/implementation/reviewed-area-moves.json`; generated outputs remain compiler-owned.
+
+## Next moves and dependencies
+
+Use the new scheduler next for `sky-attack` and `skull-bash`, then `vital-throw` and `swords-dance`. Their attack riders, AC bonus, optional hold, and multi-sword behavior need source-specific tests; do not infer extra attacks from the sword count without verifying the text. `beak-blast` and `shell-trap` require a validated incoming-attack reaction window. `bide` requires damage accumulation tied to the charge and release. `outrage` requires forced repeated actions and confusion scheduling. `doom-desire`, `future-sight`, and `wish` need serializable delayed effects with target binding, expiry, and release-time validity. The seven state-dependent IDs are listed above.
+
+## Verification
+
+- `node tests/move-charge-release.test.cjs` — PASS: four level tiers for direct charge moves, direct and area release, exact PP debit, early-release rejection, turn readiness, status threshold, cancellation, concentration interruption, expiry, transient AC, and Solar same-turn sunlight behavior.
+- `node tests/move-coverage.test.cjs --audit` — PASS: 502/673 executable, 171 pending.
+- `node scripts/audit-move-capabilities.cjs --write` — PASS; catalog validator confirms 179 source hashes and 171 current pending IDs.
+- Expanded deterministic parity — PASS: all 5,817 prior cases and all 496 previous IDs preserved; 72 new cases across the six moves; zero mismatches.
+- `node tests/move-point-area-family.test.cjs` — PASS after excluding charge/release line moves from the immediate area test; they are covered by the dedicated charge suite.
+- `node scripts/test-engine.mjs` — PASS, 14/14 validators.
+- `node scripts/test-phase-7a.cjs` — PASS, 21 lifecycle assertions.
+- `node tests/rf2b-v2-combat.test.cjs` — PASS, including V1/V2 equivalence and deterministic replay.
+- `node scripts/test-move-automation.cjs` — PASS, 62/62 checks; the four-level sandbox smoke ran 1,944 moves with zero failures.
+- `npx.cmd --no-install tsc --noEmit --incremental false` — PASS.
+- `node scripts/audit-move-capabilities.cjs --check` and `node scripts/compile-handbook-moves.cjs --check` — PASS; normalized pending-move inspector validates 171 pending IDs and 179 source hashes.
+- `git diff --check` — PASS.
+- Manual acceptance checklist: charge each move, confirm activation spends one PP/action, attempt and reject early release, end the intervening turns, release at the valid time, inspect normal hit/save and damage evidence, cancel concentration, take damage to fail a concentration check, let an unused charge expire, and verify Solar Beam/Solar Blade timing and bonus in clear weather versus harsh sunlight.
+
+## Commits
+
+- `d0a17fa` — initial report-only checkpoint; superseded by the implementation checkpoint below.
+- Implementation checkpoint: local commit `feat(moves): implement charge and release lifecycle`; final short hash is reported at handoff.

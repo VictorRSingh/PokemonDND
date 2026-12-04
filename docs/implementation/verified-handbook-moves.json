@@ -31,7 +31,8 @@
     "tests/move-mat-rage.test.cjs",
     "tests/move-critical-ability-family.test.cjs",
     "tests/move-perish-song.test.cjs",
-    "tests/move-coverage.test.cjs"
+    "tests/move-coverage.test.cjs",
+    "tests/move-charge-release.test.cjs"
   ],
   "moves": {
     "acid": "1a7b1961de4430649c49251bdfb4c39339a160193a43ee52ad89ec58042fa055",
@@ -170,7 +171,13 @@
     "soak": "8cba2ba03748e54d9be084a985b20ad007bc44c6a5830d70034b45b67b0ca624",
     "trick-or-treat": "24d33c576f858bf7d0770ebc022800529beb25adfb730cf62c2329e9ade57a41",
     "reflect-type": "3cca91530cb6841746c5a1f68b7aff251fd66f1adb490c5c78787bc38138cde9",
-    "worry-seed": "eeae8ae4169138d2f247c8997d0af4eec7fcb9e2fa926e708d7255042650930c"
+    "worry-seed": "eeae8ae4169138d2f247c8997d0af4eec7fcb9e2fa926e708d7255042650930c",
+    "focus-punch": "9eab2feeea2604226492815f15cd2fb274d34f90c617b0ccf13708d8f37529ca",
+    "freeze-shock": "1ded212845f3b59ba6b9b5562ff2331ca1ebb06e636c5e5ef9cb3ec827b4b2e8",
+    "ice-burn": "3852a851ba412b1756e78ca495d7a74ca6ee0d8eae2c8ab1d50c88c682e56dae",
+    "razor-wind": "365be8246ba00abc5ecab94fb983d46f1058bc3720d51346c1f72425533e834e",
+    "solar-beam": "39f12f27c309e07f7409b0c41d95ac078784fa9f0637888c82952a1c7b3521ad",
+    "solar-blade": "2c6eb9e381de130113ba5f6434a143eb2d858eed29a7cc5ca832d0d4e6f8c4ea"
   },
   "dual-chop": "1882c530bfc05fd2157af312ecc0298b742204947af294dba814d6a2ad4fc6c9",
   "fire-blast": "80053137b75be849ba8d39c35a7dab2b1c6da9a7e463c57656ad77a2553ecc00",
