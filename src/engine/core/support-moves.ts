@@ -9,8 +9,12 @@ export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
+ 'conversion':customSupportRules['conversion'],
+ 'camouflage':customSupportRules['camouflage'],
  'reflect-type':customSupportRules['reflect-type'],
  'worry-seed':customSupportRules['worry-seed'],
+ 'entrainment':customSupportRules['entrainment'],
+ 'role-play':customSupportRules['role-play'],'skill-swap':customSupportRules['skill-swap'],
  'explosion':{range:80,target:'enemy'},
  'focus-punch':{range:5,target:'self',effect:'charge'},
  'freeze-shock':{range:50,target:'self',effect:'charge'},

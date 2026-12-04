@@ -2625,5 +2625,40 @@ export const compiledDirectMoves = {
     ],
     "charge": true,
     "sunDoubleMove": true
+  },
+  "lunge": {
+    "range": 15,
+    "type": "water",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "timedHit": "attack-disadvantage",
+    "timedThreshold": 15,
+    "timedOnRoll": true
+  },
+  "weather-ball": {
+    "range": 30,
+    "type": "normal",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "weatherBall": true
+  },
+  "flying-press": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "4d4",
+      "2d12",
+      "4d8",
+      "8d6"
+    ],
+    "flyingPress": true
   }
 } as const;

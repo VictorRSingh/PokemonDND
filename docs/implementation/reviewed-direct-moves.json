@@ -1088,5 +1088,20 @@
     "sourceHash": "cdf6e3bb18ab4bcf31e6255ff589e74867372ae6784363bc6ae09dc2dc4e0a4a",
     "charge": true,
     "sunDoubleMove": true
+  },
+  "Lunge": {
+    "sourceHash": "2486646774792746d085f03be7a685f80e17c3c0510e889149832d8991196f82",
+    "damageType": "water",
+    "timedHit": "attack-disadvantage",
+    "timedThreshold": 15,
+    "timedOnRoll": true
+  },
+  "Weather Ball": {
+    "sourceHash": "ddbdac241b64fe0fc81cbe08249c15e460136e533d712f627fcbfae78826c953",
+    "weatherBall": true
+  },
+  "Flying Press": {
+    "sourceHash": "cea579183d7ccdec50f929a1938227df3e64cd5c65405dd6eda0c018552c5345",
+    "flyingPress": true
   }
 }

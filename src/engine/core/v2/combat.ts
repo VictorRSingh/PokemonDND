@@ -190,7 +190,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
     case 'end-turn': return {state:finishTurn(state,actor.id,registry),message:`${actor.name} ended its turn`};
     case 'attack':
       findActor(state,c.targetId);
-      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint,context.selectMoveReaction,c.targetIds);
+      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint,context.selectMoveReaction,c.targetIds,c.damageTypeChoice,c.defensiveTypeChoice);
       break;
     case 'end-concentration': effect=cancelConcentration(view,actor.id);break;
     case 'escape-strings': effect=escapeStringShot(view,registry,actor.id);break;
@@ -214,7 +214,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
       const decision = decideEnemy(view,registry,actor.id,terrain,v2Bounds,difficulty);
       if (decision.kind === 'end') return {state:finishTurn(state,actor.id,registry),message:`AI: ${decision.reason}`};
       effect = decision.kind === 'move' ? tacticalRoute(view,registry,actor.id,decision.path,terrain,'walking',[],false,false,context.selectMoveReaction)
-        : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint,context.selectMoveReaction)
+        : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint,context.selectMoveReaction,undefined,decision.damageTypeChoice,decision.defensiveTypeChoice)
         : decision.kind==='escape-strings'?escapeStringShot(view,registry,actor.id):decision.kind==='stand'?standFromProne(view,actor.id):decision.kind==='clear-mud'?clearMud(view,actor.id):decision.kind==='escape-web'?escapeWeb(view,registry,actor.id):decision.kind==='remove-web'||decision.kind==='warm-up'||decision.kind==='remove-threads'?clearBinding(view,actor.id,decision.kind):tacticalAction(view,actor.id,'dodge');
       return {...effect,state:resolvedState(state,effect.state),message:`AI: ${decision.reason} | ${effect.message}`};
     }

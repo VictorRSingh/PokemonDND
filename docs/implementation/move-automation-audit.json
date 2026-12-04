@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 520,
+    "automated": 529,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -148,14 +148,6 @@
       "starterMove": false
     },
     {
-      "id": "camouflage",
-      "name": "Camouflage",
-      "timing": "1 action",
-      "range": "Self",
-      "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "captivate",
       "name": "Captivate",
       "timing": "1 reaction",
@@ -169,14 +161,6 @@
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "conversion",
-      "name": "Conversion",
-      "timing": "1 bonus action",
-      "range": "Self",
-      "duration": "1 round",
       "starterMove": false
     },
     {
@@ -324,14 +308,6 @@
       "starterMove": true
     },
     {
-      "id": "entrainment",
-      "name": "Entrainment",
-      "timing": "1 action",
-      "range": "60ft",
-      "duration": "1 minute",
-      "starterMove": false
-    },
-    {
       "id": "fairy-lock",
       "name": "Fairy Lock",
       "timing": "1 bonus action",
@@ -360,14 +336,6 @@
       "name": "Fly",
       "timing": "1 action",
       "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "flying-press",
-      "name": "Flying Press",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -460,14 +428,6 @@
       "starterMove": true
     },
     {
-      "id": "hidden-power",
-      "name": "Hidden Power",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "hold-hands",
       "name": "Hold Hands",
       "timing": "1 reaction",
@@ -544,14 +504,6 @@
       "name": "Lunar Dance",
       "timing": "1 action",
       "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "lunge",
-      "name": "Lunge",
-      "timing": "1 action",
-      "range": "15ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -828,14 +780,6 @@
       "starterMove": false
     },
     {
-      "id": "role-play",
-      "name": "Role Play",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "1 minute",
-      "starterMove": false
-    },
-    {
       "id": "rototiller",
       "name": "Rototiller",
       "timing": "1 action",
@@ -889,14 +833,6 @@
       "timing": "1 reaction",
       "range": "Self",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "skill-swap",
-      "name": "Skill Swap",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "1 minute",
       "starterMove": false
     },
     {
@@ -1200,14 +1136,6 @@
       "name": "Volt Switch",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "weather-ball",
-      "name": "Weather Ball",
-      "timing": "1 action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
