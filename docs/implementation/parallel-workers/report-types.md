@@ -1,0 +1,64 @@
+# Dynamic types and abilities worker report
+
+## Result
+
+Implemented these assigned IDs: `forests-curse`, `soak`, `trick-or-treat`, `reflect-type`, and `worry-seed`.
+
+Pending assigned IDs: `burn-up`, `camouflage`, `conversion`, `conversion-2`, `electrify`, `entrainment`, `flying-press`, `hidden-power`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `role-play`, `simple-beam`, `skill-swap`, `techno-blast`, `transform`, and `weather-ball`.
+
+Coverage is 501/673 executable (74.4%), with 172 moves pending. These totals are relative to the 496-move worker baseline and must not be added to another branch's count.
+
+## Implemented mechanics
+
+- Forest's Curse, Soak and Trick-or-Treat make the source-defined CON, CON and CHA saves. Failure replaces the target's effective type for three rounds; success leaves it unchanged. Soak uses its 50-foot catalog range; Forest's Curse and Trick-or-Treat use 30 feet.
+- Reflect Type copies the target's current effective typing for ten rounds, uses its 40-foot catalog range, and participates in concentration cleanup.
+- Worry Seed makes a CON save and replaces the target's currently selected ability with Insomnia for ten rounds on failure. This follows the encounter's single selected-ability model.
+- Effective typing is combatant-local. Direct and area move STAB queries and target type-effectiveness queries use the override. No species or catalog definitions are mutated. Dual-type effectiveness uses the existing monotype reference data and clamps to the engine's 0.5–2 scale, retaining immunity at 0.
+- Ability handlers resolve an encounter-local override through `effectiveAbilityId`; suppression still disables the ability. Generic ability resolution uses the catalog definition for a temporary replacement.
+
+## Shared contracts and paths
+
+- `effectivePokemonTypes(pokemon, native)` in `src/engine/core/effective-types.ts`
+- `effectiveAbilityId(pokemon)` in `src/engine/core/effective-abilities.ts`
+- Encounter-local `type-shift`, `reflect-type` and `ability-shift` modifiers in `src/engine/core/types.ts`
+- Type effectiveness integration in `src/engine/core/immunity-effects.ts`; STAB integration in `src/engine/core/moves/resolve-direct.ts` and `src/engine/core/moves/resolve-area.ts`
+- Ability integration in `src/engine/core/ability-effects.ts` and Plus/Minus lookups in `src/engine/core/concentration.ts`
+- Move implementations in `src/engine/core/moves/definitions/type-replacement.ts` and `src/engine/core/moves/definitions/worry-seed.ts`
+
+Zones can query the current combatant with `effectivePokemonTypes` or `effectiveAbilityId`. The zone worker's mechanics have not been integrated or tested against these new modifiers on this branch.
+
+## Deferred dependencies and source rulings
+
+- Burn Up remains pending because the source range header says Self (15-foot circle), while the prose says a 5-foot radius centered on a point in range. Its combat-long type removal also needs the agreed point-area contract.
+- Camouflage needs a DM terrain ruling and validated selected-type command input. Conversion needs validated type choice from known moves. Conversion 2 needs typed attack-damage history and a choice of qualifying attack/type.
+- Electrify needs a post-hit reaction hook that can rewrite the triggering move's damage type. Entrainment and Role Play need a validated ability-choice contract. Skill Swap needs both replacement choices and reliable handling of the active single-ability selections.
+- Flying Press needs a selected damage type and Fighting-only STAB contract. Hidden Power needs random damage-type evidence in attack results and deterministic rerolls. These contracts touch command validation and the player/AI interfaces.
+- Judgment and Techno Blast need verified plate/Drive item mappings and default behavior. Natural Gift needs berry ID reconciliation and a reviewed consumption rule. Transform needs temporary copied-profile, owner-rating and copied-move resource semantics.
+- Multi-Attack does not specify a choice for dual-type users. Revelation Dance does not specify non-Oricorio behavior or a verified form mapping. Weather Ball omits attack/save procedure and a clear-weather default. Simple Beam requires Simple's stat-stage behavior, which is not implemented.
+- Worry Seed wording says “replace the user's choice of ability”; this implementation interprets the singular slot as the target's selected ability, replaced with Insomnia. Ability choice semantics for multi-ability moves remain unresolved.
+- Temporary dual-type effectiveness uses the existing 0.5–2 non-stacking engine scale. Cross-worker combinations with zones and other type-dependent abilities remain integration work.
+
+## Verification
+
+- `node tests/move-coverage.test.cjs --audit`: 501/673, focused cases exercise levels 1, 5, 10 and 17, save success/failure, temporary typing, effectiveness, STAB, ability replacement and replay paths.
+- `node scripts/audit-move-capabilities.cjs --write`: passed; capability audit reports 501 executable and 172 pending.
+- `node scripts/inspect-normalized-pending-moves.cjs --summary`: passed; source hashes verified for all 179 snapshot entries.
+- `node scripts/test-move-automation.cjs`: 61/61 checks passed, including all move suites and 1,940 sandbox smoke executions.
+- `node scripts/test-engine.mjs`: 14/14 suites passed.
+- `node tests/rf2b-v2-combat.test.cjs`: passed.
+- `node scripts/test-phase-7a.cjs`: 21 lifecycle assertions passed.
+- `npx.cmd --no-install tsc --noEmit --incremental false`: passed.
+- Expanded parity: 5,817 existing deterministic cases had zero mismatches; 60 new cases were captured for the five added moves. Output was kept in TEMP.
+- `git diff --check`: passed.
+
+## Manual acceptance checklist
+
+- [ ] In a battle, fail each type-replacement save and confirm the type affects incoming effectiveness and matching outgoing STAB; pass each save and confirm no type change.
+- [ ] Verify Soak works at 50 feet and the other two replacement moves at 30 feet; let three target turns expire and confirm native typing returns.
+- [ ] Use Reflect Type on a dual-type target, confirm both effective types and matching STAB, then end concentration, recall, and wait ten rounds to confirm restoration.
+- [ ] Fail Worry Seed against a selected-ability target, confirm Insomnia blocks sleep while active, then verify the selected ability returns after ten rounds.
+- [ ] Repeat in V1 local sandbox and saved V2 encounter; reload a saved encounter and verify effective state serializes and replays deterministically.
+
+## Commit
+
+Implementation commit: `384deb5` (`feat(moves): implement dynamic type effects`). The report is finalized in a follow-up documentation commit.

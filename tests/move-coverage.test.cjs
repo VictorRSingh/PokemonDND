@@ -9,6 +9,10 @@ const {createV2Encounter}=require('../src/engine/core/v2/snapshot.ts');
 const {applyV2Combat}=require('../src/engine/core/v2/combat.ts');
 const {typeMultiplier}=require('../src/engine/core/resolution.ts');
 const {getMoveStats}=require('../src/engine/core/move-power.ts');
+const {effectivePokemonTypes}=require('../src/engine/core/effective-types.ts');
+const {effectiveAbilityId}=require('../src/engine/core/effective-abilities.ts');
+const {passiveStatusImmune}=require('../src/engine/core/ability-effects.ts');
+const {moveEffectiveness}=require('../src/engine/core/immunity-effects.ts');
 const registry=createGameDataRegistry(...['pokemon_master_list','move_list','nature_list'].map(n=>require('../public/data/'+n+'.json')));
 const supported=new Set(supportedBattleMoves());
 for(const id of supported)assert(registry.getMove(id),'unknown executable move '+id);
@@ -26,6 +30,40 @@ function fixture(move,level=1,target='squirtle'){
  return startEncounter(s,s.version,{a:20,b:1}).state;
 }
 const target=s=>s.combatants.find(c=>c.id==='b'),actor=s=>s.combatants.find(c=>c.id==='a'),has=(p,status)=>p.nonvolatile?.kind===status||p.volatile.some(x=>x.kind===status);
+for(const [moveId,types,saveAbility] of [['soak',['water'],'con'],['forests-curse',['grass'],'con'],['trick-or-treat',['ghost'],'cha']])for(const level of [1,5,10,17]){
+ const initial=fixture(moveId,level,'pikachu'),before=JSON.stringify(initial);
+ assert.equal(battleMoveRange(registry,actor(initial),moveId),moveId==='soak'?50:30);
+ const applied=useBattleMove(initial,initial.version,registry,{actorId:'a',targetId:'b',moveId,manualAttack:[1]});
+ assert.equal(applied.save.ability,saveAbility);assert.equal(applied.save.success,false);
+ const changed=target(applied.state),species=registry.getSpecies(changed.pokemon.speciesId);
+ assert.deepEqual(effectivePokemonTypes(changed,species.types),types);
+ assert.equal(JSON.stringify(initial),before);
+ const electric=moveEffectiveness(applied.state,actor(applied.state),changed,'electric',species,registry);
+ assert.equal(electric,types[0]==='water'?2:types[0]==='grass'?0.5:1);
+ const resisted=useBattleMove(initial,initial.version,registry,{actorId:'a',targetId:'b',moveId,manualAttack:[20]});
+ assert.equal(resisted.save.success,true);assert.deepEqual(effectivePokemonTypes(target(resisted.state),species.types),species.types);
+}
+{
+ const initial=fixture('reflect-type',5,'pikachu'),result=useBattleMove(initial,initial.version,registry,{actorId:'a',targetId:'b',moveId:'reflect-type',manualAttack:[]});
+ assert.equal(battleMoveRange(registry,actor(initial),'reflect-type'),40);
+ assert.deepEqual(effectivePokemonTypes(actor(result.state),registry.getSpecies('exeggcute').types),['electric']);
+ assert.equal(result.state.combatants.find(c=>c.id==='a').modifiers.find(m=>m.kind==='reflect-type').expiresRound,initial.turn.round+10);
+ const shifted={...result.state,turn:{...result.state.turn,resources:{actionAvailable:true,bonusActionAvailable:true}},combatants:result.state.combatants.map(c=>c.id==='a'?{...c,pokemon:{...c.pokemon,learnedMoves:[{moveId:'thunder-shock',pp:{kind:'limited',remaining:3}}]}}:c)};
+ const stab=useBattleMove(shifted,shifted.version,registry,{actorId:'a',targetId:'b',moveId:'thunder-shock',manualAttack:[10],manualDamage:[[1]]});assert.equal(stab.damage.rolls[0].expression.modifier,1);
+}
+{
+ const p=fixture('tackle').combatants[0];assert.equal(effectiveAbilityId(p),undefined);
+ const native={...p,pokemon:{...p.pokemon,abilityId:'blaze'}};assert.equal(effectiveAbilityId(native),'blaze');
+ assert.equal(effectiveAbilityId({...native,modifiers:[{kind:'ability-shift',abilityId:'torrent',expiresRound:9}]}),'torrent');
+ assert.equal(effectiveAbilityId({...native,modifiers:[{kind:'ability-suppression',expiresRound:9}]}),undefined);
+}
+for(const level of [1,5,10,17]){
+ const initial=fixture('worry-seed',level,'pikachu'),withAbility={...initial,rules:{...initial.rules,abilities:true},combatants:initial.combatants.map(c=>c.id==='b'?{...c,pokemon:{...c.pokemon,abilityId:'static'}}:c)};
+ assert.equal(battleMoveRange(registry,actor(initial),'worry-seed'),30);
+ const applied=useBattleMove(withAbility,withAbility.version,registry,{actorId:'a',targetId:'b',moveId:'worry-seed',manualAttack:[1]}),recipient=target(applied.state);
+ assert.equal(applied.save.ability,'con');assert.equal(effectiveAbilityId(recipient),'insomnia');assert(passiveStatusImmune(applied.state,recipient,'asleep',registry));
+ const resisted=useBattleMove(withAbility,withAbility.version,registry,{actorId:'a',targetId:'b',moveId:'worry-seed',manualAttack:[20]});assert.equal(effectiveAbilityId(target(resisted.state)),'static');
+}
 for(const [id,type,range,dice,status,threshold] of attacks){
  for(const [i,level] of [1,5,10,17].entries()){
  const s=fixture(id,level),before=JSON.stringify(s);assert.equal(battleMoveRange(registry,actor(s),id),range);

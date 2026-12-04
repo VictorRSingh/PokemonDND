@@ -28,9 +28,10 @@ import { resolveAttack, resolveDamage, resolveFixedDamage, typeMultiplier } from
 import { statusRestrictions, statusDisadvantages, sleepRecovery } from "../status-rules";
 import { freeze, pokemon, battlefieldDistance, withHeldItem, inflictStatus, grantTargetNextRoll, startRecharge, applyDamage, battleOutcome, knockProne, concentrationDamage, statusFace, recover } from "./mechanics";
 import type { DirectMoveContext } from './context';
+import { effectivePokemonTypes } from '../effective-types';
 export function resolveDirectMove(context: DirectMoveContext) {
  let { s, next, v, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight, completeOnOutcome, handler, struggle, continuation, bonusContinuation, repeatEffect, cover, attackPosition, quickPath, meleeReach } = context;
-const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,handler?.type??'typeless',input.movePower);const loyaltyBonus=handler?.loyaltyBonus==='positive'?Math.max(0,actor.pokemon.loyalty??0):handler?.loyaltyBonus==='negative'?Math.max(0,-(actor.pokemon.loyalty??0)):0;const boosted=evaluateAbility({hook:'before-attack',state:s,owner:actor,counterpart:target,moveId:input.moveId,damageType:handler?.type??'typeless'},registry).some(effect=>effect.kind==='double-stab');
+const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,effectivePokemonTypes(actor,species.types),handler?.type??'typeless',input.movePower);const loyaltyBonus=handler?.loyaltyBonus==='positive'?Math.max(0,actor.pokemon.loyalty??0):handler?.loyaltyBonus==='negative'?Math.max(0,-(actor.pokemon.loyalty??0)):0;const boosted=evaluateAbility({hook:'before-attack',state:s,owner:actor,counterpart:target,moveId:input.moveId,damageType:handler?.type??'typeless'},registry).some(effect=>effect.kind==='double-stab');
  const saveRule=handler?.save;
  const rollMoveSave=(recipient:PokemonCombatant,source:PokemonCombatant,state:EncounterState,ability:AbilityKey)=>{
   const bonus=getAbilityModifier(effectiveScores(recipient)[ability])+(defender.savingThrows.includes(ability)?getProficiencyBonus(recipient.level)*(concentrating(recipient,'meditate')?2:1):0)+saveBoost(recipient)+(ability==='dex'?coverBonus(cover):0);
