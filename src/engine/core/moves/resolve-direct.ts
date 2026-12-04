@@ -257,7 +257,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
    if(kind==='toxic-thread'&&updatedTarget.modifiers?.some(m=>m.kind===kind))updatedTarget=inflictStatus(updatedTarget,'poisoned',actor.id,currentState,registry);
    if(kind==='glaciate'&&mobile&&Object.keys(updatedTarget.speed).every(mode=>effectiveSpeed(updatedTarget,mode as keyof PokemonCombatant['speed'],currentState)===0))updatedTarget=inflictStatus(updatedTarget,'frozen',actor.id,currentState,registry);
   }
-  if(handler?.timedHit&&attack.hit&&attack.roll.natural>=(handler.timedThreshold??1)){
+  if(handler?.timedHit&&(attack.hit||(handler as {timedOnRoll?:boolean}).timedOnRoll)&&attack.roll.natural>=(handler.timedThreshold??1)){
    const kind=handler.timedHit;
    if(kind==='flame-charge')updatedActor=grantTimed(updatedActor,{kind,amount:Math.min(30,5+(updatedActor.modifiers?.find(m=>m.kind===kind)?.amount??0)),expiresRound:Number.MAX_SAFE_INTEGER,expiresOnTurn:true});
    else if(kind==='fell-stinger'&&before.currentHP>0&&updatedTarget.currentHP===0)updatedActor=grantTimed(updatedActor,{kind,expiresRound:s.turn!.round+1,expiresOnTurn:true,expiresAtEnd:true});

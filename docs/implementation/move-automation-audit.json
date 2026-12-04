@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 523,
+    "automated": 524,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -536,14 +536,6 @@
       "name": "Lunar Dance",
       "timing": "1 action",
       "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "lunge",
-      "name": "Lunge",
-      "timing": "1 action",
-      "range": "15ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

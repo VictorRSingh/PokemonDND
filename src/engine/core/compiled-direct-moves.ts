@@ -2625,5 +2625,18 @@ export const compiledDirectMoves = {
     ],
     "charge": true,
     "sunDoubleMove": true
+  },
+  "lunge": {
+    "range": 15,
+    "type": "water",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "timedHit": "attack-disadvantage",
+    "timedThreshold": 15,
+    "timedOnRoll": true
   }
 } as const;

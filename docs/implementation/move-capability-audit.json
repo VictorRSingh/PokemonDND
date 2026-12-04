@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 523,
-    "pending": 150,
+    "automatedExecution": 524,
+    "pending": 149,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 366
+    "executableAwaitingParityReview": 367
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -538,7 +538,7 @@
     {"id":"low-sweep","name":"Low Sweep","path":"compiled-direct","starterPriority":false,"sourceHash":"48afae8370fe977f426eafbf7a332a19516f6f05da0f189e14d49e90f9a8713b","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"lucky-chant","name":"Lucky Chant","path":"compiled-reaction","starterPriority":false,"sourceHash":"fccd222289cdd4d3b38c3c467b124aa46edd14179b5834e173e585e91a5c6710","components":["damage","reaction-window","optional-effect"],"reactionWindows":["critical-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"lunar-dance","name":"Lunar Dance","path":"pending","starterPriority":false,"sourceHash":"e27dca3861812998e5a02f6f883b61d4da2ecb094374503c5fa6171c20fafcf7","components":["healing","condition-cure"],"candidateDependencies":["condition-cure"],"review":"whole-description-required"},
-    {"id":"lunge","name":"Lunge","path":"pending","starterPriority":false,"sourceHash":"24c6bd01cd3a7a155975b0add1bbc8ccd911f2ebc1c8587266d5931bdec62911","components":["damage","damage-roll","attack-roll","disadvantage","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"lunge","name":"Lunge","path":"compiled-direct","starterPriority":false,"sourceHash":"24c6bd01cd3a7a155975b0add1bbc8ccd911f2ebc1c8587266d5931bdec62911","components":["damage","damage-roll","attack-roll","disadvantage","level-scaling"],"verification":"automated-execution"},
     {"id":"luster-purge","name":"Luster Purge","path":"compiled-area","starterPriority":false,"sourceHash":"75bba8ee8b29f6a8a21328950254fb0d6514f9109238b7ec96a4dc8a39068ec1","components":["damage","damage-roll","save","save-half","advantage","turn-boundary","circle-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"mach-punch","name":"Mach Punch","path":"compiled-direct","starterPriority":false,"sourceHash":"9083d33082b408209e8316629e40cb0b4068e4ad61dd6e9e0f0b8a779ad05ee8","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"magic-coat","name":"Magic Coat","path":"pending","starterPriority":false,"sourceHash":"0adeab381fea18410995828f3f4b1ba9e763d1fd43e4af91940b51fd2351bc5b","components":["reaction-window"],"reactionWindows":["status-proposed"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},

@@ -4,9 +4,9 @@
 
 Previously implemented IDs: `forests-curse`, `soak`, `trick-or-treat`, `reflect-type`, and `worry-seed`.
 
-The current focused checkpoint completes `entrainment`, `role-play`, and `skill-swap`. Pending assigned IDs are `burn-up`, `camouflage`, `conversion`, `conversion-2`, `electrify`, `flying-press`, `hidden-power`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `simple-beam`, `techno-blast`, `transform`, `weather-ball`, `belch`, `bestow`, `bug-bite`, `embargo`, `fling`, `happy-hour`, `incinerate`, `pay-day`, `pluck`, `recycle`, `lunge`, and `spectral-thief`.
+Focused checkpoints complete `entrainment`, `role-play`, `skill-swap`, and `lunge`. Pending assigned IDs are `burn-up`, `camouflage`, `conversion`, `conversion-2`, `electrify`, `flying-press`, `hidden-power`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `simple-beam`, `techno-blast`, `transform`, `weather-ball`, `belch`, `bestow`, `bug-bite`, `embargo`, `fling`, `happy-hour`, `incinerate`, `pay-day`, `pluck`, `recycle`, and `spectral-thief`.
 
-The active capability audit reports 523/673 executable (77.7%), with 150 pending globally and 27 in this worker's allocation.
+The active capability audit reports 524/673 executable (77.9%), with 149 pending globally and 26 in this worker's allocation.
 
 ## Implemented mechanics
 
@@ -46,7 +46,11 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 - The engine stores one selected ability per Pokémon, so the selected ability is the one replaced/copied. This implementation does not alter species catalog data.
 - `simple-beam` remains pending because the assigned Simple ability's stat-stage behavior is not implemented; assigning that ability without its effect would be an incomplete move.
 - Gate: `node scripts/check-worker-batch.cjs types tests/move-types-ability-family.test.cjs` passed. The focused table covers levels 1, 5, 10, and 17, save success/failure, each transfer pattern, ten-round modifier duration, catalog ranges, and deterministic V2 replay through the sandbox helper.
-- Checkpoint total after regeneration: 523/673 executable (77.7%); 150 remain globally, 27 remain in this worker's allocation.
+- Lunge uses Water damage because that is the explicit damage type in its description, although the move catalog labels the move Bug. On a natural roll of 15 or higher, the target receives next-attack disadvantage even if the attack misses.
+- Gate: `node scripts/check-worker-batch.cjs types tests/move-types-dynamic-family.test.cjs` passed. The focused table covers natural rolls 14/15, hit and miss outcomes, levels 1, 5, 10, and 17, and deterministic V2 replay.
+- Checkpoint total after regeneration: 524/673 executable (77.9%); 149 remain globally, 26 remain in this worker's allocation.
+
+### Prior type-effect checkpoint
 
 - `node tests/move-coverage.test.cjs --audit`: 501/673, focused cases exercise levels 1, 5, 10 and 17, save success/failure, temporary typing, effectiveness, STAB, ability replacement and replay paths.
 - `node scripts/audit-move-capabilities.cjs --write`: passed; capability audit reports 501 executable and 172 pending.
