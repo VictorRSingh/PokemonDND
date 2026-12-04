@@ -102,7 +102,7 @@ export const campaignPokemon = pgTable("campaign_pokemon", {
   data: jsonb("data").$type<PokemonData & {captured_conditions?:import('@/engine/core/capture-status').CapturedConditions}>().notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-}, (t) => [index("campaign_pokemon_character_idx").on(t.characterId)]);
+}, (t) => [index("campaign_pokemon_character_idx").on(t.characterId), unique("campaign_pokemon_scope_unique").on(t.characterId,t.id)]);
 
 // Client-reported battle records are informational, not authoritative roster updates.
 export const campaignEncounterHistory = pgTable('campaign_encounter_history', {

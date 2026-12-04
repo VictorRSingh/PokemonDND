@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { boolean, check, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import type { SceneEntry } from '@/engine/core/adventure';
 import { users } from './auth';
-import { campaigns, campaignCharacters, campaignEncounters, campaignMembers } from './campaigns';
+import { campaigns, campaignCharacters, campaignEncounters, campaignMembers, campaignPokemon } from './campaigns';
 
 // The phase SQL is the migration authority, including the deferred definition-to-entry-scene constraint.
 export const adventureChapters = pgTable('adventure_chapters', {
@@ -103,6 +103,33 @@ export const adventureVisits = pgTable('adventure_visits', {
   foreignKey({columns:[t.runId,t.definitionId],foreignColumns:[adventureRuns.id,adventureRuns.definitionId]}),
   foreignKey({columns:[t.definitionId,t.sceneKey],foreignColumns:[adventureScenes.definitionId,adventureScenes.key]}),
   check('adventure_visits_ordinal_check',sql`${t.ordinal} > 0`),
+]);
+
+/** Short lived, per-visit Bellwater exploration cursors. Never part of adventure revisions. */
+export const adventureWorldPresence = pgTable('adventure_world_presence', {
+  campaignId: uuid('campaign_id').notNull(),
+  runId: uuid('run_id').notNull(),
+  visitId: uuid('visit_id').notNull(),
+  memberId: uuid('member_id').notNull(),
+  trainerId: uuid('trainer_id').notNull(),
+  pokemonId: uuid('pokemon_id').notNull(),
+  area: text('area').notNull(),
+  x: integer('x').notNull(),
+  y: integer('y').notNull(),
+  sequence: integer('sequence').notNull().default(0),
+  movedAt: timestamp('moved_at',{withTimezone:true}).notNull().defaultNow(),
+  seenAt: timestamp('seen_at',{withTimezone:true}).notNull().defaultNow(),
+}, t => [
+  primaryKey({columns:[t.visitId,t.memberId]}),
+  foreignKey({columns:[t.campaignId,t.runId],foreignColumns:[adventureRuns.campaignId,adventureRuns.id]}),
+  foreignKey({columns:[t.runId,t.visitId],foreignColumns:[adventureVisits.runId,adventureVisits.id]}),
+  foreignKey({columns:[t.campaignId,t.memberId],foreignColumns:[campaignMembers.campaignId,campaignMembers.id]}),
+  foreignKey({columns:[t.memberId,t.trainerId],foreignColumns:[campaignCharacters.memberId,campaignCharacters.id]}),
+  foreignKey({columns:[t.trainerId,t.pokemonId],foreignColumns:[campaignPokemon.characterId,campaignPokemon.id]}),
+  check('adventure_world_presence_area_check',sql`${t.area} in ('landing','causeway','tower','clinic','market')`),
+  check('adventure_world_presence_position_check',sql`${t.x} between 0 and 27 and ${t.y} between 0 and 17`),
+  check('adventure_world_presence_sequence_check',sql`${t.sequence} >= 0`),
+  index('adventure_world_presence_expiry_idx').on(t.visitId,t.seenAt),
 ]);
 
 export const campaignProgress = pgTable('campaign_progress', {

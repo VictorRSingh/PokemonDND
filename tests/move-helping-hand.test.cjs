@@ -1,0 +1,37 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {create,command,registry}=require('../scripts/move-sandbox.cjs');
+const {readV2Snapshot}=require('../src/engine/core/v2/snapshot.ts');
+const get=(s,id)=>s.combatants.find(p=>p.id===id);
+const at=(x,y=0)=>({x,y,elevation:0});
+const make=level=>create({a:{species:'machop',moves:['helping-hand'],level},b:{species:'machop',moves:['hypnosis'],position:at(5)},extra:[{id:'c',side:0,spec:{species:'machop',moves:['tackle'],position:at(5,5)}}],initiative:[20,1,12]});
+const cast=(s,t='c')=>command(s,{action:'attack',actorId:'a',targetId:t,moveId:'helping-hand'},{faces:[]}).result.state;
+const end=(s,id)=>command(s,{action:'end-turn',actorId:id},{policy:'seeded'}).result.state;
+for(const [level,sides] of [[1,6],[5,8],[10,10],[17,12]]){
+ const s=make(level),g=cast(s);
+ assert.equal(get(g,'c').helpingHand.sides,sides);
+ assert.equal(get(g,'a').pokemon.learnedMoves[0].pp.remaining,4);
+ assert.equal(g.turn.resources.actionAvailable,true);
+ assert.equal(g.turn.resources.bonusActionAvailable,false);
+ assert.throws(()=>cast(s,'a'));
+ assert.throws(()=>cast(s,'b'));
+ const turn=end(g,'a');
+ assert.equal(turn.initiative[turn.turn.slotIndex].id,'c');
+ const offer=command(turn,{action:'attack',actorId:'c',targetId:'b',moveId:'tackle'},{faces:[5]}).result.state;
+ assert.equal(offer.pendingMoveReaction.offer.optionalBonus,true);
+ assert.equal(offer.pendingMoveReaction.offer.actorId,'c');
+ const accepted=command(offer,{action:'move-reaction',actorId:'c',moveId:'helping-hand'},{faces:[sides],policy:'seeded'}).result;
+ assert.equal(get(accepted.state,'c').helpingHand,undefined);
+ assert.equal(accepted.events.attackBreakdown.accuracy.bonusDice[0].value,sides);
+ assert.equal(accepted.state.reactionAvailable.c,turn.reactionAvailable.c);
+ const declined=command(offer,{action:'move-reaction',actorId:'c'},{faces:[],policy:'seeded'}).result;
+ assert.equal(get(declined.state,'c').helpingHand.sides,sides);
+ const bTurn=end(declined.state,'c');
+ const saveOffer=command(bTurn,{action:'attack',actorId:'b',targetId:'c',moveId:'hypnosis'},{faces:[5]}).result.state;
+ assert.equal(saveOffer.pendingMoveReaction.offer.actorId,'c');
+ const save=command(saveOffer,{action:'move-reaction',actorId:'c',moveId:'helping-hand'},{faces:[sides],policy:'seeded'}).result;
+ assert.equal(get(save.state,'c').helpingHand,undefined);
+}
+const g=cast(make(1));const bad={...g,combatants:g.combatants.map(p=>p.id==='c'?{...p,helpingHand:{...p.helpingHand,sides:20}}:p)};
+assert.throws(()=>readV2Snapshot(bad),/Invalid Helping Hand grant/);
+console.log('Helping Hand: four die tiers, ally validation, PP, bonus action, accept/decline attack and save, no reaction cost, snapshot and replay PASS');

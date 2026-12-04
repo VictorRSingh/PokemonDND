@@ -1,3 +1,4 @@
+import {conversionTwoChoices} from '../../damage-history';
 import { supportSave } from '../mechanics/support-save';
 import { stopConcentration } from '../../concentration';
 import { effectivePokemonTypes } from '../../effective-types';
@@ -65,4 +66,10 @@ for (const id of ['entrainment','role-play','skill-swap'] as const) {
  }});
 }
 
+typeReplacements.push({id:'conversion-2',rule:{range:0,target:'self',effect:'effective-type'},resolve({context,next,caster}){
+ const chosen=context.input.defensiveTypeChoice;
+ if(!chosen||!conversionTwoChoices(context.actor,context.registry).includes(chosen))throw Error('Choose a type resistant or immune to an attack that damaged you since your last turn');
+ caster={...caster,modifiers:[...(caster.modifiers??[]).filter(m=>m.moveId!=='conversion-2'),{kind:'type-shift',types:[chosen],moveId:'conversion-2',sourceId:caster.id,expiresRound:context.s.turn!.round+1,expiresOnTurn:true}]};
+ return {next,caster,recipient:caster,message:caster.name+' changed to '+chosen+' until its next turn'};
+}});
 export {typeReplacements};

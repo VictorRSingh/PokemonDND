@@ -10,6 +10,7 @@ import type {LobbyInput} from '@/lib/adventure-lobby-input';
 import {adventureEntry} from '@/lib/rpg-entry';
 import {GameButton,GameLink,GameLoadingState,PokemonSprite} from '@/components/game/GameUI';
 import Invitations from '@/components/campaign/Invitations';
+import MultiplayerRoom from '@/components/campaign/MultiplayerRoom';
 import {campaignInvitationBlock} from '@/lib/campaign-invite-policy';
 export const getServerSideProps=requireSession;
 export default function LobbyPage(){const router=useRouter();const id=typeof router.query.id==='string'?router.query.id:'';return <Lobby key={id} id={id}/>;}
@@ -35,14 +36,15 @@ function Lobby({id}:{id:string}){
  },[data,base,router]);
  useEffect(()=>{if(!data)return;setDefinition(old=>data.view.definitions.some(d=>d.id===old)?old:typeof router.query.definition==='string'&&data.view.definitions.some(d=>d.id===router.query.definition)?router.query.definition:data.lobby.definitionId??data.view.definitions[0]?.id??'')},[data,router.query.definition]);
  async function send(segment:string,command:Record<string,unknown>){
-  if(lock.current||!data)return;lock.current=true;setBusy(true);setError('');
+  if(lock.current||!data)return false;lock.current=true;setBusy(true);setError('');
   const payload=retry.current??{segment,body:{commandId:crypto.randomUUID(),expectedRevision:data.lobby.revision,command}};retry.current=payload;
-  try{await request(api+payload.segment,'POST',payload.body);retry.current=null;await refresh();}
-  catch(e){setError(e instanceof Error?e.message:'Action not confirmed');try{await refresh()}catch{}}
+  try{await request(api+payload.segment,'POST',payload.body);retry.current=null;await refresh();return true;}
+  catch(e){setError(e instanceof Error?e.message:'Action not confirmed');try{await refresh()}catch{}return false;}
   finally{lock.current=false;setBusy(false)}
  }
  if(!data)return <div className="game-container"><GameLink href={base+'/setup'} variant="secondary">Edit setup</GameLink>{error?<p role="alert">{error}</p>:<GameLoadingState>Opening confirmation lobby...</GameLoadingState>}</div>;
  const {entry,view,lobby}=data,own=lobby.players.find(p=>p.own),cfg=entry.campaign;
+ if(cfg.playMode==='multiplayer'&&cfg.experienceType==='adventure')return <MultiplayerRoom id={id} entry={entry} view={view} lobby={lobby} busy={busy} error={error} refresh={refresh} send={send} retry={()=>void send('',{})} discard={()=>{retry.current=null;setError('');void refresh().catch(e=>setError(e.message));}} hasRetry={!!retry.current}/>;
  const selected=lobby.definitionTitle??view.definitions.find(d=>d.id===definition)?.title??'Choose an adventure';
  const canInvite=cfg.playMode==='multiplayer'&&(lobby.manager||entry.membership.isPlayer&&cfg.settings.allowPlayerInvites);
  const command=(cmd:LobbyInput['command'])=>void send('/lobby',cmd);
@@ -58,7 +60,7 @@ function Lobby({id}:{id:string}){
   {lobby.open&&lobby.manager&&<GameButton className="lobby-launch" disabled={busy||!!retry.current||!lobby.canStart} onClick={()=>{if(lobby.definitionId)void send('/lifecycle',{kind:'begin',definitionId:lobby.definitionId,lobby:true})}}><FaCompass/> Start adventure</GameButton>}
   {!lobby.open&&<GameLink href={adventureEntry(view,base)}>{view.world?.status==='completed'||view.world?.status==='ended'?'View Battle Journal':'Enter adventure'}</GameLink>}
   {lobby.open&&!lobby.canStart&&<p role="status"><FaLock/> Waiting for confirmed destination and all active players.</p>}
-  {cfg.playMode==='multiplayer'&&<small>Co-op readiness is shared. Multiplayer gameplay uses the existing adventure screen until the synchronized 2D overworld is implemented.</small>}
+  {cfg.playMode==='multiplayer'&&<small>Explore Bellwater together with shared Pokemon movement. Adventure interactions and encounter control remain in the existing adventure and battle screens.</small>}
   </aside></div>
   <section className="lobby-player-list"><h2><FaUsers/> Confirmed players</h2>{lobby.players.map(p=><article className="game-card lobby-player" key={p.memberId}><header><strong>{p.name}{p.own?' (You)':''}</strong><small>{p.host?'Host':p.player?'Explorer':'GM'}</small><span data-ready={p.ready}>{p.player?p.ready?<><FaCheck/> Ready</>:'Not ready':'GM'}</span></header><div className="lobby-pokemon-list">{p.party.map(pk=><div key={pk.id}><PokemonSprite name={pk.name} number={pk.number}/><b>{pk.name}{p.leader===pk.id?' ★':''}</b><small>Lv. {pk.level} · {pk.hp}/{pk.max} HP</small><small>{pk.moves.join(', ')||'No equipped moves'}</small></div>)}</div>{!p.party.length&&p.player&&<p>Waiting for player to confirm their Pokemon.</p>}</article>)}</section>
  </div>;

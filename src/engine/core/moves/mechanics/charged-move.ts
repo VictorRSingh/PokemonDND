@@ -14,6 +14,7 @@ export function beginChargedMove(p:PokemonCombatant,moveId:string,round:number,a
  if(moveId==='vital-throw')return {...p,modifiers:[...(p.modifiers??[]).filter(m=>m.kind!=='vital-throw'),{kind:'vital-throw' as const,moveId,amount:0,expiresRound:round+1,expiresOnTurn:true,expiresAtEnd:true}]};
  if(isPhaseMove(moveId))return {...clearPhase(p),modifiers:[...(clearPhase(p).modifiers??[]),{kind:'phase-charge' as const,moveId,amount:0,expiresRound:round+1,expiresOnTurn:true,expiresAtEnd:true}]};
  const focused=stopConcentration(p);
+ if(moveId==='future-sight'||moveId==='swords-dance')return {...focused,modifiers:[...(focused.modifiers??[]),{kind:'move-charge' as const,moveId,amount:0,damageBonus:moveId==='swords-dance'?1:0,expiresRound:round+(moveId==='future-sight'?3:10),expiresOnTurn:true,expiresAtEnd:true}]};
  return {...focused,modifiers:[...(focused.modifiers??[]),{kind:'move-charge' as const,moveId,amount:0,damageBonus:acBonus,expiresRound:round+1,expiresOnTurn:true,expiresAtEnd:true}]};
 }
 

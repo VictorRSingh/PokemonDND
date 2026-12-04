@@ -1,3 +1,5 @@
+import {smokeContains,type SmokeDirection} from './smoke-geometry';
+import {fieldSaveAbility} from './battle-fields';
 import type { EncounterState, Position } from './types';
 import type { DamageType } from '../data/types';
 import { areaPreview } from './targeting';
@@ -19,7 +21,7 @@ import { inflictStatus } from './moves/mechanics';
 export type PersistentZoneKind = 'diamond-storm'|'hail'|'sandstorm'|'magma-storm'|'sludge-bomb'|'smokescreen'|'misty-terrain'|'electric-terrain'|'grassy-terrain'|'psychic-terrain'|'rototiller'|'gravity'|'magic-room'|'wonder-room'|'ion-deluge';
 export type PersistentZone = {
  readonly id:string; readonly kind:PersistentZoneKind; readonly ownerId:string;
- readonly point:Position; readonly radius:number; readonly expiresRound:number;
+ readonly point:Position; readonly radius:number; readonly direction?:SmokeDirection; readonly expiresRound:number;
  readonly createdTurn:number; readonly concentration:boolean;
  readonly triggered:readonly {combatantId:string;turn:number}[];
  readonly damage?:{type:Exclude<DamageType,'typeless'>;dice?:string;bonus?:number;flat?:number;dc?:number;excludedTypes?:readonly Exclude<DamageType,'typeless'>[];save?:'con';halfOnSave?:boolean};
@@ -39,7 +41,7 @@ export function activeZones(s:EncounterState):readonly PersistentZone[]{
 }
 
 export function zoneContains(s:EncounterState,z:PersistentZone,position:Position|undefined):boolean{
- return s.rules.battlefield!=='grid'||!!position&&areaPreview(z.point,position,z.radius);
+ return z.kind==='smokescreen'?!!position&&smokeContains(z,position):s.rules.battlefield!=='grid'||!!position&&areaPreview(z.point,position,z.radius);
 }
 
 export function createZone(s:EncounterState,zone:PersistentZone):EncounterState{
@@ -86,8 +88,9 @@ export function triggerZones(s:EncounterState,combatantId:string,registry:GameDa
   state={...state,zones:(state.zones??[]).map(z=>z.id===zone.id?nextZone:z)};
   if(zone.poisonOnSaveFailure&&current.kind==='pokemon'){
    const species=registry.getSpecies(current.pokemon.speciesId);if(!species)throw Error('Unknown species');
-   const score=effectiveScores(current).con,bonus=getAbilityModifier(score)+(species.savingThrows.includes('con')?getProficiencyBonus(current.level):0)+saveBoost(current);
-   const save=diceOwner(current.name,'sludge-bomb CON save',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(current,'save'),disadvantage:statusDisadvantages(current,'save','con'),bonusDice:concentrationRollDice(current,'save',state)},'digital')).total;
+   const fieldAbility=fieldSaveAbility(state,current,'con');
+  const score=effectiveScores(current)[fieldAbility],bonus=getAbilityModifier(score)+(species.savingThrows.includes(fieldAbility)?getProficiencyBonus(current.level):0)+saveBoost(current);
+   const save=diceOwner(current.name,'sludge-bomb'+' '+fieldAbility.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(current,'save'),disadvantage:statusDisadvantages(current,'save',fieldAbility),bonusDice:concentrationRollDice(current,'save',state)},'digital')).total;
    if(save<(zone.saveDC??10)){
     const poisoned=inflictStatus(current,'poisoned',zone.ownerId,state,registry);
     state={...state,combatants:state.combatants.map(c=>c.id===poisoned.id?poisoned:c),environmentEvents:[...(state.environmentEvents??[]),`${current.name}: sludge-bomb CON ${save} vs DC ${zone.saveDC??10} failed; poisoned` ]};
@@ -105,7 +108,7 @@ export function triggerZones(s:EncounterState,combatantId:string,registry:GameDa
   let save:number|undefined;
   if(zone.damage.save&&current.kind==='pokemon'){
    const species=registry.getSpecies(current.pokemon.speciesId);if(!species)throw Error('Unknown species');
-   const ability=zone.damage.save,score=effectiveScores(current)[ability];
+   const ability=fieldSaveAbility(state,current,zone.damage.save),score=effectiveScores(current)[ability];
    const bonus=getAbilityModifier(score)+(species.savingThrows.includes(ability)?getProficiencyBonus(current.level):0)+saveBoost(current);
    save=diceOwner(current.name,zone.kind+' '+ability.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(current,'save'),disadvantage:statusDisadvantages(current,'save',ability),bonusDice:concentrationRollDice(current,'save',state)},'digital')).total;
   }

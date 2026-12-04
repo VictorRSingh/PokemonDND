@@ -53,6 +53,10 @@ export async function markCampaignStarted(tx: AdventureTx,campaign: Campaign,enc
   const state=await campaignStartState(tx,campaign,encounterId);
   if(state==='review')throw new ApiError(409,'Resolve the campaign’s legacy start evidence before beginning gameplay.');
   if(state!=='pre-game')return null;
+  if(campaign.playMode==='multiplayer'){
+    const {rows:[count]}=await tx.execute<{total:number}>(sql`select count(*)::int as total from campaign_members where campaign_id=${campaign.id} and status='active' and is_player=true`);
+    if(Number(count.total)<2)throw new ApiError(409,'Multiplayer requires at least two active players before starting.');
+  }
   const [row]=await tx.update(campaigns).set({startedAt:sql`statement_timestamp()`,updatedAt:sql`statement_timestamp()`})
     .where(and(eq(campaigns.id,campaign.id),sql`${campaigns.startedAt} is null`)).returning({startedAt:campaigns.startedAt});
   return row?.startedAt?.toISOString() ?? null;

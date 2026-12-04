@@ -6,7 +6,7 @@ import type { SelectMoveReaction } from "../move-reactions";
 import type { RandomSource } from "../random";
 import type { DirectMoveRule } from "./definitions";
 type NormalizedMove = NonNullable<ReturnType<GameDataRegistry["getMove"]>>;
-export type BattleMoveInput={actorId:string;targetId:string;targetIds?:readonly string[];moveId:string;movePower?:AbilityKey;buffChoice?:BuffChoice;damageTypeChoice?:import('../../data/types').ElementalType;defensiveTypeChoice?:import('../../data/types').ElementalType;areaPoint?:Position;selectMoveReaction?:SelectMoveReaction;manualAttack?:readonly number[];manualDamage?:readonly (readonly number[])[];manualConfusion?:number;reaction?:boolean;manualSleep?:number;manualAbility?:number;declineAbility?:boolean;manualSequence?:readonly (number|null)[]};
+export type BattleMoveInput={actorId:string;targetId:string;targetIds?:readonly string[];moveId:string;movePower?:AbilityKey;buffChoice?:BuffChoice;damageTypeChoice?:import('../../data/types').ElementalType;defensiveTypeChoice?:import('../../data/types').ElementalType;areaPoint?:Position;selectMoveReaction?:SelectMoveReaction;manualAttack?:readonly number[];manualDamage?:readonly (readonly number[])[];manualConfusion?:number;reaction?:boolean;meFirstCopy?:boolean;manualSleep?:number;manualAbility?:number;declineAbility?:boolean;manualSequence?:readonly (number|null)[]};
 export interface MoveContext {
  s: EncounterState; next: EncounterState; v: number; registry: GameDataRegistry;
  input: BattleMoveInput; actor: PokemonCombatant; acting: PokemonCombatant; target: PokemonCombatant;

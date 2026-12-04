@@ -15,7 +15,7 @@ export const getServerSideProps:GetServerSideProps=async ctx=>{
   const view=await getAdventure(id,props.session.user.id);
   if(view.world?.status==='completed'||view.world?.status==='ended'||['completed','closed'].includes(view.next.state))return {redirect:{destination:base+(view.campaign.storyVersion&&view.campaign.status==='active'&&view.world?.status==='completed'?'/story':'/history'),permanent:false}};
   if(supportsLiveWorld(view))return {redirect:{destination:base+'/world',permanent:false}};
-  if(!view.world&&view.campaign.playMode==='solo'&&view.next.state==='draft'&&(await getCampaign(props.session.user.id,id)).campaign.experienceType==='adventure')return {redirect:{destination:base+'/setup',permanent:false}};
+  if(!view.world&&view.next.state==='draft'&&(await getCampaign(props.session.user.id,id)).campaign.experienceType==='adventure')return {redirect:{destination:base+(view.campaign.playMode==='multiplayer'?'/lobby':'/setup'),permanent:false}};
   return auth;
  }catch(e){if(e instanceof ApiError&&[403,404].includes(e.status))return {notFound:true};throw e;}
 };

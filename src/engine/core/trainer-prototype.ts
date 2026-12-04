@@ -21,6 +21,7 @@ export function trainerActionReason(s:EncounterState,id:string,targetId:string,a
  if((action==='attack')===(a.sideId===t.sideId))return 'Invalid target side';
  if(s.rules.battlefield==='grid'&&(!a.position||!t.position||battlefieldDistance(a.position,t.position)>5))return 'Target must be within 5 ft';
  if(a.position&&t.position&&tacticalCover(s,a.position,t.position)==='full')return 'Line of sight blocked';
+ if(action==='potion'&&t.modifiers?.some(m=>m.kind==='embargo'))return 'Embargo prevents trainer items';
  if(action==='potion'&&t.currentHP>=t.maximumHP)return 'Target already at full HP';
  return undefined;
 }

@@ -12,7 +12,7 @@ function bindingRestrained(p:PokemonCombatant){return !!p.modifiers?.some(m=>m.k
 /** Pure status queries; paralysis incapacitation requires a turn-specific roll. */
 export function statusRestrictions(p: PokemonCombatant, paralysisBlocked = p.paralysisBlocked ?? false) {
  const asleep=p.volatile.some(x=>x.kind==='asleep'), confused=p.volatile.some(x=>x.kind==='confused');
- const incapacitated=asleep||p.nonvolatile?.kind==='frozen'||paralysisBlocked||!!p.modifiers?.some(m=>m.kind==='slack-off'||m.kind==='memento');
+ const incapacitated=asleep||p.nonvolatile?.kind==='frozen'||paralysisBlocked||!!p.modifiers?.some(m=>m.kind==='slack-off'||m.kind==='memento'||m.kind==='ethereal');
  const restrained=incapacitated||bindingRestrained(p)||stringsRestrained(p)||!!p.modifiers?.some(m=>m.kind==='cotton-spore')&&Object.keys(p.speed).every(k=>effectiveSpeed(p,k as keyof typeof p.speed)===0)||!!p.modifiers?.some(m=>m.kind==='restrain'||m.kind==='anchor'||m.kind==='spider-web');const grappled=!!p.modifiers?.some(m=>m.kind==='grapple');const prone=!!p.modifiers?.some(m=>m.kind==='prone');
  return Object.freeze({incapacitated, restrained, reactions:!incapacitated&&!confused, movementMultiplier:restrained||grappled?0:(confused||p.nonvolatile?.kind==='paralyzed'?0.5:1)*(prone?0.5:1)});
 }

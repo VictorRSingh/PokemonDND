@@ -1,6 +1,7 @@
 export interface DicePrompt { min:number; max:number; value:number; label:string; roller?:string }
 export class PendingDice extends Error { constructor(public readonly prompt:DicePrompt){super('Dice input required');} }
-let scope: {faces:readonly (number|null)[]; manual:boolean; rolls:DicePrompt[]; label:string; roller?:string; purpose?:string}|undefined;
+export type OptionalBonus={actorId:string;key:string};
+let scope: {optionalUsed:Set<string>;chooseOptional?:(bonus:OptionalBonus,rollIndex:number)=>boolean;faces:readonly (number|null)[]; manual:boolean; rolls:DicePrompt[]; label:string; roller?:string; purpose?:string}|undefined;
 export function diceInputPrefix(){
  if(!scope)return [];
  if(scope.faces.length>scope.rolls.length)throw Error('Unused dice input before move reaction');
@@ -9,8 +10,10 @@ export function diceInputPrefix(){
 export function diceLabel<T>(label:string,fn:()=>T):T {const old=scope?.label;if(scope)scope.label=label;try{return fn();}finally{if(scope)scope.label=old??'Roll';}}
 export function diceOwner<T>(roller:string,purpose:string,fn:()=>T):T {const old=scope?.roller,prior=scope?.purpose;if(scope){scope.roller=roller;scope.purpose=purpose;}try{return fn();}finally{if(scope){scope.roller=old;scope.purpose=prior;}}}
 /** Synchronous transactional replay: no encounter state is committed until all dice resolve. */
-export function withDice<T>(faces:readonly (number|null)[],manual:boolean,fn:()=>T){
- if(scope)throw new Error('Nested dice transaction');const local={faces,manual,rolls:[] as DicePrompt[],label:'Status / other roll'};scope=local;
+export function optionalBonusUsed(key:string){return scope?.optionalUsed.has(key)??false;}
+export function claimOptionalBonus(bonus:OptionalBonus){if(!scope||scope.optionalUsed.has(bonus.key)||!scope.chooseOptional?.(bonus,scope.rolls.length))return false;scope.optionalUsed.add(bonus.key);return true;}
+export function withDice<T>(faces:readonly (number|null)[],manual:boolean,fn:()=>T,chooseOptional?:(bonus:OptionalBonus,rollIndex:number)=>boolean){
+ if(scope)throw new Error('Nested dice transaction');const local={faces,manual,rolls:[] as DicePrompt[],label:'Status / other roll',optionalUsed:new Set<string>(),chooseOptional};scope=local;
  try{const result=fn();if(faces.length>local.rolls.length)throw new Error('Unused dice input');return {result,rolls:local.rolls};}finally{scope=undefined;}
 }
 /** Versioned, serializable Mulberry32 state. Not for cryptographic use. */

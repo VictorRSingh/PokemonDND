@@ -11,8 +11,31 @@ export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
- 'conversion':customSupportRules['conversion'],
+ 'conversion':customSupportRules['conversion'],'conversion-2':customSupportRules['conversion-2'],
  bestow:customSupportRules.bestow,
+ recycle:customSupportRules.recycle,
+ 'shell-trap':customSupportRules['shell-trap'],
+ 'baton-pass':customSupportRules['baton-pass'],
+ 'after-you':customSupportRules['after-you'],
+ 'parting-shot':customSupportRules['parting-shot'],
+ instruct:{range:60,target:'other'},
+ assist:{range:100,target:'ally'},
+ metronome:{range:100,target:'any'},
+ 'nature-power':{range:100,target:'any'},'sleep-talk':{range:100,target:'any'},
+ copycat:{range:50,target:'other'},'mirror-move':{range:50,target:'other'},
+ mimic:customSupportRules.mimic,
+ transform:customSupportRules.transform,
+ 'psych-up':customSupportRules['psych-up'],'heart-swap':customSupportRules['heart-swap'],'topsy-turvy':customSupportRules['topsy-turvy'],
+ 'substitute':customSupportRules.substitute,
+ 'double-team':customSupportRules['double-team'],
+ 'destiny-bond':customSupportRules['destiny-bond'],
+ 'helping-hand':customSupportRules['helping-hand'],
+ smokescreen:customSupportRules.smokescreen,splash:customSupportRules.splash,teleport:customSupportRules.teleport,
+ 'psycho-shift':customSupportRules['psycho-shift'],
+ 'ion-deluge':customSupportRules['ion-deluge'],'wonder-room':customSupportRules['wonder-room'],
+ embargo:customSupportRules.embargo,'magic-room':customSupportRules['magic-room'],
+ 'trick-room':customSupportRules['trick-room'],quash:customSupportRules.quash,
+ 'happy-hour':{range:0,target:'self'},
  'power-split':customSupportRules['power-split'],'power-swap':customSupportRules['power-swap'],'belly-drum':customSupportRules['belly-drum'],gravity:customSupportRules.gravity,
  'vital-throw':{range:5,target:'self',effect:'charge'},
  'camouflage':customSupportRules['camouflage'],
@@ -22,6 +45,9 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'lunar-dance':{range:0,target:'self',effect:'concentration'},
  memento:customSupportRules.memento,
  'reflect-type':customSupportRules['reflect-type'],
+ 'simple-beam':customSupportRules['simple-beam'],
+ 'future-sight':{range:30,target:'other',effect:'charge'},
+ 'swords-dance':{range:30,target:'self',effect:'charge',chargeAcBonus:1},
  'worry-seed':customSupportRules['worry-seed'],
  'entrainment':customSupportRules['entrainment'],
  'role-play':customSupportRules['role-play'],'skill-swap':customSupportRules['skill-swap'],
@@ -60,7 +86,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  safeguard:{range:0,target:'self',effect:'field'},mist:{range:30,target:'any',effect:'field'},
  refresh:{range:0,target:'self',effect:'refresh'},
  purify:{range:15,target:'other',effect:'purify'},
- ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&id!=='odor-sleuth'&&id!=='spotlight'&&!['curse','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','reflect-type','hail','sandstorm','diamond-storm','magma-storm','smokescreen','power-split','gravity'].includes(id)&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
+ ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&id!=='odor-sleuth'&&id!=='spotlight'&&!['curse','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','reflect-type','hail','sandstorm','diamond-storm','magma-storm','smokescreen','power-split','gravity','mimic','outrage','transform'].includes(id)&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
  curse:customSupportRules.curse,ingrain:customSupportRules['ingrain'],
  yawn:customSupportRules['yawn'],
  'pain-split':customSupportRules['pain-split'],endeavor:customSupportRules['endeavor'],
@@ -94,6 +120,8 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
 /** Selection geometry, including support zones and phase-aware charged lines. Not a runtime resolver registration. */
 export function battleAreaSelectionRule(s:EncounterState,actor:Combatant,moveId:string):AreaRule|undefined {
  const support=supportMoves[moveId],rule=areaMoves[moveId];
+ if(moveId==='splash'||moveId==='teleport')return {pointRange:moveId==='splash'?50:40,radius:0,type:'normal',includeCaster:true};
+ if(moveId==='smokescreen')return {pointRange:30,radius:0,type:'normal',includeCaster:true};
  if(support?.effect==='zone'&&support.pointRange!==undefined&&support.radius!==undefined&&support.zoneDamageType)return {pointRange:support.pointRange,radius:support.radius,type:support.zoneDamageType,includeCaster:true};
  if(support?.effect==='charge'){
   const charged=actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge'||m.kind==='vital-throw')&&m.moveId===moveId);
@@ -106,7 +134,10 @@ export function battleTargetMode(moveId:string):TargetMode{return supportMoves[m
 export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0||target.id!==actor.id&&!phaseTargetAllowed(target,moveId))return false;
  if(phaseState(actor)&&phaseState(actor)?.moveId!==moveId)return false;
+ if(moveId==='assist')return target.id!==actor.id&&target.sideId===actor.sideId;
+ if(moveId==='helping-hand')return target.id!==actor.id&&target.sideId===actor.sideId;
  if(moveId==='bestow')return actor.kind==='pokemon'&&actor.id!==target.id&&actor.sideId===target.sideId&&!!actor.pokemon.heldItemId&&!target.pokemon.heldItemId;
+ if(moveId==='sky-drop'){const held=actor.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId==='sky-drop');return held?held.amount===1&&target.id===held.targetId&&target.modifiers?.some(m=>m.kind==='grapple'&&m.moveId==='sky-drop'&&m.sourceId===actor.id)===true:target.sideId!==actor.sideId;}
  const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge'||m.kind==='vital-throw')&&m.moveId===moveId):undefined;
  if(charged)return charged.amount===1?(areaMoves[moveId]?target.id===actor.id:target.id!==actor.id):target.id===actor.id;
  if(allowImmediateChargeTarget&&moveId==='solar-beam')return true;

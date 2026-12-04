@@ -154,7 +154,7 @@ async function main(checkpointC, suite = 'rf2c') {
         ...(['rf3b','rf4b'].includes(suite)&&{captureBag:require('../src/pages/api/campaigns/[id]/capture-bag.ts').default}),
         ...(suite === 'rf4b' && {progression:require('../src/pages/api/campaigns/[id]/progression.ts').default,
           leave:require('../src/pages/api/campaigns/[id]/leave.ts').default}),
-        ...(['rf3b','rf4b'].includes(suite) && {
+        ...(['rf3b','rf4b','mp1'].includes(suite) && {
           campaignDetail:require('../src/pages/api/campaigns/[id]/index.ts').default,
           lifecycle:require('../src/pages/api/campaigns/[id]/lifecycle.ts').default,
           members:require('../src/pages/api/campaigns/[id]/members/index.ts').default,
@@ -164,6 +164,7 @@ async function main(checkpointC, suite = 'rf2c') {
           commands:require('../src/pages/api/campaigns/[id]/adventure/commands.ts').default,
           definitions:require('../src/pages/api/campaigns/[id]/adventure/definitions.ts').default,
             lobby:require('../src/pages/api/campaigns/[id]/lobby.ts').default,
+          ...(suite==='mp1'&&{worldPresence:require('../src/pages/api/campaigns/[id]/world-presence.ts').default}),
         }),
       };
       const { authOptions } = require('../src/lib/auth.ts');
@@ -174,11 +175,15 @@ async function main(checkpointC, suite = 'rf2c') {
       await authOptions.adapter.createSession({sessionToken:ownerToken,userId:owner,expires:new Date(Date.now()+600000)});
       const adventureUi = ['rf3b','rf4b'].includes(suite) ? await require('./adventure-browser-bundle.cjs')(root) : undefined;
         const worldUi=process.env.RF3B_WORLD_BROWSER==='true'?await require('./world-browser-bundle.cjs')(root):undefined;
+      const lobbyUi=suite==='mp1'?await require('./lobby-browser-bundle.cjs')(root):undefined;
       const server = http.createServer(async (req,res) => {
         try {
           const url = new URL(req.url, 'http://127.0.0.1');
           const { pathname } = url;
           const parts = pathname.split('/');
+          if(lobbyUi&&pathname==='/fixture-lobby.js'){res.setHeader('Content-Type','text/javascript');res.end(lobbyUi.script);return;}
+          if(lobbyUi&&(pathname==='/campaigns/multiplayer'||pathname==='/campaigns/multiplayer/create'||pathname==='/campaigns/join'||parts[1]==='campaigns'&&parts[3]==='lobby')){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(lobbyUi.html);return;}
+          if(lobbyUi&&worldUi&&parts[1]==='campaigns'&&parts[3]==='world'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(worldUi.html);return;}
           if(worldUi&&pathname==='/fixture-world.js'){res.setHeader('Content-Type','text/javascript');res.end(worldUi.script);return;}
             if(worldUi&&parts[1]==='campaigns'&&parts[3]==='fixture-world'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(worldUi.html);return;}
             if(worldUi&&/^\/data\/(pokemon_master_list|move_list|nature_list)\.json$/.test(pathname)){res.setHeader('Content-Type','application/json');res.end(fs.readFileSync(path.join(root,'public',pathname)));return;}
@@ -222,6 +227,7 @@ async function main(checkpointC, suite = 'rf2c') {
             : parts[4] === 'lifecycle' ? routes.lifecycle
             : parts[4] === 'members' ? (parts[5] ? routes.member : routes.members)
             : parts[4] === 'lobby' ? routes.lobby
+              : parts[4] === 'world-presence' ? routes.worldPresence
               : parts[4] === 'adventure' ? routes[parts[5] ?? 'adventure']
             : parts[4] === 'character' ? routes.character
             : parts[4] === 'encounters' ? (parts[5] ? routes.encounter : routes.encounters)

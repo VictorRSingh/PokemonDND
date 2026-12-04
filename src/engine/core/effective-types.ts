@@ -5,14 +5,16 @@ import type { PokemonCombatant } from './types';
 
 /** Temporary encounter typing lives on the combatant, never on shared species data. */
 export function effectivePokemonTypes(pokemon: PokemonCombatant, native: readonly ElementalType[]): readonly ElementalType[] {
-  const shift = [...(pokemon.modifiers ?? [])].reverse().find(effect => effect.kind === 'type-shift' || effect.kind === 'reflect-type');
-  return shift?.types ? shift.types : native;
+  const shift = [...(pokemon.modifiers ?? [])].reverse().find(effect => effect.kind === 'transform' || effect.kind === 'type-shift' || effect.kind === 'reflect-type');
+  const types=shift?.types??native;
+  return pokemon.burnedUp?types.filter(type=>type!=='fire'):types;
 }
 
 /** Conversion changes defensive matchups only; it does not grant STAB or alter offensive typing. */
 export function effectiveDefensivePokemonTypes(pokemon:PokemonCombatant,native:readonly ElementalType[]):readonly ElementalType[]{
- const shift=[...(pokemon.modifiers??[])].reverse().find(effect=>effect.kind==='defensive-type-shift'||effect.kind==='type-shift'||effect.kind==='reflect-type');
- return shift?.types??native;
+ const shift=[...(pokemon.modifiers??[])].reverse().find(effect=>effect.kind==='transform'||effect.kind==='defensive-type-shift'||effect.kind==='type-shift'||effect.kind==='reflect-type');
+ const types=shift?.types??native;
+ return pokemon.burnedUp?types.filter(type=>type!=='fire'):types;
 }
 
 /** Use the native species matchup unless temporary typing changes its type set. */

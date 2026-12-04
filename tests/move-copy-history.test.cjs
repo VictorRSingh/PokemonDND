@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {create,command}=require('../scripts/move-sandbox.cjs');
+const {readV2Snapshot}=require('../src/engine/core/v2/snapshot.ts');
+const {copiedMove}=require('../src/engine/core/move-history.ts');
+const get=(s,id)=>s.combatants.find(c=>c.id===id);
+const end=(s,id)=>command(s,{action:'end-turn',actorId:id},{policy:'seeded'}).result.state;
+const cast=(s,id,target,moveId,faces)=>command(s,{action:'attack',actorId:id,targetId:target,moveId},{faces,policy:'seeded'}).result;
+for(const moveId of ['copycat','mirror-move']){
+ const s=create({a:{species:'machop',moves:[moveId,'tackle']},b:{species:'machop',moves:['tackle']}});
+ assert.throws(()=>cast(s,'a','b',moveId,[]),/No eligible move/);
+ const after=end(cast(end(s,'a'),'b','a','tackle',[19,6]).state,'b');
+ assert.equal(get(after,'b').lastMove.moveId,'tackle');
+ assert.equal(copiedMove(after,get(after,'a'),get(after,'b'),moveId),'tackle');
+ const r=cast(after,'a','b',moveId,[19,6]),a=get(r.state,'a'),b=get(r.state,'b');
+ assert.equal(a.pokemon.learnedMoves.find(m=>m.moveId===moveId).pp.remaining,9);
+ assert.deepEqual(a.pokemon.learnedMoves.find(m=>m.moveId==='tackle'),get(s,'a').pokemon.learnedMoves.find(m=>m.moveId==='tackle'));
+ assert.equal(b.currentHP,get(after,'b').currentHP-6);
+ assert.equal(r.state.turn.resources.actionAvailable,false);
+ assert.equal(a.lastMove.moveId,moveId);
+ assert.ok(a.lastMove.order>b.lastMove.order);
+ const stale=end(end(r.state,'a'),'b');
+ if(moveId==='mirror-move')assert.throws(()=>cast(stale,'a','b',moveId,[]),/No eligible move/);
+ const bad={...after,combatants:after.combatants.map(p=>p.id==='b'?{...p,lastMove:{moveId:'tackle',turn:999,order:1}}:p)};
+ assert.throws(()=>readV2Snapshot(bad),/Move history is ahead/);
+}
+const s=create({a:{moves:['copycat']},b:{moves:['tackle']},extra:[{id:'c',side:0,spec:{moves:['water-gun'],position:{x:-5,y:0,elevation:0}}}],initiative:[20,1,12]});
+const state=readV2Snapshot({...s,combatants:s.combatants.map(p=>p.id==='b'?{...p,lastMove:{moveId:'tackle',turn:1,order:1}}:p.id==='c'?{...p,lastMove:{moveId:'water-gun',turn:1,order:2}}:p)});
+assert.equal(copiedMove(state,get(state,'a'),get(state,'b'),'copycat'),'water-gun');
+assert.equal(copiedMove(state,get(state,'a'),get(state,'b'),'mirror-move'),'tackle');
+console.log('Copycat and Mirror Move: global vs target history, freshness, copied execution, native PP preservation, action cost, snapshot validation and replay PASS');

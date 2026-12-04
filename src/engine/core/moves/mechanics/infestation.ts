@@ -1,3 +1,4 @@
+import {fieldSaveAbility} from '../../battle-fields';
 import type {EncounterState,PokemonCombatant} from '../../types';
 import type {GameDataRegistry} from '../../../data/registry';
 import {getAbilityModifier} from '../../ability-scores';
@@ -26,8 +27,9 @@ export function tickInfestation(s:EncounterState,ids:readonly string[],registry?
    if(p.currentHP<=0)break;
    const source=state.combatants.find(c=>c.id===effect.sourceId);
    const defender=registry.getSpecies(p.pokemon.speciesId);if(!source||source.kind!=='pokemon'||!defender)throw Error('Infestation source or species missing');
-   const bonus=getAbilityModifier(effectiveScores(p).con)+(defender.savingThrows.includes('con')?getProficiencyBonus(p.level)*(concentrating(p,'meditate')?2:1):0)+saveBoost(p);
-   const save=diceOwner(p.name,'Infestation CON save',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(p,'save'),disadvantage:statusDisadvantages(p,'save','con'),bonusDice:concentrationRollDice(p,'save',state)},'digital'));
+   const fieldAbility=fieldSaveAbility(state,p,'con');
+  const bonus=getAbilityModifier(effectiveScores(p)[fieldAbility])+(defender.savingThrows.includes(fieldAbility)?getProficiencyBonus(p.level)*(concentrating(p,'meditate')?2:1):0)+saveBoost(p);
+   const save=diceOwner(p.name,'Infestation'+' '+fieldAbility.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(p,'save'),disadvantage:statusDisadvantages(p,'save',fieldAbility),bonusDice:concentrationRollDice(p,'save',state)},'digital'));
    let amount=0;
    if(save.total<effect.dc!){
     const level=effect.sourceLevel??source.level,[count,sides]=level>=17?[2,6]:level>=10?[1,8]:level>=5?[1,6]:[1,4];

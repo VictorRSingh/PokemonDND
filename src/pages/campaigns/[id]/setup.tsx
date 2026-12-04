@@ -56,6 +56,7 @@ function Setup({id}:{id:string}){
  const stage=view?setupStage(view,members.length):'party';
  const hasSavedWorld=!!view?.world;
  useEffect(()=>{if(view&&hasSavedWorld&&router.isReady)void router.replace(adventureEntry(view,base)).catch(()=>setError('Unable to open the saved adventure.'));},[view,hasSavedWorld,router.isReady,base,router]);
+ useEffect(()=>{if(entry&&view&&!view.world&&view.next.state==='draft'&&entry.campaign.playMode==='multiplayer'&&entry.campaign.experienceType==='adventure'&&router.isReady)void router.replace(base+'/lobby').catch(()=>setError('Unable to open multiplayer lobby.'));},[entry,view,router.isReady,base,router]);
  const quick=router.query.mode==='encounter'||entry?.campaign.experienceType==='encounter';
  const manager=!!view?.next.capabilities.manager;
  const canCreate=!!entry&&(manager||entry.membership.isPlayer&&entry.campaign.settings.allowPlayerEncounterCreation);

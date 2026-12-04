@@ -41,7 +41,7 @@ export default function CampaignsPage() {
     </header>
     <section className="rpg-mode-menu" aria-label="Choose game mode">
       <GameLink href="/campaigns/story" className="rpg-solo-mode"><FaCompass/><span><strong>Solo Campaign</strong><small>Start with a Pokemon and follow the story</small></span><FaChevronRight/></GameLink>
-      <GameLink href="/campaigns/create?mode=adventure&play=multiplayer" className="rpg-coop-mode"><FaUsersIcon/><span><strong>Multiplayer Campaign</strong><small>Shared custom adventures; story co-op planned</small></span><FaChevronRight/></GameLink>
+      <GameLink href="/campaigns/multiplayer" className="rpg-coop-mode"><FaUsersIcon/><span><strong>Multiplayer Campaign</strong><small>Shared adventures with Bellwater overworld co-op</small></span><FaChevronRight/></GameLink>
       <GameLink href="/campaigns/create?mode=encounter&play=solo" className="rpg-solo-encounter"><FaCrosshairs/><span><strong>Solo Encounters</strong><small>Standalone battles against AI</small></span><FaChevronRight/></GameLink>
       <GameLink href="/campaigns/create?mode=encounter&play=multiplayer" className="rpg-multi-encounter"><FaUsersIcon/><span><strong>Multiplayer Encounters</strong><small>Co-op, PvP and DM-controlled battles</small></span><FaChevronRight/></GameLink>
     </section>

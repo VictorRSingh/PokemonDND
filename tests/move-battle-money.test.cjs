@@ -1,0 +1,33 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {create,command}=require('../scripts/move-sandbox.cjs');
+const {battlePrizeMoney,activateHappyHour,scatterPayDay}=require('../src/engine/core/battle-money.ts');
+const {readV2Snapshot}=require('../src/engine/core/v2/snapshot.ts');
+const get=(s,id)=>s.combatants.find(x=>x.id===id);
+const cast=(s,move,faces=[],targetId='b')=>command(s,{action:'attack',actorId:'a',targetId,moveId:move},{faces}).result.state;
+const victory=(s,winner='side-0')=>({...s,status:'completed',result:{kind:'victory',winner}});
+for(const [level,n,d] of [[1,1,6],[5,1,12],[10,2,8],[17,4,6]]){
+ const s=create({a:{species:'machop',level,moves:['pay-day']},b:{species:'machop',maxHP:500}});
+ const hit=cast(s,'pay-day',[19,...Array(n).fill(d)]);
+ assert.equal(get(hit,'b').currentHP,500-n*d);
+ assert.deepEqual(hit.battleMoneyEffects.payDayHits,[{sourceId:'a',targetId:'b',amount:10*level}]);
+ assert.equal(get(hit,'a').pokemon.learnedMoves[0].pp.remaining,9);
+ assert.equal(battlePrizeMoney(victory(hit),'side-0',100),100+10*level);
+ assert.equal(battlePrizeMoney(hit,'side-0',100),0);
+ assert.equal(battlePrizeMoney(victory(hit,'side-1'),'side-0',100),0);
+ assert.deepEqual(scatterPayDay(hit,get(hit,'a'),get(hit,'b')),hit);
+ assert.equal(cast(s,'pay-day',[1]).battleMoneyEffects,undefined);
+ const doubled=activateHappyHour(hit,get(hit,'a'));
+ assert.equal(battlePrizeMoney(victory(doubled),'side-0',100),200+10*level);
+ assert.deepEqual(activateHappyHour(doubled,get(hit,'a')),doubled);
+ assert.throws(()=>readV2Snapshot({...hit,battleMoneyEffects:{happyHourSides:[],payDayHits:[{sourceId:'a',targetId:'b',amount:999}]}}),/Invalid battle money effects/);
+}
+const s=create({a:{moves:['happy-hour']}});
+const h=cast(s,'happy-hour',[],'a');
+assert.deepEqual(h.battleMoneyEffects,{happyHourSides:['side-0'],payDayHits:[]});
+assert.equal(get(h,'a').pokemon.learnedMoves[0].pp.remaining,14);
+assert.equal(h.turn.resources.actionAvailable,false);
+assert.equal(battlePrizeMoney(victory(h),'side-0',100),200);
+const b=command(h,{action:'end-turn',actorId:'a'},{policy:'seeded'}).result.state;
+assert.deepEqual(b.battleMoneyEffects,h.battleMoneyEffects);
+console.log('Pay Day and Happy Hour: damage tiers, hit/miss, PP/action, idempotent rewards, winner-only payouts, snapshot validation and turn persistence PASS');

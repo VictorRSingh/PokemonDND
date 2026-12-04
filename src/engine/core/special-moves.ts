@@ -1,3 +1,4 @@
+import {transferredStat} from './stat-transfer';
 import {insideSmog} from './area-moves';
 import {compiledDirectMoves} from './compiled-direct-moves';
 import type {Combatant,EncounterState,Position,PokemonCombatant} from './types';
@@ -8,8 +9,8 @@ import {barrierBonus,growthSides,rageDamageBonus,tailwindActive} from './concent
 import {acupuncture} from './advanced-modifiers';
 export type BuffChoice=string;
 export const statBuffMoves=['bulk-up','hone-claws','shell-smash'] as const;
-export function statAttackBonus(p:Combatant){return acupuncture(p,1)+2*(p.modifiers?.some(m=>m.kind==='work-up')?1:0)+(p.modifiers??[]).filter(m=>m.kind==='bulk-up-attack'||m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
-export function statDamageBonus(p:Combatant){return 2*acupuncture(p,2)+(p.modifiers??[]).filter(m=>m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
+export function statAttackBonus(p:Combatant){return transferredStat(p,'attack')+acupuncture(p,1)+2*(p.modifiers?.some(m=>m.kind==='work-up')?1:0)+(p.modifiers??[]).filter(m=>m.kind==='bulk-up-attack'||m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
+export function statDamageBonus(p:Combatant){return transferredStat(p,'damage')+2*acupuncture(p,2)+(p.modifiers??[]).filter(m=>m.kind==='hone-claws'||m.kind==='shell-smash'||m.kind==='coil'||m.kind==='quiver-dance'||m.kind==='shift-gear').length}
 export type BoostDiceRule='stored-power'|'power-trip'|'punishment';
 export function boostDamageDice(rule:BoostDiceRule,p:PokemonCombatant,s:EncounterState){
  let count=0;

@@ -43,20 +43,25 @@ export function drawBellwater(c:CanvasRenderingContext2D,s:Preview,images:(HTMLI
  }
  for(const i of poses.map((_,i)=>i).sort((a,b)=>poses[a].position.y-poses[b].position.y)){
    const pose=poses[i],p=pose.position,x=Math.round(p.x*T+8),y=Math.round(p.y*T+10);
+   drawWorldPokemon(c,pose,images[i],sprites[i],now,reduced,i);
+   if(i===0){rect(c,'#fff4b2',x-4,y-24,8,2);rect(c,'#fff4b2',x-2,y-22,4,2);}
+ }
+}
+
+export function drawWorldPokemon(c:CanvasRenderingContext2D,pose:ActorPose,image:HTMLImageElement|null,sprite:LoadedSprite|undefined,now:number,reduced=false,i=0){
+   const p=pose.position,x=Math.round(p.x*T+8),y=Math.round(p.y*T+10);
    rect(c,'#314f3c88',x-7,y+4,14,3);
-   const sheet=pose.moving?(sprites[i]?.walk??sprites[i]?.idle):(sprites[i]?.idle??sprites[i]?.walk);
+   const sheet=pose.moving?(sprite?.walk??sprite?.idle):(sprite?.idle??sprite?.walk);
    if(sheet?.image.complete&&sheet.image.naturalWidth>=sheet.width){
      const rows=Math.floor(sheet.image.naturalHeight/sheet.height),columns=Math.floor(sheet.image.naturalWidth/sheet.width);
      const row=rows>=8?{down:0,right:2,up:4,left:6}[pose.direction]:0;
      const frame=Math.min(columns-1,animationFrame(sheet.durations,reduced&&!pose.moving?0:now+i*90));
      c.drawImage(sheet.image,frame*sheet.width,row*sheet.height,sheet.width,sheet.height,x-sheet.width/2,y-sheet.height/2-7,sheet.width,sheet.height);
-   }else if(images[i]?.complete&&images[i]?.naturalWidth){
+   }else if(image?.complete&&image?.naturalWidth){
      // Crop the transparent padding of the 96px portrait before scaling; never shrink its entire canvas to 32px.
-     const image=images[i]!,crop=portraitBounds(image);
+     const crop=portraitBounds(image!);
      const scale=Math.min(24/crop.w,26/crop.h,1),w=Math.max(1,Math.round(crop.w*scale)),h=Math.max(1,Math.round(crop.h*scale));
-     c.drawImage(image,crop.x,crop.y,crop.w,crop.h,x-Math.floor(w/2),y+5-h,w,h);
+     c.drawImage(image!,crop.x,crop.y,crop.w,crop.h,x-Math.floor(w/2),y+5-h,w,h);
    }
    else{rect(c,['#bf985d','#69a8bb','#75b889'][i%3],x-6,y-9,12,13);rect(c,'#233f37',x-3,y-6,2,2);}
-   if(i===0){rect(c,'#fff4b2',x-4,y-24,8,2);rect(c,'#fff4b2',x-2,y-22,4,2);}
- }
 }
