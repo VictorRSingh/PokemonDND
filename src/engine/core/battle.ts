@@ -225,7 +225,7 @@ function uproarTurn(s:EncounterState,ids:readonly string[],registry?:GameDataReg
   const [count,sides]=['2d8','2d10','3d10','4d12'][owner.level>=17?3:owner.level>=10?2:owner.level>=5?1:0].split('d').map(Number);
   const mult=moveEffectiveness(state,owner,target,'normal',species,registry,!!effect.ignoreTypeImmunity);
   const damage=diceOwner(owner.name,'Uproar damage to '+target.name,()=>resolveDamage({count,sides,modifier:0},effect.amount??0,mult,false,rng,{burned:owner.nonvolatile?.kind==='burned',digital:true}));
-  let amount=Math.floor(damage.amount*environmentMultiplier(state,owner,target,'normal'));
+  let amount=Math.floor(damage.amount*environmentMultiplier(state,owner,target,'normal',registry));
   for(const e of evaluateAbility({hook:'before-damage',state,owner:target,counterpart:owner,moveId:'uproar',damageType:'normal',amount},registry))if(e.kind==='damage-multiplier')amount=Math.floor(amount*e.multiplier);
   amount=moveDamageAfterDefense(target,amount,'normal',mult,state);
   const hurt=concentrationDamage(applyDamage(target,amount,true,state,owner.id),amount,rng,registry,state);
@@ -246,7 +246,7 @@ function recurringMoveTurnEnd(s:EncounterState,ids:readonly string[],registry?:G
    if(p.currentHP<=0)break;
    const species=registry.getSpecies(p.pokemon.speciesId);if(!species)throw Error('Unknown species');
    const mult=sportEffectiveness(p,'fire',moveEffectiveness(state,owner,p,'fire',species,registry,false)),roll=diceOwner(owner.name,'Fire Spin recurring damage',()=>resolveDamage({count:1,sides:6,modifier:0},0,mult,false,rng,{digital:true}));
-   let amount=Math.floor(roll.amount*environmentMultiplier(state,owner,p,'fire'));
+   let amount=Math.floor(roll.amount*environmentMultiplier(state,owner,p,'fire',registry));
    for(const effect of evaluateAbility({hook:'before-damage',state,owner:p,counterpart:owner,moveId:'fire-spin',damageType:'fire',amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
    amount=moveDamageAfterDefense(p,amount,'fire',mult,state);p=concentrationDamage(applyDamage(p,amount,true,state,owner.id),amount,rng,registry,state);set(p);
    if(owner.kind==='pokemon'){const left=(concentration(owner)?.amount??1)-1;set(left<=0||p.currentHP<=0?stopConcentration(owner):{...owner,modifiers:owner.modifiers!.map(m=>m.kind==='fire-spin'?{...m,amount:left}:m)});}
