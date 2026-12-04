@@ -1,7 +1,7 @@
 import {handbookTMIds} from './handbook-tms';
 import {attackApproachPath} from './special-moves';
 import {recover} from './moves/mechanics';
-import {triggerCombatBerry} from './berry-effects';
+import {damageBerry,triggerCombatBerry} from './berry-effects';
 import {statDeltaFor,statKeys,type StatKey} from './stat-transfer';
 import {fieldSaveAbility} from './battle-fields';
 import {compiledReactionMoves} from './compiled-reaction-moves';
@@ -15,7 +15,7 @@ import type {GameDataRegistry} from '../data/registry';
 import {kingsShieldActive} from './defensive-effects';
 import {spendReaction} from './encounter';
 import {diceInputPrefix,diceOwner,type RandomSource} from './random';
-import {resolveAttack,resolveDamage,typeMultiplier} from './resolution';
+import {resolveAttack,resolveDamage} from './resolution';
 import {moveEffectiveness} from './immunity-effects';
 import {statusRestrictions,statusDisadvantages} from './status-rules';
 import {inflictStatus} from './moves/mechanics';
@@ -30,6 +30,9 @@ import {soundMoveBlocked} from './sound-moves';
 import {phaseState} from './phase-state';
 import {resolveDirectMove} from './moves/resolve-direct';
 import {tacticalCover} from './targeting';
+import type {DamageType} from '../data/types';
+import {environmentMultiplier} from './environment';
+import {evaluateAbility} from './ability-effects';
 
 type ReactionMoveId=keyof typeof compiledReactionMoves;
 type ReactionRule=(typeof compiledReactionMoves)[ReactionMoveId];
@@ -53,6 +56,23 @@ export class PendingMoveReaction extends Error {
 
 export const reactionMoveIds=Object.keys(compiledReactionMoves) as ReactionMoveId[];
 
+function meleeReactionReach(state:EncounterState,reactor:PokemonCombatant,other:PokemonCombatant,registry:GameDataRegistry){
+ const size=registry.getSpecies(reactor.pokemon.speciesId)?.size;
+ return withinField(state,reactor,other,size==='huge'||size==='gargantuan'?10:5);
+}
+
+function applyReactionAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,amount:number,type:DamageType,multiplier:number,rng:RandomSource,registry:GameDataRegistry,moveId:string){
+ let adjusted=Math.floor(amount*environmentMultiplier(state,attacker,target,type,registry));
+ for(const effect of evaluateAbility({hook:'before-damage',state,owner:target,counterpart:attacker,moveId,damageType:type,amount:adjusted},registry)){
+  if(effect.kind==='damage-multiplier')adjusted=Math.floor(adjusted*effect.multiplier);
+ }
+ adjusted=moveDamageAfterDefense(target,adjusted,type,multiplier,state);
+ return {
+  adjusted,
+  target:concentrationDamage(applyDamage(target,adjusted,true,state,attacker.id,type),substituteOverflow(target,adjusted),rng,registry,state),
+ };
+}
+
 export function openingGuardWindow(state:Pick<EncounterState,'turn'|'turnNumber'>){
  return state.turn?.round===1&&(state.turnNumber??(state.turn.slotIndex===0?1:2))===1;
 }
@@ -63,12 +83,12 @@ export function earlyQuickGuard(state:Pick<EncounterState,'turn'|'turnNumber'|'i
 }
 
 export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,rolled:boolean,damaging:boolean,melee:boolean,rng:RandomSource,registry:GameDataRegistry,declaredMelee=melee){
+ select:SelectMoveReaction,strike:number,rolled:boolean,damaging:boolean,melee:boolean,rng:RandomSource,registry:GameDataRegistry){
  const opening=openingGuardWindow(state);
- const attackHands=rolled?resolveMoveReactions(state,target,attacker,select,strike,rule=>rule.effect==='hold-hands',{incomingMove:'Hold Hands attack bonus'},'hold-hands-attack'):{state,effects:[]};
- const defenseHands=rolled?resolveMoveReactions(attackHands.state,attacker,target,select,strike,rule=>rule.effect==='hold-hands',{incomingMove:'Hold Hands AC bonus'},'hold-hands-defense'):{state:attackHands.state,effects:[]};
+ const attackHands=rolled?resolveMoveReactions(state,target,attacker,select,strike,(rule,reactor)=>rule.effect==='hold-hands'&&meleeReactionReach(state,reactor,attacker,registry),{incomingMove:'Hold Hands attack bonus'},'hold-hands-attack'):{state,effects:[]};
+ const defenseHands=rolled?resolveMoveReactions(attackHands.state,attacker,target,select,strike,(rule,reactor)=>rule.effect==='hold-hands'&&meleeReactionReach(state,reactor,target,registry),{incomingMove:'Hold Hands AC bonus'},'hold-hands-defense'):{state:attackHands.state,effects:[]};
  const result=resolveMoveReactions(defenseHands.state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-roll'&&rule.effect!=='hold-hands'&&(rule.effect==='preemptive-attack'?declaredMelee&&withinField(state,target,attacker,['huge','gargantuan'].includes(registry.getSpecies(target.pokemon.speciesId)?.size??'')?10:5):rule.effect==='status-reaction'?melee:rule.effect==='opening-guard'?damaging&&opening&&strike===0:
+  rule=>rule.stage==='before-attack-roll'&&rule.effect!=='hold-hands'&&(rule.effect==='preemptive-attack'?melee&&meleeReactionReach(state,target,attacker,registry):rule.effect==='status-reaction'?melee:rule.effect==='opening-guard'?damaging&&opening&&strike===0:
    rule.effect==='persistent-shield'?damaging&&!kingsShieldActive(target):rule.effect==='poison-shield'?damaging:rolled&&(rule.target==='self'||strike===0)));
  let next=result.state;
  const messages:string[]=[];
@@ -117,12 +137,12 @@ export function beforeAttackRoll(state:EncounterState,attacker:PokemonCombatant,
 }
 
 export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:ReturnType<typeof resolveAttack>,moveName:string,damagingMelee:boolean,rng:RandomSource,moveId:string,registry:GameDataRegistry,guaranteedHit=false){
+ select:SelectMoveReaction,strike:number,attack:ReturnType<typeof resolveAttack>,moveName:string,melee:boolean,damaging:boolean,rng:RandomSource,moveId:string,registry:GameDataRegistry,guaranteedHit=false){
  const rule=compiledReactionMoves.withdraw;
  const raisedAC=attack.ac+(target.level>=rule.tierLevel?rule.tierBonus:rule.bonus);
  const wouldMiss=!guaranteedHit&&attack.roll.rolls.length>0&&attack.roll.natural!==20&&attack.roll.total<raisedAC;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='captivate'?attack.hit&&((target.pokemon.gender==='male'&&attacker.pokemon.gender==='female')||(target.pokemon.gender==='female'&&attacker.pokemon.gender==='male')):rule.effect==='detonate-shell-trap'?attack.hit&&!!target.modifiers?.some(m=>m.kind==='shell-trap'):rule.effect==='electrify'?attack.hit&&damagingMelee:rule.effect==='normal-hit'?attack.critical:rule.effect==='counterattack'?attack.hit&&damagingMelee:rule.effect==='grass-shield'?damagingMelee:rule.effect==='drain-pp'?state.rules.trackPP&&attacker.pokemon.learnedMoves.some(m=>m.moveId===moveId&&m.pp.kind==='limited'&&m.pp.remaining>0)&&withinField(state,target,attacker,rule.range):rule.effect==='restrict-next-move'?withinField(state,target,attacker,rule.range):wouldMiss&&!odorBlocksMove(state,target,'withdraw')),
+  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='captivate'?attack.hit&&((target.pokemon.gender==='male'&&attacker.pokemon.gender==='female')||(target.pokemon.gender==='female'&&attacker.pokemon.gender==='male')):rule.effect==='detonate-shell-trap'?attack.hit&&!!target.modifiers?.some(m=>m.kind==='shell-trap'):rule.effect==='electrify'?attack.hit&&damaging&&melee:rule.effect==='normal-hit'?attack.critical:rule.effect==='counterattack'?attack.hit&&melee&&meleeReactionReach(state,target,attacker,registry):rule.effect==='grass-shield'?damaging&&melee:rule.effect==='drain-pp'?state.rules.trackPP&&attacker.pokemon.learnedMoves.some(m=>m.moveId===moveId&&m.pp.kind==='limited'&&m.pp.remaining>0)&&withinField(state,target,attacker,rule.range):rule.effect==='restrict-next-move'?withinField(state,target,attacker,rule.range):wouldMiss&&!odorBlocksMove(state,target,'withdraw')),
   {incomingMove:moveName},'attack-result');
  const chosen=result.effects[0];
  if(chosen==='captivate'){
@@ -145,7 +165,7 @@ export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,t
   const messages:string[]=[];
   next={...next,combatants:next.combatants.map(c=>c.id===owner.id?{...owner,modifiers:owner.modifiers?.filter(m=>m.kind!=='shell-trap')}:c)};
   for(const p of next.combatants){
-   if(p.kind!=='pokemon'||p.id===owner.id||p.deployment!=='active'||p.currentHP<=0||phaseState(p)||!withinField(next,owner,p,5))continue;
+   if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0||phaseState(p)||!withinField(next,owner,p,5))continue;
    const defender=registry.getSpecies(p.pokemon.speciesId);if(!defender)throw Error('Invalid Shell Trap target');
    const ability=fieldSaveAbility(next,p,'dex');
    const bonus=getAbilityModifier(effectiveScores(p)[ability])+(defender.savingThrows.includes(ability)?getProficiencyBonus(p.level)*(concentrating(p,'meditate')?2:1):0)+saveBoost(p);
@@ -199,13 +219,14 @@ export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,t
   const source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
   if(!source||!victim||!definition)throw Error('Unknown counterattack species or move');
   const stats=getMoveStats(target.level,effectiveScores(target),definition.movePower,effectivePokemonTypes(target,source.types),counterRule.type);
-  const roll=diceOwner(target.name,definition.name+' reaction attack',()=>rollD20(stats.attackBonus,rng,{},'digital'));
+  const roll=diceOwner(target.name,definition.name+' reaction attack',()=>rollD20(stats.attackBonus,rng,{disadvantage:statusDisadvantages(target,'attack'),bonusDice:concentrationRollDice(target,'attack',result.state)},'digital'));
   const retaliation=resolveAttack(roll,effectiveAC(attacker,state));
   if(!retaliation.hit)return {state:result.state,attack,message:definition.name+' reaction attack missed'};
   const dice=counterRule.dice[target.level>=17?3:target.level>=10?2:target.level>=5?1:0];
-  const damage=diceOwner(target.name,definition.name+' damage',()=>resolveDamage(parseDiceExpression(dice),stats.damageBonus,typeMultiplier(counterRule.type,victim),retaliation.critical,rng,{digital:true}));
-  const updated=applyDamage(attacker,damage.amount,false,state,target.id,counterRule.type);
-  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?updated:p)},attack,message:definition.name+' reaction attack hit for '+damage.amount+' damage'};
+  const multiplier=moveEffectiveness(result.state,target,attacker,counterRule.type,victim,registry);
+  const damage=diceOwner(target.name,definition.name+' damage',()=>resolveDamage(parseDiceExpression(dice),stats.damageBonus,multiplier,retaliation.critical,rng,{digital:true,burned:target.nonvolatile?.kind==='burned'}));
+  const applied=applyReactionAttackDamage(result.state,target,attacker,damage.amount,counterRule.type,multiplier,rng,registry,chosen);
+  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?applied.target:p)},attack,message:definition.name+' reaction attack hit for '+applied.adjusted+' damage'};
  }
  if(chosen==='lucky-chant')return {state:result.state,attack:{...attack,critical:false},shield:undefined,message:target.name+' used Lucky Chant to prevent the critical hit'};
  if(chosen==='withdraw')return {state:result.state,attack:{...attack,ac:raisedAC,hit:false,critical:false},shield:undefined,message:target.name+' used Withdraw to turn the hit into a miss'};
@@ -221,20 +242,25 @@ function resolveRetaliatoryShield(state:EncounterState,target:PokemonCombatant,m
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false,rerollDamage?:()=>number,incomingMoveId?:string,areaDamage=false):{state:EncounterState;amount:number;message?:string}{
+ select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false,rerollDamage?:()=>number,incomingMoveId?:string,faintOnly=false,incomingType?:DamageType):{state:EncounterState;amount:number;message?:string}{
  const lethalThreshold=target.currentHP+target.temporaryHP;
+ const canGrudge=state.rules.trackPP&&attacker.id!==target.id&&!!incomingMoveId&&
+  attacker.pokemon.learnedMoves.some(m=>m.moveId===incomingMoveId&&m.pp.kind==='limited'&&m.pp.remaining>0)&&
+  substituteOverflow(target,damageBerry(target,amount,incomingType,state).amount)>=lethalThreshold;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-damage'&&(!areaDamage||rule.effect==='deplete-attacking-move-pp')&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee':rule.effect==='damage-reroll'?amount>0&&!!rerollDamage:rule.effect==='deplete-attacking-move-pp'?amount>=lethalThreshold&&!!incomingMoveId&&attacker.pokemon.learnedMoves.some(m=>m.moveId===incomingMoveId&&m.pp.kind==='limited'&&m.pp.remaining>0):rule.attack===attack),
+  rule=>rule.stage==='before-attack-damage'&&(!faintOnly||rule.effect==='deplete-attacking-move-pp')&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee'&&meleeReactionReach(state,target,attacker,registry):rule.effect==='damage-reroll'?amount>0&&!!rerollDamage:rule.effect==='deplete-attacking-move-pp'?canGrudge:rule.attack===attack),
   {incomingDamage:amount});
  const chosen=result.effects[0];
  if(chosen==='attract'){
   const rule=compiledReactionMoves[chosen],source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
   if(rule.effect!=='damage-reroll'||!source||!victim||!definition||!rerollDamage)throw Error('Invalid Attract damage reaction');
   const dc=getMoveStats(target.level,effectiveScores(target),definition.movePower,effectivePokemonTypes(target,source.types),'normal').saveDC;
-  const bonus=getAbilityModifier(effectiveScores(attacker).cha)+(victim.savingThrows.includes('cha')?getProficiencyBonus(attacker.level)*(concentrating(attacker,'meditate')?2:1):0)+saveBoost(attacker);
-  const save=diceOwner(attacker.name,'CHA saving throw vs Attract DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(attacker,'save'),disadvantage:statusDisadvantages(attacker,'save','cha'),bonusDice:concentrationRollDice(attacker,'save',result.state)},'digital'));
-  if(save.total<dc){const reroll=rerollDamage(),lower=Math.min(amount,reroll);return {state:result.state,amount:lower,message:'Attract: '+attacker.name+' CHA '+save.total+' vs DC '+dc+' failed; damage '+amount+' rerolled to '+reroll+', using '+lower};}
-  return {state:result.state,amount,message:'Attract: '+attacker.name+' CHA '+save.total+' vs DC '+dc+' succeeded'};
+  const ability=fieldSaveAbility(result.state,attacker,'cha');
+  const bonus=getAbilityModifier(effectiveScores(attacker)[ability])+(victim.savingThrows.includes(ability)?getProficiencyBonus(attacker.level)*(concentrating(attacker,'meditate')?2:1):0)+saveBoost(attacker);
+  const save=diceOwner(attacker.name,ability.toUpperCase()+' saving throw vs Attract DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(attacker,'save'),disadvantage:statusDisadvantages(attacker,'save',ability),bonusDice:concentrationRollDice(attacker,'save',result.state)},'digital'));
+  const summary='Attract: '+attacker.name+' '+ability.toUpperCase()+' '+save.total+' vs DC '+dc;
+  if(save.total<dc){const reroll=rerollDamage(),lower=Math.min(amount,reroll);return {state:result.state,amount:lower,message:summary+' failed; damage '+amount+' rerolled to '+reroll+', using '+lower};}
+  return {state:result.state,amount,message:summary+' succeeded'};
  }
  if(chosen==='grudge'){
   const rule=compiledReactionMoves[chosen],source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
@@ -249,20 +275,20 @@ export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatan
  if(chosen==='metal-burst'||chosen==='revenge'){
   const rule=compiledReactionMoves[chosen];
   if(rule.effect!=='damage-retaliation')throw Error('Invalid damage retaliation rule');
-  const source=registry.getSpecies(target.pokemon.speciesId),definition=registry.getMove(chosen);
-  if(!source||!definition)throw Error('Unknown retaliation species or move');
+  const source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
+  if(!source||!victim||!definition)throw Error('Unknown retaliation species or move');
   const stats=getMoveStats(target.level,effectiveScores(target),definition.movePower,effectivePokemonTypes(target,source.types),rule.type);
   const roll=diceOwner(target.name,definition.name+' reaction attack',()=>rollD20(stats.attackBonus,rng,{disadvantage:[definition.name]},'digital'));
   const retaliation=resolveAttack(roll,effectiveAC(attacker,state));
   if(!retaliation.hit)return {state:result.state,amount,message:definition.name+' reaction attack missed'};
-  const multiplier=moveEffectiveness(result.state,target,attacker,rule.type,source,registry);
-  const returned=Math.floor(Math.min(amount,rule.maximumLevelMultiplier*target.level)*multiplier);
-  const updated=applyDamage(attacker,returned,false,result.state,target.id,rule.type);
-  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?updated:p)},amount,message:definition.name+' returned '+returned+' '+(rule.type==='steel'?'Steel':'Fighting')+' damage'};
+  const multiplier=moveEffectiveness(result.state,target,attacker,rule.type,victim,registry);
+  const returned=Math.floor(Math.min(amount*multiplier,rule.maximumLevelMultiplier*target.level));
+  const applied=applyReactionAttackDamage(result.state,target,attacker,returned,rule.type,multiplier,rng,registry,chosen);
+  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?applied.target:p)},amount,message:definition.name+' returned '+applied.adjusted+' '+(rule.type==='steel'?'Steel':'Fighting')+' damage'};
  }
  if(chosen==='mirror-coat'){
-  const rule=compiledReactionMoves[chosen],source=registry.getSpecies(target.pokemon.speciesId),definition=registry.getMove(chosen);
-  if(!source||!definition)throw Error('Unknown Mirror Coat species or move');
+  const rule=compiledReactionMoves[chosen],source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
+  if(!source||!victim||!definition)throw Error('Unknown Mirror Coat species or move');
   const stats=getMoveStats(target.level,effectiveScores(target),definition.movePower,effectivePokemonTypes(target,source.types),rule.type);
   const dice=rule.dice[target.level>=17?3:target.level>=10?2:target.level>=5?1:0];
   const reduction=diceOwner(target.name,'Mirror Coat damage reduction',()=>rollDice({...parseDiceExpression(dice),modifier:stats.modifier},rng,'digital')).total;
@@ -271,9 +297,10 @@ export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatan
   const roll=diceOwner(target.name,'Mirror Coat retaliation',()=>rollD20(stats.attackBonus,rng,{},'digital'));
   const counter=resolveAttack(roll,effectiveAC(attacker,state));
   if(!counter.hit)return {state:result.state,amount:0,message:'Mirror Coat deflected attack; retaliation missed'};
-  const damage=diceOwner(target.name,'Mirror Coat psychic damage',()=>resolveDamage(parseDiceExpression(dice),stats.damageBonus,moveEffectiveness(result.state,target,attacker,rule.type,source,registry),counter.critical,rng,{digital:true}));
-  const updated=applyDamage(attacker,damage.amount,false,result.state,target.id,rule.type);
-  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?updated:p)},amount:0,message:'Mirror Coat deflected attack and returned '+damage.amount+' Psychic damage'};
+  const multiplier=moveEffectiveness(result.state,target,attacker,rule.type,victim,registry);
+  const damage=diceOwner(target.name,'Mirror Coat psychic damage',()=>resolveDamage(parseDiceExpression(dice),stats.damageBonus,multiplier,counter.critical,rng,{digital:true,burned:target.nonvolatile?.kind==='burned'}));
+  const applied=applyReactionAttackDamage(result.state,target,attacker,damage.amount,rule.type,multiplier,rng,registry,chosen);
+  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?applied.target:p)},amount:0,message:'Mirror Coat deflected attack and returned '+applied.adjusted+' Psychic damage'};
  }
  if(chosen==='endure'){
   const attempt=repeatDefense(result.state,target,chosen,rng);
@@ -290,7 +317,7 @@ export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatan
 
 export function beforeMoveEffect(state:EncounterState,source:PokemonCombatant,target:PokemonCombatant,
  select:SelectMoveReaction,moveName:string,rng:RandomSource,scope='target',forceAvoidanceFailure=false,encoreContext?:{registry:GameDataRegistry;moveId:string}):{state:EncounterState;avoided:boolean;encored?:PokemonCombatant}{
- const result=resolveMoveReactions(state,source,target,select,0,rule=>rule.stage==='before-move-effect'&&(!['Phantom Force','Shadow Force','Hyperspace Hole'].includes(moveName)||rule.effect!=='avoid')&&(rule.effect!=='encore-lock'||!!encoreContext&&source.id!==target.id),{incomingMove:moveName},scope);
+ const result=resolveMoveReactions(state,source,target,select,0,rule=>rule.stage==='before-move-effect'&&(!['Phantom Force','Shadow Force','Hyperspace Hole'].includes(moveName)||rule.effect!=='avoid')&&(rule.effect!=='encore-lock'||!!encoreContext&&source.id!==target.id)&&(rule.effect!=='copy-before-attack'||!['Fake Out','Sucker Punch'].includes(moveName)),{incomingMove:moveName},scope);
  const chosen=result.effects[0];
  if(chosen==='encore'&&encoreContext){
   const {registry,moveId}=encoreContext,definition=registry.getMove('encore'),ownerSpecies=registry.getSpecies(target.pokemon.speciesId),sourceSpecies=registry.getSpecies(source.pokemon.speciesId);
@@ -375,8 +402,13 @@ export function fireActivationPowder(state:EncounterState,source:PokemonCombatan
   if(!species||!definition)throw Error('Invalid Powder move');
   const stats=getMoveStats(p.level,effectiveScores(p),definition.movePower,effectivePokemonTypes(p,species.types),'typeless');
   const dice=compiledReactionMoves.powder.dice[p.level>=17?3:p.level>=10?2:p.level>=5?1:0];
-  const amount=Math.max(0,diceOwner(p.name,'Powder typeless damage',()=>rollDice({...parseDiceExpression(dice),modifier:stats.modifier},rng,'digital')).total);
-  const hurt=concentrationDamage(applyDamage(victim,amount,true,next,p.id,'typeless'),amount,rng,registry,next);
+  const rolled=Math.max(0,diceOwner(p.name,'Powder typeless damage',()=>rollDice({...parseDiceExpression(dice),modifier:stats.modifier},rng,'digital')).total);
+  let amount=rolled;
+  for(const effect of evaluateAbility({hook:'before-damage',state:next,owner:victim,counterpart:p,moveId:'powder',damageType:'typeless',amount},registry)){
+   if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
+  }
+  amount=moveDamageAfterDefense(victim,amount,'typeless',1,next);
+  const hurt=concentrationDamage(applyDamage(victim,amount,true,next,p.id,'typeless'),substituteOverflow(victim,amount),rng,registry,next);
   return {...next,combatants:next.combatants.map(c=>c.id===victim.id?hurt:c),concentrationEvents:[...(next.concentrationEvents??[]),p.name+' Powder dealt '+amount+' typeless damage']};
  });
 }
@@ -390,12 +422,39 @@ export function areaWideGuard(state:EncounterState,source:PokemonCombatant,targe
  });
  return {state:next,protectedIds};
 }
+
+function blockRecovery(state:EncounterState,source:PokemonCombatant,recipient:PokemonCombatant,priorHP:number,select:SelectMoveReaction,scope:string){
+ let blocked=false;
+ return activationReactors(state,source,'heal-block',select,p=>!blocked&&withinField(state,p,source,40),(next,p)=>{
+  blocked=true;
+  return {...next,combatants:next.combatants.map(c=>c.id===recipient.id?{...c,currentHP:priorHP}:c),
+   concentrationEvents:[...(next.concentrationEvents??[]),p.name+' Heal Block prevented '+(recipient.currentHP-priorHP)+' HP recovery']};
+ },scope);
+}
+
+export function healBlockRecovery(state:EncounterState,recipientId:string,priorHP:number,select:SelectMoveReaction,scope='recovery'){
+ const recipient=state.combatants.find((p):p is PokemonCombatant=>p.kind==='pokemon'&&p.id===recipientId);
+ if(!recipient||recipient.currentHP<=priorHP||!state.rules.reactions)return state;
+ return blockRecovery(state,recipient,recipient,priorHP,select,scope+':'+recipient.id);
+}
+
+export function interceptHealing(before:EncounterState,state:EncounterState,select:SelectMoveReaction,scope:string){
+ let next=state;
+ for(const prior of before.combatants){
+  if(prior.kind!=='pokemon')continue;
+  const current=next.combatants.find((p):p is PokemonCombatant=>p.kind==='pokemon'&&p.id===prior.id);
+  if(current&&current.currentHP>prior.currentHP)next=healBlockRecovery(next,current.id,prior.currentHP,select,scope);
+ }
+ return next;
+}
+
 /** Resolve actual proposed recovery/stat/status changes before publishing the move result.
  * The original move still spends resources; this never copies unrelated conditions.
  */
 export function postMoveEffectReactions(before:EncounterState,state:EncounterState,sourceId:string,moveName:string,select:SelectMoveReaction|undefined,rng:RandomSource,registry:GameDataRegistry){
- state={...state,combatants:state.combatants.map(p=>p.kind==='pokemon'?triggerCombatBerry(p,state,rng,registry,before):p),rngState:rng.snapshot()};
- if(!select||!state.rules.reactions)return state;
+ if(!select||!state.rules.reactions){
+  return {...state,combatants:state.combatants.map(p=>p.kind==='pokemon'?triggerCombatBerry(p,state,rng,registry,before):p),rngState:rng.snapshot()};
+ }
  let next=state;
  const event=(s:EncounterState,message:string)=>({...s,concentrationEvents:[...(s.concentrationEvents??[]),message]});
  const sourceBefore=before.combatants.find(p=>p.id===sourceId),sourceAfter=state.combatants.find(p=>p.id===sourceId);
@@ -403,7 +462,7 @@ export function postMoveEffectReactions(before:EncounterState,state:EncounterSta
   const old=sourceBefore.modifiers??[],newModifiers=(sourceAfter.modifiers??[]).filter(m=>!old.some(x=>JSON.stringify(x)===JSON.stringify(m)));
   const positive=newModifiers.flatMap(m=>{const delta=statDeltaFor(sourceAfter,m);if(!delta)return [];const statDelta:Partial<Record<StatKey,number>>={};for(const k of statKeys){const n=delta[k]??0;if(k==='incomingAttack'?n<0:n>0)statDelta[k]=n;}return Object.keys(statDelta).length?[{...m,kind:'stat-transfer' as const,statDelta,sourceId:undefined,targetId:undefined}]:[];});
   const hp=Math.max(0,sourceAfter.currentHP-sourceBefore.currentHP),temp=Math.max(0,sourceAfter.temporaryHP-sourceBefore.temporaryHP);
-  const cured=[...(sourceBefore.nonvolatile&&!sourceAfter.nonvolatile?[sourceBefore.nonvolatile.kind]:[]),...sourceBefore.volatile.filter(m=>!sourceAfter.volatile.some(n=>n.kind===m.kind)).map(m=>m.kind)];
+  const cured:Array<Parameters<typeof recover>[1]>=[...(sourceBefore.nonvolatile&&!sourceAfter.nonvolatile?[sourceBefore.nonvolatile.kind]:[]),...sourceBefore.volatile.filter(m=>!sourceAfter.volatile.some(n=>n.kind===m.kind)).map(m=>m.kind)];
   if(hp||temp||cured.length||positive.length){
    let stolen=false;
    next=activationReactors(next,sourceAfter,'snatch',select,p=>!stolen&&withinField(next,p,sourceAfter,30),(s,p)=>{
@@ -417,6 +476,7 @@ export function postMoveEffectReactions(before:EncounterState,state:EncounterSta
     if(save.total>=dc)return event(s,current.name+' resisted Snatch');
     stolen=true;
     let recipient:PokemonCombatant={...p,currentHP:Math.min(p.maximumHP,p.currentHP+hp),temporaryHP:Math.max(p.temporaryHP,temp),modifiers:[...(p.modifiers??[]),...positive]};
+    for(const kind of cured)recipient=recover(recipient,kind);
     for(const kind of cured)recipient=recover(recipient,kind) as typeof recipient;
     const failed={...current,currentHP:Math.max(0,current.currentHP-hp),temporaryHP:Math.max(0,current.temporaryHP-temp),nonvolatile:sourceBefore.nonvolatile,volatile:sourceBefore.volatile,modifiers:old};
     return event({...s,combatants:s.combatants.map(c=>c.id===sourceId?failed:c.id===p.id?recipient:c)},p.name+' Snatch stole the positive self effect');
@@ -427,7 +487,8 @@ export function postMoveEffectReactions(before:EncounterState,state:EncounterSta
   if(prior.kind!=='pokemon')continue;
   const fainted=state.combatants.find(c=>c.id===prior.id);
   const culprit=next.combatants.find(c=>c.id===sourceId);
-  if(prior.currentHP<=0||fainted?.kind!=='pokemon'||fainted.currentHP!==0||culprit?.kind!=='pokemon'||culprit.currentHP<=0||culprit.sideId===prior.sideId)continue;
+  if(prior.currentHP<=0||fainted?.kind!=='pokemon'||fainted.currentHP!==0||culprit?.kind!=='pokemon'||culprit.currentHP<=0||culprit.id===prior.id||
+   !fainted.damageHistory?.sources.some(entry=>entry.id===culprit.id&&entry.turn===(state.turnNumber??1)))continue;
   next=activationReactors(next,culprit,'retaliate',select,p=>{
    if(p.sideId!==prior.sideId||p.id===prior.id)return false;
    const species=registry.getSpecies(p.pokemon.speciesId);if(!species)return false;
@@ -455,16 +516,10 @@ export function postMoveEffectReactions(before:EncounterState,state:EncounterSta
  }
  for(const prior of before.combatants){
   if(prior.kind!=='pokemon')continue;
-  const proposed=state.combatants.find(c=>c.id===prior.id);
+  const proposed=next.combatants.find(c=>c.id===prior.id);
   const source=next.combatants.find(c=>c.id===sourceId);
   if(proposed?.kind!=='pokemon'||source?.kind!=='pokemon'||source.currentHP<=0||proposed.currentHP<=0)continue;
-  if(proposed.currentHP>prior.currentHP){
-   let blocked=false;
-   next=activationReactors(next,source,'heal-block',select,p=>!blocked&&withinField(next,p,source,40),(s,p)=>{
-    blocked=true;
-    return event({...s,combatants:s.combatants.map(c=>c.id===proposed.id?{...c,currentHP:prior.currentHP}:c)},p.name+' Heal Block prevented '+(proposed.currentHP-prior.currentHP)+' HP recovery');
-   },proposed.id);
-  }
+  if(proposed.currentHP>prior.currentHP)next=blockRecovery(next,source,proposed,prior.currentHP,select,'move:'+proposed.id);
   const victim=next.combatants.find(c=>c.id===prior.id);
   if(victim?.kind!=='pokemon')continue;
   // Match pre-existing modifier instances as a multiset. Only newly added
@@ -483,9 +538,9 @@ export function postMoveEffectReactions(before:EncounterState,state:EncounterSta
     const rolled=diceOwner(p.name,'Strength Sap healing',()=>rollDice({...parseDiceExpression(dice),modifier:stats.modifier},rng,'digital')).total;
     const healed=Math.min(p.maximumHP-p.currentHP,Math.max(0,rolled));
     const changed=s.combatants.map(c=>{
-     if(c.id===p.id)return {...c,currentHP:c.currentHP+healed};
-     if(c.kind!=='pokemon'||c.id!==victim.id)return c;
-     return {...c,modifiers:c.modifiers?.flatMap(m=>{
+     const recipient=c.id===p.id?{...c,currentHP:c.currentHP+healed}:c;
+     if(recipient.kind!=='pokemon'||recipient.id!==victim.id)return recipient;
+     return {...recipient,modifiers:recipient.modifiers?.flatMap(m=>{
       if(!boosts.includes(m))return [m];
       const delta=statDeltaFor(victim,m)!,negative:Partial<Record<StatKey,number>>={};
       for(const k of statKeys){const n=delta[k]??0;if(k==='incomingAttack'?n>0:n<0)negative[k]=n;}
@@ -508,10 +563,19 @@ export function postMoveEffectReactions(before:EncounterState,state:EncounterSta
    next=event({...next,combatants:next.combatants.map(c=>c.id===updated.id?updated:c)},after.name+' Magic Coat reflected '+conditions.map(m=>m.kind).join(', '));
   }
  }
+ // Automatic held items are independent of the move's own recovery and status effects.
+ for(const prior of next.combatants){
+  const holder=next.combatants.find(c=>c.id===prior.id);
+  if(holder?.kind!=='pokemon')continue;
+  const after=triggerCombatBerry(holder,next,rng,registry,before);
+  if(after===holder)continue;
+  next={...next,combatants:next.combatants.map(c=>c.id===after.id?after:c)};
+  if(after.currentHP>holder.currentHP)next=blockRecovery(next,holder,after,holder.currentHP,select,'berry:'+holder.id);
+ }
  return {...next,rngState:rng.snapshot()};
 }
 function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,eligible:(rule:ReactionRule)=>boolean,
+ select:SelectMoveReaction,strike:number,eligible:(rule:ReactionRule,reactor:PokemonCombatant)=>boolean,
  details:Pick<MoveReactionOffer,'incomingDamage'|'incomingMove'>={},scope?:string,statusBefore?:PokemonCombatant){
  let next=state;
  const effects:string[]=[];
@@ -523,8 +587,9 @@ function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,tar
     ||(!next.reactionAvailable[actorId]&&!earlyQuickGuard(next,reactor))||!statusRestrictions(statusBefore?.id===reactor.id?statusBefore:reactor).reactions||concentrating(reactor,'uproar')||ragePowderSources(next,reactor).length)continue;
   const moveIds=reactionMoveIds.filter(id=>{
    const rule=compiledReactionMoves[id];
-   if(id==='hold-hands'&&(reactor.id===target.id||effects.includes(id))||soundMoveBlocked(reactor,id)||!eligible(rule)||!next.reactionAvailable[actorId]&&id!=='quick-guard'||id==='quick-guard'&&(reactor.openingGuardUsed||effects.includes('quick-guard')))return false;
-   if(rule.target==='any'?false:rule.target==='self'?reactor.id!==target.id:rule.target==='self-range'?reactor.id!==target.id||!withinField(next,reactor,attacker,rule.range):reactor.sideId!==target.sideId||!withinField(next,reactor,target,rule.range))return false;
+   if(id==='hold-hands'&&(reactor.id===target.id||effects.includes(id))||soundMoveBlocked(reactor,id)||!eligible(rule,reactor)||!next.reactionAvailable[actorId]&&id!=='quick-guard'||id==='quick-guard'&&(reactor.openingGuardUsed||effects.includes('quick-guard')))return false;
+   if(id==='crafty-shield'&&effects.includes(id))return false;
+   if(rule.target==='any'?false:rule.target==='self'?reactor.id!==target.id:rule.target==='self-range'?reactor.id!==target.id||!withinField(next,reactor,attacker,rule.range):reactor.sideId!==target.sideId||id!=='hold-hands'&&!withinField(next,reactor,target,rule.range))return false;
    const learned=reactor.pokemon.learnedMoves.find(m=>m.moveId===id);
    return learned&&!imprisonBlocksMove(next,reactor,id)&&(id==='shell-trap'?!!reactor.modifiers?.some(m=>m.kind==='shell-trap'):!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
   });

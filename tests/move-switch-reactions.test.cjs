@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {create,command}=require('../scripts/move-sandbox.cjs');
+const {compiledReactionMoves}=require('../src/engine/core/compiled-reaction-moves.ts');
 const get=(s,id)=>s.combatants.find(p=>p.id===id);
 const ready=(move,level=1,a={},c={})=>command(create({a:{moves:['tackle'],...a},b:{moves:[move],level,scores:{str:30,dex:30,con:30}},extra:[{id:'c',side:0,reserve:true,spec:{species:'machop',moves:['tackle'],...c}}],initiative:[1,20]}),{action:'end-turn',actorId:'b'}).result.state;
 const sw=(s)=>command(s,{action:'switch',actorId:'a',incomingId:'c'},{policy:'seeded'}).result;
@@ -25,4 +26,8 @@ const endWebTurn=face=>command(wr.state,{action:'end-turn',actorId:'b'},{faces:[
 assert(get(endWebTurn(1),'c').modifiers.some(m=>m.moveId==='sticky-web'),'Failed STR save keeps the web');
 assert(!get(endWebTurn(20),'c').modifiers.some(m=>m.moveId==='sticky-web'),'Successful STR save at turn start clears the web');
 const poison=ready('toxic-spikes'),pp=sw(poison).state,pr=react(pp,'toxic-spikes',[1]);assert.equal(get(pr.state,'c').nonvolatile.kind,'poisoned');assert.equal(get(react(pp,'toxic-spikes',[20]).state,'c').nonvolatile,undefined);
+for(const [move,range] of [['spikes',80],['toxic-spikes',50]]){
+ const source=require('../public/data/move_list.json').find(x=>x.name.toLowerCase()===move.replace('-',' ').replace(/\b\w/g,c=>c.toUpperCase()).toLowerCase());
+ assert.equal(source.range,range+'ft');assert.equal(compiledReactionMoves[move].range,range,move+' compiled source range');
+}
 console.log('Switch reactions: six moves, twelve tiered damage cases, misses, blocked/lethal departure, entry restraint/status, PP and deterministic replay PASS');

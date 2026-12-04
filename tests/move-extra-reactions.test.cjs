@@ -16,11 +16,13 @@ const mr=react(mp,'b','mirror-coat',[6,19,6]);assert.equal(get(mr.state,'b').cur
 assert.equal(get(mr.state,'b').pokemon.learnedMoves[0].pp.remaining,2);
 assert.equal(attack(ready('tackle',{moves:['mirror-coat']}),'tackle',[19,6]).pendingMoveReaction,undefined);
 const m2=ready('water-gun',{moves:['mirror-coat']});const reduced=react(attack(m2,'water-gun',[19,6]),'b','mirror-coat',[2]);assert.equal(get(reduced.state,'b').currentHP,199);assert.match(reduced.message,/Mirror Coat reduced damage to 1/);
-const build=side=>{let s=create({a:{moves:['tackle']},b:{},extra:[{id:'c',side,spec:{moves:['hold-hands'],position:{x:side===0?-5:10,y:0,elevation:0}}}],initiative:[12,1,20]});return command(s,{action:'end-turn',actorId:'c'}).result.state;};
+const build=(side,distance=5,species='squirtle')=>{let s=create({a:{moves:['tackle']},b:{},extra:[{id:'c',side,spec:{species,moves:['hold-hands'],position:{x:side===0?-distance:5+distance,y:0,elevation:0}}}],initiative:[12,1,20]});return command(s,{action:'end-turn',actorId:'c'}).result.state;};
 for(const side of [0,1]){
  const s=build(side);const pending=attack(s,'tackle',[]);assert.equal(pending.pendingMoveReaction.offer.actorId,'c');assert.deepEqual(pending.pendingMoveReaction.offer.moveIds,['hold-hands']);
  const chosen=react(pending,'c','hold-hands',[19,6]),declined=react(pending,'c',undefined,[19,6]);
  assert.equal(chosen.events.attackBreakdown.accuracy.modifier,declined.events.attackBreakdown.accuracy.modifier+(side===0?1:0));assert.equal(chosen.events.attackBreakdown.accuracy.ac,declined.events.attackBreakdown.accuracy.ac+(side===1?1:0));
  assert.equal(get(chosen.state,'c').pokemon.learnedMoves[0].pp.remaining,19);assert.equal(chosen.state.reactionAvailable.c,false);
 }
+assert.deepEqual(attack(build(0,10,'onix'),'tackle',[]).pendingMoveReaction.offer.moveIds,['hold-hands']);
+assert.equal(attack(build(0,10),'tackle',[19,6]).pendingMoveReaction,undefined);
 console.log('Revenge, Mirror Coat, Hold Hands: retaliation cap, ranged reduction/deflection, attack/AC aid, PP, replay PASS');

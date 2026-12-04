@@ -57,7 +57,7 @@ export function resolveAreaMove(context: MoveContext) {
   if(narrowDamagingArea(rule))targets=targets.filter(p=>{const duplicate=interceptDoubleTeam(state,caster,p,registry,rng,true);state=duplicate.state;if(duplicate.avoided)messages.push(p.name+' Double Team absorbed '+definition.name);return !duplicate.avoided;});
   const avoidEffect=(p:PokemonCombatant)=>{
    if(!select||(p.id===caster.id&&(!rule.ability||rule.perishSong)))return false;
-   const reaction=beforeMoveEffect(state,caster,p,select,definition.name,rng,'area');
+   const reaction=beforeMoveEffect(state,pokemon(state,caster.id),p,select,definition.name,rng,'area',false,{registry,moveId:input.moveId});
    state=reaction.state;
    return reaction.avoided;
   };
@@ -86,7 +86,7 @@ export function resolveAreaMove(context: MoveContext) {
    const stats=areaAttackStats(actor,used,definition,species,rule.type,input.movePower);
    const expiresRound=s.turn!.round+(rule.cloud==='smog'?1:10);
    if(rule.cloud==='poison-gas'){
-    const owner=stopConcentration(used);
+    const owner=stopConcentration(pokemon(state,used.id));
     state={...state,combatants:state.combatants.map(c=>c.id===owner.id?{...owner,modifiers:[...(owner.modifiers??[]),{kind:'poison-gas',expiresRound,expiresOnTurn:true}]}:c)};
    }
    const tier=actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0;
@@ -166,7 +166,7 @@ export function resolveAreaMove(context: MoveContext) {
      if(used.modifiers?.some(m=>m.kind==='parting-shot'))amount=Math.floor(amount/2);
      amount=moveDamageAfterDefense(p,amount,rule.type,mult,state);
      if(wideGuard?.protectedIds.has(p.id))amount=Math.floor(amount/2);
-     if(select&&amount>0&&p.pokemon.learnedMoves.some(m=>m.moveId==='grudge')){const reaction=beforeAttackDamage(state,used,p,select,0,'ranged',amount,rng,registry,false,undefined,input.moveId,true);state=reaction.state;amount=reaction.amount;if(reaction.message)messages.push(reaction.message);updated=pokemon(state,p.id);}
+     if(select&&amount>0&&p.pokemon.learnedMoves.some(m=>m.moveId==='grudge')){const reaction=beforeAttackDamage(state,pokemon(state,used.id),p,select,0,'ranged',amount,rng,registry,false,undefined,input.moveId,true,rule.type);state=reaction.state;amount=reaction.amount;if(reaction.message)messages.push(reaction.message);updated=pokemon(state,p.id);}
      updated=concentrationDamage(applyDamage(updated,amount,true,state,used.id,rule.type),substituteOverflow(updated,amount),rng,registry,state);
     if(!rule.preserveSleep&&amount>0&&updated.currentHP>0&&updated.volatile.some(m=>m.kind==='asleep')&&sleepRecovery(diceOwner(updated.name,'Sleep recovery',()=>statusFace(s,rng,20))))updated=recover(updated,'asleep');
     }

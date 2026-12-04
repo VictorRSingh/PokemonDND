@@ -28,4 +28,16 @@ const s=create({a:{moves:['copycat']},b:{moves:['tackle']},extra:[{id:'c',side:0
 const state=readV2Snapshot({...s,combatants:s.combatants.map(p=>p.id==='b'?{...p,lastMove:{moveId:'tackle',turn:1,order:1}}:p.id==='c'?{...p,lastMove:{moveId:'water-gun',turn:1,order:2}}:p)});
 assert.equal(copiedMove(state,get(state,'a'),get(state,'b'),'copycat'),'water-gun');
 assert.equal(copiedMove(state,get(state,'a'),get(state,'b'),'mirror-move'),'tackle');
+// Copycat executes eligible self/status support moves with the copier's own move stats.
+let support=create({a:{species:'machop',moves:['copycat','tackle']},b:{species:'machop',moves:['growl']}});
+support=end(support,'a');
+support=cast(support,'b','a','growl',[1]).state;
+support=end(support,'b');
+const copiedSupport=cast(support,'a','b','copycat',[1]).state;
+assert.ok(get(copiedSupport,'b').modifiers?.some(m=>m.kind==='growl'));
+assert.equal(get(copiedSupport,'a').pokemon.learnedMoves.find(m=>m.moveId==='copycat').pp.remaining,9);
+let area=create({a:{species:'machop',moves:['copycat'],position:{x:0,y:0,elevation:0}},b:{species:'machop',moves:['thunder'],position:{x:5,y:0,elevation:0}},extra:[{id:'c',side:1,spec:{species:'machop',position:{x:10,y:0,elevation:0}}}]});
+area={...area,combatants:area.combatants.map(p=>p.id==='b'?{...p,lastMove:{moveId:'thunder',turn:1,order:1}}:p)};
+const copiedArea=cast(area,'a','b','copycat',[1,1,5,5]).state;
+assert.ok(get(copiedArea,'b').currentHP<200&&get(copiedArea,'c').currentHP<200,'Copycat executes the remembered area move');
 console.log('Copycat and Mirror Move: global vs target history, freshness, copied execution, native PP preservation, action cost, snapshot validation and replay PASS');

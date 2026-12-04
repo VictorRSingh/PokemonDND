@@ -50,14 +50,38 @@ check('Metronome d100 index 24 delegates Thunderbolt',()=>{
 check('Captivate opposite gender reaction negates hit',()=>{
  let s=create({a:{moves:['captivate']},b:{moves:['tackle']}});s={...s,combatants:s.combatants.map(p=>({...p,pokemon:{...p.pokemon,gender:p.id==='a'?'female':'male'}}))};s=end(s,'a');let p=cast(s,'b','tackle','a',[19]);assert.ok(p.pendingMoveReaction.offer.moveIds.includes('captivate'));const r=reaction(p,'a','captivate',[1]);assert.equal(get(r,'a').currentHP,200);assert.equal(pp(r,'a','captivate'),pp(s,'a','captivate')-1);
 });
-check('Shell Trap arm, detonate without second PP, damage adjacent attacker',()=>{
- let s=create({a:{moves:['shell-trap']},b:{species:'machop',moves:['tackle']}});const armed=cast(s,'a','shell-trap','a');assert.ok(has(armed,'a','shell-trap'));s=end(armed,'a');const p=cast(s,'b','tackle','a',[19]);assert.ok(p.pendingMoveReaction.offer.moveIds.includes('shell-trap'));const r=reaction(p,'a','shell-trap');assert.ok(get(r,'b').currentHP<200);assert.ok(!has(r,'a','shell-trap'));assert.equal(pp(r,'a','shell-trap'),pp(armed,'a','shell-trap'));
+check('Captivate requires known male/female opposite-gender pairing',()=>{
+ for(const [reactorGender,attackerGender] of [[undefined,'male'],['genderless','male'],['male','male'],['female','female']]){
+  let s=create({a:{moves:['captivate']},b:{moves:['tackle']}});
+  s={...s,combatants:s.combatants.map(p=>({...p,pokemon:{...p.pokemon,...(p.id==='a'?{gender:reactorGender}:{gender:attackerGender})}}))};
+  s=end(s,'a');const p=cast(s,'b','tackle','a',[19]);assert.ok(!p.pendingMoveReaction?.offer.moveIds.includes('captivate'),`${reactorGender}/${attackerGender} must not offer Captivate`);
+ }
+});
+check('Shell Trap arm, detonate without second PP, damage every creature in its radius',()=>{
+ let s=create({a:{moves:['shell-trap']},b:{species:'machop',moves:['tackle']}});const armed=cast(s,'a','shell-trap','a');assert.ok(has(armed,'a','shell-trap'));s=end(armed,'a');const p=cast(s,'b','tackle','a',[19]);assert.ok(p.pendingMoveReaction.offer.moveIds.includes('shell-trap'));const r=reaction(p,'a','shell-trap');assert.ok(get(r,'b').currentHP<200);assert.ok(r.concentrationEvents.some(message=>/Exeggcute took \d+ Fire damage/.test(message)),'the trap owner is inside its own 5-foot radius');assert.ok(!has(r,'a','shell-trap'));assert.equal(pp(r,'a','shell-trap'),pp(armed,'a','shell-trap'));
 });
 check('Me First preemptive copy uses own reaction and PP',()=>{
- let s=create({a:{species:'machop',moves:['me-first']},b:{species:'machop',moves:['tackle']}});s=end(s,'a');const p=cast(s,'b','tackle','a');assert.ok(p.pendingMoveReaction.offer.moveIds.includes('me-first'));const r=reaction(p,'a','me-first',[19,19,5,5]);assert.ok(get(r,'b').currentHP<200);assert.equal(pp(r,'a','me-first'),pp(s,'a','me-first')-1);assert.equal(pp(r,'a','tackle'),undefined);
+ let s=create({a:{species:'machop',moves:['me-first']},b:{species:'machop',moves:['tackle']}});s=end(s,'a');const p=cast(s,'b','tackle','a');assert.ok(p.pendingMoveReaction.offer.moveIds.includes('me-first'));const r=reaction(p,'a','me-first',[19,19,5,5]);assert.equal(get(r,'b').currentHP,179,'Me First doubles the four level-tier damage dice');assert.equal(pp(r,'a','me-first'),pp(s,'a','me-first')-1);assert.equal(pp(r,'a','tackle'),undefined);
+});
+check('Me First excludes Fake Out',()=>{
+ let s=create({a:{species:'machop',moves:['me-first']},b:{species:'machop',moves:['fake-out']}});s=end(s,'a');const r=cast(s,'b','fake-out','a');assert.ok(!r.pendingMoveReaction?.offer.moveIds.includes('me-first'));
+});
+check('Snatch transfers a positive status cure and prevents its source move',()=>{
+ let s=create({a:{moves:['snatch']},b:{moves:['heal-bell']}});
+ s={...s,combatants:s.combatants.map(p=>({...p,nonvolatile:{kind:'burned',sourceId:p.id==='a'?'b':'a',appliedRound:1}}))};
+ s=end(s,'a');const p=cast(s,'b','heal-bell','b');assert.ok(p.pendingMoveReaction.offer.moveIds.includes('snatch'));
+ const r=reaction(p,'a','snatch',[1]);assert.equal(get(r,'a').nonvolatile,undefined,'snatcher gains the cure');
+ assert.equal(get(r,'b').nonvolatile.kind,'burned','source move fails and its cure is undone');
 });
 check('Retaliate prompts surviving ally and damages creature responsible for faint',()=>{
  let s=create({a:{moves:['retaliate'],position:{x:0,y:5,elevation:0}},b:{species:'machop',moves:['tackle']},extra:[{id:'c',side:0,spec:{species:'machop',hp:1,position:{x:0,y:0,elevation:0}}}],initiative:[20,10,1]});s=end(s,'a');const p=cast(s,'b','tackle','c',[19,6]);assert.ok(p.pendingMoveReaction.offer.moveIds.includes('retaliate'));const r=reaction(p,'a','retaliate');assert.ok(get(r,'b').currentHP<200);assert.equal(get(r,'c').currentHP,0);assert.equal(pp(r,'a','retaliate'),pp(s,'a','retaliate')-1);
+});
+check('Snatch transfers a positive stat increase and prevents its source move',()=>{
+ let s=create({a:{moves:['snatch']},b:{moves:['shell-smash']}});s=end(s,'a');
+ const p=cast(s,'b','shell-smash','b');assert.ok(p.pendingMoveReaction.offer.moveIds.includes('snatch'));
+ const r=reaction(p,'a','snatch',[1]);assert.equal(get(r,'b').modifiers?.some(m=>m.kind==='shell-smash'),false);
+ assert.ok(get(r,'a').modifiers?.some(m=>m.kind==='stat-transfer'&&(m.statDelta.attack??0)>0&&(m.statDelta.damage??0)>0),'snatcher receives the source stat increases');
+ assert.equal(get(r,'b').modifiers?.some(m=>m.kind==='stat-transfer'&&(m.statDelta.ac??0)<0),false,'source move and its penalty are undone');
 });
 check('Snatch steals positive self healing after failed save',()=>{
  let s=create({a:{moves:['snatch'],hp:100},b:{moves:['recover'],hp:100}});s=end(s,'a');let p=cast(s,'b','recover','b');assert.ok(p.pendingMoveReaction.offer.moveIds.includes('snatch'));let r=reaction(p,'a','snatch',[1]);assert.equal(get(r,'b').currentHP,100);assert.ok(get(r,'a').currentHP>100);assert.equal(pp(r,'a','snatch'),pp(s,'a','snatch')-1);

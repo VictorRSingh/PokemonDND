@@ -7,7 +7,7 @@ import { setEnvironment } from '../environment';
 import { manualPrototype } from '../manual-prototype';
 import { generatedPokemon } from '../persistent-combat';
 import type { LifecycleAction } from '../persistent-lifecycle';
-import {PendingMoveReaction,type SelectMoveReaction} from '../move-reactions';
+import {healBlockRecovery,PendingMoveReaction,type SelectMoveReaction} from '../move-reactions';
 import { prototypeAction } from '../prototype';
 import { withDice,restoreRandom,diceOwner } from '../random';
 import {rollD20} from '../d20';
@@ -167,7 +167,7 @@ function switchPokemon(state: V2Encounter,c: Extract<V2Command,{action:'switch'}
   const departure=switchReactions(battleView(paid),outgoing.id,'departure',context.registry,context.selectMoveReaction);
   const resolved=resolvedState(paid,departure.state);
   if(departure.blocked||findActor(resolved,outgoing.id).currentHP<=0)return resolved;
-  const finished=finishTurn(resolved,outgoing.id,context.registry);
+  const finished=finishTurn(resolved,outgoing.id,context.registry,context.selectMoveReaction);
   if(findActor(finished,outgoing.id).currentHP<=0)return finished;
   const activated=activate(recall(finished,findActor(finished,outgoing.id)),findActor(finished,incoming.id),position,entries);
   return resolvedState(activated,switchReactions(battleView(activated),incoming.id,'entry',context.registry,context.selectMoveReaction,activated.round).state);
@@ -213,7 +213,7 @@ function resolveMoveSwitches(state:V2Encounter,context:Context,entries:EntryEven
   const after=findActor(next,outgoing.id);
   if(departure.blocked||after.currentHP<=0)continue;
   const currentId=next.turn&&next.initiative[next.turn.slotIndex]?.id;
-  if(currentId===outgoing.id)next=finishTurn(next,outgoing.id,context.registry);
+  if(currentId===outgoing.id)next=finishTurn(next,outgoing.id,context.registry,context.selectMoveReaction);
   const finished=findActor(next,outgoing.id);
   if(finished.currentHP<=0)continue;
   if(request.kind==='baton'){
@@ -235,7 +235,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
   const registry = context.registry;
   let effect: {state:EncounterState;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown;targetResults?:import('../attack-breakdown').MoveTargetResolution[]};
   switch (c.action) {
-    case 'end-turn': return {state:finishTurn(state,actor.id,registry),message:`${actor.name} ended its turn`};
+    case 'end-turn': return {state:finishTurn(state,actor.id,registry,context.selectMoveReaction),message:`${actor.name} ended its turn`};
     case 'attack':
       findActor(state,c.targetId);
       effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint,context.selectMoveReaction,c.targetIds,c.damageTypeChoice,c.defensiveTypeChoice);
@@ -260,7 +260,7 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
       if (!context.automated || actor.sideId !== 'side-1') throw Error('AI actor unavailable');
       const difficulty = state.difficultyOverride && state.difficultyOverride !== 'campaign' ? state.difficultyOverride : context.difficulty ?? 'normal';
       const decision = decideEnemy(view,registry,actor.id,terrain,v2Bounds,difficulty);
-      if (decision.kind === 'end') return {state:finishTurn(state,actor.id,registry),message:`AI: ${decision.reason}`};
+      if (decision.kind === 'end') return {state:finishTurn(state,actor.id,registry,context.selectMoveReaction),message:`AI: ${decision.reason}`};
       effect = decision.kind === 'move' ? tacticalRoute(view,registry,actor.id,decision.path,terrain,'walking',[],false,false,context.selectMoveReaction)
         : decision.kind === 'attack' ? prototypeAction(view,registry,decision.moveId,actor.id,decision.targetId,false,undefined,decision.areaPoint,context.selectMoveReaction,undefined,decision.damageTypeChoice,decision.defensiveTypeChoice)
         : decision.kind==='escape-strings'?escapeStringShot(view,registry,actor.id):decision.kind==='stand'?standFromProne(view,actor.id):decision.kind==='clear-mud'?clearMud(view,actor.id):decision.kind==='escape-web'?escapeWeb(view,registry,actor.id):decision.kind==='remove-web'||decision.kind==='warm-up'||decision.kind==='remove-threads'?clearBinding(view,actor.id,decision.kind):tacticalAction(view,actor.id,'dodge');
@@ -349,8 +349,11 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, reque
       const spent=payAction(executionState,actor),random=restoreRandom(spent.rngState);
       const medicine=command.item??'potion',rule=medicines[medicine];
       const healed=medicineHealing(medicine,target.currentHP,target.maximumHP,diceOwner(actor.name,medicineNames[medicine]+' recovery',()=>Array.from({length:rule.healingDice},()=>random.nextInt(1,rule.healingSides))));
-      item={item:medicine,targetId:target.id,healed};
-      return {state:changedActor({...spent,rngState:random.snapshot()},{...target,currentHP:target.currentHP+healed}),message:target.name+' recovered '+healed+' HP with '+medicineNames[medicine]+'.'};
+      const proposed=changedActor({...spent,rngState:random.snapshot()},{...target,currentHP:target.currentHP+healed});
+      const recovered=resolvedState(proposed,healBlockRecovery(battleView(proposed),target.id,target.currentHP,selectMoveReaction,'item'));
+      const actualHealing=Math.max(0,findActor(recovered,target.id).currentHP-target.currentHP);
+      item={item:medicine,targetId:target.id,healed:actualHealing};
+      return {state:recovered,message:actualHealing?target.name+' recovered '+actualHealing+' HP with '+medicineNames[medicine]+'.':target.name+' recovery was prevented.'};
     })():command.action==='capture'?(()=>{
       const actor=currentActor(executionState,command.actorId),target=findActor(executionState,command.targetId);
       if(!context.capture||executionState.kind!=='wild'||actor.sideId!=='side-0'||actor.teamId!==context.capture.trainerId||target.sideId!=='side-1'||!deployed(target))throw Error('Wild capture unavailable');

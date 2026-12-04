@@ -13,6 +13,14 @@ assert.ok(actor(result.state,'a').currentHP<actor(pending,'a').currentHP,'Metal 
 assert.equal(actor(result.state,'b').pokemon.learnedMoves[0].pp.remaining,2);
 assert.equal(result.state.reactionAvailable.b,false);
 
+state=readyRoundTwo(create({rules:{rollMode:'manual'},initiative:[20,1],
+ a:{species:'geodude',level:17,moves:['tackle'],ac:1,scores:{str:30,dex:30}},
+ b:{moves:['metal-burst'],level:1,ac:1,scores:{str:30,dex:30}}
+}));
+const weakPending=command(state,{action:'attack',actorId:'a',targetId:'b',moveId:'tackle'},{policy:'max'}).result.state;
+const weakSteel=command(weakPending,{action:'move-reaction',actorId:'b',moveId:'metal-burst'},{policy:'max'}).result;
+assert.match(weakSteel.message,/Metal Burst returned 5 Steel damage/,'Steel weakness cannot push return damage over the 5× level cap');
+
 state=readyRoundTwo(create({rules:{rollMode:'manual'},initiative:[20,1],a:{moves:['water-gun']},b:{moves:['metal-burst']}}));
 const ranged=command(state,{action:'attack',actorId:'a',targetId:'b',moveId:'water-gun'},{policy:'hit'}).result.state;
 assert.equal(ranged.pendingMoveReaction,undefined,'Metal Burst only reacts to damaging melee attacks');

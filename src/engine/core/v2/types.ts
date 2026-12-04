@@ -71,7 +71,7 @@ export type V2Command =
   | { action: 'decline-replacement'; outgoingId: string }
   | { action: 'deploy'; actorId: string; incomingId: string; position: Position };
 
-const reactionTriggers=['attack','ai','move','end-turn','switch','replace-fainted','decline-replacement'] as const;
+const reactionTriggers=['attack','ai','move','end-turn','switch','replace-fainted','decline-replacement','use-potion'] as const;
 type V2ReactionTrigger=Extract<V2Command,{action:(typeof reactionTriggers)[number]}>;
 export function isV2ReactionTrigger(command:V2Command):command is V2ReactionTrigger{
  return reactionTriggers.some(action=>action===command?.action);
