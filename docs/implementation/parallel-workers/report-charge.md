@@ -14,6 +14,8 @@ Branch: `feat/move-charge`
 - `skull-bash`: next-turn charge release; approaches to melee range from up to 50 feet, then forces a STR save on hit or knocks the target prone.
 - `beak-blast`: charges for its next own turn; a melee hit during the charge burns the attacker, and the next-turn melee release uses 3d8/5d6/4d12/8d8 + MOVE flying damage. This charge does not require concentration, matching its Instantaneous duration.
 - `wish`: selects a valid creature within 50 feet on activation, then resolves 3d8/5d6/4d12/8d8 + MOVE healing at the end of the user's next turn. The target and selected MOVE modifier are serializable; an inactive, fainted, or out-of-range target receives no healing.
+- `bide`: begins a non-concentration charge, accumulates incoming damage, becomes a ranged release on the next own turn, and deals exactly twice the accumulated damage as typeless damage on a hit. At level 10+, the user can hold through one additional own turn and continues accumulating damage.
+- `doom-desire`: makes its attack roll at activation; on a hit, saves the target and MOVE modifier in serializable concentration state, then deals typeless 2d12/3d10/7d6/8d8 + MOVE damage at the beginning of round three. If the original target was switched out, it retargets that trainer's current active Pokémon.
 - Charged direct attacks now score as direct attacks for AI when release-ready; AI can release at zero PP because activation already paid the cost.
 - `amnesia`: selects one other learned move to lock for 10 rounds and grants +2 to saving throws for that duration.
 - `tickle`: after a melee attack during the same turn, uses a bonus action to force a CON save; a failed save inflicts flinched.
@@ -28,7 +30,7 @@ Concentrating charge moves are stored as a serializable `move-charge` modifier w
 
 Within this list, `bounce`, `dig`, `dive`, `fly`, `phantom-force`, `shadow-force` and `sky-drop` require the states worker's untargetable/placement contract. Do not implement a second airborne/underground/vanishing state.
 
-Source decisions to preserve: Bide's optional second charge turn and the typeless damage wording need a recorded ruling; Vital Throw's source lets the user choose to hold until next turn but does not define the immediate-attack alternative or how the optional hold changes resource resolution. The local normalized source and reviewed external handbook page preserve this same wording, so this remains an explicit blocker. Swords Dance omits level 5 sword count and whether releasing multiple swords grants multiple attacks; Outrage target selection and confusion if incapacitated need a ruling. Throat Chop needs a handbook-grounded sound-move classification. The assigned reaction moves depend on targets' reaction window; the seven untargetable releases depend on states' shared contract.
+Source decisions to preserve: Bide follows its explicit optional second turn at level 10+ and uses the source's typeless damage phrase after a normal ranged attack roll. Doom Desire follows the prose deadline at the beginning of the third round after activation (activation round counted as round one), consistent with its two-turn duration. Vital Throw's source lets the user choose to hold until next turn and guarantees the later hit, but does not define the immediate-attack alternative or how holding changes resource resolution; it remains unsupported until a source-grounded ruling resolves those omissions. Swords Dance omits level 5 sword count and whether releasing multiple swords grants multiple attacks; Outrage target selection and confusion if incapacitated need a ruling. Throat Chop needs a handbook-grounded sound-move classification. The assigned reaction moves depend on targets' reaction window; the seven untargetable releases depend on states' shared contract.
 
 ## Shared contract and paths
 
@@ -42,7 +44,7 @@ Source decisions to preserve: Bide's optional second charge turn and the typeles
 
 ## Next moves and dependencies
 
-`vital-throw` and `swords-dance` need source-specific tests for their attack riders, AC bonus, optional hold, and multi-sword behavior; do not infer extra attacks from the sword count without verifying the text. `shell-trap` requires targets' validated incoming-attack reaction window. `bide` requires damage accumulation tied to the charge and release. `outrage` requires forced repeated actions and confusion scheduling. `doom-desire` and `future-sight` need serializable delayed damage with target binding, expiry, and release-time validity. The seven state-dependent IDs are listed above.
+`vital-throw` remains source-blocked as described above. `swords-dance` needs source-specific tests for its AC bonus, level 5 sword count, and whether releasing multiple swords grants multiple attacks; do not infer extra attacks. `shell-trap` requires targets' validated incoming-attack reaction window. `outrage` requires forced repeated actions and confusion scheduling. `future-sight` needs serializable optional delayed attack execution. The seven state-dependent IDs are listed above.
 
 ## Verification
 
@@ -75,5 +77,7 @@ Source decisions to preserve: Bide's optional second charge turn and the typeles
 - `ab25752` — `feat(moves): implement Fusion move round history` (focused area and history gate passed).
 - `4a9bff9` — `feat(moves): implement Last Resort move history` (focused history and Fusion regression gate passed).
 
-Current checkpoint: 529/673 moves executable, 144 pending overall (78.6%). Nine of the 31 assigned IDs are implemented in this branch; 22 owned IDs remain. Vital Throw remains deferred on the source ambiguity recorded above. The next actionable family members are Doom Desire and Future Sight, which can share the delayed-effect lifecycle introduced for Wish.
+Current checkpoint: 531/673 moves executable, 142 pending overall (79.0%). Eleven of the 31 assigned IDs are implemented in this branch; 20 owned IDs remain. This batch completed Bide and Doom Desire; Vital Throw remains deferred on its source ambiguity. The next actionable move in the family is Future Sight.
 - Earlier charge primitives are present in the branch history; their source and tests are summarized above.
+
+Coordinator reran Bide/Doom Desire focused gate successfully, including TypeScript and source integrity. Combined regression pending.

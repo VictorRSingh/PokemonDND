@@ -34,7 +34,7 @@ for(const m of spec.moves){
  const a=auditById.get(m.id),raw=sourceByName.get(m.name),r=registry.getMove(m.id);
  assert(a&&raw&&r,m.id+' missing source/registry/audit');
  assert.equal(hash(raw),m.source.sha256,m.id+' source changed');assert.equal(a.sourceHash,m.source.sha256,m.id+' audit hash changed');assert.deepEqual(m.source.raw,raw,m.id+' raw source changed');
- assert.equal(m.name,r.name);assert.equal(m.starterPriority,a.starterPriority);
+ assert.equal(m.name,r.name);if(a.path==='pending')assert.equal(m.starterPriority,a.starterPriority);
  for(const k of ['actionKind','timing','pp','movePower','powerMode','typing','concentration'])assert.deepEqual(m.activation[k],r[k],m.id+' '+k);
  assert.equal(m.activation.durationText,r.duration);
  assert.equal(m.engineStatus,'unsupported','Snapshot status must not be rewritten as implementation evidence');

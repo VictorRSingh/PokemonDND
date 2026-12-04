@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 529,
-    "pending": 144,
-    "starterPending": 7,
+    "automatedExecution": 531,
+    "pending": 142,
+    "starterPending": 6,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 372
+    "executableAwaitingParityReview": 374
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -27,9 +27,9 @@
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 34,
+      "affectedMoves": 33,
       "possibleSingleDependencyMoves": 5,
-      "pendingStarters": 2
+      "pendingStarters": 1
     },
     {
       "capability": "inventory-interaction",
@@ -55,9 +55,9 @@
     {
       "capability": "damage-type-change",
       "state": "partial",
-      "affectedMoves": 8,
+      "affectedMoves": 7,
       "possibleSingleDependencyMoves": 2,
-      "pendingStarters": 1
+      "pendingStarters": 0
     },
     {
       "capability": "teleport-or-jump",
@@ -258,7 +258,7 @@
     {"id":"belch","name":"Belch","path":"pending","starterPriority":false,"sourceHash":"80efb87fbe1e3c7b5695226a35fe3ce4021940f02ddc688b85b5963fc4dd1bc3","components":["damage","damage-roll","save","save-half","inventory-interaction","optional-effect","level-scaling"],"candidateDependencies":["inventory-interaction","optional-effect"],"review":"whole-description-required"},
     {"id":"belly-drum","name":"Belly Drum","path":"pending","starterPriority":false,"sourceHash":"81008b4c9e78eb1422d6d94a2ce658158c2168f7effbf0deca67f77c6bc317ad","components":["damage","damage-formula","healing"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
     {"id":"bestow","name":"Bestow","path":"pending","starterPriority":false,"sourceHash":"702f2c232d19714c12ec7295ff9e63c49f7c7724f3fb45624e26ca583fb97843","components":["inventory-interaction","optional-effect"],"candidateDependencies":["inventory-interaction","optional-effect"],"review":"whole-description-required"},
-    {"id":"bide","name":"Bide","path":"pending","starterPriority":true,"sourceHash":"e7dcdf400224ead8ca15f258573597c397f8b58d145ee24432c38c4717f823f7","components":["damage","attack-roll","charge-release","damage-type-change","optional-effect","level-scaling"],"candidateDependencies":["damage-type-change","optional-effect"],"review":"whole-description-required"},
+    {"id":"bide","name":"Bide","path":"shared-or-custom","starterPriority":false,"sourceHash":"e7dcdf400224ead8ca15f258573597c397f8b58d145ee24432c38c4717f823f7","components":["damage","attack-roll","charge-release","damage-type-change","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"bind","name":"Bind","path":"compiled-direct","starterPriority":false,"sourceHash":"d90e533fd20c616759bb851e94ee5d7f3240dbec001eac2eb814871bbc7dacd3","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"bite","name":"Bite","path":"shared-or-custom","starterPriority":false,"sourceHash":"b8314b31d4002fc9e18e37be706d9d0795f4403aee3f3759eeee96fd2c861065","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"blast-burn","name":"Blast Burn","path":"compiled-area","starterPriority":false,"sourceHash":"b546ec326533a7f756a6e28bbe03930efece5d02ff4b753c613189bd80658ecf","components":["damage","damage-roll","save","save-half","turn-boundary","point-targeting","circle-targeting","recharge","optional-effect","weather-or-terrain","level-scaling"],"verification":"automated-execution"},
@@ -339,7 +339,7 @@
     {"id":"discharge","name":"Discharge","path":"compiled-area","starterPriority":false,"sourceHash":"d2525e4da5a2a378788545681cd02d1a0e0b718ade9afc9775b6e5416fbcee34","components":["damage","damage-roll","save","save-margin","conditions","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"dive","name":"Dive","path":"pending","starterPriority":false,"sourceHash":"53f400d2db0d095b590519baea9090fafb48aa01590031c40f8a3820cd15171b","components":["damage","damage-roll","attack-roll","advantage","charge-release","untargetability","optional-effect","level-scaling"],"candidateDependencies":["untargetability","optional-effect"],"review":"whole-description-required"},
     {"id":"dizzy-punch","name":"Dizzy Punch","path":"compiled-direct","starterPriority":false,"sourceHash":"22828bd6c5f8a522947419fa28b32701580a669c6dec66dd91ae33fce94d10db","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"doom-desire","name":"Doom Desire","path":"pending","starterPriority":false,"sourceHash":"16900e8dae15be6b3c3156b1036b0c8b7841a9d4425c83645f0dbdd47ba86cca","components":["damage","damage-roll","attack-roll","concentration","recall-lifecycle","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"doom-desire","name":"Doom Desire","path":"shared-or-custom","starterPriority":false,"sourceHash":"16900e8dae15be6b3c3156b1036b0c8b7841a9d4425c83645f0dbdd47ba86cca","components":["damage","damage-roll","attack-roll","concentration","recall-lifecycle","level-scaling"],"verification":"automated-execution"},
     {"id":"double-hit","name":"Double Hit","path":"shared-or-custom","starterPriority":false,"sourceHash":"153172248476fc02abdf9815e05389279f36ca607f992f397017c99bcd9735ef","components":["damage","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},
     {"id":"double-iron-bash","name":"Double Iron Bash","path":"shared-or-custom","starterPriority":false,"sourceHash":"c900e87ec775761277187e27b81fb1deca4ad64828bd2f3a8cbac58cef2dc039","components":["damage","damage-roll","attack-roll","conditions","multi-hit","level-scaling"],"verification":"automated-execution"},
     {"id":"double-kick","name":"Double Kick","path":"shared-or-custom","starterPriority":false,"sourceHash":"b740b2894d004d4f3a92015eb490612d394556869efe6ae8cac00c2a56fb5468","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"automated-execution"},

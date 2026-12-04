@@ -39,6 +39,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    message='Wish will restore HP to '+target.name+' at the end of your next turn';
   }else if(support.effect==='charge'){
    caster=beginChargedMove(used,input.moveId,s.turn!.round,support.chargeAcBonus??0);
+   if(input.moveId==='bide')caster={...caster,modifiers:caster.modifiers?.map(m=>m.kind==='move-charge'&&m.moveId==='bide'?{...m,kind:'bide' as const,expiresRound:s.turn!.round+(actor.level>=10?3:2),expiresOnTurn:false,expiresAtEnd:false,appliedRound:s.turn!.round}:m)};
    recipient=caster;
    message=definition.name+' charged; release it as an action on your next turn while concentration holds';
   }else if(support.effect==='move-lock'){

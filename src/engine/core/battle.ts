@@ -26,6 +26,7 @@ import { restoreRandom, diceOwner, withDice } from "./random";
 import { rollD20, recordManualD20, type RollSources } from "./d20";
 import { getProficiencyBonus } from "./progression";
 import { resolveDamage, typeMultiplier } from "./resolution";
+import { getMoveStats } from "./move-power";
 import { statusRestrictions, statusDisadvantages, paralysisBlocksTurn, sleepRecovery, confusionOutcome, frozenRecovery, opportunityCandidates } from "./status-rules";
 import { createRulesetSnapshot, type RulesetOverrides, type RulesetPreset } from "./rules";
 import { freeze, active, pokemon, battlefieldDistance, inflictStatus, startRecharge, applyDamage, battleOutcome, concentrationDamage, statusFace, applyVolatile, recover } from "./moves/mechanics";
@@ -343,10 +344,29 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
  return {...state,rngState:rng.snapshot(),concentrationEvents:[...(state.concentrationEvents??[]),...events.slice(s.concentrationEvents?.length??0)]};
 }
 export function resolveBattleTurnStart(s:EncounterState,ids:readonly string[],manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction){
+ if(registry&&s.turn?.slotIndex===0)s=resolveDoomDesires(s,registry);
+ s={...s,combatants:s.combatants.map(c=>c.kind==='pokemon'&&ids.includes(c.id)?{...c,modifiers:c.modifiers?.filter(m=>m.kind!=='bide'||s.turn!.round<=(m.appliedRound??s.turn!.round)+(c.level>=10?2:1))}:c)};
  if(registry)for(const id of ids)s=triggerZones(s,id,registry,false);
  const doomed=s.combatants.filter(c=>c.kind==='pokemon'&&c.currentHP>0&&c.deployment==='active'&&ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='perish-song'&&m.expiresRound<=s.turn!.round));
  if(doomed.length)s=normalizeConcentration({...s,combatants:s.combatants.map(c=>doomed.some(p=>p.id===c.id)?{...c,currentHP:0,temporaryHP:0,modifiers:c.modifiers?.filter(m=>m.kind!=='perish-song')}:c),concentrationEvents:[...(s.concentrationEvents??[]),...doomed.map(c=>c.name+' fainted from Perish Song')]},s);
- const expired=expireTurnDefenses({...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&(concentrating(c,'charge')||concentration(c)?.kind==='move-charge'||c.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId==='beak-blast'))&&(concentration(c)?.expiresRound??c.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId==='beak-blast')?.expiresRound??Number.MAX_SAFE_INTEGER)<=s.turn!.round?{...c,modifiers:c.modifiers!.map(m=>(m.kind==='charge'||m.kind==='move-charge')?{...m,amount:1}:m)}:c)},ids);const clouded=resolvePoisonClouds(expired,ids,registry,select);const burned=concentrationTickDamage(clouded,tickStatus(clouded,ids,'burned'),registry);const started=escapeLinkedTraps(uproarTurn(normalizeConcentration(resolveStatusTurn(burned,ids,'start',manual,registry)),ids,registry,select),ids,registry);const infested=tickInfestation(started,ids,registry);return {...infested,combatants:infested.combatants.map(c=>c.kind==='pokemon'&&statusRestrictions(c).incapacitated?withoutWorkUp(c):c)};
+ const expired=expireTurnDefenses({...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&(!!c.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId==='bide'&&m.amount===0&&m.appliedRound!==undefined&&m.appliedRound<s.turn!.round)||concentrating(c,'charge')||concentration(c)?.kind==='move-charge'||c.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId==='beak-blast'))&&(concentration(c)?.expiresRound??c.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId==='beak-blast')?.expiresRound??Number.MAX_SAFE_INTEGER)<=s.turn!.round||ids.includes(c.id)&&!!c.modifiers?.some(m=>m.kind==='bide'&&m.amount===0&&m.appliedRound!==undefined&&m.appliedRound<s.turn!.round)?{...c,modifiers:c.modifiers!.map(m=>(m.kind==='charge'||m.kind==='move-charge'||m.kind==='bide')?{...m,amount:1}:m)}:c)},ids);const clouded=resolvePoisonClouds(expired,ids,registry,select);const burned=concentrationTickDamage(clouded,tickStatus(clouded,ids,'burned'),registry);const started=escapeLinkedTraps(uproarTurn(normalizeConcentration(resolveStatusTurn(burned,ids,'start',manual,registry)),ids,registry,select),ids,registry);const infested=tickInfestation(started,ids,registry);return {...infested,combatants:infested.combatants.map(c=>c.kind==='pokemon'&&statusRestrictions(c).incapacitated?withoutWorkUp(c):c)};
+}
+function resolveDoomDesires(s:EncounterState,registry:GameDataRegistry):EncounterState{
+ const due=s.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon'&&!!c.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId==='doom-desire'&&(m.appliedRound??m.expiresRound)<=s.turn!.round));
+ if(!due.length)return s;
+ const rng=restoreRandom(s.rngState),events=[...(s.concentrationEvents??[])],updates=new Map<string,PokemonCombatant>();
+ for(const owner of due){
+  const effect=owner.modifiers!.find(m=>m.kind==='move-charge'&&m.moveId==='doom-desire')!;
+  const original=s.combatants.find(c=>c.id===effect.targetId);
+  const target=original?.kind==='pokemon'&&original.deployment==='active'?original:effect.sourceId?s.combatants.find((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.trainerId===effect.sourceId&&c.deployment==='active'&&c.currentHP>0):undefined;
+  if(target&&target.currentHP>0){
+   const victim=updates.get(target.id)??target,tier=owner.level>=17?3:owner.level>=10?2:owner.level>=5?1:0,dice=['2d12','3d10','7d6','8d8'][tier],[count,sides]=dice.split('d').map(Number);
+   const rolled=diceOwner(owner.name,'Doom Desire damage',()=>resolveDamage({count,sides,modifier:0},effect.dc??0,1,false,rng,{digital:s.rules.rollMode==='digital'}));
+   const amount=moveDamageAfterDefense(victim,rolled.amount,'typeless',1,s),next=applyDamage(victim,amount,true,s,owner.id);updates.set(victim.id,next);events.push(owner.name+' Doom Desire struck '+victim.name+' for '+amount+' typeless damage');
+  }else events.push(owner.name+' Doom Desire expired without an active target');
+  const updated=updates.get(owner.id)??owner;updates.set(owner.id,{...updated,modifiers:updated.modifiers?.filter(m=>m!==effect)});
+ }
+ return {...s,rngState:rng.snapshot(),combatants:s.combatants.map(c=>updates.get(c.id)??c),concentrationEvents:events};
 }
 /** Internal turn-entry processing, shared by encounter start and turn advancement. */
 export function initializeBattleTurn(s:EncounterState,manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction):EncounterState{if(s.status!=='active'||!s.turn)throw new Error('Active turn required');const ids=s.initiative[s.turn.slotIndex].combatantIds;const state=resolveBattleTurnStart(s,ids,manual,registry,select);if(battleOutcome(state).finished)return freeze({...completeEncounter(state,state.version),version:s.version});return state;}

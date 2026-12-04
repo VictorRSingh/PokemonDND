@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 529,
+    "automated": 531,
     "starterWithNativeMove": 156,
-    "starterFullyAutomated": 143,
-    "starterMoves": 77
+    "starterFullyAutomated": 147,
+    "starterMoves": 78
   },
   "pending": [
     {
@@ -90,14 +90,6 @@
       "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "bide",
-      "name": "Bide",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "2-3 rounds",
-      "starterMove": true
     },
     {
       "id": "block",
@@ -225,14 +217,6 @@
       "timing": "1 action",
       "range": "80ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "doom-desire",
-      "name": "Doom Desire",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "2 turns, Concentration",
       "starterMove": false
     },
     {
