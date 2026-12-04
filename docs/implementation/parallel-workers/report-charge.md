@@ -71,5 +71,7 @@ Source decisions to preserve: Bide's optional second charge turn and the typeles
 - `0757566` — `fix(ai): select charged attacks for release` (focused charge AI gate passed).
 - `b7fa29a` — `feat(moves): implement Tickle turn-gated flinch` (focused Tickle and Amnesia regression gate passed).
 - `ab25752` — `feat(moves): implement Fusion move round history` (focused area and history gate passed).
-- Pending local commit: Last Resort move-use history and switch reset.
+- `4a9bff9` — `feat(moves): implement Last Resort move history` (focused history and Fusion regression gate passed).
+
+Current checkpoint: 528/673 moves executable, 145 pending overall. Seven of the 31 assigned IDs are implemented in this branch; the 24 remaining owned IDs are listed above with known shared-contract and source-review dependencies.
 - Earlier charge primitives are present in the branch history; their source and tests are summarized above.
