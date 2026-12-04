@@ -155,7 +155,7 @@ function switchPokemon(state: V2Encounter,c: Extract<V2Command,{action:'switch'}
   const outgoing = currentActor(state,c.actorId);
   if(outgoing.modifiers?.some(m=>m.kind==='slack-off'))throw Error('Slack Off prevents switching');
   if(outgoing.modifiers?.some(m=>m.kind==='ingrain'))throw Error('Ingrain prevents switching');
-  if(outgoing.modifiers?.some(m=>m.kind==='anchor'||m.kind==='switch-lock'||m.kind==='mean-look'||m.kind==='spider-web'))throw Error('Trapped Pok?mon cannot switch');
+  if(outgoing.modifiers?.some(m=>m.kind==='anchor'||m.kind==='switch-lock'||m.kind==='mean-look'||m.kind==='spider-web'||m.kind==='memento'))throw Error('Trapped Pok?mon cannot switch');
   const incoming = teamReserve(state,outgoing,c.incomingId);
   const position = outgoing.position!;
   if (!legalPlacement(state,position,outgoing.id) || !activeCapacity(state,incoming,outgoing.id)) throw Error('Outgoing position cannot accept a reserve');

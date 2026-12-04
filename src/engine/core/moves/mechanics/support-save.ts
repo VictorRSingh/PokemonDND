@@ -15,5 +15,6 @@ export function supportSave({s,actor,target,definition,species,defender,input,rn
  const bonus=getAbilityModifier(effectiveScores(target)[ability])+(defender.savingThrows.includes(ability)?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
  const sources={advantage:[...concentrationAdvantage(target,'save'),...linkedSaveAdvantage(target,actor),...penaltySources],disadvantage:[...statusDisadvantages(target,'save',ability),...(ability==='wis'&&concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
  const roll=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,definition.name+' '+ability.toUpperCase()+' saving throw',()=>rollD20(bonus,rng,sources,'digital'));
- return {roll,dc:stats.saveDC,success:roll.total>=stats.saveDC,ability};
+ const autoFail=(ability==='str'||ability==='dex')&&target.modifiers?.some(m=>m.kind==='memento');
+ return {roll,dc:stats.saveDC,success:!autoFail&&roll.total>=stats.saveDC,ability};
 }

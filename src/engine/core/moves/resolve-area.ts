@@ -118,7 +118,8 @@ export function resolveAreaMove(context: MoveContext) {
     const cover=origin&&p.position?tacticalCover(state,origin,p.position):'none';
     const bonus=getAbilityModifier(effectiveScores(p)[ability])+(targetSpecies.savingThrows.includes(ability)?getProficiencyBonus(p.level)*(concentrating(p,'meditate')?2:1):0)+saveBoost(p)+(ability==='dex'?coverBonus(cover):0);
     const save=rule.automatic?undefined:diceOwner(p.name,definition.name+' '+ability.toUpperCase()+' save',()=>rollD20(bonus,rng,{advantage:[...concentrationAdvantage(p,'save'),...linkedSaveAdvantage(p,used),...penaltySources],disadvantage:[...statusDisadvantages(p,'save',ability),...(ability==='wis'&&concentrating(used,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(p,'save',state)},'digital'));
-    return {p,targetSpecies,save,success:save!==undefined&&save.total>=stats.saveDC};
+    const autoFail=!!p.modifiers?.some(m=>m.kind==='memento')&&(ability==='str'||ability==='dex');
+    return {p,targetSpecies,save,success:save!==undefined&&!autoFail&&save.total>=stats.saveDC};
    });
    let subtotal=rule.fixed??0;
    const magnitudeRoll=rule.randomDamage?diceOwner(used.name,'Magnitude d100',()=>rng.nextInt(1,100)):undefined;

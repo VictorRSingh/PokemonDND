@@ -13,6 +13,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'ally-switch':{range:50,target:'ally',effect:'position-swap'},
  'healing-wish':{range:0,target:'self',effect:'concentration'},
  'lunar-dance':{range:0,target:'self',effect:'concentration'},
+ memento:customSupportRules.memento,
  'reflect-type':customSupportRules['reflect-type'],
  'worry-seed':customSupportRules['worry-seed'],
  'explosion':{range:80,target:'enemy'},

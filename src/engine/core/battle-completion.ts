@@ -18,7 +18,7 @@ export function faintedReplacementOptions(s:EncounterState,outgoingId:string):re
 /** Free fainted replacement preserves the existing initiative slot and spent resources. */
 export function switchBattlePokemon(s:EncounterState,v:number,outgoingId:string,incomingId:string,destination?:import('./types').Position){
  check(s,v);
- const a=find(s,outgoingId),b=find(s,incomingId);if(!a.trainerId||a.trainerId!==b.trainerId||a.sideId!==b.sideId||a.deployment!=='active'||b.deployment!=='recalled'||b.currentHP<=0)throw new Error('Invalid replacement');
+ const a=find(s,outgoingId),b=find(s,incomingId);if(a.modifiers?.some(m=>m.kind==='memento'))throw new Error('Memento prevents switching');if(!a.trainerId||a.trainerId!==b.trainerId||a.sideId!==b.sideId||a.deployment!=='active'||b.deployment!=='recalled'||b.currentHP<=0)throw new Error('Invalid replacement');
  if(a.currentHP===0&&!faintedReplacementOptions(s,a.id).includes(b.id))throw new Error('Invalid fainted replacement or recall range');
  if(s.initiative.some(x=>x.combatantIds.includes(b.id)))throw new Error('Reserve already in initiative');
  const position=destination??a.position;

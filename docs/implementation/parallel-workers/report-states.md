@@ -76,3 +76,13 @@ Mechanic: a directed 60-foot Ground cone makes a DEX save and deals 2d8 + MOVE g
 
 Focused test: `node tests/move-switch-restriction-family.test.cjs` â€” passed failed/successful saves, lock application and cleanup, deterministic replay, and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-switch-restriction-family.test.cjs` â€” passed. Current catalog count: 529/673 executable; 144 pending.
 
+
+## Checkpoint: Memento
+
+Completed: `memento`.
+
+Mechanic: Memento faints its user and applies a two-round incapacitation modifier to the target. Incapacitation blocks actions and movement; the modifier also grants attackers advantage, forces STR/DEX saves to fail, and prevents switching in V1 and V2.
+
+Focused test: `node tests/move-memento-family.test.cjs` — passed fainting, incapacitation, duration flags, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-memento-family.test.cjs` — passed focused test, TypeScript and integrity checks. Current catalog count: 530/673 executable; 143 pending.
+
+Integration note: Teleport's normalized record marks `starterPriority: true`, while the generated capability audit marks it false. The focused gate's normalized integrity check fails on that mismatch if Teleport is enabled. Teleport stays pending until the coordinator reconciles the shared normalization/audit metadata; no shared ledger was edited.
