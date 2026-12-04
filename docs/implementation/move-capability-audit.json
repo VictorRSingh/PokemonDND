@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 569,
-    "pending": 104,
+    "automatedExecution": 571,
+    "pending": 102,
     "starterPending": 4,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 412
+    "executableAwaitingParityReview": 414
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -471,7 +471,7 @@
     {"id":"hold-back","name":"Hold Back","path":"compiled-direct","starterPriority":false,"sourceHash":"3d0796fed3c48c356ed7f321fbb09d74e923a25dd7fa3cf2f75b6b7e4ea4169d","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"hold-hands","name":"Hold Hands","path":"pending","starterPriority":false,"sourceHash":"9c5421ad5274d43a16bf80e246fa9c94fab180de1bf8d04a8edf1cd991e1f81c","components":["attack-roll","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
     {"id":"hone-claws","name":"Hone Claws","path":"shared-or-custom","starterPriority":false,"sourceHash":"ff087595f601a5f9c6d0679564f17b3e7ac23908c4ce8ef484e05bc4a2ccd35f","components":["damage"],"verification":"automated-execution"},
-    {"id":"horn-attack","name":"Horn Attack","path":"pending","starterPriority":false,"sourceHash":"eab11b6ee5fe9af50e7407566f25d51c6e6416b57be08ca278a2684cf4f940ff","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"horn-attack","name":"Horn Attack","path":"compiled-direct","starterPriority":false,"sourceHash":"eab11b6ee5fe9af50e7407566f25d51c6e6416b57be08ca278a2684cf4f940ff","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"horn-drill","name":"Horn Drill","path":"shared-or-custom","starterPriority":false,"sourceHash":"d771a3ff683da2c84a23689a1ca6a1171175842657e939cc0469bfdb8e4ff619","components":["instant-faint"],"verification":"original-handbook-pokemon-only"},
     {"id":"horn-leech","name":"Horn Leech","path":"shared-or-custom","starterPriority":false,"sourceHash":"8b015491962c251d81be9f582f01f4cb1e9e7ed5b64efc8409bee18dba7fb1cc","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"howl","name":"Howl","path":"shared-or-custom","starterPriority":false,"sourceHash":"4ccc1f4c38dd00a365e106bfecb8839634cd407323637d64bd0a815a6438e675","components":["attack-roll"],"verification":"automated-execution"},
@@ -549,7 +549,7 @@
     {"id":"mega-drain","name":"Mega Drain","path":"shared-or-custom","starterPriority":false,"sourceHash":"66ee27a08ca83075f618899a3ef34f1a21b08d34a3a741a3b09272da317f3bae","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"mega-kick","name":"Mega Kick","path":"shared-or-custom","starterPriority":false,"sourceHash":"656599690aa07364687d78530ddeae66b7e72614c239c740a346cb30440f1301","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"mega-punch","name":"Mega Punch","path":"shared-or-custom","starterPriority":false,"sourceHash":"ff4d9c666cd8a2df61ee7683bce0861971c378ca67fcf3777d7f8e28e41e810e","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"megahorn","name":"Megahorn","path":"pending","starterPriority":false,"sourceHash":"e4a9fa33b5b4e1ee7851d1c4baa0e8b75007e18fce6f43075be75dd9f960121b","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"megahorn","name":"Megahorn","path":"compiled-direct","starterPriority":false,"sourceHash":"e4a9fa33b5b4e1ee7851d1c4baa0e8b75007e18fce6f43075be75dd9f960121b","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"memento","name":"Memento","path":"shared-or-custom","starterPriority":false,"sourceHash":"b911329a42add2850ab72e83f9f50a238cb1e7f460aa85b3402af61f759d7825","components":["save","advantage","recall-lifecycle"],"verification":"automated-execution"},
     {"id":"metal-burst","name":"Metal Burst","path":"compiled-reaction","starterPriority":false,"sourceHash":"416160ddda40272fede28e9e0146e07f1ee9919df797e4b151231a178e8cdc16","components":["damage","attack-roll","disadvantage","reaction-window"],"reactionWindows":["confirmed-hit"],"verification":"automated-execution"},
     {"id":"metal-claw","name":"Metal Claw","path":"compiled-direct","starterPriority":false,"sourceHash":"09ed2e4e8db6b4cf28aabf6d05c8ffa99b49950c74f374fe07e870de18175ed7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},

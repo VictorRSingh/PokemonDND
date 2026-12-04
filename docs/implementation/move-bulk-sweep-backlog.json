@@ -517,9 +517,17 @@
     {
       "id": "sucker-punch",
       "name": "Sucker Punch"
+    },
+    {
+      "id": "horn-attack",
+      "name": "Horn Attack"
+    },
+    {
+      "id": "megahorn",
+      "name": "Megahorn"
     }
   ],
-  "remaining": 104,
+  "remaining": 102,
   "categoryCounts": {
     "turn-switch-delegation": 12,
     "movement-untargetable": 5,
@@ -529,7 +537,7 @@
     "inventory-consent": 11,
     "economy-loyalty": 3,
     "type-ability-mutation": 8,
-    "choice-copy-history": 16,
+    "choice-copy-history": 14,
     "source-reconciliation": 5,
     "persistent-area": 3,
     "special-state": 3,
@@ -1115,25 +1123,6 @@
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
     },
     {
-      "id": "horn-attack",
-      "name": "Horn Attack",
-      "starterPriority": false,
-      "sourceHash": "eab11b6ee5fe9af50e7407566f25d51c6e6416b57be08ca278a2684cf4f940ff",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "attack-roll",
-        "conditions",
-        "level-scaling"
-      ],
-      "category": "choice-copy-history",
-      "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
       "id": "hyperspace-hole",
       "name": "Hyperspace Hole",
       "starterPriority": false,
@@ -1288,25 +1277,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "megahorn",
-      "name": "Megahorn",
-      "starterPriority": false,
-      "sourceHash": "e4a9fa33b5b4e1ee7851d1c4baa0e8b75007e18fce6f43075be75dd9f960121b",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "save",
-        "attack-roll",
-        "conditions",
-        "level-scaling"
-      ],
-      "category": "choice-copy-history",
-      "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
       "id": "metronome",

@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 569,
+    "automated": 571,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 149,
     "starterMoves": 80
@@ -284,14 +284,6 @@
       "starterMove": false
     },
     {
-      "id": "horn-attack",
-      "name": "Horn Attack",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "hyperspace-hole",
       "name": "Hyperspace Hole",
       "timing": "1 action",
@@ -360,14 +352,6 @@
       "name": "Me First",
       "timing": "1 reaction",
       "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "megahorn",
-      "name": "Megahorn",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

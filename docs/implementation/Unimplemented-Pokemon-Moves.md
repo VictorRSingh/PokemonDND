@@ -1,6 +1,6 @@
 # Unimplemented Pokémon Moves
 
-Pending moves: **104 of 673**. Source: move-capability-audit.json.
+Pending moves: **102 of 673**. Source: move-capability-audit.json.
 
 - After You
 - Assist
@@ -35,7 +35,6 @@ Pending moves: **104 of 673**. Source: move-capability-audit.json.
 - Heart Swap
 - Helping Hand
 - Hold Hands
-- Horn Attack
 - Hyperspace Hole
 - Incinerate
 - Instruct
@@ -45,7 +44,6 @@ Pending moves: **104 of 673**. Source: move-capability-audit.json.
 - Magic Coat
 - Magic Room
 - Me First
-- Megahorn
 - Metronome
 - Mimic
 - Mirror Coat

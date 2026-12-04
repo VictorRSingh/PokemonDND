@@ -2716,5 +2716,35 @@ export const compiledDirectMoves = {
       "7d6",
       "8d8"
     ]
+  },
+  "horn-attack": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ],
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-approach"
+    }
+  },
+  "megahorn": {
+    "range": 5,
+    "type": "bug",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "save": {
+      "ability": "str",
+      "kind": "prone",
+      "mode": "on-approach"
+    }
   }
 } as const;

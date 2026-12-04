@@ -28,6 +28,7 @@ import { rollD20, recordManualD20, type RollSources } from "./d20";
 import { getProficiencyBonus } from "./progression";
 import { resolveDamage, typeMultiplier } from "./resolution";
 import { getMoveStats } from "./move-power";
+import {recordApproach} from './approach-history';
 import { statusRestrictions, statusDisadvantages, paralysisBlocksTurn, sleepRecovery, confusionOutcome, frozenRecovery, opportunityCandidates } from "./status-rules";
 import { createRulesetSnapshot, type RulesetOverrides, type RulesetPreset } from "./rules";
 import { freeze, active, pokemon, battlefieldDistance, inflictStatus, startRecharge, applyDamage, battleOutcome, concentrationDamage, statusFace, applyVolatile, recover } from "./moves/mechanics";
@@ -48,7 +49,7 @@ export function disengageBattlePokemon(s:EncounterState,v:number,id:string):Enco
  const next=spendTurnResource(s,v,id,'action');
  return freeze({...next,turn:{...next.turn!,disengagedIds:[...(next.turn!.disengagedIds??[]),id]}});
 }
-export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&statusRestrictions(c).incapacitated)throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?{...x,position:{...destination}}:x)});}
+export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&statusRestrictions(c).incapacitated)throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?recordApproach(s,x,destination):x)});}
 
 function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true){
  active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);const plan=getMovePlan(input.moveId);const sunnyImmediate=!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===input.moveId)&&['solar-beam','solar-blade'].includes(input.moveId)&&environmentAt(s).weather==='sun';if(!battleMoveTargetEligible(actor,target,input.moveId,sunnyImmediate))throw new Error('Invalid move target');
@@ -416,7 +417,7 @@ export function moveWithOpportunity(s:EncounterState,v:number,registry:GameDataR
  if(new Set(choices.map(x=>x.actorId)).size!==choices.length||choices.some(x=>!candidates.has(x.actorId)))throw new Error('Invalid opportunity choice');
  let state=s;const reactions=[];const used=new Set<string>();
  for(const step of steps){const eligible=opportunityCandidates(state,id,step,verifiedReach);for(const choice of choices){if(used.has(choice.actorId)||!eligible.includes(choice.actorId))continue;const result=executeBattleMove(state,state.version,registry,{...choice,targetId:id,selectMoveReaction,reaction:true},completeOnOutcome);used.add(choice.actorId);reactions.push(result);state=result.state;if(state.status!=='active'||state.combatants.find(c=>c.id===id)!.currentHP===0)return freeze({state:{...state,version:v+1},reactions});}
- const cost=Math.ceil(5*terrainCost(step)/multiplier);if((state.turn?.movementRemaining[id]??0)<cost)break;const spent=spendMovement(state,state.version,id,cost);state=freeze(wakeUproar(reconcileMovement({...spent,combatants:spent.combatants.map(c=>c.id===id?{...c,position:{...step}}:c)},state)));state=freeze(triggerZones(state,id,registry,true));if(state.combatants.find(c=>c.id===id)?.currentHP===0)break;}
+ const cost=Math.ceil(5*terrainCost(step)/multiplier);if((state.turn?.movementRemaining[id]??0)<cost)break;const spent=spendMovement(state,state.version,id,cost);state=freeze(wakeUproar(reconcileMovement({...spent,combatants:spent.combatants.map(c=>c.id===id?recordApproach(state,c,step):c)},state)));state=freeze(triggerZones(state,id,registry,true));if(state.combatants.find(c=>c.id===id)?.currentHP===0)break;}
  let resultState={...state,version:v+1};const outcome=battleOutcome(resultState);if(completeOnOutcome&&outcome.finished)resultState=freeze({...completeEncounter(resultState,resultState.version),version:v+1});
  return freeze({state:resultState,reactions});
 }
