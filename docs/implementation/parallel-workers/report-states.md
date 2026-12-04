@@ -110,3 +110,27 @@ Completed: `thousand-arrows`.
 Mechanic: a 30-foot radius within 100 feet receives a DEX save and 2d8/2d10/3d10/4d12 + MOVE Ground damage, half on a save. Airborne and Flying targets can be hit despite Ground immunity. Failed saves leave the target grounded through the end of its next turn; successful saves do not apply grounded.
 
 Focused test: `node tests/move-thousand-arrows-family.test.cjs` — passed airborne target damage, failed-save grounding, successful-save half damage without grounding, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-thousand-arrows-family.test.cjs` — passed. Current catalog count: 532/673 executable; 141 pending.
+
+## Current worker checkpoint: 12 of 32 assigned moves complete
+
+Current audit: 532/673 executable (79.0%); 141 catalog moves pending. This worker has implemented 12/32 assigned moves; 20 assigned moves remain. Most recent verified functional commit: `37d443f` (Thousand Arrows). The consolidated worker gate passed before the last two family batches; focused gates passed for Fissure and Thousand Arrows. No additional consolidated regression was run after the coordinator's instruction.
+
+### Remaining assigned work and exact prerequisites
+
+- `hyperspace-hole`: needs a validated legal adjacent placement command/API for teleporting to the chosen target before the guaranteed melee strike; the move command currently has no destination choice.
+- `sky-uppercut`: needs the charge worker's serialized Fly/Bounce/Sky Drop invulnerable-stage identity and activation location/history so this move can select those otherwise untargetable targets.
+- `spacial-rend`: source conflict in the same entry: header says a 30-foot circle while prose says creatures within 50 feet. It also needs an ethereal untargetability state with deterministic return to the saved location next turn.
+- `splash`: source says leap up to 50 feet in the air, but gives no landing timing or elevation duration; record this ruling before enabling it.
+- `teleport`: normalized pending snapshot has `starterPriority: true`, generated capability audit has `starterPriority: false`; focused normalized integrity gate rejects the mismatch. Reconcile shared normalization metadata, then use teleport placement and wild-flee contracts.
+- `after-you`, `quash`, `trick-room`: require a shared turn-order override contract across V1 and V2. Trick Room's repeat-activation behavior is unspecified in the source.
+- `assist`: requires an explicit Pokémon-only authorization/action-delegation policy and nested move dispatch contract.
+- `baton-pass`: needs reserve selection plus a switch-entry transfer contract for all stat/status/substitute and concentration ownership.
+- `beat-up`: source says one attack per conscious creature currently carried; no carried-creature roster mechanic exists. Define the roster query and variable multi-hit contract.
+- `circle-throw`, `dragon-tail`: require forced-switch reserve selection/entry callbacks and a wild-battle flee check.
+- `parting-shot`: requires reserve selection for the immediate voluntary switch after its save.
+- `u-turn`, `volt-switch`: require a post-move free switch-selection callback; source does not specify the outcome when no reserve is available.
+- `whirlwind`: requires the wild-battle group flee-check contract in addition to the local AC bonus and area prone effect.
+- `horn-attack`, `megahorn`: require directional path history to establish that movement traversed at least 20 feet toward the target; current movement budget does not retain path vectors.
+- `destiny-bond`: requires shared typed lethal-damage history and a faint/reaction ordering contract from the reaction-history owner.
+
+These blockers and the source conflict for Teleport are recorded without enabling partial registrations. The coordinator can resume once those contracts or rulings are available.

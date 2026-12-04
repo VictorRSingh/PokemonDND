@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 529,
+    "automated": 532,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -316,14 +316,6 @@
       "starterMove": false
     },
     {
-      "id": "fissure",
-      "name": "Fissure",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "fling",
       "name": "Fling",
       "timing": "1 action",
@@ -545,14 +537,6 @@
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "memento",
-      "name": "Memento",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "2 rounds",
       "starterMove": false
     },
     {
@@ -1050,14 +1034,6 @@
       "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": true
-    },
-    {
-      "id": "thousand-arrows",
-      "name": "Thousand Arrows",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
     },
     {
       "id": "throat-chop",
