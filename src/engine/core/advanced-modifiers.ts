@@ -2,7 +2,7 @@ import type {Combatant} from './types';
 import type {AbilityKey} from '../data/types';
 export const powerChoices=['str','dex','int','wis','cha'] as const;
 export function powerSwap(p:Combatant){return p.modifiers?.find(m=>m.kind==='power-trick')?.ability}
-export function effectiveScores(p:Combatant){const ability=powerSwap(p);const swapped=ability?{...p.abilityScores,[ability]:p.armorClass}:p.abilityScores;const base=p.modifiers?.some(m=>m.kind==='superpower')?{...swapped,str:10,dex:10}:swapped;const bonus=(p.modifiers??[]).filter(m=>m.kind==='all-score-boost').length;return bonus?{str:base.str+bonus,dex:base.dex+bonus,con:base.con+bonus,int:base.int+bonus,wis:base.wis+bonus,cha:base.cha+bonus}:base}
+export function effectiveScores(p:Combatant){const curse=p.modifiers?.some(m=>m.kind==='curse'&&m.amount===1);const ability=powerSwap(p);const swapped=ability?{...p.abilityScores,[ability]:p.armorClass}:p.abilityScores;const cursed=curse?{...swapped,str:swapped.str+2,con:swapped.con+2,dex:swapped.dex-4}:swapped;const base=p.modifiers?.some(m=>m.kind==='superpower')?{...cursed,str:10,dex:10}:cursed;const bonus=(p.modifiers??[]).filter(m=>m.kind==='all-score-boost').length;return bonus?{str:base.str+bonus,dex:base.dex+bonus,con:base.con+bonus,int:base.int+bonus,wis:base.wis+bonus,cha:base.cha+bonus}:base}
 export function acupuncture(p:Combatant,face:number){return p.modifiers?.some(m=>m.kind==='acupressure'&&m.amount===face)?1:0}
 export function saveBoost(p:Combatant){return acupuncture(p,4)}
 export function criticalBoost(p:Combatant){return acupuncture(p,5)}

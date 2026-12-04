@@ -15,6 +15,7 @@ export const handlers:Readonly<Record<string,{range:number;dice:readonly string[
  ...multiHitMoves,
  ...compiledDirectMoves,
  ...multiTargetDirectRules,
+ 'sludge-bomb':{range:40,dice:['2d8','2d10','3d10','4d12'],type:'poison'},
  'spider-web':{range:40,dice:['1d4','1d4','1d4','1d4'],type:'bug'},
  'fire-spin':{range:40,type:'fire',dice:['1d6','1d10','2d8','5d4']},
  ...{"aqua-tail":{"range":5,"type":"water","dice":["2d8","2d10","3d10","4d12"]},"heart-stamp":{"range":5,"type":"psychic","dice":["1d10","2d8","5d4","4d8"]},"hyper-voice":{"range":30,"type":"normal","dice":["2d8","2d10","3d10","4d12"]},"leafage":{"range":40,"type":"grass","dice":["1d6","1d12","2d8","4d6"]},"mega-kick":{"range":5,"type":"normal","dice":["2d10","3d8","4d10","7d8"]},"mega-punch":{"range":5,"type":"normal","dice":["2d6","2d8","4d6","6d6"]},"power-gem":{"range":40,"type":"rock","dice":["2d6","2d8","4d6","6d6"]},"power-whip":{"range":5,"type":"grass","dice":["2d10","3d8","4d10","7d8"]},"psyshock":{"range":30,"type":"psychic","dice":["2d6","2d8","4d6","6d6"]},"psystrike":{"range":30,"type":"psychic","dice":["2d6","2d12","4d8","8d6"]},"rock-throw":{"range":100,"type":"rock","dice":["1d8","2d6","4d4","3d10"]},"seed-bomb":{"range":30,"type":"grass","dice":["2d6","2d8","4d6","6d6"]},"slam":{"range":5,"type":"normal","dice":["2d6","2d8","4d6","6d6"]},"steel-wing":{"range":5,"type":"steel","dice":["1d12","2d8","2d12","6d6"]}},

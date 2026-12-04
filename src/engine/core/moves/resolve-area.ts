@@ -11,7 +11,7 @@ import { moveDamageAfterDefense, sportEffectiveness } from "../defensive-effects
 import { pushAway } from "../forced-movement";
 import { beforeMoveEffect } from "../move-reactions";
 import { rollDice, recordManualRoll } from "../dice";
-import { environmentAt, environmentMultiplier } from "../environment";
+import { environmentAt, environmentMultiplier, terrainMovePowerMultiplier, terrainStabMultiplier } from "../environment";
 import { tacticalCover, coverBonus } from "../targeting";
 import { getAbilityModifier } from "../ability-scores";
 import { evaluateAbility,attackDamageBonus } from "../ability-effects";
@@ -128,8 +128,8 @@ export function resolveAreaMove(context: MoveContext) {
    if(damageExpression&&saves.some(x=>!x.success||rule.half)){
     const [count,sides]=damageExpression.split('d').map(Number);
     const boost=evaluateAbility({hook:'before-attack',state,owner:used,moveId:input.moveId,damageType:rule.type},registry).some(e=>e.kind==='double-stab');
-    const stab=stats.stab+(boost||rule.doubleStabFull&&used.currentHP===used.maximumHP||concentrating(used,'calm-mind')||concentrating(used,'tail-glow')||chargeReady(used,state)?stats.stab:0);
-    const sharedDamage=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(used)+rageDamageBonus(used)+attackDamageBonus(state,used,registry),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true}));
+    const terrainStab=terrainStabMultiplier(state,used,rule.type,registry),stab=stats.stab*terrainStab+(boost||rule.doubleStabFull&&used.currentHP===used.maximumHP||concentrating(used,'calm-mind')||concentrating(used,'tail-glow')||chargeReady(used,state)?stats.stab*terrainStab:0);
+    const sharedDamage=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier*terrainMovePowerMultiplier(state,used,rule.type,registry)+stab+statDamageBonus(used)+rageDamageBonus(used)+attackDamageBonus(state,used,registry),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true}));
     subtotal=Math.min(...sharedDamage.rolls.map(roll=>roll.total));
    }
    let damageDealt=0;

@@ -10,7 +10,7 @@ import { effectiveSpeed, moveDamageAfterDefense, moveResource, sportEffectivenes
 import { battleMoveTargetEligible } from "./support-moves";
 import { beforeMoveEffect, type SelectMoveReaction } from "./move-reactions";
 import { rollDice } from "./dice";
-import { environmentAt, environmentMultiplier, tickEnvironment } from "./environment";
+import { environmentAt, environmentMultiplier, terrainPreventsBonusAction, tickEnvironment } from "./environment";
 import { triggerZones } from './persistent-zones';
 import { tacticalCover } from "./targeting";
 import { getAbilityModifier } from "./ability-scores";
@@ -55,6 +55,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const {handler,struggle}=plan;
  const chargeRelease=chargedMoveReady(actor,input.moveId);
  const definition=registry.getMove(input.moveId);if(!definition||plan.kind==='reaction'||plan.kind==='unsupported')throw new Error('Manual resolution required: unsupported move');
+ if(definition.actionKind==='bonus-action'&&terrainPreventsBonusAction(s,actor,registry))throw Error('Psychic Terrain prevents bonus actions for grounded creatures in the area');
  const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||(handler.damageFormula==='target-level'||handler.damageFormula==='actor-hp'))&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler.charge||chargeRelease)||struggle,input.buffChoice);if(restriction)throw Error(restriction);
  for(const [owner,counterpart] of (plan.area?.ignoreAbilities||handler?.ignoreAbilities?[[actor,target]]:[[actor,target],[target,actor]])){const effects=evaluateAbility({hook:'before-attack',state:s,owner,counterpart,moveId:input.moveId},registry);const manual=effects.find(effect=>effect.kind==='manual');if(manual?.kind==='manual')throw new Error(`Manual resolution required: ${manual.reason}`);}
  const thawUser=!input.reaction&&canThawWithMove(actor,input.moveId);
@@ -250,6 +251,17 @@ function recurringMoveTurnEnd(s:EncounterState,ids:readonly string[],registry?:G
  const set=(p:PokemonCombatant)=>{state={...state,combatants:state.combatants.map(c=>c.id===p.id?p:c)};};
  for(const id of ids){
   let p=state.combatants.find(c=>c.id===id);if(p?.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0)continue;
+  const curseMark=p.modifiers?.find(m=>m.kind==='curse-target');
+  const curseOwner=curseMark&&state.combatants.find((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.id===curseMark.sourceId&&concentrating(c,'curse')&&concentration(c)?.targetId===id);
+  if(curseMark&&curseOwner&&p.currentHP>0){
+   const dice=['1d6','2d4','1d12','4d4'][curseOwner.level>=17?3:curseOwner.level>=10?2:curseOwner.level>=5?1:0], [count,sides]=dice.split('d').map(Number);
+   const roll=diceOwner(curseOwner.name,'Curse recurring damage',()=>rollDice({count,sides,modifier:0},rng,'digital'));
+   const species=registry.getSpecies(p.pokemon.speciesId);if(!species)throw Error('Unknown species');
+   const mult=moveEffectiveness(state,curseOwner,p,'ghost',species,registry,false);let amount=Math.floor(roll.total*mult);
+   amount=moveDamageAfterDefense(p,amount,'ghost',mult,state);
+   p=concentrationDamage(applyDamage(p,amount,true,state,curseOwner.id),amount,rng,registry,state);set(p);
+   events.push(curseOwner.name+' Curse: '+amount+' Ghost damage to '+p.name);
+  }
   for(const owner of state.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,'fire-spin')&&concentration(c)?.targetId===id)){
    if(p.currentHP<=0)break;
    const species=registry.getSpecies(p.pokemon.speciesId);if(!species)throw Error('Unknown species');

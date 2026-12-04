@@ -6,7 +6,7 @@ import { effectiveScores, saveBoost, recordActivity, clearAcupressure } from "..
 import { defensiveMoves, effectiveAC, effectiveSpeed } from "../defensive-effects";
 import { rollDice, recordManualRoll } from "../dice";
 import { environmentAt, setEnvironment } from "../environment";
-import { createZone, clearZonesInRadius } from '../persistent-zones';
+import { createZone, clearZonesInRadius, zoneContains } from '../persistent-zones';
 import { areaMoves } from '../area-moves';
 import {effectivePokemonTypes} from '../effective-types';
 import { getAbilityModifier } from "../ability-scores";
@@ -17,11 +17,12 @@ import { rollD20, recordManualD20 } from "../d20";
 import { getMoveStats } from "../move-power";
 import { getProficiencyBonus } from "../progression";
 import { statusDisadvantages } from "../status-rules";
-import { freeze, battleOutcome, statusFace, applyVolatile } from "./mechanics";
+import { freeze, battleOutcome, statusFace, applyVolatile, recover } from "./mechanics";
 import type { MoveContext } from './context';
 import type { SupportRule } from '../support-moves';
 import { beginChargedMove } from './mechanics/charged-move';
 import { throughNextTurn } from './mechanics/timed-effects';
+import { isGrounded } from '../grounding';
 
 export function resolveSupportMove(context: MoveContext, support: SupportRule) {
  let { s, next, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight } = context;
@@ -76,6 +77,14 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    const tier=actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0;
    next=createZone(next,{id,kind,ownerId:caster.id,point,radius:support.radius,expiresRound,createdTurn:s.turnNumber??1,concentration:true,triggered:[],damage:{type:damageType,...(support.zoneDiceByLevel?{dice:support.zoneDiceByLevel[tier]}:{flat:Math.ceil(actor.level/2)}),...(zoneStats?{bonus:zoneStats.damageBonus,dc:zoneStats.saveDC}:{}),...(support.zoneSave?{save:support.zoneSave,halfOnSave:support.zoneHalfOnSave}:{}),excludedTypes:support.zoneExcludedTypes},...(acBonus?{acBonus}:{})});
    message=definition.name+' formed at '+point.x+', '+point.y+' ft for '+support.rounds+' rounds'+(diamondRoll===undefined?'':diamondRoll>=3?' (AC +2)':'');
+  }else if(support.effect==='terrain-zone'){
+   const kind=support.zoneKind,point=actor.position??{x:0,y:0,elevation:0};
+   if(!kind||support.radius===undefined||support.rounds===undefined)throw Error('Incomplete terrain zone definition');
+   if(!s.rules.terrain)throw Error('Terrain disabled by campaign rules');
+   const zone={id:`${actor.id}:${kind}:${s.turnNumber??1}`,kind,ownerId:actor.id,point,radius:support.radius,expiresRound:s.turn!.round+support.rounds,createdTurn:s.turnNumber??1,concentration:false,triggered:[]} as const;
+   next=createZone(next,zone);
+   if(kind==='electric-terrain')next={...next,combatants:next.combatants.map(c=>c.kind==='pokemon'&&isGrounded(next,c,registry)&&zoneContains(next,zone,c.position)?recover(c,'asleep'):c)};
+   message=definition.name+' covered a '+support.radius+' ft area for '+support.rounds+' rounds';
   }else if(support.effect==='clear-zones'){
    const center=actor.position??{x:0,y:0,elevation:0},radius=support.radius??0;
    const owners=new Set((next.zones??[]).filter(z=>s.rules.battlefield!=='grid'||z.point.elevation===center.elevation&&Math.max(Math.abs(z.point.x-center.x),Math.abs(z.point.y-center.y))<=z.radius+radius).filter(z=>z.concentration).map(z=>z.ownerId));
