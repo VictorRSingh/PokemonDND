@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 523,
+    "automated": 524,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -1111,14 +1111,6 @@
       "id": "throat-chop",
       "name": "Throat Chop",
       "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "tickle",
-      "name": "Tickle",
-      "timing": "1 bonus action",
       "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false

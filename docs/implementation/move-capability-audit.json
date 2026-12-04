@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 523,
-    "pending": 150,
+    "automatedExecution": 524,
+    "pending": 149,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 366
+    "executableAwaitingParityReview": 367
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -833,7 +833,7 @@
     {"id":"thunder-shock","name":"Thunder Shock","path":"shared-or-custom","starterPriority":false,"sourceHash":"02527f816a6777244d77ae472631ba776f7b32596992189ff62113a98ec17b71","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"thunder-wave","name":"Thunder Wave","path":"shared-or-custom","starterPriority":false,"sourceHash":"b02cd9a32926b75a1611919decc7eb3b8ee70b4d35132860f707cb796bedbfe9","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"thunderbolt","name":"Thunderbolt","path":"shared-or-custom","starterPriority":false,"sourceHash":"6bb977f851e7a8c63eb3bbd3655705cc491ba086f5a2885864bb9e1244e510b4","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"tickle","name":"Tickle","path":"pending","starterPriority":false,"sourceHash":"54c16c27a1e2b87e6f8b3dd418a1d82f6db10b474238d72843bbdebc56a06d00","components":["save","attack-roll","conditions"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"tickle","name":"Tickle","path":"shared-or-custom","starterPriority":false,"sourceHash":"54c16c27a1e2b87e6f8b3dd418a1d82f6db10b474238d72843bbdebc56a06d00","components":["save","attack-roll","conditions"],"verification":"automated-execution"},
     {"id":"topsy-turvy","name":"Topsy-Turvy","path":"pending","starterPriority":false,"sourceHash":"42c052cdfa0c5503604448865fe904af345c3fe4d5c6528925a68748009d6eb0","components":["save","stat-modifiers","stat-editing"],"candidateDependencies":["stat-editing"],"review":"whole-description-required"},
     {"id":"torment","name":"Torment","path":"compiled-reaction","starterPriority":false,"sourceHash":"0bec68b3c6531515c874dcfe8cc827f056224116c5e6e1d98836668344867631","components":["save","attack-roll","reaction-window","roll-stage-choice","action-selection-or-denial"],"reactionWindows":["confirmed-hit"],"verification":"original-handbook-pokemon-only"},
     {"id":"toxic","name":"Toxic","path":"compiled-area","starterPriority":false,"sourceHash":"c1c7e82cca925acaebb9eb26e19bf2456785ee9071490b90dc81e5f305d25e78","components":["damage","save","conditions","point-targeting","circle-targeting","weather-or-terrain"],"verification":"automated-execution"},

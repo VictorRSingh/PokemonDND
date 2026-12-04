@@ -66,6 +66,7 @@ export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,t
  if(moveId==='endeavor'&&(s.turn?.round??0)<=1)return 'Endeavor cannot be used in round one';
  if(moveId==='first-impression'&&actor.kind==='pokemon'&&(actor.lastFinishedTurn??0)>=(actor.enteredTurn??1))return 'First Impression requires first turn after entering';
  if(moveId==='fake-out'&&s.turn?.round!==1)return 'Fake Out is only usable in round one';
+ if(moveId==='tickle'&&(actor.kind!=='pokemon'||actor.lastMeleeAttackTurn!==(s.turnNumber??1)))return 'Tickle requires a melee attack this turn';
  if(linkedConcentration(s,actor.id,'disable').some(c=>concentration(c)?.moveId===moveId))return 'Disabled by Disable';
  if(linkedConcentration(s,actor.id,'imprison').some(c=>c.kind==='pokemon'&&c.pokemon.learnedMoves.some(m=>m.moveId===moveId)))return 'Blocked by Imprison';
  if(linkedConcentration(s,actor.id,'taunt').some(c=>!damaging||targetId!==undefined&&targetId!==c.id))return 'Taunt requires a damaging attack against its caster';

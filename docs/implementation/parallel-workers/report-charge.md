@@ -14,6 +14,7 @@ Branch: `feat/move-charge`
 - `skull-bash`: next-turn charge release; approaches to melee range from up to 50 feet, then forces a STR save on hit or knocks the target prone.
 - Charged direct attacks now score as direct attacks for AI when release-ready; AI can release at zero PP because activation already paid the cost.
 - `amnesia`: selects one other learned move to lock for 10 rounds and grants +2 to saving throws for that duration.
+- `tickle`: after a melee attack during the same turn, uses a bonus action to force a CON save; a failed save inflicts flinched.
 
 Charge is stored as a serializable `move-charge` concentration modifier with move ID, readiness round, and source move-specific state. Activation debits PP once. A valid release spends its action but no extra PP, uses the shared direct or area resolver, then clears the stored effect. Failed concentration checks and explicit cancellation clear it; an unused charge expires at the end of the release turn. The shared V1/V2 and local sandbox command paths use the same lifecycle.
 
@@ -43,6 +44,7 @@ Within this list, `bounce`, `dig`, `dive`, `fly`, `phantom-force`, `shadow-force
 - `node scripts/check-worker-batch.cjs charge tests/move-charge-release.test.cjs` — PASS: enabled `sky-attack` and `skull-bash`; all 522 executable move cases remain green; normalized integrity, capability audit, TypeScript and diff checks passed. Focused charge suite covered all four level tiers for both moves, release PP, timing, and Skull Bash prone save.
 - `node scripts/check-worker-batch.cjs charge tests/move-charge-release.test.cjs tests/move-charge-ai.test.cjs` — PASS: same two move registrations plus AI activation/release at zero PP, damage and cleanup; TypeScript and diff checks passed.
 - `node scripts/check-worker-batch.cjs charge tests/move-amnesia.test.cjs` — PASS: Amnesia move choice, restriction, saving throw bonus, PP use and unaffected moves; coverage is 523/673, with 150 pending.
+- `node scripts/check-worker-batch.cjs charge tests/move-tickle.test.cjs tests/move-amnesia.test.cjs` — PASS: Tickle prerequisite, bonus action, CON save success/failure and PP, plus Amnesia regression; coverage is 524/673, with 149 pending.
 - `node tests/move-coverage.test.cjs --audit` — PASS: 502/673 executable, 171 pending.
 - `node scripts/audit-move-capabilities.cjs --write` — PASS; catalog validator confirms 179 source hashes and 171 current pending IDs.
 - Expanded deterministic parity — PASS: all 5,817 prior cases and all 496 previous IDs preserved; 72 new cases across the six moves; zero mismatches.
@@ -61,4 +63,5 @@ Within this list, `bounce`, `dig`, `dive`, `fly`, `phantom-force`, `shadow-force
 - `d0a17fa` — initial report-only checkpoint; superseded by the implementation checkpoint below.
 - `214ed09` — `feat(moves): implement Sky Attack and Skull Bash charge releases` (focused worker gate passed).
 - `0757566` — `fix(ai): select charged attacks for release` (focused charge AI gate passed).
+- Pending local commit: Tickle same-turn melee history and bonus-action save implementation.
 - Earlier charge primitives are present in the branch history; their source and tests are summarized above.
