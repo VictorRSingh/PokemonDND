@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 526,
+    "automated": 527,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -169,14 +169,6 @@
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "conversion",
-      "name": "Conversion",
-      "timing": "1 bonus action",
-      "range": "Self",
-      "duration": "1 round",
       "starterMove": false
     },
     {

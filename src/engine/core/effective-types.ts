@@ -9,9 +9,15 @@ export function effectivePokemonTypes(pokemon: PokemonCombatant, native: readonl
   return shift?.types ? shift.types : native;
 }
 
+/** Conversion changes defensive matchups only; it does not grant STAB or alter offensive typing. */
+export function effectiveDefensivePokemonTypes(pokemon:PokemonCombatant,native:readonly ElementalType[]):readonly ElementalType[]{
+ const shift=[...(pokemon.modifiers??[])].reverse().find(effect=>effect.kind==='defensive-type-shift'||effect.kind==='type-shift'||effect.kind==='reflect-type');
+ return shift?.types??native;
+}
+
 /** Use the native species matchup unless temporary typing changes its type set. */
 export function effectiveTypeMultiplier(type:DamageType, pokemon:PokemonCombatant, species:PokemonSpeciesDefinition, registry:GameDataRegistry):number {
-  const types=effectivePokemonTypes(pokemon,species.types);
+  const types=effectiveDefensivePokemonTypes(pokemon,species.types);
   if(types.length===species.types.length&&types.every((t,i)=>t===species.types[i]))return typeMultiplier(type,species);
   const raw=types.reduce((factor,t)=>{
     const mono=registry.species.find(p=>p.types.length===1&&p.types[0]===t);

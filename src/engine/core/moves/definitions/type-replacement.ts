@@ -22,6 +22,14 @@ const typeReplacements: CustomSupportDefinition[] = Object.entries(replacement).
  }
 }));
 
+typeReplacements.push({id:'conversion',rule:{range:0,target:'self',effect:'effective-type'},resolve({context,next,caster}){
+ const {s,actor,registry}=context,chosen=context.input.defensiveTypeChoice;
+ const known=!!chosen&&actor.pokemon.learnedMoves.some(move=>{const typing=registry.getMove(move.moveId)?.typing;return typing?.kind==='fixed'&&typing.type===chosen;});
+ if(!known)throw Error('Choose a type from a known move');
+ caster={...caster,modifiers:[...(caster.modifiers??[]).filter(effect=>effect.kind!=='defensive-type-shift'),{kind:'defensive-type-shift',types:[chosen],sourceId:actor.id,moveId:'conversion',expiresRound:s.turn!.round+1,expiresOnTurn:true}]};
+ return {next:{...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)},caster,recipient:caster,message:caster.name+' adopted '+chosen+' defensive typing until its next turn'};
+}});
+
 typeReplacements.push({
  id:'reflect-type',rule:{range:40,target:'other',effect:'effective-type'},
  resolve({context,next,caster,recipient}){

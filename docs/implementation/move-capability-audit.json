@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 526,
-    "pending": 147,
+    "automatedExecution": 527,
+    "pending": 146,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 369
+    "executableAwaitingParityReview": 370
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -298,7 +298,7 @@
     {"id":"confuse-ray","name":"Confuse Ray","path":"compiled-direct","starterPriority":false,"sourceHash":"6b9b2865d5d96b9f9ade7c9f35a0e270cde9680dbbf13e7bada20bee58982ff4","components":["attack-roll","conditions"],"verification":"original-handbook-pokemon-only"},
     {"id":"confusion","name":"Confusion","path":"shared-or-custom","starterPriority":false,"sourceHash":"c95f7d635212403db65b514a9d712bae47f018e122f40f6636f16670bfc43f8f","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"constrict","name":"Constrict","path":"compiled-direct","starterPriority":false,"sourceHash":"4a4e8c1571f2c48335e807c109fd6cc6d2cd840886797f03892ea1b279350092","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","level-scaling"],"verification":"automated-execution"},
-    {"id":"conversion","name":"Conversion","path":"pending","starterPriority":false,"sourceHash":"1b2103c5a17e0a7e2af7874b76b61b1a384b140c6d2b47759e548fee121f8ef0","components":["turn-boundary"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"conversion","name":"Conversion","path":"shared-or-custom","starterPriority":false,"sourceHash":"1b2103c5a17e0a7e2af7874b76b61b1a384b140c6d2b47759e548fee121f8ef0","components":["turn-boundary"],"verification":"automated-execution"},
     {"id":"conversion-2","name":"Conversion 2","path":"pending","starterPriority":false,"sourceHash":"29ad9979c90d3f585e25dd5e2798b545f591677e10ad859d306943c8ea885f9e","components":["damage","turn-boundary","damage-type-change","move-history","optional-effect"],"candidateDependencies":["damage-type-change","move-history","optional-effect"],"review":"whole-description-required"},
     {"id":"copycat","name":"Copycat","path":"pending","starterPriority":false,"sourceHash":"6939380068a9eb23841a2548ed865e30494ee0c7a7013c4d918549db29946440","components":["damage","move-history","move-copying"],"candidateDependencies":["move-history","move-copying"],"review":"whole-description-required"},
     {"id":"core-enforcer","name":"Core Enforcer","path":"compiled-direct","starterPriority":false,"sourceHash":"5e595dd65df6138c29d33e90a94b4bfe884c2c07b2b4163dec45ee0e516e167c","components":["damage","damage-roll","save","attack-roll","recall-lifecycle","ability-interaction","level-scaling"],"verification":"original-handbook-pokemon-only"},

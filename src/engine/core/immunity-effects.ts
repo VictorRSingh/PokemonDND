@@ -3,12 +3,12 @@ import {typeMultiplier} from './resolution';
 import type {DamageType,PokemonSpeciesDefinition} from '../data/types';
 import type {GameDataRegistry} from '../data/registry';
 import type {Combatant,EncounterState} from './types';
-import { effectivePokemonTypes,effectiveTypeMultiplier } from './effective-types';
+import { effectiveDefensivePokemonTypes,effectiveTypeMultiplier } from './effective-types';
 import {isRaised} from './grounding';
 
 export function foresightType(type:DamageType){return type==='normal'||type==='fighting'||type==='ghost'}
 export function moveEffectiveness(state:EncounterState,actor:Combatant,target:Combatant,type:DamageType,species:PokemonSpeciesDefinition,registry:GameDataRegistry,foresight=!!actor.modifiers?.some(m=>m.kind==='foresight')){
- const types=target.kind==='pokemon'?effectivePokemonTypes(target,species.types):species.types;
+ const types=target.kind==='pokemon'?effectiveDefensivePokemonTypes(target,species.types):species.types;
  const native=target.kind==='pokemon'?effectiveTypeMultiplier(type,target,species,registry):typeMultiplier(type,species);
  const personal=foresightType(type)&&(foresight||concentrating(actor,'odor-sleuth')&&withinField(state,actor,target,30));
  const marked=types.some(t=>t==='dark'||t==='ghost')&&target.modifiers?.some(m=>m.kind==='miracle-eye');
