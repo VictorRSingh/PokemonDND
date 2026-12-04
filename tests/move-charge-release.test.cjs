@@ -7,6 +7,8 @@ const ready=(s)=>end(end(s,'a'),'b');
 for(const [id,level,count,sides,pp] of [
  ['focus-punch',1,3,8,10],['focus-punch',5,5,6,10],['focus-punch',10,4,12,10],['focus-punch',17,8,8,10],
  ['freeze-shock',1,3,8,3],['freeze-shock',5,5,6,3],['freeze-shock',10,4,12,3],['freeze-shock',17,8,8,3],
+ ['sky-attack',1,3,8,3],['sky-attack',5,5,6,3],['sky-attack',10,4,12,3],['sky-attack',17,8,8,3],
+ ['skull-bash',1,5,4,3],['skull-bash',5,3,10,3],['skull-bash',10,5,8,3],['skull-bash',17,8,8,3],
 ]){
  const s=create({a:{species:'machop',level,scores:{str:18,dex:18},moves:[id]},b:{species:'squirtle'}});
  const activation=command(s,use(id),{faces:[]}).result;
@@ -15,13 +17,14 @@ for(const [id,level,count,sides,pp] of [
  assert.throws(()=>command(activation.state,use(id,'b'),{faces:[19,...Array(count).fill(sides)]}),/No eligible target/);
  const next=ready(activation.state);
  assert.equal(actor(next,'a').modifiers.find(m=>m.kind==='move-charge').amount,1);
- const faces=[id==='freeze-shock'?15:18,...Array(count).fill(sides)];
+ const faces=[id==='freeze-shock'?15:18,...Array(count).fill(sides),...id==='skull-bash'?[1]:[]];
  const release=command(next,use(id,'b'),{faces}).result;
  assert.equal(actor(release.state,'a').pokemon.learnedMoves[0].pp.remaining,pp-1,'release must not debit PP twice');
  assert.equal(actor(release.state,'b').currentHP,200-release.events.attackBreakdown.damage.final);
  assert(!actor(release.state,'a').modifiers.some(m=>m.kind==='move-charge'));
  assert.equal(release.events.attackBreakdown.accuracy.critical,false);
  if(id==='freeze-shock')assert.equal(actor(release.state,'b').nonvolatile?.kind,'paralyzed');
+ if(id==='skull-bash')assert(actor(release.state,'b').modifiers.some(m=>m.kind==='prone'),'Skull Bash knocks down on failed STR save');
 }
 for(const id of ['ice-burn','razor-wind']){
  const s=create({a:{species:'machop',moves:[id]},b:{species:'squirtle'}});
@@ -64,4 +67,4 @@ const interruption=command(afterA,{action:'attack',actorId:'b',targetId:'a',move
 assert(!actor(interruption,'a').modifiers?.some(m=>m.kind==='move-charge'),'failed concentration save cancels the stored charge');
 const missedRelease=end(ready(command(interruptedBase,use('focus-punch'),{faces:[]}).result.state),'a');
 assert(!actor(missedRelease,'a').modifiers?.some(m=>m.kind==='move-charge'),'unused charge expires after its release turn');
-console.log('Charge release: six moves; direct and area release, sunlight instant Solar moves, PP once, readiness, early-release rejection, save status, temporary AC, cancellation and cleanup PASS');
+console.log('Charge release: eight moves; four-level direct and area release, sunlight instant Solar moves, PP once, readiness, early-release rejection, save status, temporary AC, cancellation and cleanup PASS');

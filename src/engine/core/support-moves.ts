@@ -18,6 +18,8 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'razor-wind':{range:0,target:'self',effect:'charge',chargeAcBonus:2},
  'solar-beam':{range:80,target:'self',effect:'charge'},
  'solar-blade':{range:5,target:'self',effect:'charge'},
+ 'sky-attack':{range:80,target:'self',effect:'charge'},
+ 'skull-bash':{range:50,target:'self',effect:'charge'},
  'heal-order':{range:0,target:'self',heal:['4d4','3d6','5d6','8d6']},rest:{range:0,target:'self',heal:['4d6','6d6','8d6','8d10']},swallow:{range:0,target:'self',heal:['1d6','1d12','2d8','4d6']},
  'lock-on':customSupportRules['lock-on'],'mind-reader':customSupportRules['mind-reader'],'aromatic-mist':customSupportRules['aromatic-mist'],
  foresight:customSupportRules['foresight'],'miracle-eye':customSupportRules['miracle-eye'],'odor-sleuth':customSupportRules['odor-sleuth'],

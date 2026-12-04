@@ -10,12 +10,14 @@ Branch: `feat/move-charge`
 - `razor-wind`: next-turn self-centered 20-foot DEX-save area, half damage on success; its concentration grants +2 AC until release/cancellation.
 - `solar-beam`: next-turn 80-foot by 5-foot line with DEX save and half damage. Harsh sunlight permits same-turn use and doubles MOVE damage.
 - `solar-blade`: next-turn melee attack; harsh sunlight permits same-turn use and doubles MOVE damage.
+- `sky-attack`: next-turn charge release; approaches to melee range from up to 80 feet, ignoring flying speed and opportunity attacks.
+- `skull-bash`: next-turn charge release; approaches to melee range from up to 50 feet, then forces a STR save on hit or knocks the target prone.
 
 Charge is stored as a serializable `move-charge` concentration modifier with move ID, readiness round, and source move-specific state. Activation debits PP once. A valid release spends its action but no extra PP, uses the shared direct or area resolver, then clears the stored effect. Failed concentration checks and explicit cancellation clear it; an unused charge expires at the end of the release turn. The shared V1/V2 and local sandbox command paths use the same lifecycle.
 
 ## Exact pending IDs
 
-`beak-blast`, `bide`, `bounce`, `dig`, `dive`, `doom-desire`, `fly`, `future-sight`, `outrage`, `phantom-force`, `shadow-force`, `shell-trap`, `skull-bash`, `sky-attack`, `sky-drop`, `swords-dance`, `vital-throw`, `wish`.
+`beak-blast`, `bide`, `bounce`, `dig`, `dive`, `doom-desire`, `fly`, `future-sight`, `outrage`, `phantom-force`, `shadow-force`, `shell-trap`, `sky-drop`, `swords-dance`, `vital-throw`, `wish`.
 
 Within this list, `bounce`, `dig`, `dive`, `fly`, `phantom-force`, `shadow-force` and `sky-drop` require the states worker's untargetable/placement contract. Do not implement a second airborne/underground/vanishing state.
 
@@ -31,11 +33,12 @@ Within this list, `bounce`, `dig`, `dive`, `fly`, `phantom-force`, `shadow-force
 
 ## Next moves and dependencies
 
-Use the new scheduler next for `sky-attack` and `skull-bash`, then `vital-throw` and `swords-dance`. Their attack riders, AC bonus, optional hold, and multi-sword behavior need source-specific tests; do not infer extra attacks from the sword count without verifying the text. `beak-blast` and `shell-trap` require a validated incoming-attack reaction window. `bide` requires damage accumulation tied to the charge and release. `outrage` requires forced repeated actions and confusion scheduling. `doom-desire`, `future-sight`, and `wish` need serializable delayed effects with target binding, expiry, and release-time validity. The seven state-dependent IDs are listed above.
+`vital-throw` and `swords-dance` need source-specific tests for their attack riders, AC bonus, optional hold, and multi-sword behavior; do not infer extra attacks from the sword count without verifying the text. `beak-blast` and `shell-trap` require a validated incoming-attack reaction window. `bide` requires damage accumulation tied to the charge and release. `outrage` requires forced repeated actions and confusion scheduling. `doom-desire`, `future-sight`, and `wish` need serializable delayed effects with target binding, expiry, and release-time validity. The seven state-dependent IDs are listed above.
 
 ## Verification
 
 - `node tests/move-charge-release.test.cjs` — PASS: four level tiers for direct charge moves, direct and area release, exact PP debit, early-release rejection, turn readiness, status threshold, cancellation, concentration interruption, expiry, transient AC, and Solar same-turn sunlight behavior.
+- `node scripts/check-worker-batch.cjs charge tests/move-charge-release.test.cjs` — PASS: enabled `sky-attack` and `skull-bash`; all 522 executable move cases remain green; normalized integrity, capability audit, TypeScript and diff checks passed. Focused charge suite covered all four level tiers for both moves, release PP, timing, and Skull Bash prone save.
 - `node tests/move-coverage.test.cjs --audit` — PASS: 502/673 executable, 171 pending.
 - `node scripts/audit-move-capabilities.cjs --write` — PASS; catalog validator confirms 179 source hashes and 171 current pending IDs.
 - Expanded deterministic parity — PASS: all 5,817 prior cases and all 496 previous IDs preserved; 72 new cases across the six moves; zero mismatches.

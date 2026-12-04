@@ -34,7 +34,7 @@ function compile(x,review){
  if(review.charge){
   const base=d.match(/(\d+d\d+)\s*\+\s*MOVE\s+(\w+)\s+damage/i),chargedTiers=higher.match(/changes? to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17/i);
   if(!base||!chargedTiers||normalize(x.duration).toLowerCase()!=='1 round, concentration'||normalize(x.move_time)!==(review.chargeTiming??'1 action, charge')||!validTypes.has(type)||base[2].toLowerCase()!==type)throw Error('Unsupported charged direct attack: '+x.name);
-  return {range:/^melee$/i.test(range)?5:parseInt(range,10),type,dice:[base[1],...chargedTiers.slice(1)],charge:true,...(review.sunDoubleMove?{sunDoubleMove:true}:{}),...(review.status?{status:{kind:review.status,threshold:review.threshold}}:{})};
+  return {range:/^melee$/i.test(range)?5:parseInt(range,10),type,dice:[base[1],...chargedTiers.slice(1)],charge:true,...(review.approach?{approach:review.approach}:{}),...(review.save?{save:review.save}:{}),...(review.sunDoubleMove?{sunDoubleMove:true}:{}),...(review.status?{status:{kind:review.status,threshold:review.threshold}}:{})};
  }
  if(review.statusOnly){
   if(normalize(x.move_time)!=='1 action'||(normalize(x.duration)!=='Instantaneous'&&!(review.timedDuration&&normalize(x.duration)==='1 minute'))||!/^\d+ft$/.test(range)||higher||match.length||!validTypes.has(type)||review.threshold!==1||(!['confused','burned','ability-suppression'].includes(review.status)&&review.binding!=='toxic-thread'))throw Error('Unsupported status-only attack: '+x.name);

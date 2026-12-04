@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 520,
+    "automated": 522,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -897,22 +897,6 @@
       "timing": "1 action",
       "range": "50ft",
       "duration": "1 minute",
-      "starterMove": false
-    },
-    {
-      "id": "skull-bash",
-      "name": "Skull Bash",
-      "timing": "1 action, charge",
-      "range": "50ft",
-      "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "sky-attack",
-      "name": "Sky Attack",
-      "timing": "1 action, charge",
-      "range": "80ft",
-      "duration": "1 round, Concentration",
       "starterMove": false
     },
     {

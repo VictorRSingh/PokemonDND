@@ -1088,5 +1088,16 @@
     "sourceHash": "cdf6e3bb18ab4bcf31e6255ff589e74867372ae6784363bc6ae09dc2dc4e0a4a",
     "charge": true,
     "sunDoubleMove": true
+  },
+  "Sky Attack": {
+    "sourceHash": "6d0e976b2dac7f23cff9e374248cd53ec6d9fdc3dcb558f55df0adf3e5e49475",
+    "charge": true,
+    "approach": { "distance": 80, "targetRange": 5 }
+  },
+  "Skull Bash": {
+    "sourceHash": "b67a8c77ae18aa9a0555ff40982fc35299cb2b0294e621693d19e1ef2150def5",
+    "charge": true,
+    "approach": { "distance": 50, "targetRange": 5 },
+    "save": { "ability": "str", "kind": "prone", "mode": "on-hit" }
   }
 }

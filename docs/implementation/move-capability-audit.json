@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 520,
-    "pending": 153,
+    "automatedExecution": 522,
+    "pending": 151,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 363
+    "executableAwaitingParityReview": 365
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -18,18 +18,18 @@
       "pendingStarters": 1
     },
     {
-      "capability": "optional-effect",
-      "state": "partial",
-      "affectedMoves": 36,
-      "possibleSingleDependencyMoves": 7,
-      "pendingStarters": 2
-    },
-    {
       "capability": "persistent-zone",
       "state": "partial",
       "affectedMoves": 13,
       "possibleSingleDependencyMoves": 6,
       "pendingStarters": 1
+    },
+    {
+      "capability": "optional-effect",
+      "state": "partial",
+      "affectedMoves": 34,
+      "possibleSingleDependencyMoves": 5,
+      "pendingStarters": 2
     },
     {
       "capability": "inventory-interaction",
@@ -735,8 +735,8 @@
     {"id":"sing","name":"Sing","path":"compiled-area","starterPriority":false,"sourceHash":"0e4973dd4b304cd799c0d9759d1b6b96ed76db50ea1e454afa2a5f43d9ce4bfc","components":["conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"sketch","name":"Sketch","path":"pending","starterPriority":false,"sourceHash":"e0964f5ca70150102c49eb906ec37906c97f2ff7243080ca31c9fb1dd2bee022","components":["reaction-window"],"reactionWindows":["move-activated"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
     {"id":"skill-swap","name":"Skill Swap","path":"pending","starterPriority":false,"sourceHash":"d64a6442225148e61c424872536fc44cac03f7b11207c306d63e680f74fb8d38","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"skull-bash","name":"Skull Bash","path":"pending","starterPriority":false,"sourceHash":"56ed96e94889da7f83122d4214f41763796ec5608f966d0f2aa627f1137b5798","components":["damage","damage-roll","save","attack-roll","conditions","concentration","charge-release","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
-    {"id":"sky-attack","name":"Sky Attack","path":"pending","starterPriority":false,"sourceHash":"add015fb1dcadb075ed5636fa44dcebb9515a874f5404fb0d24a696993e10e3c","components":["damage","damage-roll","attack-roll","concentration","charge-release","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
+    {"id":"skull-bash","name":"Skull Bash","path":"compiled-direct","starterPriority":false,"sourceHash":"56ed96e94889da7f83122d4214f41763796ec5608f966d0f2aa627f1137b5798","components":["damage","damage-roll","save","attack-roll","conditions","concentration","charge-release","optional-effect","level-scaling"],"verification":"automated-execution"},
+    {"id":"sky-attack","name":"Sky Attack","path":"compiled-direct","starterPriority":false,"sourceHash":"add015fb1dcadb075ed5636fa44dcebb9515a874f5404fb0d24a696993e10e3c","components":["damage","damage-roll","attack-roll","concentration","charge-release","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"sky-drop","name":"Sky Drop","path":"pending","starterPriority":false,"sourceHash":"2bc0037bd36624141201cd138034370a76bd1c59f7d2858e6d2247a2379b5eb9","components":["damage","damage-roll","save","attack-roll","conditions","concentration","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
     {"id":"sky-uppercut","name":"Sky Uppercut","path":"pending","starterPriority":false,"sourceHash":"f9bc510d57e6acb4e2853171c7ef2e0976c5085271ce387be022f3ca22f76f00","components":["damage","damage-roll","attack-roll","untargetability","level-scaling"],"candidateDependencies":["untargetability"],"review":"whole-description-required"},
     {"id":"slack-off","name":"Slack Off","path":"shared-or-custom","starterPriority":false,"sourceHash":"4bd7b4066b4b27d11fdad27998fb59180204d8c9a68e2570893c90b2943759c1","components":["healing"],"verification":"original-handbook-pokemon-only"},
