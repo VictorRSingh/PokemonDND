@@ -700,6 +700,9 @@ let im=fixture('imprison');im=patch(im,'a',{pokemon:{...actor(im).pokemon,learne
 im=useBattleMove(im,im.version,registry,{actorId:'a',targetId:'b',moveId:'imprison',manualSequence:[1]}).state;assert(moveRestriction(im,target(im),'tackle'));
 let ta=useBattleMove(fixture('taunt'),fixture('taunt').version,registry,{actorId:'a',targetId:'b',moveId:'taunt',manualSequence:[1]}).state;
 assert(!moveRestriction(ta,target(ta),'tackle','a',true));assert(moveRestriction(ta,target(ta),'growl','a',false));assert(moveRestriction(ta,target(ta),'tackle','other',true));
+const secondTaunter={...actor(ta),id:'c',modifiers:[{kind:'taunt',targetId:'b',expiresRound:10}]};
+const multiTaunt={...ta,combatants:[...ta.combatants,secondTaunter]};
+assert(!moveRestriction(multiTaunt,target(multiTaunt),'tackle','a',true));assert(!moveRestriction(multiTaunt,target(multiTaunt),'tackle','c',true));assert(moveRestriction(multiTaunt,target(multiTaunt),'tackle','other',true),'multiple Taunts allow attacking any active Taunt caster');
 for(const [level,i] of [1,5,10,17].map((l,i)=>[l,i])){
  const s=fixture('charge-beam',level),[count,sides]=['1d8','2d6','4d4','3d10'][i].split('d').map(Number);
  const hit=useBattleMove(s,s.version,registry,{actorId:'a',targetId:'b',moveId:'charge-beam',manualAttack:[19],manualDamage:[Array(count).fill(sides)]});

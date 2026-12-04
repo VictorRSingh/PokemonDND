@@ -82,7 +82,9 @@ export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,t
  if(moveId==='last-resort'&&actor.kind==='pokemon'){const required=actor.pokemon.learnedMoves.map(m=>m.moveId).filter(id=>id!=='last-resort');if(required.some(id=>!actor.usedMoveIds?.includes(id)))return 'Last Resort requires using every other known move this combat';}
  if(linkedConcentration(s,actor.id,'disable').some(c=>concentration(c)?.moveId===moveId))return 'Disabled by Disable';
  if(linkedConcentration(s,actor.id,'imprison').some(c=>c.kind==='pokemon'&&c.pokemon.learnedMoves.some(m=>m.moveId===moveId)))return 'Blocked by Imprison';
- if(linkedConcentration(s,actor.id,'taunt').some(c=>!damaging||targetId!==undefined&&targetId!==c.id))return 'Taunt requires a damaging attack against its caster';
+ const tauntSources=linkedConcentration(s,actor.id,'taunt');
+ // If multiple Taunts name different attackers, any one of those casters is a legal target.
+ if(tauntSources.length&&(!damaging||targetId===undefined||!tauntSources.some(c=>targetId===c.id)))return 'Taunt requires a damaging attack against one of its casters';
  return undefined;
 }
 export function reconcileMovement(s:EncounterState,before:EncounterState):EncounterState{

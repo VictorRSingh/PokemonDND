@@ -69,7 +69,7 @@ export function disengageBattlePokemon(s:EncounterState,v:number,id:string):Enco
 export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&(phaseState(c)||statusRestrictions(c).incapacitated))throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?recordApproach(s,x,destination):x)});}
 
 function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true,sleepDelegated=false,grantedAction=false){
- active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);let plan:MovePlan=getMovePlan(input.moveId);const sunnyImmediate=!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===input.moveId)&&['solar-beam','solar-blade'].includes(input.moveId)&&environmentAt(s).weather==='sun';if(!battleMoveTargetEligible(actor,target,input.moveId,sunnyImmediate))throw new Error('Invalid move target');
+ active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);let plan:MovePlan=getMovePlan(input.moveId);const sunnyImmediate=!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===input.moveId)&&['solar-beam','solar-blade'].includes(input.moveId)&&environmentAt(s).weather==='sun';if(!battleMoveTargetEligible(actor,target,input.moveId,sunnyImmediate,registry))throw new Error('Invalid move target');
  if(concentrating(actor,'uproar'))throw Error('Uproar prevents using other moves');
  const chargeRelease=chargedMoveReady(actor,input.moveId);
  if(input.moveId==='vital-throw'&&!chargeRelease&&input.buffChoice!=='hold')plan={...plan,kind:'direct',support:undefined,handler:plan.handler?{...plan.handler,charge:false}:undefined} as unknown as MovePlan;
@@ -464,15 +464,18 @@ function recurringMoveTurnEnd(s:EncounterState,ids:readonly string[],registry?:G
  const set=(p:PokemonCombatant)=>{state={...state,combatants:state.combatants.map(c=>c.id===p.id?p:c)};};
  for(const id of ids){
   let p=state.combatants.find(c=>c.id===id);if(p?.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0)continue;
-  const curseMark=p.modifiers?.find(m=>m.kind==='curse-target');
-  const curseOwner=curseMark&&state.combatants.find((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.id===curseMark.sourceId&&concentrating(c,'curse')&&concentration(c)?.targetId===id);
-  if(curseMark&&curseOwner&&p.currentHP>0){
+  for(const curseMark of p.modifiers?.filter(m=>m.kind==='curse-target')??[]){
+   if(p.currentHP<=0)break;
+   const curseOwner=state.combatants.find((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.id===curseMark.sourceId&&c.currentHP>0&&c.deployment==='active'&&concentrating(c,'curse')&&concentration(c)?.targetId===id);
+   if(!curseOwner||s.turn!.round>=curseMark.expiresRound)continue;
    const dice=['1d6','2d4','1d12','4d4'][curseOwner.level>=17?3:curseOwner.level>=10?2:curseOwner.level>=5?1:0], [count,sides]=dice.split('d').map(Number);
    const roll=diceOwner(curseOwner.name,'Curse recurring damage',()=>rollDice({count,sides,modifier:0},rng,'digital'));
    const species=registry.getSpecies(p.pokemon.speciesId);if(!species)throw Error('Unknown species');
    const mult=moveEffectiveness(state,curseOwner,p,'ghost',species,registry,false);let amount=Math.floor(roll.total*mult);
    amount=moveDamageAfterDefense(p,amount,'ghost',mult,state);
-   p=concentrationDamage(applyDamage(p,amount,true,state,curseOwner.id),amount,rng,registry,state);set(p);
+   const hurt=applyDamage(p,amount,true,state,curseOwner.id,'ghost',false);
+   const hpLost=p.currentHP-hurt.currentHP+p.temporaryHP-hurt.temporaryHP;
+   p=concentrationDamage(hurt,hpLost,rng,registry,state);set(p);
    events.push(curseOwner.name+' Curse: '+amount+' Ghost damage to '+p.name);
   }
   for(const owner of state.combatants.filter((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&concentrating(c,'fire-spin')&&concentration(c)?.targetId===id)){

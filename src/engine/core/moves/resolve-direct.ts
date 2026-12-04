@@ -356,7 +356,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
   if(!presentHeal&&!handler?.preserveSleep&&!handler?.statusOnly&&handler?.itemEffect!=='swap-on-hit'&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler?.randomStatus||before.volatile.some(x=>x.kind==='asleep'))&&(!multi||attack.hit&&amount>0)&&updatedTarget.currentHP>0&&updatedTarget.volatile.some(x=>x.kind==='asleep')&&sleepRecovery(diceOwner(target.name,'Sleep recovery',()=>statusFace(s,rng,20,input.manualSleep))))updatedTarget=recover(updatedTarget,'asleep');
   if(attack.hit&&!pollenHealing&&!['string-shot','spider-web'].includes(input.moveId)){
    // Acid Armor triggers from the shield present at the instant of a melee hit.
-   if(concentrating(before,'acid-armor')&&(input.moveId==='fire-lash'||definition.range.trim().toLowerCase()==='melee')&&updatedActor.currentHP>0){
+   if(concentrating(before,'acid-armor')&&attackKind==='melee'&&updatedActor.currentHP>0){
     const dc=concentration(before)!.dc!;
     let reactiveState:EncounterState={...next,combatants:next.combatants.map(c=>c.id===updatedTarget.id?updatedTarget:c.id===updatedActor.id?updatedActor:c)};
     let avoided=false;
@@ -371,7 +371,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
     const save=avoided?undefined:diceOwner(updatedActor.name,'Acid Armor'+' '+fieldAbility.toUpperCase()+' save vs DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(updatedActor,'save'),disadvantage:statusDisadvantages(updatedActor,'save',fieldAbility),bonusDice:concentrationRollDice(updatedActor,'save',reactiveState)},'digital'));
     let acidAmount=0;
     if(save&&save.total<dc){
-     const mult=typeMultiplier('poison',species);
+     const mult=moveEffectiveness(reactiveState,before,updatedActor,'poison',species,registry,false);
      const acid=diceOwner(before.name,'Acid Armor retaliation',()=>resolveDamage({count:before.level>=10?2:1,sides:6,modifier:0},0,mult,false,rng,{digital:true}));
      acidAmount=Math.floor(acid.amount*environmentMultiplier(reactiveState,before,updatedActor,'poison'));
      for(const effect of evaluateAbility({hook:'before-damage',state:reactiveState,owner:updatedActor,counterpart:before,damageType:'poison',amount:acidAmount},registry))if(effect.kind==='damage-multiplier')acidAmount=Math.floor(acidAmount*effect.multiplier);
