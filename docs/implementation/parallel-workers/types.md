@@ -1,32 +1,57 @@
-# Worker: Dynamic types and abilities
+# Worker: Dynamic types, abilities, items and rewards
 
-Branch: feat/move-types
+Branch: feat/move-types | 30 exclusive pending moves | shared baseline 520/673.
 
-Current shared baseline: **520/673 executable, 153 pending** after first-wave integration. Read WORKER-RULES.md, AGENTS.md, ../Normalized-Pending-Moves.md and your report-types.md before editing. The report is historical, not the current coverage audit. Exclusive pending IDs: 18. Completed in first wave: forests-curse, reflect-type, soak, trick-or-treat, worry-seed.
+Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
-First candidates: conversion, hidden-power, flying-press, simple-beam, entrainment, role-play, skill-swap.
+Own effective typing/ability and item effect integration, validated choices, dynamic damage type selection, berry effects and consumption, item ownership and reward modifiers. Implement shared berry classification once, reuse for Bug Bite/Pluck/Incinerate/Belch/Natural Gift, and maintain transactional server authority. No production database edits. Use targets' reaction hook for Electrify and zones' stat transfer contract for Spectral Thief. Verify effective type consumers; do not mutate catalog species. Avoid fabricated weather/plate/drive defaults or loyalty/reward behavior.
 
-Reuse the merged combatant-local effective typing and ability overrides. Implement validated selected-type/ability choices and deterministic damage typing within your assigned scope. Check all necessary consumers, including the merged grounding and zone paths. Do not mutate shared species, invent extra ability slots or silently resolve source conflicts.
+Starter priority: none.
 
-## Exclusive remaining IDs
+## Family batches
 
-- burn-up
-- camouflage
+### Existing type/ability overrides
+
 - conversion
-- conversion-2
-- electrify
-- entrainment
-- flying-press
 - hidden-power
-- judgment
-- multi-attack
-- natural-gift
-- revelation-dance
-- role-play
+- flying-press
 - simple-beam
+- entrainment
+- role-play
 - skill-swap
-- techno-blast
-- transform
-- weather-ball
+- camouflage
+- conversion-2 (source review required)
 
-Write subsequent milestones to report-types.md. Missing shared infrastructure within your assigned scope is the task, not a reason to stop. Work in independently verified, locally committed functional milestones. Defer only moves with a genuine unresolved dependency or source conflict. Do not merge or push.
+### Dynamic damage typing
+
+- multi-attack (source review required)
+- revelation-dance (source review required)
+- weather-ball (source review required)
+- judgment (source review required)
+- techno-blast (source review required)
+- burn-up (source review required)
+- transform (source review required)
+- lunge (source review required)
+
+### Item and berry families
+
+- incinerate
+- bug-bite
+- pluck
+- belch
+- bestow
+- fling
+- natural-gift (source review required)
+- recycle
+- embargo
+
+### Reward and special interactions
+
+- pay-day
+- happy-hour (source review required)
+- electrify
+- spectral-thief (source review required)
+
+Use focused gate: node scripts/check-worker-batch.cjs types tests/move-<family>.test.cjs
+
+At checkpoint/end update report-types.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs types --finish tests/move-<family>.test.cjs

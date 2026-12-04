@@ -1,32 +1,58 @@
-# Worker: Charge and release
+# Worker: Charge, move history and copying
 
-Branch: feat/move-charge
+Branch: feat/move-charge | 31 exclusive pending moves | shared baseline 520/673.
 
-Current shared baseline: **520/673 executable, 153 pending** after first-wave integration. Read WORKER-RULES.md, AGENTS.md, ../Normalized-Pending-Moves.md and your report-charge.md before editing. The report is historical, not the current coverage audit. Exclusive pending IDs: 18. Completed in first wave: focus-punch, freeze-shock, ice-burn, razor-wind, solar-beam, solar-blade.
+Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
-First candidates: sky-attack, skull-bash, vital-throw, wish.
+Own charge lifecycle and move-use history, validated move-slot choices, safe nested execution and delayed heal/damage. Complete simple ordinary charges and history-dependent moves in bulk, using exact reviewed compiler rules or narrow typed functions. Do not build a duplicate untargetability contract; states owns it. Do not build a new reaction dispatcher: targets owns reaction windows. For Shell Trap and copied reactions, leave the blocked hook until integrated, move to another family. Fix direct charged AI selection and PP-zero release paths. Coordinate history API with others, preserving current deterministic history.
 
-The current charge lifecycle is integrated. Build missing shared mechanics in your scope. Focus on charge-specific attack approach, target-lock and delayed healing/damage first. Coordinate untargetable/placement contracts with states; do not implement state-owned IDs or invent a duplicate state store.
+Starter priority: bide.
 
-## Exclusive remaining IDs
+## Family batches
 
+### Charge releases and delayed effects
+
+- sky-attack
+- skull-bash
+- wish
+- vital-throw (source review required)
 - beak-blast
-- bide
+- bide (source review required)
+- doom-desire (source review required)
+- future-sight
+- outrage (source review required)
+- swords-dance (source review required)
+- shell-trap
+
+### Move history and restrictions
+
+- last-resort
+- tickle
+- throat-chop
+- amnesia
+- fusion-bolt (source review required)
+- fusion-flare (source review required)
+
+### Nested execution and move choices
+
+- sleep-talk
+- copycat (source review required)
+- mirror-move (source review required)
+- mimic
+- instruct
+- nature-power
+- metronome
+
+### Untargetable charge releases (requires states contract)
+
 - bounce
 - dig
 - dive
-- doom-desire
 - fly
-- future-sight
-- outrage
 - phantom-force
 - shadow-force
-- shell-trap
-- skull-bash
-- sky-attack
 - sky-drop
-- swords-dance
-- vital-throw
-- wish
 
-Write subsequent milestones to report-charge.md. Missing shared infrastructure within your assigned scope is the task, not a reason to stop. Work in independently verified, locally committed functional milestones. Defer only moves with a genuine unresolved dependency or source conflict. Do not merge or push.
+Use focused gate: node scripts/check-worker-batch.cjs charge tests/move-<family>.test.cjs
+
+At checkpoint/end update report-charge.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs charge --finish tests/move-<family>.test.cjs

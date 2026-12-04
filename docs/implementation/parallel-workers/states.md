@@ -1,25 +1,62 @@
-# Worker: Grounding and untargetable states
+# Worker: Grounding, movement, turn order and switching
 
-Branch: feat/move-states
+Branch: feat/move-states | 32 exclusive pending moves | shared baseline 520/673.
 
-Current shared baseline: **520/673 executable, 153 pending** after first-wave integration. Read WORKER-RULES.md, AGENTS.md, ../Normalized-Pending-Moves.md and your report-states.md before editing. The report is historical, not the current coverage audit. Exclusive pending IDs: 11. Completed in first wave: none.
+Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
-First candidates: smack-down, thousand-arrows, telekinesis, hyperspace-hole.
+First deliver actual untargetability/placement API, not another architecture; use shared grounded/raised helpers and make eligibility authoritative across target lists, direct and area paths. Document exact contract and a focused test for charge/targets. Implement Smack Down and Telekinesis as soon as possible, then remaining grounding moves. Own turn-order overrides, switching/forced exit and entry callbacks; targets owns reaction offer windows. Group U-turn/Volt Switch/Parting Shot and Circle Throw/Dragon Tail rather than duplicating logic. Do not introduce a trainer entity. Share typed lethal damage history with reaction worker. Preserve roster authorization and deterministic outcome order.
 
-Grounding now uses temporary effective typing. Build the full untargetable eligibility and legal placement contract within your assigned scope. Implement Smack Down, Thousand Arrows and Telekinesis in functional milestones; coordinate charge stage state, Swift and Sky Uppercut exceptions with charge and targets. Raised alone does not make a target untargetable.
+Starter priority: splash, teleport.
 
-## Exclusive remaining IDs
+## Family batches
 
-- earthquake
-- fissure
-- hyperspace-hole
-- magnitude
-- sky-uppercut
+### Grounding and placement
+
 - smack-down
-- spacial-rend
-- splash
 - telekinesis
+- thousand-arrows (source review required)
+- hyperspace-hole
 - teleport
-- thousand-arrows
+- splash (source review required)
 
-Write subsequent milestones to report-states.md. Missing shared infrastructure within your assigned scope is the task, not a reason to stop. Work in independently verified, locally committed functional milestones. Defer only moves with a genuine unresolved dependency or source conflict. Do not merge or push.
+### Untargetability contract and exceptions
+
+- sky-uppercut
+- earthquake
+- magnitude
+- fissure (source review required)
+- spacial-rend (source review required)
+
+### Turn ordering and switch locks
+
+- after-you
+- quash
+- trick-room (source review required)
+- fairy-lock
+- thousand-waves
+
+### Forced or voluntary switch and movement
+
+- ally-switch
+- circle-throw
+- dragon-tail
+- u-turn (source review required)
+- volt-switch (source review required)
+- parting-shot
+- whirlwind
+- horn-attack
+- megahorn
+
+### Owner/roster and faint transitions
+
+- beat-up
+- healing-wish
+- lunar-dance
+- memento
+- destiny-bond
+- baton-pass
+- assist (source review required)
+
+Use focused gate: node scripts/check-worker-batch.cjs states tests/move-<family>.test.cjs
+
+At checkpoint/end update report-states.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs states --finish tests/move-<family>.test.cjs

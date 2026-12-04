@@ -1,25 +1,56 @@
-# Worker: Persistent zones and recurring effects
+# Worker: Persistent zones, area effects and stat modifiers
 
-Branch: feat/move-zones
+Branch: feat/move-zones | 26 exclusive pending moves | shared baseline 520/673.
 
-Current shared baseline: **520/673 executable, 153 pending** after first-wave integration. Read WORKER-RULES.md, AGENTS.md, ../Normalized-Pending-Moves.md and your report-zones.md before editing. The report is historical, not the current coverage audit. Exclusive pending IDs: 11. Completed in first wave: defog, diamond-storm, hail, magma-storm, sandstorm.
+Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
-First candidates: sludge-bomb, electric-terrain, grassy-terrain, misty-terrain, psychic-terrain, rototiller.
+Own the persistent-zone lifecycle, periodic triggers, stat-change classification/copy/transfer/inversion and decoy interception (targets owns generic reaction offers). Use integrated effective typing and grounding; no second state store. Implement whole terrain families using existing zone patterns, including precise grounded checks and optional effects only if complete. Wonder Room must remap all relevant saves; avoid partial registrations. Share stat transfer contract with types for Spectral Thief and states for Baton Pass. Handle source conflicts explicitly. Compile direct/area moves in bulk only after full behavior fits existing rules.
 
-Persistent zones now use the merged effective type helper. Reuse shared grounding and effective typing for terrain and recurring effects. Extend zone geometry, item suppression and terrain hooks in your scope; do not duplicate grounding/type state. Check UI/AI/persistence paths, and verify shared save remapping before Wonder Room. A zone must not silently replace or clear unrelated concentration.
+Starter priority: smokescreen, curse.
 
-## Exclusive remaining IDs
+## Family batches
 
-- electric-terrain
-- grassy-terrain
-- gravity
-- ion-deluge
-- magic-room
-- misty-terrain
-- psychic-terrain
-- rototiller
+### Existing zone/recurring-effect extensions
+
 - sludge-bomb
+- misty-terrain
+- rototiller
+- electric-terrain
+- grassy-terrain (source review required)
+- psychic-terrain
 - smokescreen
+
+### Shared zones and save rules
+
+- gravity
+- magic-room
+- ion-deluge
 - wonder-room
 
-Write subsequent milestones to report-zones.md. Missing shared infrastructure within your assigned scope is the task, not a reason to stop. Work in independently verified, locally committed functional milestones. Defer only moves with a genuine unresolved dependency or source conflict. Do not merge or push.
+### Stat effect reuse
+
+- topsy-turvy
+- psych-up
+- power-split (source review required)
+- power-swap
+- heart-swap
+- belly-drum
+
+### Linked ticking / decoy mechanics
+
+- leech-seed (source review required)
+- curse (source review required)
+- substitute (source review required)
+- double-team
+
+### Direct plus area and source-sensitive attacks
+
+- dragon-hammer (source review required)
+- dragon-ascent (source review required)
+- nightmare (source review required)
+- signal-beam (source review required)
+- roar-of-time (source review required)
+
+Use focused gate: node scripts/check-worker-batch.cjs zones tests/move-<family>.test.cjs
+
+At checkpoint/end update report-zones.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs zones --finish tests/move-<family>.test.cjs

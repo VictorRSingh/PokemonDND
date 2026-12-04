@@ -1,0 +1,532 @@
+{
+  "version": 2,
+  "snapshot": "bulk-completion-wave",
+  "baseGameplayCommit": "4b460c9",
+  "baseExecutable": 520,
+  "pendingAtStart": 153,
+  "assignedCount": 153,
+  "unassignedCount": 0,
+  "parityBaseline": "integrated-baseline-parity.json",
+  "workers": [
+    {
+      "key": "charge",
+      "name": "Charge, move history and copying",
+      "branch": "feat/move-charge",
+      "ids": [
+        "beak-blast",
+        "bide",
+        "bounce",
+        "dig",
+        "dive",
+        "doom-desire",
+        "fly",
+        "future-sight",
+        "outrage",
+        "phantom-force",
+        "shadow-force",
+        "shell-trap",
+        "skull-bash",
+        "sky-attack",
+        "sky-drop",
+        "swords-dance",
+        "vital-throw",
+        "wish",
+        "copycat",
+        "instruct",
+        "metronome",
+        "mirror-move",
+        "nature-power",
+        "sleep-talk",
+        "mimic",
+        "last-resort",
+        "fusion-bolt",
+        "fusion-flare",
+        "amnesia",
+        "throat-chop",
+        "tickle"
+      ],
+      "starterPriority": [
+        "bide"
+      ],
+      "families": [
+        {
+          "name": "Charge releases and delayed effects",
+          "ids": [
+            "sky-attack",
+            "skull-bash",
+            "wish",
+            "vital-throw",
+            "beak-blast",
+            "bide",
+            "doom-desire",
+            "future-sight",
+            "outrage",
+            "swords-dance",
+            "shell-trap"
+          ]
+        },
+        {
+          "name": "Move history and restrictions",
+          "ids": [
+            "last-resort",
+            "tickle",
+            "throat-chop",
+            "amnesia",
+            "fusion-bolt",
+            "fusion-flare"
+          ]
+        },
+        {
+          "name": "Nested execution and move choices",
+          "ids": [
+            "sleep-talk",
+            "copycat",
+            "mirror-move",
+            "mimic",
+            "instruct",
+            "nature-power",
+            "metronome"
+          ]
+        },
+        {
+          "name": "Untargetable charge releases (requires states contract)",
+          "ids": [
+            "bounce",
+            "dig",
+            "dive",
+            "fly",
+            "phantom-force",
+            "shadow-force",
+            "sky-drop"
+          ]
+        }
+      ],
+      "completedIds": [
+        "focus-punch",
+        "freeze-shock",
+        "ice-burn",
+        "razor-wind",
+        "solar-beam",
+        "solar-blade"
+      ]
+    },
+    {
+      "key": "targets",
+      "name": "Target selection and reaction windows",
+      "branch": "feat/move-targets",
+      "ids": [
+        "psycho-shift",
+        "swift",
+        "attract",
+        "block",
+        "captivate",
+        "counter",
+        "crafty-shield",
+        "encore",
+        "grudge",
+        "heal-block",
+        "hold-hands",
+        "magic-coat",
+        "me-first",
+        "metal-burst",
+        "mirror-coat",
+        "powder",
+        "pursuit",
+        "retaliate",
+        "revenge",
+        "sketch",
+        "snatch",
+        "spikes",
+        "spore",
+        "stealth-rock",
+        "sticky-web",
+        "strength-sap",
+        "struggle-bug",
+        "stun-spore",
+        "sucker-punch",
+        "toxic-spikes",
+        "wide-guard",
+        "round",
+        "helping-hand",
+        "super-fang"
+      ],
+      "starterPriority": [
+        "encore",
+        "helping-hand"
+      ],
+      "families": [
+        {
+          "name": "Complete multi-target correctness and simple reactions",
+          "ids": [
+            "counter",
+            "struggle-bug",
+            "spore",
+            "stun-spore",
+            "crafty-shield",
+            "sucker-punch"
+          ]
+        },
+        {
+          "name": "Hit/damage/healing/status windows",
+          "ids": [
+            "attract",
+            "captivate",
+            "mirror-coat",
+            "revenge",
+            "metal-burst",
+            "heal-block",
+            "magic-coat",
+            "grudge",
+            "powder"
+          ]
+        },
+        {
+          "name": "Support and action reactions",
+          "ids": [
+            "hold-hands",
+            "strength-sap",
+            "snatch",
+            "encore",
+            "wide-guard",
+            "helping-hand",
+            "round",
+            "super-fang"
+          ]
+        },
+        {
+          "name": "Target selection and reaction movement",
+          "ids": [
+            "psycho-shift",
+            "swift",
+            "retaliate"
+          ]
+        },
+        {
+          "name": "Switch-entry and switch-exit windows",
+          "ids": [
+            "block",
+            "pursuit",
+            "spikes",
+            "stealth-rock",
+            "sticky-web",
+            "toxic-spikes"
+          ]
+        },
+        {
+          "name": "Nested execution / permanent move change",
+          "ids": [
+            "me-first",
+            "sketch"
+          ]
+        }
+      ],
+      "completedIds": [
+        "dual-chop",
+        "fire-blast",
+        "gear-grind",
+        "hyperspace-fury",
+        "origin-pulse",
+        "precipice-blades",
+        "twineedle",
+        "zing-zap"
+      ]
+    },
+    {
+      "key": "zones",
+      "name": "Persistent zones, area effects and stat modifiers",
+      "branch": "feat/move-zones",
+      "ids": [
+        "electric-terrain",
+        "grassy-terrain",
+        "gravity",
+        "ion-deluge",
+        "magic-room",
+        "misty-terrain",
+        "psychic-terrain",
+        "rototiller",
+        "sludge-bomb",
+        "smokescreen",
+        "wonder-room",
+        "curse",
+        "leech-seed",
+        "double-team",
+        "substitute",
+        "nightmare",
+        "signal-beam",
+        "roar-of-time",
+        "dragon-ascent",
+        "dragon-hammer",
+        "heart-swap",
+        "power-split",
+        "power-swap",
+        "psych-up",
+        "topsy-turvy",
+        "belly-drum"
+      ],
+      "starterPriority": [
+        "smokescreen",
+        "curse"
+      ],
+      "families": [
+        {
+          "name": "Existing zone/recurring-effect extensions",
+          "ids": [
+            "sludge-bomb",
+            "misty-terrain",
+            "rototiller",
+            "electric-terrain",
+            "grassy-terrain",
+            "psychic-terrain",
+            "smokescreen"
+          ]
+        },
+        {
+          "name": "Shared zones and save rules",
+          "ids": [
+            "gravity",
+            "magic-room",
+            "ion-deluge",
+            "wonder-room"
+          ]
+        },
+        {
+          "name": "Stat effect reuse",
+          "ids": [
+            "topsy-turvy",
+            "psych-up",
+            "power-split",
+            "power-swap",
+            "heart-swap",
+            "belly-drum"
+          ]
+        },
+        {
+          "name": "Linked ticking / decoy mechanics",
+          "ids": [
+            "leech-seed",
+            "curse",
+            "substitute",
+            "double-team"
+          ]
+        },
+        {
+          "name": "Direct plus area and source-sensitive attacks",
+          "ids": [
+            "dragon-hammer",
+            "dragon-ascent",
+            "nightmare",
+            "signal-beam",
+            "roar-of-time"
+          ]
+        }
+      ],
+      "completedIds": [
+        "defog",
+        "diamond-storm",
+        "hail",
+        "magma-storm",
+        "sandstorm"
+      ]
+    },
+    {
+      "key": "states",
+      "name": "Grounding, movement, turn order and switching",
+      "branch": "feat/move-states",
+      "ids": [
+        "earthquake",
+        "fissure",
+        "hyperspace-hole",
+        "magnitude",
+        "sky-uppercut",
+        "smack-down",
+        "spacial-rend",
+        "splash",
+        "telekinesis",
+        "teleport",
+        "thousand-arrows",
+        "after-you",
+        "ally-switch",
+        "assist",
+        "baton-pass",
+        "beat-up",
+        "circle-throw",
+        "dragon-tail",
+        "fairy-lock",
+        "healing-wish",
+        "lunar-dance",
+        "memento",
+        "parting-shot",
+        "quash",
+        "thousand-waves",
+        "trick-room",
+        "u-turn",
+        "volt-switch",
+        "whirlwind",
+        "horn-attack",
+        "megahorn",
+        "destiny-bond"
+      ],
+      "starterPriority": [
+        "splash",
+        "teleport"
+      ],
+      "families": [
+        {
+          "name": "Grounding and placement",
+          "ids": [
+            "smack-down",
+            "telekinesis",
+            "thousand-arrows",
+            "hyperspace-hole",
+            "teleport",
+            "splash"
+          ]
+        },
+        {
+          "name": "Untargetability contract and exceptions",
+          "ids": [
+            "sky-uppercut",
+            "earthquake",
+            "magnitude",
+            "fissure",
+            "spacial-rend"
+          ]
+        },
+        {
+          "name": "Turn ordering and switch locks",
+          "ids": [
+            "after-you",
+            "quash",
+            "trick-room",
+            "fairy-lock",
+            "thousand-waves"
+          ]
+        },
+        {
+          "name": "Forced or voluntary switch and movement",
+          "ids": [
+            "ally-switch",
+            "circle-throw",
+            "dragon-tail",
+            "u-turn",
+            "volt-switch",
+            "parting-shot",
+            "whirlwind",
+            "horn-attack",
+            "megahorn"
+          ]
+        },
+        {
+          "name": "Owner/roster and faint transitions",
+          "ids": [
+            "beat-up",
+            "healing-wish",
+            "lunar-dance",
+            "memento",
+            "destiny-bond",
+            "baton-pass",
+            "assist"
+          ]
+        }
+      ],
+      "completedIds": []
+    },
+    {
+      "key": "types",
+      "name": "Dynamic types, abilities, items and rewards",
+      "branch": "feat/move-types",
+      "ids": [
+        "burn-up",
+        "camouflage",
+        "conversion",
+        "conversion-2",
+        "electrify",
+        "entrainment",
+        "flying-press",
+        "hidden-power",
+        "judgment",
+        "multi-attack",
+        "natural-gift",
+        "revelation-dance",
+        "role-play",
+        "simple-beam",
+        "skill-swap",
+        "techno-blast",
+        "transform",
+        "weather-ball",
+        "belch",
+        "bestow",
+        "bug-bite",
+        "embargo",
+        "fling",
+        "happy-hour",
+        "incinerate",
+        "pay-day",
+        "pluck",
+        "recycle",
+        "lunge",
+        "spectral-thief"
+      ],
+      "starterPriority": [],
+      "families": [
+        {
+          "name": "Existing type/ability overrides",
+          "ids": [
+            "conversion",
+            "hidden-power",
+            "flying-press",
+            "simple-beam",
+            "entrainment",
+            "role-play",
+            "skill-swap",
+            "camouflage",
+            "conversion-2"
+          ]
+        },
+        {
+          "name": "Dynamic damage typing",
+          "ids": [
+            "multi-attack",
+            "revelation-dance",
+            "weather-ball",
+            "judgment",
+            "techno-blast",
+            "burn-up",
+            "transform",
+            "lunge"
+          ]
+        },
+        {
+          "name": "Item and berry families",
+          "ids": [
+            "incinerate",
+            "bug-bite",
+            "pluck",
+            "belch",
+            "bestow",
+            "fling",
+            "natural-gift",
+            "recycle",
+            "embargo"
+          ]
+        },
+        {
+          "name": "Reward and special interactions",
+          "ids": [
+            "pay-day",
+            "happy-hour",
+            "electrify",
+            "spectral-thief"
+          ]
+        }
+      ],
+      "completedIds": [
+        "forests-curse",
+        "reflect-type",
+        "soak",
+        "trick-or-treat",
+        "worry-seed"
+      ]
+    }
+  ]
+}
