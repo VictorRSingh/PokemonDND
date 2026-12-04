@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 521,
-    "pending": 152,
+    "automatedExecution": 522,
+    "pending": 151,
     "starterPending": 6,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 364
+    "executableAwaitingParityReview": 365
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -152,13 +152,6 @@
     },
     {
       "capability": "action-delegation",
-      "state": "missing",
-      "affectedMoves": 1,
-      "possibleSingleDependencyMoves": 1,
-      "pendingStarters": 0
-    },
-    {
-      "capability": "area-entry-trigger",
       "state": "missing",
       "affectedMoves": 1,
       "possibleSingleDependencyMoves": 1,
@@ -745,7 +738,7 @@
     {"id":"sleep-powder","name":"Sleep Powder","path":"shared-or-custom","starterPriority":false,"sourceHash":"019a2cbf85f7d307017a8c1db8e3f178ae13e13fdaee18aa6db9b1fb19f92abc","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"sleep-talk","name":"Sleep Talk","path":"pending","starterPriority":false,"sourceHash":"69460631a717481056e4207df398a9119aad8ed06037da3da177253e421e6de4","components":["conditions","move-copying"],"candidateDependencies":["move-copying"],"review":"whole-description-required"},
     {"id":"sludge","name":"Sludge","path":"compiled-direct","starterPriority":false,"sourceHash":"21b350fd11330d671eda26106e1f9ee1d486a4565f8c6747c960a7e3f4631f7a","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
-    {"id":"sludge-bomb","name":"Sludge Bomb","path":"pending","starterPriority":false,"sourceHash":"fa24f53229e87be074c4c88c24c1dec0c8d0d9a15caeef58e2d8bce1fc495c90","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","area-entry-trigger","circle-targeting","level-scaling"],"candidateDependencies":["area-entry-trigger"],"review":"whole-description-required"},
+    {"id":"sludge-bomb","name":"Sludge Bomb","path":"shared-or-custom","starterPriority":false,"sourceHash":"fa24f53229e87be074c4c88c24c1dec0c8d0d9a15caeef58e2d8bce1fc495c90","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","area-entry-trigger","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"sludge-wave","name":"Sludge Wave","path":"compiled-direct","starterPriority":false,"sourceHash":"bb42d8d9a8733e502b3042cea16e6acbf0f6800c15111731f0e9ad02335a467c","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"smack-down","name":"Smack Down","path":"pending","starterPriority":false,"sourceHash":"b34f5a7e7d5b24a77be4c1e91043554a49b82a0720d3c47f092ad119f68dbda5","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"smart-strike","name":"Smart Strike","path":"compiled-direct","starterPriority":false,"sourceHash":"c7b79f3116c70aa84f68fda8cf582c2411843501eaf5a74fe5c6cf6992c122ee","components":["damage","damage-roll","untargetability","level-scaling"],"verification":"automated-execution"},

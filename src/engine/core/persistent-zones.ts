@@ -44,7 +44,7 @@ export function zoneContains(s:EncounterState,z:PersistentZone,position:Position
 
 export function createZone(s:EncounterState,zone:PersistentZone):EncounterState{
  if(s.status!=='active'||!s.turn||!zone.id||!zone.ownerId||!Number.isSafeInteger(zone.expiresRound)||zone.expiresRound<=s.turn.round||!Number.isFinite(zone.radius)||zone.radius<0)throw new Error('Invalid persistent zone');
- const owner=s.combatants.find(c=>c.id===zone.ownerId);if(!owner||owner.kind!=='pokemon'||owner.currentHP<=0||owner.deployment!=='active')throw new Error('Invalid zone owner');
+ const owner=s.combatants.find(c=>c.id===zone.ownerId);if(!owner||owner.kind!=='pokemon'||zone.concentration&&(owner.currentHP<=0||owner.deployment!=='active'))throw new Error('Invalid zone owner');
  const zones=activeZones(s).filter(z=>z.id!==zone.id&&!(z.ownerId===zone.ownerId&&z.kind===zone.kind));
  return {...s,zones:[...zones,zone]};
 }

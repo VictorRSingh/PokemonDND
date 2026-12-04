@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 521,
+    "automated": 522,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 144,
     "starterMoves": 78
@@ -929,14 +929,6 @@
       "timing": "1 action",
       "range": "Varies",
       "duration": "Varies",
-      "starterMove": false
-    },
-    {
-      "id": "sludge-bomb",
-      "name": "Sludge Bomb",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
