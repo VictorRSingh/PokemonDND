@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "snapshot": "bulk-completion-wave-3-coordinator",
-  "baseGameplayCommit": "cc63d19e078c12cb2e2fa8b9c29dc1e517bd2124",
-  "baseExecutable": 571,
-  "pendingAtStart": 102,
-  "assignedCount": 102,
+  "snapshot": "bulk-completion-wave-3-coordinator-2",
+  "baseGameplayCommit": "9a16357970ffc7bd9692eab5138cde602c748494",
+  "baseExecutable": 575,
+  "pendingAtStart": 98,
+  "assignedCount": 98,
   "unassignedCount": 0,
-  "parityBaseline": "wave3-coordinator-baseline-parity.json",
+  "parityBaseline": "wave3-coordinator-2-baseline-parity.json",
   "workers": [
     {
       "key": "charge",
@@ -31,8 +31,7 @@
         "mirror-move",
         "nature-power",
         "sleep-talk",
-        "mimic",
-        "throat-chop"
+        "mimic"
       ],
       "starterPriority": [],
       "families": [
@@ -44,12 +43,6 @@
             "outrage",
             "swords-dance",
             "shell-trap"
-          ]
-        },
-        {
-          "name": "Move history and restrictions",
-          "ids": [
-            "throat-chop"
           ]
         },
         {
@@ -94,7 +87,8 @@
         "fusion-bolt",
         "fusion-flare",
         "amnesia",
-        "tickle"
+        "tickle",
+        "throat-chop"
       ]
     },
     {
@@ -207,7 +201,6 @@
       "name": "Persistent zones, area effects and stat modifiers",
       "branch": "feat/move-zones",
       "ids": [
-        "grassy-terrain",
         "gravity",
         "ion-deluge",
         "magic-room",
@@ -235,7 +228,6 @@
         {
           "name": "Existing zone/recurring-effect extensions",
           "ids": [
-            "grassy-terrain",
             "smokescreen"
           ]
         },
@@ -289,7 +281,8 @@
         "psychic-terrain",
         "rototiller",
         "sludge-bomb",
-        "curse"
+        "curse",
+        "grassy-terrain"
       ]
     },
     {
@@ -390,9 +383,7 @@
         "conversion-2",
         "electrify",
         "judgment",
-        "multi-attack",
         "natural-gift",
-        "revelation-dance",
         "simple-beam",
         "techno-blast",
         "transform",
@@ -420,8 +411,6 @@
         {
           "name": "Dynamic damage typing",
           "ids": [
-            "multi-attack",
-            "revelation-dance",
             "judgment",
             "techno-blast",
             "burn-up",
@@ -466,7 +455,9 @@
         "role-play",
         "skill-swap",
         "weather-ball",
-        "lunge"
+        "lunge",
+        "multi-attack",
+        "revelation-dance"
       ]
     }
   ]

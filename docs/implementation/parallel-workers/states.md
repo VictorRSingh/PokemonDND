@@ -1,6 +1,6 @@
 # Worker: Grounding, movement, turn order and switching
 
-Branch: feat/move-states | 17 exclusive pending moves | shared baseline 571/673.
+Branch: feat/move-states | 17 exclusive pending moves | shared baseline 575/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -49,3 +49,5 @@ At checkpoint/end update report-states.md with IDs, exact tests, commit and depe
 Integrated wave 2: 12 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.
 
 Coordinator continuation: 3 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.
+
+Coordinator continuation 2: 0 assigned IDs implemented; use the live assignment, not historical examples.
