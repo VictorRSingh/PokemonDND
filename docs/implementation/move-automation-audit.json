@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 526,
+    "automated": 527,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -49,14 +49,6 @@
       "timing": "1 bonus action",
       "range": "Varies",
       "duration": "Varies",
-      "starterMove": false
-    },
-    {
-      "id": "attract",
-      "name": "Attract",
-      "timing": "1 reaction",
-      "range": "Self",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

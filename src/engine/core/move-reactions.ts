@@ -150,12 +150,21 @@ function resolveRetaliatoryShield(state:EncounterState,target:PokemonCombatant,m
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false):{state:EncounterState;amount:number;message?:string}{
+ select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false,rerollDamage?:()=>number):{state:EncounterState;amount:number;message?:string}{
  const lethalThreshold=target.currentHP+target.temporaryHP;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee':rule.attack===attack),
+  rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee':rule.effect==='damage-reroll'?amount>0&&!!rerollDamage:rule.attack===attack),
   {incomingDamage:amount});
  const chosen=result.effects[0];
+ if(chosen==='attract'){
+  const rule=compiledReactionMoves[chosen],source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
+  if(rule.effect!=='damage-reroll'||!source||!victim||!definition||!rerollDamage)throw Error('Invalid Attract damage reaction');
+  const dc=getMoveStats(target.level,effectiveScores(target),definition.movePower,effectivePokemonTypes(target,source.types),'normal').saveDC;
+  const bonus=getAbilityModifier(effectiveScores(attacker).cha)+(victim.savingThrows.includes('cha')?getProficiencyBonus(attacker.level)*(concentrating(attacker,'meditate')?2:1):0)+saveBoost(attacker);
+  const save=diceOwner(attacker.name,'CHA saving throw vs Attract DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(attacker,'save'),disadvantage:statusDisadvantages(attacker,'save','cha'),bonusDice:concentrationRollDice(attacker,'save',result.state)},'digital'));
+  if(save.total<dc){const reroll=rerollDamage(),lower=Math.min(amount,reroll);return {state:result.state,amount:lower,message:'Attract: '+attacker.name+' CHA '+save.total+' vs DC '+dc+' failed; damage '+amount+' rerolled to '+reroll+', using '+lower};}
+  return {state:result.state,amount,message:'Attract: '+attacker.name+' CHA '+save.total+' vs DC '+dc+' succeeded'};
+ }
  if(chosen==='metal-burst'){
   const rule=compiledReactionMoves[chosen];
   if(rule.effect!=='damage-retaliation')throw Error('Invalid damage retaliation rule');

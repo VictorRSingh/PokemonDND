@@ -4,6 +4,9 @@ const clean=text=>String(text??'').replace(/\s+/g,' ').trim();
 function inferReaction(move){
  if(clean(move.move_time)!=='1 reaction'||clean(move.duration).toLowerCase()!=='instantaneous')return;
  const text=clean(move.description),range=clean(move.range);
+ if(move.name==='Attract'&&range==='Self'&&clean(move.move_power)==='CHA'&&clean(move.pp)==='5'&&!clean(move.higher_levels)
+   &&/^As a reaction, when dealt damage by an attack, you may force the attacker to make a CHA save against your Move DC\. On a fail, the creature must roll the damage again and use the lower result\.$/.test(text))
+  return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-reroll',ability:'cha'};
  if(move.name==='Metal Burst'&&range==='Melee'&&clean(move.move_power)==='STR/DEX'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
    &&/^You lash out in retaliation with a bust of harsh metal shards\. As a reaction, when you are hit with a melee attack that deals damage, make a melee attack roll against your attacker, with disadvantage\. On a hit, deal the same amount of steel type damage back at your attacker \(maximum of 5x your current level\)\.$/.test(text))
   return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-retaliation',attack:'melee',type:'steel',disadvantage:true,maximumLevelMultiplier:5};

@@ -117,3 +117,20 @@ Passed on this checkpoint:
 - Select it and confirm the disadvantage roll; on a hit, verify returned Steel damage equals the incoming amount capped at 5 × user level, then applies Steel effectiveness and defenses.
 - Confirm the incoming hit also resolves and the reaction spends one PP and reaction; replay the same command and seed.
 
+## Bulk completion checkpoint: damage reroll reaction
+
+- Completed ID: `attract`.
+- Mechanics: when an attack with a damage roll hits the user, Attract offers a CHA save against the user's Move DC. On failure, it rerolls the original damage dice and uses the lower post-defense result. Success or decline leaves the original damage; selection spends one PP and reaction.
+- Focused gate: `node scripts/check-worker-batch.cjs targets tests/move-attract-reaction.test.cjs` — PASS (compiler, coverage/capability audits, normalized integrity/scope, focused test, TypeScript, diff check).
+- Test: `tests/move-attract-reaction.test.cjs` covers save failure and success, selected and declined offers, damage reroll, resource costs, and deterministic replay.
+- Overall automation: 527/673 (78.3%); 146 pending.
+- Assigned IDs: 7/34 complete; 27 remain.
+- Local implementation commit: see the damage-reroll checkpoint in branch history.
+- Cross-worker contracts: none.
+
+### Manual acceptance checklist
+
+- Confirm Attract is offered after the user takes damage from an attack with rolled damage.
+- Select Attract and confirm the attacker rolls CHA against the user's Move DC; on failure, compare the original and rerolled damage totals and use the lower after defenses.
+- Confirm success and decline preserve original damage, selected reactions spend one PP/reaction, and all results replay identically.
+

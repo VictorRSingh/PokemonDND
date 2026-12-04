@@ -2,25 +2,25 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 526,
-    "pending": 147,
+    "automatedExecution": 527,
+    "pending": 146,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 369
+    "executableAwaitingParityReview": 370
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 27,
+      "affectedMoves": 26,
       "possibleSingleDependencyMoves": 8,
       "pendingStarters": 1
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 34,
+      "affectedMoves": 33,
       "possibleSingleDependencyMoves": 7,
       "pendingStarters": 2
     },
@@ -242,7 +242,7 @@
     {"id":"assurance","name":"Assurance","path":"compiled-direct","starterPriority":false,"sourceHash":"859979559a8f08746689caf6dc3e3c4e10bda469007e77942a8405c886527ae8","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"astonish","name":"Astonish","path":"shared-or-custom","starterPriority":false,"sourceHash":"364e92c829262341dbea8bcc03efcabd1917d28713fc0a12ea553ed9bf6c9754","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"attack-order","name":"Attack Order","path":"compiled-direct","starterPriority":false,"sourceHash":"2a2763c5ad02549d7f872fded84e9ec169c0d14b2d09325a354f9f363c230904","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"attract","name":"Attract","path":"pending","starterPriority":false,"sourceHash":"2710e6a9599f77bc625aa43afcc7fa412842e3b1baabb557cd413b15e5b9ea2b","components":["damage","save","reaction-window","optional-effect"],"reactionWindows":["confirmed-hit","damage-proposed"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
+    {"id":"attract","name":"Attract","path":"compiled-reaction","starterPriority":false,"sourceHash":"2710e6a9599f77bc625aa43afcc7fa412842e3b1baabb557cd413b15e5b9ea2b","components":["damage","save","reaction-window","optional-effect"],"reactionWindows":["confirmed-hit","damage-proposed"],"verification":"automated-execution"},
     {"id":"aura-sphere","name":"Aura Sphere","path":"compiled-direct","starterPriority":false,"sourceHash":"6c9097a784b7bf0c3c608ad47ddd9e30b7e0f1dba63420a5ba632209cc6c7c87","components":["damage","damage-roll","untargetability","level-scaling"],"verification":"automated-execution"},
     {"id":"aurora-beam","name":"Aurora Beam","path":"compiled-direct","starterPriority":false,"sourceHash":"0037e341f1e2d78b66c82b62c0f7d5bbb6394db976c47382965fe58334e4b246","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"aurora-veil","name":"Aurora Veil","path":"shared-or-custom","starterPriority":false,"sourceHash":"7a3103a974e82d09de7d89c6183f87b0f0343eee428a827789125fe6dd9b9e32","components":["damage"],"verification":"automated-execution"},

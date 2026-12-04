@@ -15,3 +15,7 @@ Focused verification: `node tests/move-simple-reactions.test.cjs` covers Counter
 Metal Burst is offered before incoming damage is applied, only for a damaging melee hit. It makes a disadvantaged melee attack; a hit returns the incoming damage amount as Steel damage, capped at five times the user's level, with Steel effectiveness and target defenses applied. The incoming hit still resolves. It spends one reaction and PP, and its attack roll is replayable.
 
 Focused verification: `node tests/move-hit-damage-reactions.test.cjs` covers the melee trigger, ranged exclusion, hit, capped Steel retaliation, costs, and deterministic replay.
+
+Attract is offered when a damage roll with dice is proposed against its user. The attacker makes a CHA save against the user's Move DC; on a failure, the damage dice are rolled again and the lower post-defense result is used. A successful save or decline leaves the original damage intact. The reaction and PP are spent only when selected.
+
+Focused verification: `node tests/move-attract-reaction.test.cjs` covers failed/successful saves, selected and declined reactions, lower damage, costs, and deterministic replay.
