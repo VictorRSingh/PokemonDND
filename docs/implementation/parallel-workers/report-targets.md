@@ -1,5 +1,14 @@
 # Multi-target selection worker report
 
+## Bulk completion checkpoint: multi-target faint handling
+
+- Completed IDs: none; this checkpoint fixes the existing owned multi-target contract before enabling new moves.
+- Change: ordered repeated-target projectiles now record `target-unavailable` and skip further attacks once an earlier projectile faints that target. The result still includes every selected projectile and PP/action are charged only for the move.
+- Focused gate: `node scripts/check-worker-batch.cjs targets tests/move-multi-target-selection.test.cjs` — PASS (compiler, coverage/capability audits, focused test, TypeScript, diff check).
+- Tests: `tests/move-multi-target-selection.test.cjs`; gate TypeScript check.
+- Commit: `6af5442` (`fix(moves): skip fainted repeated targets`).
+- Cross-worker contracts: none.
+
 Branch: `feat/move-targets`
 Base: `7deff63`
 Implementation commit: `0349ff5` (`feat(moves): add chosen-target move resolution`).

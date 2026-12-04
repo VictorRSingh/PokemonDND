@@ -12,6 +12,11 @@ assert.equal(used.state.turn.resources.actionAvailable,false,'one move use spend
 assert.equal(used.state.version,state.version+1,'all target resolutions commit as one command');
 assert.throws(()=>command(state,{action:'attack',actorId:'a',targetId:'b',targetIds:['b'],moveId:'dual-chop'},{policy:'seeded'}),/Invalid selected targets/);
 assert.throws(()=>command(state,{action:'attack',actorId:'a',targetId:'b',targetIds:['b','b'],moveId:'zing-zap'},{policy:'seeded'}),/Invalid selected targets/);
+const faintRepeated=create({a:{moves:['dual-chop'],scores:{str:30}},b:{hp:1,ac:1}});
+const faintRepeatedResult=command(faintRepeated,{action:'attack',actorId:'a',targetId:'b',targetIds:['b','b'],moveId:'dual-chop'},{policy:'max'}).result;
+assert.equal(faintRepeatedResult.events.attackBreakdown.targetResults.length,2,'ordered output retains both selected projectiles');
+assert.equal(faintRepeatedResult.events.attackBreakdown.targetResults[1].skipped,'target-unavailable','later repeated projectile is skipped after the target faints');
+assert.equal(actor(faintRepeatedResult.state,'a').pokemon.learnedMoves[0].pp.remaining,9,'skipping a projectile does not duplicate PP debit');
 const fire=create({a:{moves:['fire-blast'],scores:{str:18}},b:{ac:1,scores:{dex:3}},extra:[{id:'c',side:1,spec:{ac:1,scores:{dex:20},position:{x:5,y:5,elevation:0}}}]});
 const fireResult=command(fire,{action:'attack',actorId:'a',targetId:'b',targetIds:['b','c'],moveId:'fire-blast'},{faces:[1,1,1,1,20,1,1,1],policy:'strict'}).result;
 assert(actor(fireResult.state,'b').nonvolatile,'large save failure margin burns first target');

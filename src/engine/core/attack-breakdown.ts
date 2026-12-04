@@ -14,4 +14,4 @@ export type AttackBreakdown={
  targetResults?:readonly MoveTargetResolution[];
  hpLost:number;temporaryHpLost:number;
 };
-export type MoveTargetResolution={targetId:string;target:string;hit?:boolean;natural?:number;save?:{ability:string;total:number;dc:number;success:boolean};amount:number;hpLost:number;temporaryHpLost:number};
+export type MoveTargetResolution={targetId:string;target:string;hit?:boolean;natural?:number;save?:{ability:string;total:number;dc:number;success:boolean};amount:number;hpLost:number;temporaryHpLost:number;skipped?:'target-unavailable'};
