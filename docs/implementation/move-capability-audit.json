@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 520,
-    "pending": 153,
-    "starterPending": 7,
+    "automatedExecution": 521,
+    "pending": 152,
+    "starterPending": 6,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 363
+    "executableAwaitingParityReview": 364
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -321,7 +321,7 @@
     {"id":"crunch","name":"Crunch","path":"compiled-direct","starterPriority":false,"sourceHash":"1eb420ef054275f99ad539a585b932309da914bd19970667aa580c9d1db0d165","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
     {"id":"crush-claw","name":"Crush Claw","path":"compiled-direct","starterPriority":false,"sourceHash":"d75978c214b4cdbce6786131ffc72645c72a2f12bd5a5a3a9afac770a4f6493f","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"crush-grip","name":"Crush Grip","path":"compiled-direct","starterPriority":false,"sourceHash":"d36b5980ee0ca066cbfc64521f6e0ddde66a022c81fdadab891b7e5e7ee6451f","components":["damage","damage-roll","attack-roll","conditions","stat-modifiers","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"curse","name":"Curse","path":"pending","starterPriority":true,"sourceHash":"c7198b4669500b2f07a0b57e7b0549aa5a5eb25bd92093eddda6ad8fa072c695","components":["damage","damage-roll","save","concentration","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"curse","name":"Curse","path":"shared-or-custom","starterPriority":true,"sourceHash":"c7198b4669500b2f07a0b57e7b0549aa5a5eb25bd92093eddda6ad8fa072c695","components":["damage","damage-roll","save","concentration","level-scaling"],"verification":"automated-execution"},
     {"id":"cut","name":"Cut","path":"shared-or-custom","starterPriority":false,"sourceHash":"c0d62d091f6d4a1cf3c0fc84ee03791cb7ad865c6d1b69cc9449353589e05ada","components":["damage","level-scaling"],"verification":"automated-execution"},
     {"id":"dark-pulse","name":"Dark Pulse","path":"shared-or-custom","starterPriority":false,"sourceHash":"b9186a0be9299d56bcf6d49e85f535da2455ad03d235b62329169a70a74343ea","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"dark-void","name":"Dark Void","path":"compiled-area","starterPriority":false,"sourceHash":"bea6bc568fc76bdd4d16098a4bf8ae5e93acf7f5bf009546a9b9b4c92707ecff","components":["damage","damage-roll","save","save-half","conditions","circle-targeting","level-scaling"],"verification":"automated-execution"},

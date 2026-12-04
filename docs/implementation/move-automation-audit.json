@@ -13,10 +13,10 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 520,
+    "automated": 521,
     "starterWithNativeMove": 156,
-    "starterFullyAutomated": 143,
-    "starterMoves": 77
+    "starterFullyAutomated": 144,
+    "starterMoves": 78
   },
   "pending": [
     {
@@ -210,14 +210,6 @@
       "range": "5ft",
       "duration": "Instantaneous",
       "starterMove": false
-    },
-    {
-      "id": "curse",
-      "name": "Curse",
-      "timing": "1 action",
-      "range": "10ft",
-      "duration": "1 minute, Concentration",
-      "starterMove": true
     },
     {
       "id": "destiny-bond",
