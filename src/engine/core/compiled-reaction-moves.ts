@@ -68,6 +68,16 @@ export const compiledReactionMoves = {
     "range": 0,
     "effect": "normal-hit"
   },
+  "metal-burst": {
+    "stage": "before-attack-damage",
+    "target": "self",
+    "range": 0,
+    "effect": "damage-retaliation",
+    "attack": "melee",
+    "type": "steel",
+    "disadvantage": true,
+    "maximumLevelMultiplier": 5
+  },
   "noble-roar": {
     "stage": "before-attack-roll",
     "target": "self",

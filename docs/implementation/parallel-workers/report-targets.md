@@ -100,3 +100,20 @@ Passed on this checkpoint:
 - Apply a failed-save status move and a direct status rider to a recipient with an allied Crafty Shield user within 5 feet; decline and select the shield, then confirm cancellation and one PP/reaction debit.
 - Repeat the Crafty Shield setup with the user outside 5 feet and confirm no offer.
 
+## Bulk completion checkpoint: damage reaction
+
+- Completed ID: `metal-burst`.
+- Mechanics: on a damaging melee hit, Metal Burst opens before-damage resolution. A disadvantaged melee attack returns the incoming damage amount as Steel damage, capped at five times the reacting user's level, with Steel effectiveness and target defenses applied. The incoming attack still resolves.
+- Focused gate: `node scripts/check-worker-batch.cjs targets tests/move-hit-damage-reactions.test.cjs` — PASS (compiler, coverage/capability audits, normalized integrity/scope, focused test, TypeScript, diff check).
+- Test: `tests/move-hit-damage-reactions.test.cjs` covers melee trigger, ranged exclusion, disadvantaged hit, capped type damage, PP/reaction debit, and deterministic replay.
+- Overall automation: 526/673 (78.2%); 147 pending.
+- Assigned IDs: 6/34 complete; 28 remain.
+- Local implementation commit: see the damage-reaction checkpoint in branch history.
+- Cross-worker contracts: none.
+
+### Manual acceptance checklist
+
+- Confirm Metal Burst is offered only when a melee attack deals damage, not on misses or ranged hits.
+- Select it and confirm the disadvantage roll; on a hit, verify returned Steel damage equals the incoming amount capped at 5 × user level, then applies Steel effectiveness and defenses.
+- Confirm the incoming hit also resolves and the reaction spends one PP and reaction; replay the same command and seed.
+

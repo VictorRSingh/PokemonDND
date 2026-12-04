@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 525,
+    "automated": 526,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -585,14 +585,6 @@
       "timing": "1 action",
       "range": "Melee",
       "duration": "2 rounds",
-      "starterMove": false
-    },
-    {
-      "id": "metal-burst",
-      "name": "Metal Burst",
-      "timing": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

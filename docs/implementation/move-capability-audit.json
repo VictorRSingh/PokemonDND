@@ -2,19 +2,19 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 525,
-    "pending": 148,
+    "automatedExecution": 526,
+    "pending": 147,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 368
+    "executableAwaitingParityReview": 369
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 28,
-      "possibleSingleDependencyMoves": 9,
+      "affectedMoves": 27,
+      "possibleSingleDependencyMoves": 8,
       "pendingStarters": 1
     },
     {
@@ -565,7 +565,7 @@
     {"id":"mega-punch","name":"Mega Punch","path":"shared-or-custom","starterPriority":false,"sourceHash":"ff4d9c666cd8a2df61ee7683bce0861971c378ca67fcf3777d7f8e28e41e810e","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"megahorn","name":"Megahorn","path":"pending","starterPriority":false,"sourceHash":"e4a9fa33b5b4e1ee7851d1c4baa0e8b75007e18fce6f43075be75dd9f960121b","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"memento","name":"Memento","path":"pending","starterPriority":false,"sourceHash":"b911329a42add2850ab72e83f9f50a238cb1e7f460aa85b3402af61f759d7825","components":["save","advantage","recall-lifecycle"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"metal-burst","name":"Metal Burst","path":"pending","starterPriority":false,"sourceHash":"416160ddda40272fede28e9e0146e07f1ee9919df797e4b151231a178e8cdc16","components":["damage","attack-roll","disadvantage","reaction-window"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
+    {"id":"metal-burst","name":"Metal Burst","path":"compiled-reaction","starterPriority":false,"sourceHash":"416160ddda40272fede28e9e0146e07f1ee9919df797e4b151231a178e8cdc16","components":["damage","attack-roll","disadvantage","reaction-window"],"reactionWindows":["confirmed-hit"],"verification":"automated-execution"},
     {"id":"metal-claw","name":"Metal Claw","path":"compiled-direct","starterPriority":false,"sourceHash":"09ed2e4e8db6b4cf28aabf6d05c8ffa99b49950c74f374fe07e870de18175ed7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"metal-sound","name":"Metal Sound","path":"shared-or-custom","starterPriority":false,"sourceHash":"feff15b73d2cd272252d8a0ad1d0cd2a266b59126c22db73e0fd0c213a9b57fa","components":["save","attack-roll","turn-boundary"],"verification":"automated-execution"},
     {"id":"meteor-mash","name":"Meteor Mash","path":"compiled-direct","starterPriority":false,"sourceHash":"50c4e53a296087e80c4f2dff79fd6ed3f0bece4dedcf658e136678ab94e8c712","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},

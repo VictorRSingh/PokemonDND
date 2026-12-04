@@ -214,8 +214,9 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
     }
    }else if(!pollenHealing&&input.selectMoveReaction&&amount>0&&!continuation){
     const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
-    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,handler?.ignoreDefense||input.moveId==='psychic-fangs');
+    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,registry,handler?.ignoreDefense||input.moveId==='psychic-fangs');
     next=reactions.state;
+    updatedActor=pokemon(next,updatedActor.id);
     updatedTarget=pokemon(next,updatedTarget.id);
     if(reactions.message)reactiveEvents.push(reactions.message);
     defenseReduction+=amount-reactions.amount;

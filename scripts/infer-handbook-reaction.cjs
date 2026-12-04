@@ -4,6 +4,9 @@ const clean=text=>String(text??'').replace(/\s+/g,' ').trim();
 function inferReaction(move){
  if(clean(move.move_time)!=='1 reaction'||clean(move.duration).toLowerCase()!=='instantaneous')return;
  const text=clean(move.description),range=clean(move.range);
+ if(move.name==='Metal Burst'&&range==='Melee'&&clean(move.move_power)==='STR/DEX'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
+   &&/^You lash out in retaliation with a bust of harsh metal shards\. As a reaction, when you are hit with a melee attack that deals damage, make a melee attack roll against your attacker, with disadvantage\. On a hit, deal the same amount of steel type damage back at your attacker \(maximum of 5x your current level\)\.$/.test(text))
+  return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-retaliation',attack:'melee',type:'steel',disadvantage:true,maximumLevelMultiplier:5};
  const counterTiers=clean(move.higher_levels).match(/^The damage dice roll for this move changes to (1d6) at level 5, (1d8) at level 10, and (2d6) at level 17\.$/i);
  if(move.name==='Counter'&&range==='Melee'&&clean(move.move_power)==='DEX/STR'&&clean(move.pp)==='5'&&counterTiers&&/^When you are hit by a melee attack, you can use your reaction to make a melee attack of opportunity against the creature, doing 1d4 \+ MOVE fighting damage on a successful hit\.$/.test(text))
   return {stage:'after-attack-roll',target:'self',range:0,effect:'counterattack',attack:'melee',opportunity:true,type:'fighting',dice:['1d4',...counterTiers.slice(1)]};

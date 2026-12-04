@@ -11,3 +11,7 @@ Counter and Struggle Bug are offered after a confirmed melee hit. Each makes its
 Crafty Shield is offered after a move has proposed a status condition and before the condition is applied. The recipient or an allied Pokémon within 5 feet can choose it; a selection cancels the proposed condition and spends one reaction and PP. The implementation checks save-based status moves, direct attack status riders and area status effects.
 
 Focused verification: `node tests/move-simple-reactions.test.cjs` covers Counter and Struggle Bug at levels 1, 5, 10 and 17, Crafty Shield against a save-based status move and a direct attack rider, costs, cancellation, and deterministic replay.
+
+Metal Burst is offered before incoming damage is applied, only for a damaging melee hit. It makes a disadvantaged melee attack; a hit returns the incoming damage amount as Steel damage, capped at five times the user's level, with Steel effectiveness and target defenses applied. The incoming hit still resolves. It spends one reaction and PP, and its attack roll is replayable.
+
+Focused verification: `node tests/move-hit-damage-reactions.test.cjs` covers the melee trigger, ranged exclusion, hit, capped Steel retaliation, costs, and deterministic replay.

@@ -10,6 +10,7 @@ import {kingsShieldActive} from './defensive-effects';
 import {spendReaction} from './encounter';
 import {diceInputPrefix,diceOwner,type RandomSource} from './random';
 import {resolveAttack,resolveDamage,typeMultiplier} from './resolution';
+import {moveEffectiveness} from './immunity-effects';
 import {statusRestrictions,statusDisadvantages} from './status-rules';
 import {inflictStatus} from './moves/mechanics';
 import {applyDamage} from './moves/mechanics';
@@ -149,12 +150,26 @@ function resolveRetaliatoryShield(state:EncounterState,target:PokemonCombatant,m
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,ignoreDamageReduction=false):{state:EncounterState;amount:number;message?:string}{
+ select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false):{state:EncounterState;amount:number;message?:string}{
  const lethalThreshold=target.currentHP+target.temporaryHP;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.attack===attack),
+  rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee':rule.attack===attack),
   {incomingDamage:amount});
  const chosen=result.effects[0];
+ if(chosen==='metal-burst'){
+  const rule=compiledReactionMoves[chosen];
+  if(rule.effect!=='damage-retaliation')throw Error('Invalid damage retaliation rule');
+  const source=registry.getSpecies(target.pokemon.speciesId),definition=registry.getMove(chosen);
+  if(!source||!definition)throw Error('Unknown Metal Burst species or move');
+  const stats=getMoveStats(target.level,effectiveScores(target),definition.movePower,effectivePokemonTypes(target,source.types),'steel');
+  const roll=diceOwner(target.name,'Metal Burst reaction attack',()=>rollD20(stats.attackBonus,rng,{disadvantage:['Metal Burst']},'digital'));
+  const retaliation=resolveAttack(roll,effectiveAC(attacker,state));
+  if(!retaliation.hit)return {state:result.state,amount,message:'Metal Burst reaction attack missed'};
+  const multiplier=moveEffectiveness(result.state,target,attacker,'steel',source,registry);
+  const returned=Math.floor(Math.min(amount,rule.maximumLevelMultiplier*target.level)*multiplier);
+  const updated=applyDamage(attacker,returned,false,result.state,target.id);
+  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?updated:p)},amount,message:'Metal Burst returned '+returned+' Steel damage'};
+ }
  if(chosen==='endure'){
   const attempt=repeatDefense(result.state,target,chosen,rng);
   return {state:attempt.state,amount:attempt.success?lethalThreshold-1:amount,
