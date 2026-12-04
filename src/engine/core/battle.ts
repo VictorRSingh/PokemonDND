@@ -29,6 +29,7 @@ import { getProficiencyBonus } from "./progression";
 import { resolveDamage, typeMultiplier } from "./resolution";
 import { getMoveStats } from "./move-power";
 import {recordApproach} from './approach-history';
+import {phaseState,isPhaseMove,phaseLanding,preparePhaseTurn,clearPhase} from './phase-state';
 import {multiAttackType,revelationDanceType} from './moves/mechanics/dynamic-typing';
 import { statusRestrictions, statusDisadvantages, paralysisBlocksTurn, sleepRecovery, confusionOutcome, frozenRecovery, opportunityCandidates } from "./status-rules";
 import { createRulesetSnapshot, type RulesetOverrides, type RulesetPreset } from "./rules";
@@ -50,7 +51,7 @@ export function disengageBattlePokemon(s:EncounterState,v:number,id:string):Enco
  const next=spendTurnResource(s,v,id,'action');
  return freeze({...next,turn:{...next.turn!,disengagedIds:[...(next.turn!.disengagedIds??[]),id]}});
 }
-export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&statusRestrictions(c).incapacitated)throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?recordApproach(s,x,destination):x)});}
+export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&(phaseState(c)||statusRestrictions(c).incapacitated))throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?recordApproach(s,x,destination):x)});}
 
 function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true){
  active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);const plan=getMovePlan(input.moveId);const sunnyImmediate=!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===input.moveId)&&['solar-beam','solar-blade'].includes(input.moveId)&&environmentAt(s).weather==='sun';if(!battleMoveTargetEligible(actor,target,input.moveId,sunnyImmediate))throw new Error('Invalid move target');
@@ -82,15 +83,18 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  }else if(input.areaPoint&&plan.support?.effect!=='charge')throw Error('Unexpected area point');
  const meleeReach=species.size==='huge'||species.size==='gargantuan'?10:5;
  const approach=moveApproach(input.moveId);
+ const phaseRelease=chargeRelease&&isPhaseMove(input.moveId);
+ const phaseDestination=phaseRelease||input.moveId==='hyperspace-hole'?phaseLanding(s,actor,target,battleMoveRange(registry,actor,input.moveId)!,meleeReach):undefined;
+ if(phaseDestination===null)throw Error('No legal reappearance square within range');
  const quickPath=approach?attackApproachPath(s,actor,target,meleeReach,approach):[];
  if(!quickPath)throw new Error('No legal '+definition.name+' route');
- const attackPosition=quickPath[quickPath.length-1]??actor.position;
- if(s.rules.battlefield==='grid'){if(!attackPosition||!target.position||battlefieldDistance(attackPosition,target.position)>(input.reaction||approach?meleeReach:battleMoveRange(registry,actor,input.moveId)!))throw new Error('Target out of range');}
+ const attackPosition=phaseDestination??quickPath[quickPath.length-1]??actor.position;
+ if(s.rules.battlefield==='grid'){if(!attackPosition||!target.position||battlefieldDistance(attackPosition,target.position)>(input.reaction||approach||phaseRelease||input.moveId==='hyperspace-hole'?meleeReach:battleMoveRange(registry,actor,input.moveId)!))throw new Error('Target out of range');}
  const cover=actor.id!==target.id&&attackPosition&&target.position?tacticalCover(quickPath.length?{...s,combatants:s.combatants.map(c=>c.id===actor.id?{...c,position:attackPosition}:c)}:s,attackPosition,target.position):'none';if(cover==='full')throw new Error('Target has full cover (line of sight blocked)');
  const repeatEffect=handler?.repeat&&!input.reaction?target.modifiers?.find(m=>m.kind===handler.trap&&m.sourceId===actor.id&&m.moveId===input.moveId):undefined;if(repeatEffect?.lastUseRound===s.turn!.round)throw Error('Continuation requires a subsequent turn');const continuation=!!repeatEffect;const bonusContinuation=continuation&&handler?.repeat!=='scaled';
  const learned=actor.pokemon.learnedMoves.find(m=>m.moveId===input.moveId);if(!struggle&&!learned)throw new Error('Move not learned');if(s.rules.trackPP&&learned?.pp.kind==='limited'&&learned.pp.remaining<=0&&!struggle&&!chargeRelease)throw new Error('No PP');
  if(s.rules.rollMode!=='manual'&&(input.manualAttack||input.manualDamage))throw new Error('Manual rolls disabled');
- let next=input.reaction?spendReaction(s,v,actor.id):spendTurnResource(s,v,actor.id,bonusContinuation?'bonus-action':moveResource(definition.timing));const rng=restoreRandom(s.rngState);let acting=actor;if(actor.volatile.some(x=>x.kind==='confused')){const result=confusionOutcome(diceOwner(actor.name,'Confusion check',()=>statusFace(s,rng,20,input.manualConfusion)),actor.level);if(result.recovered)acting=recover(actor,'confused',2);if(result.forfeit){const hurt={...concentrationDamage(applyDamage(actor,result.selfDamage,false,s),result.selfDamage,rng,registry,s),actionForfeited:true};let state:EncounterState=freeze({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?hurt:c),turn:{...next.turn!,resources:s.rules.initiative==='shared'?s.turn!.resources:{actionAvailable:false,bonusActionAvailable:false}}});const outcome=battleOutcome(state);if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});}} if(quickPath.length){acting={...acting,position:attackPosition};next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};} const support=plan.support;
+ let next=input.reaction?spendReaction(s,v,actor.id):spendTurnResource(s,v,actor.id,bonusContinuation?'bonus-action':moveResource(definition.timing));const rng=restoreRandom(s.rngState);let acting=actor;if(actor.volatile.some(x=>x.kind==='confused')){const result=confusionOutcome(diceOwner(actor.name,'Confusion check',()=>statusFace(s,rng,20,input.manualConfusion)),actor.level);if(result.recovered)acting=recover(actor,'confused',2);if(result.forfeit){const hurt={...concentrationDamage(applyDamage(actor,result.selfDamage,false,s),result.selfDamage,rng,registry,s),actionForfeited:true};let state:EncounterState=freeze({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===actor.id?hurt:c),turn:{...next.turn!,resources:s.rules.initiative==='shared'?s.turn!.resources:{actionAvailable:false,bonusActionAvailable:false}}});const outcome=battleOutcome(state);if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});return freeze({state,save:undefined,attack:undefined,damage:undefined,amount:0,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});}} if(quickPath.length||phaseDestination){acting={...acting,position:attackPosition};next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};} if(phaseRelease){acting=clearPhase(acting);next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};} const support=plan.support;
  if(thawUser){acting=recover(acting,'frozen');next={...next,combatants:next.combatants.map(c=>c.id===actor.id?acting:c)};}
  const activationType=input.moveId==='multi-attack'?multiAttackType(acting,registry,input.damageTypeChoice):input.moveId==='revelation-dance'?revelationDanceType(acting):definition.typing.kind==='fixed'?definition.typing.type:undefined;
  const useForesight=activationType!==undefined&&foresightType(activationType)&&!!acting.modifiers?.some(m=>m.kind==='foresight');
@@ -117,7 +121,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
    if(handler?.petalDance&&!input.reaction)used=petalDanceAfterUse(used,s);
 if(input.moveId==='thrash')used=inflictStatus(used,'confused',used.id,s,registry);
    if(handler?.recharge)used=startRecharge(used,handler.recharge,input.moveId,s.turn!.round);
-   if(chargeRelease||support?.effect==='concentration'||support?.effect==='zone'||support?.effect==='odor-sleuth'||['spotlight','guard-split','guard-swap','speed-swap'].includes(input.moveId)||input.moveId==='fire-spin')used=stopConcentration(used);
+   if(chargeRelease&&!phaseRelease||support?.effect==='concentration'||support?.effect==='zone'||support?.effect==='odor-sleuth'||['spotlight','guard-split','guard-swap','speed-swap'].includes(input.moveId)||input.moveId==='fire-spin')used=stopConcentration(used);
    if(handler?.selfEffect){const kind=handler.selfEffect;used={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!==kind),{kind,...(kind==='close-combat'?{targetId:target.id}:{}),expiresRound:kind==='superpower'?Number.MAX_SAFE_INTEGER:s.turn!.round+1,expiresOnTurn:true}]};}
    let state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===used.id?used:c)},s));
    if(input.moveId==='final-gambit'&&completeOnOutcome&&battleOutcome(state).finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
@@ -135,7 +139,7 @@ function recordMoveUse<T extends {state:EncounterState}>(result:T,actorId:string
  return {...result,state:{...result.state,combatants:result.state.combatants.map(c=>c.id===actorId?updated:c)}};
 }
 function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true){
- const selected=input.targetIds;
+ const selected=input.targetIds??(input.moveId==='swift'?Array(chosenTargetCount('swift',pokemon(s,input.actorId).level)!).fill(input.targetId):undefined);
  if(selected){
   const rule=chosenTargetMoves[input.moveId];
   if(!rule)throw Error('This move does not accept multiple target selection');
@@ -374,6 +378,7 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
  return {...state,rngState:rng.snapshot(),concentrationEvents:[...(state.concentrationEvents??[]),...events.slice(s.concentrationEvents?.length??0)]};
 }
 export function resolveBattleTurnStart(s:EncounterState,ids:readonly string[],manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction){
+ s=preparePhaseTurn(s,ids);
  if(registry&&s.turn?.slotIndex===0)s=resolveDoomDesires(s,registry);
  s={...s,combatants:s.combatants.map(c=>c.kind==='pokemon'&&ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='bide'&&s.turn!.round>(m.appliedRound??s.turn!.round)+(c.level>=10?2:1))?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='bide'||s.turn!.round<=(m.appliedRound??s.turn!.round)+(c.level>=10?2:1))}:c)};
  if(registry)for(const id of ids)s=triggerZones(s,id,registry,false);
@@ -409,7 +414,7 @@ function resolveStatusTurn(s:EncounterState,ids:readonly string[],phase:'start'|
 /** Explicit endpoint movement with chosen reactions; omitted candidates decline. */
 /** Traverse explicit five-foot grid steps. Reactions resolve before leaving reach. */
 export function moveWithOpportunity(s:EncounterState,v:number,registry:GameDataRegistry,id:string,destination:Position,reach:Readonly<Record<string,number>>,choices:readonly {actorId:string;moveId:string;movePower?:AbilityKey;manualSleep?:number;manualAbility?:number;declineAbility?:boolean;manualAttack?:readonly number[];manualDamage?:readonly (readonly number[])[];manualSequence?:readonly (number|null)[]}[],path?:readonly Position[],terrainCost:(p:Position)=>number=()=>1,allowElevation=false,completeOnOutcome=true,selectMoveReaction?:SelectMoveReaction){
- active(s,v);const mover=pokemon(s,id);if(!mover.position||statusRestrictions(mover).incapacitated)throw new Error('Invalid mover');
+ active(s,v);const mover=pokemon(s,id);if(!mover.position||phaseState(mover)||statusRestrictions(mover).incapacitated)throw new Error('Invalid mover');
  const verifiedReach={...reach};for(const c of s.combatants){if(c.kind!=='pokemon'||c.sideId===mover.sideId||c.deployment!=='active'||c.currentHP<=0)continue;const species=registry.getSpecies(c.pokemon.speciesId);if(!species)throw new Error('Unknown species');const expected=species.size==='huge'||species.size==='gargantuan'?10:5;if(reach[c.id]!==undefined&&reach[c.id]!==expected)throw new Error('Invalid species reach');verifiedReach[c.id]=expected;}
  const steps=path??[destination];if(!steps.length||battlefieldDistance(steps[steps.length-1],destination)!==0)throw new Error('Path must end at destination');
  const multiplier=statusRestrictions(mover).movementMultiplier;let previous=mover.position,total=0;const candidates=new Set<string>();let preview=s;

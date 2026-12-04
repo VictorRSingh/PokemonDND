@@ -1,4 +1,5 @@
 import { customSupportRules } from './moves/definitions/custom-support';
+import {phaseState,phaseTargetAllowed,isPhaseMove} from './phase-state';
 import {concentrationMoves,moveRestriction} from './concentration';
 import {defensiveMoves} from './defensive-effects';
 import {areaMoves,type AreaRule} from './area-moves';
@@ -23,6 +24,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'role-play':customSupportRules['role-play'],'skill-swap':customSupportRules['skill-swap'],
  'explosion':{range:80,target:'enemy'},
  'focus-punch':{range:5,target:'self',effect:'charge'},
+ bounce:{range:80,target:'self',effect:'charge'},dig:{range:80,target:'self',effect:'charge'},dive:{range:80,target:'self',effect:'charge'},fly:{range:80,target:'self',effect:'charge'},'phantom-force':{range:5,target:'self',effect:'charge'},'shadow-force':{range:80,target:'self',effect:'charge'},
  'freeze-shock':{range:50,target:'self',effect:'charge'},
  'ice-burn':{range:0,target:'self',effect:'charge'},
  'razor-wind':{range:0,target:'self',effect:'charge',chargeAcBonus:2},
@@ -91,16 +93,17 @@ export function battleAreaSelectionRule(s:EncounterState,actor:Combatant,moveId:
  const support=supportMoves[moveId],rule=areaMoves[moveId];
  if(support?.effect==='zone'&&support.pointRange!==undefined&&support.radius!==undefined&&support.zoneDamageType)return {pointRange:support.pointRange,radius:support.radius,type:support.zoneDamageType,includeCaster:true};
  if(support?.effect==='charge'){
-  const charged=actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide')&&m.moveId===moveId);
+  const charged=actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge')&&m.moveId===moveId);
   const instant=!charged&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';
   if(charged?.amount!==1&&!instant)return undefined;
  }
  return rule;
 }
-export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['hyperspace-fury'].includes(moveId)?'any':['switcheroo','trick','present','pollen-puff'].includes(moveId)?'other':'enemy')}
+export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['hyperspace-fury'].includes(moveId)?'any':['switcheroo','trick','present','pollen-puff','swift'].includes(moveId)?'other':'enemy')}
 export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false){
- if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0)return false;
- const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide')&&m.moveId===moveId):undefined;
+ if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0||target.id!==actor.id&&!phaseTargetAllowed(target,moveId))return false;
+ if(phaseState(actor)&&phaseState(actor)?.moveId!==moveId)return false;
+ const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge')&&m.moveId===moveId):undefined;
  if(charged)return charged.amount===1?(areaMoves[moveId]?target.id===actor.id:target.id!==actor.id):target.id===actor.id;
  if(allowImmediateChargeTarget&&moveId==='solar-beam')return true;
  if(allowImmediateChargeTarget&&moveId==='solar-blade')return target.id!==actor.id;

@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 575,
+    "automated": 584,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 149,
     "starterMoves": 80
@@ -76,14 +76,6 @@
       "starterMove": false
     },
     {
-      "id": "bounce",
-      "name": "Bounce",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "bug-bite",
       "name": "Bug Bite",
       "timing": "1 action",
@@ -137,22 +129,6 @@
       "timing": "1 action",
       "range": "100ft",
       "duration": "Rest of encounter",
-      "starterMove": false
-    },
-    {
-      "id": "dig",
-      "name": "Dig",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "dive",
-      "name": "Dive",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -212,14 +188,6 @@
       "starterMove": false
     },
     {
-      "id": "fly",
-      "name": "Fly",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "future-sight",
       "name": "Future Sight",
       "timing": "1 action",
@@ -272,14 +240,6 @@
       "name": "Hold Hands",
       "timing": "1 reaction",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "hyperspace-hole",
-      "name": "Hyperspace Hole",
-      "timing": "1 action",
-      "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -428,14 +388,6 @@
       "starterMove": false
     },
     {
-      "id": "phantom-force",
-      "name": "Phantom Force",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "pluck",
       "name": "Pluck",
       "timing": "1 action",
@@ -540,14 +492,6 @@
       "starterMove": false
     },
     {
-      "id": "shadow-force",
-      "name": "Shadow Force",
-      "timing": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "shell-trap",
       "name": "Shell Trap",
       "timing": "1 bonus action",
@@ -585,14 +529,6 @@
       "timing": "1 action",
       "range": "Melee",
       "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "sky-uppercut",
-      "name": "Sky Uppercut",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -688,14 +624,6 @@
       "name": "Super Fang",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "swift",
-      "name": "Swift",
-      "timing": "1 action",
-      "range": "60ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

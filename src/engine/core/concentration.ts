@@ -1,5 +1,6 @@
 import {hasPlusMinus} from './ability-effects';
 import {soundMoveBlocked} from './sound-moves';
+import {phaseState,clearPhase} from './phase-state';
 import { effectiveAbilityId } from './effective-abilities';
 import type {GameDataRegistry} from '../data/registry';
 import {handlers} from './moves/definitions';
@@ -52,6 +53,7 @@ export function odorBlocksMove(s:EncounterState,actor:Combatant,moveId:string,bu
 }
 export function ragePowderSources(s:EncounterState,actor:Combatant){return (actor.modifiers??[]).filter(m=>m.kind==='rage-powder'&&s.combatants.some(c=>c.id===m.sourceId&&c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0));}
 export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,targetId?:string,damaging=true,buffChoice?:string):string|undefined{
+ const phase=phaseState(actor);if(phase&&(phase.moveId!==moveId||phase.amount!==1))return 'Finish the phased move on your next turn';
  if(soundMoveBlocked(actor,moveId))return 'Throat Chop prevents sound-based moves';
  if(targetId!==undefined){const handler=handlers[moveId];const attack=moveId==='struggle'||!!handler&&handler.save?.mode!=='damage'&&handler.itemEffect!=='swap-on-failed-save';if(attack){const lures=s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId!==actor.sideId&&c.modifiers?.some(m=>m.kind==='follow-me')&&withinField(s,c,actor,50));if(lures.length&&!lures.some(c=>c.id===targetId))return 'Follow Me requires attacking its caster';}}
  const lures=ragePowderSources(s,actor);const attackRule=handlers[moveId];
@@ -114,7 +116,7 @@ export function normalizeConcentration(s:EncounterState,before:EncounterState=s)
  })}:c);
  const lures=linked.map(c=>c.modifiers?.some(m=>m.kind==='rage-powder')?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='rage-powder'||linked.some(p=>p.id===m.sourceId&&p.kind==='pokemon'&&p.deployment==='active'&&p.currentHP>0))}:c);
  const flux=lures.map(c=>c.modifiers?.some(m=>m.kind==='magnetic-flux')?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='magnetic-flux'||lures.some(p=>p.id===m.sourceId&&p.kind==='pokemon'&&p.currentHP>0&&p.deployment==='active'))}:c);
- const withCombatants={...s,combatants:flux};
+ const withCombatants={...s,combatants:flux.map(c=>phaseState(c)&&(s.status==='completed'||c.currentHP<=0||c.kind==='pokemon'&&(c.deployment!=='active'||c.nonvolatile?.kind==='frozen'||c.paralysisBlocked||c.volatile.some(m=>m.kind==='asleep')))?clearPhase(c):c)};
  const zones=(withCombatants.zones??[]).filter(z=>{
   if((withCombatants.turn?.round??0)>=z.expiresRound)return false;
   const owner=flux.find(c=>c.id===z.ownerId);

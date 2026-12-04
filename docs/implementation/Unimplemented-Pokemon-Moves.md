@@ -1,6 +1,6 @@
 # Unimplemented Pokémon Moves
 
-Pending moves: **98 of 673**. Source: move-capability-audit.json.
+Pending moves: **89 of 673**. Source: move-capability-audit.json.
 
 - After You
 - Assist
@@ -9,7 +9,6 @@ Pending moves: **98 of 673**. Source: move-capability-audit.json.
 - Belly Drum
 - Bestow
 - Block
-- Bounce
 - Bug Bite
 - Burn Up
 - Captivate
@@ -17,8 +16,6 @@ Pending moves: **98 of 673**. Source: move-capability-audit.json.
 - Conversion 2
 - Copycat
 - Destiny Bond
-- Dig
-- Dive
 - Double Team
 - Dragon Ascent
 - Dragon Hammer
@@ -26,7 +23,6 @@ Pending moves: **98 of 673**. Source: move-capability-audit.json.
 - Electrify
 - Embargo
 - Fling
-- Fly
 - Future Sight
 - Gravity
 - Happy Hour
@@ -34,7 +30,6 @@ Pending moves: **98 of 673**. Source: move-capability-audit.json.
 - Heart Swap
 - Helping Hand
 - Hold Hands
-- Hyperspace Hole
 - Incinerate
 - Instruct
 - Ion Deluge
@@ -53,7 +48,6 @@ Pending moves: **98 of 673**. Source: move-capability-audit.json.
 - Outrage
 - Parting Shot
 - Pay Day
-- Phantom Force
 - Pluck
 - Powder
 - Power Split
@@ -67,13 +61,11 @@ Pending moves: **98 of 673**. Source: move-capability-audit.json.
 - Revenge
 - Roar of Time
 - Round
-- Shadow Force
 - Shell Trap
 - Signal Beam
 - Simple Beam
 - Sketch
 - Sky Drop
-- Sky Uppercut
 - Sleep Talk
 - Smokescreen
 - Snatch
@@ -86,7 +78,6 @@ Pending moves: **98 of 673**. Source: move-capability-audit.json.
 - Strength Sap
 - Substitute
 - Super Fang
-- Swift
 - Swords Dance
 - Techno Blast
 - Teleport

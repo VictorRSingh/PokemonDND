@@ -4,6 +4,7 @@ import type {AbilityKey,DamageType} from '../data/types';
 import type {EncounterState,PokemonCombatant,Position,NonvolatileStatus,VolatileStatus} from './types';
 import {boardPosition} from './v2/placement';
 import {areaPreview,tacticalCover} from './targeting';
+import {phaseState} from './phase-state';
 export type AreaRule={radius:number;pointRange?:number;height?:number;lineWidth?:number;cone?:boolean;roundMoveBonus?:boolean;push?:number|'speed';recharge?:'attacks'|'same-move';charge?:boolean;type:DamageType;ability?:AbilityKey;dice?:readonly string[];randomDamage?:readonly {min:number;max:number;dice:string}[];fixed?:number;half?:boolean;nextOffensePenalty?:boolean;cure?:boolean;resetAll?:boolean;explosion?:boolean;sleepPool?:boolean;cloud?:'poison-gas'|'smog';sport?:'mud-sport'|'water-sport';statusOnly?:boolean;status?:NonvolatileStatus|VolatileStatus|'next-attack-disadvantage'|'prone';margin?:number;doubleMoveMargin?:number;doubleMoveSunlight?:boolean;cureBurn?:boolean;sharedType?:boolean;drain?:boolean;doublePoison?:boolean;thawUser?:boolean;automatic?:boolean;requiresSleep?:boolean;preserveSleep?:boolean;includeCaster?:boolean;ignoreAbilities?:boolean;doubleStabFull?:boolean;burrowDouble?:boolean;difficultTerrainRadius?:number;switchLockOnFailure?:boolean;allowRaised?:boolean;groundOnFailure?:boolean;rider?:'ac-penalty'|'expose'|'blind'|'screech'|'tearful-look'|'tri-status'|'flinch-duration';recoilShared?:number;halfNextAttack?:boolean;selfDestruct?:boolean;timedDuration?:string;casterRange?:boolean;melee?:boolean;releaseBindings?:boolean;ragePowder?:boolean;perishSong?:boolean};
 export const areaMoves:Readonly<Record<string,AreaRule>>=Object.freeze({...compiledAreaMoves,
  earthquake:{radius:20,type:'ground',ability:'dex',dice:['4d4','4d4','4d4','4d4'],half:true,status:'prone',includeCaster:true,burrowDouble:true,difficultTerrainRadius:20},
@@ -36,7 +37,7 @@ export function areaTargets(s:EncounterState,actor:PokemonCombatant,rule:AreaRul
  const origin=directionalArea(rule)?actor.position:center;
  if(rule.melee){const size=registry.getSpecies(actor.pokemon.speciesId)?.size;rule={...rule,radius:size==='huge'||size==='gargantuan'?10:5};}
  const types=rule.sharedType?registry.getSpecies(actor.pokemon.speciesId)?.types:undefined;
- return s.combatants.filter((p):p is PokemonCombatant=>p.kind==='pokemon'&&p.deployment==='active'&&p.currentHP>0&&
+ return s.combatants.filter((p):p is PokemonCombatant=>p.kind==='pokemon'&&p.deployment==='active'&&p.currentHP>0&&(!phaseState(p)||!!rule.burrowDouble&&phaseState(p)?.moveId==='dig')&&
  (rule.resetAll||rule.perishSong|| (rule.cure||rule.sport?p.sideId===actor.sideId:rule.pointRange!==undefined&&!directionalArea(rule)||rule.includeCaster||p.id!==actor.id))&&
  (!rule.sharedType||registry.getSpecies(p.pokemon.speciesId)?.types.some(type=>types?.includes(type))===true)&&
  (rule.perishSong&&p.id===actor.id||s.rules.battlefield!=='grid'||!!actor.position&&!!origin&&!!p.position&&areaContains(actor.position,rule.resetAll?undefined:point,p.position,rule)&&tacticalCover(s,origin,p.position)!=='full')).sort((a,b)=>a.id.localeCompare(b.id));

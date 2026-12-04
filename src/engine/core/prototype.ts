@@ -34,7 +34,7 @@ export function prototypeAction(state:EncounterState,registry:GameDataRegistry,m
  const restored=r.state.combatants.find(c=>c.id===actor.id)!.currentHP-actor.currentHP;if(attackBreakdown&&restored>0)attackBreakdown.hpRestored=restored;if(attackBreakdown&&'recoilDamage' in r&&r.recoilDamage)attackBreakdown.recoilDamage=r.recoilDamage;
  if(attackBreakdown&&'defenseReduction' in r&&r.defenseReduction)attackBreakdown.defenseReduction=r.defenseReduction;
  const multiHit='multiHit' in r?r.multiHit:undefined;
- if(attackBreakdown?.automaticHit)return {state:r.state,attackBreakdown,message:actor.name+' used '+(registry.getMove(moveId)?.name??moveId)+': automatic hit, '+r.amount+' damage'};
+ if(attackBreakdown?.automaticHit&&!(moveId==='swift'&&targetResults))return {state:r.state,attackBreakdown,message:actor.name+' used '+(registry.getMove(moveId)?.name??moveId)+': automatic hit, '+r.amount+' damage'};
  if(attackBreakdown&&multiHit){
   attackBreakdown.multiHit={strikes:multiHit.strikes.map(h=>evidence(h.attack,h.damage,h.amount,h.afterType,h.hpLost,h.temporaryHpLost,h.automatic,h.critical,h.defenseReduction)),controlRolls:multiHit.controlRolls,total:r.amount};
   delete attackBreakdown.damage;delete attackBreakdown.fixedDamage;

@@ -541,15 +541,51 @@
     {
       "id": "grassy-terrain",
       "name": "Grassy Terrain"
+    },
+    {
+      "id": "bounce",
+      "name": "Bounce"
+    },
+    {
+      "id": "dig",
+      "name": "Dig"
+    },
+    {
+      "id": "dive",
+      "name": "Dive"
+    },
+    {
+      "id": "fly",
+      "name": "Fly"
+    },
+    {
+      "id": "phantom-force",
+      "name": "Phantom Force"
+    },
+    {
+      "id": "shadow-force",
+      "name": "Shadow Force"
+    },
+    {
+      "id": "sky-uppercut",
+      "name": "Sky Uppercut"
+    },
+    {
+      "id": "swift",
+      "name": "Swift"
+    },
+    {
+      "id": "hyperspace-hole",
+      "name": "Hyperspace Hole"
     }
   ],
-  "remaining": 98,
+  "remaining": 89,
   "categoryCounts": {
     "turn-switch-delegation": 12,
-    "movement-untargetable": 5,
+    "movement-untargetable": 3,
     "ready-follow-up": 2,
     "reaction-extension": 21,
-    "charge-release": 11,
+    "charge-release": 5,
     "inventory-consent": 11,
     "economy-loyalty": 3,
     "type-ability-mutation": 6,
@@ -557,7 +593,7 @@
     "source-reconciliation": 5,
     "persistent-area": 2,
     "special-state": 3,
-    "multi-target-selection": 3
+    "multi-target-selection": 2
   },
   "entries": [
     {
@@ -672,28 +708,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "bounce",
-      "name": "Bounce",
-      "starterPriority": false,
-      "sourceHash": "9978c9dabe0f8d6f4acc00ddb6349926058e745834833840b4031af7de95f730",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "advantage",
-        "conditions",
-        "charge-release",
-        "untargetability",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
       "id": "bug-bite",
@@ -823,47 +837,6 @@
       "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
-      "id": "dig",
-      "name": "Dig",
-      "starterPriority": false,
-      "sourceHash": "d09717ea7af4a0debedb9e06ed6a6a4195499a2f42a873bae4c3a3c7746b738c",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "advantage",
-        "charge-release",
-        "untargetability",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "dive",
-      "name": "Dive",
-      "starterPriority": false,
-      "sourceHash": "53f400d2db0d095b590519baea9090fafb48aa01590031c40f8a3820cd15171b",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "advantage",
-        "charge-release",
-        "untargetability",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
       "id": "double-team",
       "name": "Double Team",
       "starterPriority": false,
@@ -987,26 +960,6 @@
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
     },
     {
-      "id": "fly",
-      "name": "Fly",
-      "starterPriority": false,
-      "sourceHash": "a1285d2962d496ea7d32695fbaed5f061a196704e026bbfac6df5a1ad03c1e44",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "advantage",
-        "charge-release",
-        "untargetability",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
       "id": "future-sight",
       "name": "Future Sight",
       "starterPriority": false,
@@ -1120,24 +1073,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "hyperspace-hole",
-      "name": "Hyperspace Hole",
-      "starterPriority": false,
-      "sourceHash": "a1753aa3919d0188b25a4ca80cb0523779f199792ca17e5a19f7d95e935cf309",
-      "moveTime": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "teleport-or-jump",
-        "level-scaling"
-      ],
-      "category": "movement-untargetable",
-      "reason": "Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state."
     },
     {
       "id": "incinerate",
@@ -1443,27 +1378,6 @@
       "reason": "Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement."
     },
     {
-      "id": "phantom-force",
-      "name": "Phantom Force",
-      "starterPriority": false,
-      "sourceHash": "f87c64903b5af32af741fec5f3d9034766f4e62c3b91edb024bf64b7aae7b712",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "advantage",
-        "roll-stage-choice",
-        "charge-release",
-        "untargetability",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
       "id": "pluck",
       "name": "Pluck",
       "starterPriority": false,
@@ -1691,28 +1605,6 @@
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
     },
     {
-      "id": "shadow-force",
-      "name": "Shadow Force",
-      "starterPriority": false,
-      "sourceHash": "e544fedac8db99e3a4bef10df5dcbbe1819631cefe1ad3606abf2537ca5b0fd8",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "advantage",
-        "roll-stage-choice",
-        "charge-release",
-        "untargetability",
-        "teleport-or-jump",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
       "id": "shell-trap",
       "name": "Shell Trap",
       "starterPriority": false,
@@ -1799,24 +1691,6 @@
       ],
       "category": "charge-release",
       "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
-    },
-    {
-      "id": "sky-uppercut",
-      "name": "Sky Uppercut",
-      "starterPriority": false,
-      "sourceHash": "f9bc510d57e6acb4e2853171c7ef2e0976c5085271ce387be022f3ca22f76f00",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "untargetability",
-        "level-scaling"
-      ],
-      "category": "movement-untargetable",
-      "reason": "Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state."
     },
     {
       "id": "sleep-talk",
@@ -2039,25 +1913,6 @@
       ],
       "category": "choice-copy-history",
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "swift",
-      "name": "Swift",
-      "starterPriority": false,
-      "sourceHash": "8df59166750ccbb3557ae5d6f1a68cc07456455c0f9b4aa6aa7cdb6bbe535904",
-      "moveTime": "1 action",
-      "range": "60ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "multi-hit",
-        "select-multiple-targets",
-        "untargetability",
-        "level-scaling"
-      ],
-      "category": "multi-target-selection",
-      "reason": "Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target."
     },
     {
       "id": "swords-dance",

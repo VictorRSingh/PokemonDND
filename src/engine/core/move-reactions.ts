@@ -20,6 +20,7 @@ import {effectivePokemonTypes} from './effective-types';
 import type {EncounterState,PokemonCombatant} from './types';
 import {nextOwnRound} from './moves/mechanics/timed-effects';
 import {soundMoveBlocked} from './sound-moves';
+import {phaseState} from './phase-state';
 import {resolveDirectMove} from './moves/resolve-direct';
 import {tacticalCover} from './targeting';
 
@@ -220,7 +221,7 @@ export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatan
 
 export function beforeMoveEffect(state:EncounterState,source:PokemonCombatant,target:PokemonCombatant,
  select:SelectMoveReaction,moveName:string,rng:RandomSource,scope='target',forceAvoidanceFailure=false,encoreContext?:{registry:GameDataRegistry;moveId:string}):{state:EncounterState;avoided:boolean;encored?:PokemonCombatant}{
- const result=resolveMoveReactions(state,source,target,select,0,rule=>rule.stage==='before-move-effect'&&(rule.effect!=='encore-lock'||!!encoreContext&&source.id!==target.id),{incomingMove:moveName},scope);
+ const result=resolveMoveReactions(state,source,target,select,0,rule=>rule.stage==='before-move-effect'&&(!['Phantom Force','Shadow Force','Hyperspace Hole'].includes(moveName)||rule.effect!=='avoid')&&(rule.effect!=='encore-lock'||!!encoreContext&&source.id!==target.id),{incomingMove:moveName},scope);
  const chosen=result.effects[0];
  if(chosen==='encore'&&encoreContext){
   const {registry,moveId}=encoreContext,definition=registry.getMove('encore'),ownerSpecies=registry.getSpecies(target.pokemon.speciesId),sourceSpecies=registry.getSpecies(source.pokemon.speciesId);
@@ -268,7 +269,7 @@ function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,tar
  const ordered=state.initiative.flatMap(slot=>slot.combatantIds);
  for(const actorId of ordered){
   const reactor=next.combatants.find(p=>p.id===actorId);
-  if(reactor?.kind!=='pokemon'||reactor.id===attacker.id&&!details.incomingMove||reactor.deployment!=='active'||reactor.currentHP<=0
+  if(reactor?.kind!=='pokemon'||phaseState(reactor)||reactor.id===attacker.id&&!details.incomingMove||reactor.deployment!=='active'||reactor.currentHP<=0
     ||(!next.reactionAvailable[actorId]&&!earlyQuickGuard(next,reactor))||!statusRestrictions(reactor).reactions||concentrating(reactor,'uproar')||ragePowderSources(next,reactor).length)continue;
   const moveIds=reactionMoveIds.filter(id=>{
    const rule=compiledReactionMoves[id];

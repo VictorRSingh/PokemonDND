@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 135 newly executable, 98 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 144 newly executable, 89 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
 
-Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch, Horn Attack, Megahorn, Throat Chop, Multi-Attack, Revelation Dance, Grassy Terrain.
+Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch, Horn Attack, Megahorn, Throat Chop, Multi-Attack, Revelation Dance, Grassy Terrain, Bounce, Dig, Dive, Fly, Phantom Force, Shadow Force, Sky Uppercut, Swift, Hyperspace Hole.
 
 ## turn-switch-delegation (12)
 
@@ -21,12 +21,10 @@ Scheduler, forced switching, entry/exit targeting, roster or action delegation; 
 - Volt Switch (volt-switch)
 - Whirlwind (whirlwind)
 
-## movement-untargetable (5)
+## movement-untargetable (3)
 
 Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state.
 
-- Hyperspace Hole (hyperspace-hole)
-- Sky Uppercut (sky-uppercut)
 - Spectral Thief (spectral-thief)
 - Splash (splash)
 - Teleport (teleport)
@@ -64,18 +62,12 @@ A new authorized trigger, pre/post-roll timing, retaliation, healing/status or d
 - Toxic Spikes (toxic-spikes)
 - Wide Guard (wide-guard)
 
-## charge-release (11)
+## charge-release (5)
 
 Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release.
 
-- Bounce (bounce)
-- Dig (dig)
-- Dive (dive)
-- Fly (fly)
 - Future Sight (future-sight)
 - Outrage (outrage)
-- Phantom Force (phantom-force)
-- Shadow Force (shadow-force)
 - Sky Drop (sky-drop)
 - Swords Dance (swords-dance)
 - Vital Throw (vital-throw)
@@ -159,12 +151,11 @@ Dedicated combatant/encounter state, atomic effects, or condition exceptions bey
 - Leech Seed (leech-seed)
 - Substitute (substitute)
 
-## multi-target-selection (3)
+## multi-target-selection (2)
 
 Explicit per-projectile or distinct target choices and independent damage/roll evidence; do not collapse to one target.
 
 - Dragon Hammer (dragon-hammer)
 - Psycho Shift (psycho-shift)
-- Swift (swift)
 
 See latest handoff, worker reports, and live capability audit. Some historical backlog reasons describe gaps that have since been partially addressed. Reinspect current code and normalized source before treating them as blockers. Do not register partial behavior.
