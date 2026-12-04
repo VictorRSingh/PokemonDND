@@ -1,6 +1,6 @@
 # Worker: Dynamic types, abilities, items and rewards
 
-Branch: feat/move-types | 19 exclusive pending moves | shared baseline 584/673.
+Branch: feat/move-types | 19 exclusive pending moves | shared baseline 590/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -52,3 +52,5 @@ Coordinator continuation: 0 of the previous assigned IDs are now executable in t
 Coordinator continuation 2: 2 assigned IDs implemented; use the live assignment, not historical examples.
 
 Coordinator continuation 3: 0 assigned IDs implemented; reuse phase-state.ts and existing move-charge, targeting, landing and ordered-projectile contracts. Use the live assignment, not historical examples.
+
+Coordinator continuation 4: 0 assigned IDs implemented; reuse effectiveAttackScores, gravity-field, tickLeechSeed and non-concentration delayed charge contracts. Use the live assignment, not historical examples.

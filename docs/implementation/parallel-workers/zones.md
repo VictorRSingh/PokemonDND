@@ -1,6 +1,6 @@
 # Worker: Persistent zones, area effects and stat modifiers
 
-Branch: feat/move-zones | 19 exclusive pending moves | shared baseline 584/673.
+Branch: feat/move-zones | 14 exclusive pending moves | shared baseline 590/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -16,7 +16,6 @@ Starter priority: smokescreen.
 
 ### Shared zones and save rules
 
-- gravity
 - magic-room
 - ion-deluge
 - wonder-room
@@ -25,14 +24,10 @@ Starter priority: smokescreen.
 
 - topsy-turvy
 - psych-up
-- power-split (source review required)
-- power-swap
 - heart-swap
-- belly-drum
 
 ### Linked ticking / decoy mechanics
 
-- leech-seed (source review required)
 - substitute (source review required)
 - double-team
 
@@ -55,3 +50,5 @@ Coordinator continuation: 0 of the previous assigned IDs are now executable in t
 Coordinator continuation 2: 1 assigned IDs implemented; use the live assignment, not historical examples.
 
 Coordinator continuation 3: 0 assigned IDs implemented; reuse phase-state.ts and existing move-charge, targeting, landing and ordered-projectile contracts. Use the live assignment, not historical examples.
+
+Coordinator continuation 4: 5 assigned IDs implemented; reuse effectiveAttackScores, gravity-field, tickLeechSeed and non-concentration delayed charge contracts. Use the live assignment, not historical examples.

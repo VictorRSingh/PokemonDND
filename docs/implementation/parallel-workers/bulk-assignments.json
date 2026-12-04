@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "snapshot": "bulk-completion-wave-3-coordinator-3",
-  "baseGameplayCommit": "c93a3fd77a54a8c4b937c7e14a2ba41dfcc33c4c",
-  "baseExecutable": 584,
-  "pendingAtStart": 89,
-  "assignedCount": 89,
+  "snapshot": "bulk-completion-wave-3-coordinator-4",
+  "baseGameplayCommit": "c86ee7eae5568c912e42c0e2f8211beea3c42caa",
+  "baseExecutable": 590,
+  "pendingAtStart": 83,
+  "assignedCount": 83,
   "unassignedCount": 0,
-  "parityBaseline": "wave3-coordinator-3-baseline-parity.json",
+  "parityBaseline": "wave3-coordinator-4-baseline-parity.json",
   "workers": [
     {
       "key": "charge",
@@ -18,7 +18,6 @@
         "shell-trap",
         "sky-drop",
         "swords-dance",
-        "vital-throw",
         "copycat",
         "instruct",
         "metronome",
@@ -32,7 +31,6 @@
         {
           "name": "Charge releases and delayed effects",
           "ids": [
-            "vital-throw",
             "future-sight",
             "outrage",
             "swords-dance",
@@ -82,7 +80,8 @@
         "dive",
         "fly",
         "phantom-force",
-        "shadow-force"
+        "shadow-force",
+        "vital-throw"
       ]
     },
     {
@@ -194,12 +193,10 @@
       "name": "Persistent zones, area effects and stat modifiers",
       "branch": "feat/move-zones",
       "ids": [
-        "gravity",
         "ion-deluge",
         "magic-room",
         "smokescreen",
         "wonder-room",
-        "leech-seed",
         "double-team",
         "substitute",
         "nightmare",
@@ -208,11 +205,8 @@
         "dragon-ascent",
         "dragon-hammer",
         "heart-swap",
-        "power-split",
-        "power-swap",
         "psych-up",
-        "topsy-turvy",
-        "belly-drum"
+        "topsy-turvy"
       ],
       "starterPriority": [
         "smokescreen"
@@ -227,7 +221,6 @@
         {
           "name": "Shared zones and save rules",
           "ids": [
-            "gravity",
             "magic-room",
             "ion-deluge",
             "wonder-room"
@@ -238,16 +231,12 @@
           "ids": [
             "topsy-turvy",
             "psych-up",
-            "power-split",
-            "power-swap",
-            "heart-swap",
-            "belly-drum"
+            "heart-swap"
           ]
         },
         {
           "name": "Linked ticking / decoy mechanics",
           "ids": [
-            "leech-seed",
             "substitute",
             "double-team"
           ]
@@ -275,7 +264,12 @@
         "rototiller",
         "sludge-bomb",
         "curse",
-        "grassy-terrain"
+        "grassy-terrain",
+        "gravity",
+        "leech-seed",
+        "power-split",
+        "power-swap",
+        "belly-drum"
       ]
     },
     {
