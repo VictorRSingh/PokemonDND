@@ -1,26 +1,20 @@
 {
   "version": 2,
-  "snapshot": "bulk-completion-wave-3-coordinator-2",
-  "baseGameplayCommit": "9a16357970ffc7bd9692eab5138cde602c748494",
-  "baseExecutable": 575,
-  "pendingAtStart": 98,
-  "assignedCount": 98,
+  "snapshot": "bulk-completion-wave-3-coordinator-3",
+  "baseGameplayCommit": "c93a3fd77a54a8c4b937c7e14a2ba41dfcc33c4c",
+  "baseExecutable": 584,
+  "pendingAtStart": 89,
+  "assignedCount": 89,
   "unassignedCount": 0,
-  "parityBaseline": "wave3-coordinator-2-baseline-parity.json",
+  "parityBaseline": "wave3-coordinator-3-baseline-parity.json",
   "workers": [
     {
       "key": "charge",
       "name": "Charge, move history and copying",
       "branch": "feat/move-charge",
       "ids": [
-        "bounce",
-        "dig",
-        "dive",
-        "fly",
         "future-sight",
         "outrage",
-        "phantom-force",
-        "shadow-force",
         "shell-trap",
         "sky-drop",
         "swords-dance",
@@ -60,12 +54,6 @@
         {
           "name": "Untargetable charge releases (requires states contract)",
           "ids": [
-            "bounce",
-            "dig",
-            "dive",
-            "fly",
-            "phantom-force",
-            "shadow-force",
             "sky-drop"
           ]
         }
@@ -88,7 +76,13 @@
         "fusion-flare",
         "amnesia",
         "tickle",
-        "throat-chop"
+        "throat-chop",
+        "bounce",
+        "dig",
+        "dive",
+        "fly",
+        "phantom-force",
+        "shadow-force"
       ]
     },
     {
@@ -97,7 +91,6 @@
       "branch": "feat/move-targets",
       "ids": [
         "psycho-shift",
-        "swift",
         "block",
         "captivate",
         "heal-block",
@@ -152,7 +145,6 @@
           "name": "Target selection and reaction movement",
           "ids": [
             "psycho-shift",
-            "swift",
             "retaliate"
           ]
         },
@@ -193,7 +185,8 @@
         "struggle-bug",
         "stun-spore",
         "encore",
-        "sucker-punch"
+        "sucker-punch",
+        "swift"
       ]
     },
     {
@@ -290,8 +283,6 @@
       "name": "Grounding, movement, turn order and switching",
       "branch": "feat/move-states",
       "ids": [
-        "hyperspace-hole",
-        "sky-uppercut",
         "spacial-rend",
         "splash",
         "teleport",
@@ -316,7 +307,6 @@
         {
           "name": "Grounding and placement",
           "ids": [
-            "hyperspace-hole",
             "teleport",
             "splash"
           ]
@@ -324,7 +314,6 @@
         {
           "name": "Untargetability contract and exceptions",
           "ids": [
-            "sky-uppercut",
             "spacial-rend"
           ]
         },
@@ -371,7 +360,9 @@
         "thousand-waves",
         "beat-up",
         "horn-attack",
-        "megahorn"
+        "megahorn",
+        "hyperspace-hole",
+        "sky-uppercut"
       ]
     },
     {
