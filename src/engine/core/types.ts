@@ -72,6 +72,7 @@ export interface PokemonCombatant extends CombatantBase {
   readonly enteredTurn?: number;
   readonly lastAttackHit?: boolean;
   readonly lastMeleeAttackTurn?: number;
+  readonly usedMoveIds?: readonly string[];
   readonly openingGuardUsed?: boolean;
   readonly pledgeHits?: import('./attack-history').PledgeHits;
   readonly volatile: readonly StatusEffect<VolatileStatus>[];

@@ -117,6 +117,12 @@ if(input.moveId==='thrash')used=inflictStatus(used,'confused',used.id,s,registry
  return resolveMove(plan,{s, next, v, registry, input, actor, acting, target, definition, species, defender, rng, penaltySources, useForesight, completeOnOutcome, handler, struggle, continuation, bonusContinuation, repeatEffect, cover, attackPosition, quickPath, meleeReach});
 }
 /** Public and reaction entry: direct physical multi-hit callers use one ordered die sequence. */
+function recordMoveUse<T extends {state:EncounterState}>(result:T,actorId:string,moveId:string):T{
+ const actor=result.state.combatants.find(c=>c.id===actorId);
+ if(actor?.kind!=='pokemon'||actor.usedMoveIds?.includes(moveId))return result;
+ const updated={...actor,usedMoveIds:[...(actor.usedMoveIds??[]),moveId]};
+ return {...result,state:{...result.state,combatants:result.state.combatants.map(c=>c.id===actorId?updated:c)}};
+}
 function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true){
  const selected=input.targetIds;
  if(selected){
@@ -138,17 +144,17 @@ function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,i
   state=freeze({...state,version:v+1});
   if(completeOnOutcome&&battleOutcome(state).finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
   const last=results[results.length-1] as {targetId?:string}|undefined;
-  return freeze({...finalResult!,state,targetId:last?.targetId??input.targetId,outcome:battleOutcome(state),targetResults:results}) as unknown as ReturnType<typeof executeBattleMoveCore>;
+  return freeze(recordMoveUse({...finalResult!,state,targetId:last?.targetId??input.targetId,outcome:battleOutcome(state),targetResults:results} as unknown as ReturnType<typeof executeBattleMoveCore>,input.actorId,input.moveId));
  }
  if(input.manualSequence!==undefined){
   if(s.rules.rollMode!=='manual'||input.manualAttack||input.manualDamage||input.manualConfusion!==undefined||input.manualSleep!==undefined||input.manualAbility!==undefined||input.manualSequence.includes(null))throw new Error('Invalid multi-hit physical dice sequence');
   const {manualSequence,...rest}=input;
   const {result}=withDice(manualSequence,true,()=>executeBattleMoveCore({...s,rules:{...s.rules,rollMode:'digital'}},v,registry,rest,completeOnOutcome));
-  return freeze({...result,state:{...result.state,rules:s.rules}});
+  return freeze(recordMoveUse({...result,state:{...result.state,rules:s.rules}},input.actorId,input.moveId));
  }
  if(s.rules.rollMode==='manual'&&(handlers[input.moveId]?.save||handlers[input.moveId]?.itemEffect==='steal-on-failed-save'||handlers[input.moveId]?.itemEffect==='swap-on-failed-save'))throw Error('Saving throw damage move requires ordered manualSequence');
  if(s.rules.rollMode==='manual'&&handlers[input.moveId]?.multi)throw new Error('Multi-hit move requires ordered manualSequence');
- return executeBattleMoveCore(s,v,registry,input,completeOnOutcome);
+ return recordMoveUse(executeBattleMoveCore(s,v,registry,input,completeOnOutcome),input.actorId,input.moveId);
 }
 /** Escape one caster's String Shot stacks (highest stored DC first). */
 

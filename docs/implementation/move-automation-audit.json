@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 526,
+    "automated": 527,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -496,14 +496,6 @@
       "name": "Judgment",
       "timing": "1 action",
       "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "last-resort",
-      "name": "Last Resort",
-      "timing": "1 action",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

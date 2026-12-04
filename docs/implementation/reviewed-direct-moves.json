@@ -1099,5 +1099,8 @@
     "charge": true,
     "approach": { "distance": 50, "targetRange": 5 },
     "save": { "ability": "str", "kind": "prone", "mode": "on-hit" }
+  },
+  "Last Resort": {
+    "sourceHash": "516d795ef8779d29dffa21abfb3e38419a50610e67f5374b937f19c06ceda110"
   }
 }

@@ -16,12 +16,13 @@ Branch: `feat/move-charge`
 - `amnesia`: selects one other learned move to lock for 10 rounds and grants +2 to saving throws for that duration.
 - `tickle`: after a melee attack during the same turn, uses a bonus action to force a CON save; a failed save inflicts flinched.
 - `fusion-bolt`, `fusion-flare`: a second use of the same move during the round doubles its area damage; Fusion Flare thaws its user before attacking.
+- `last-resort`: requires using every other known move during the combat; switching out clears the user's move-use history.
 
 Charge is stored as a serializable `move-charge` concentration modifier with move ID, readiness round, and source move-specific state. Activation debits PP once. A valid release spends its action but no extra PP, uses the shared direct or area resolver, then clears the stored effect. Failed concentration checks and explicit cancellation clear it; an unused charge expires at the end of the release turn. The shared V1/V2 and local sandbox command paths use the same lifecycle.
 
 ## Exact pending IDs
 
-`beak-blast`, `bide`, `bounce`, `dig`, `dive`, `doom-desire`, `fly`, `future-sight`, `outrage`, `phantom-force`, `shadow-force`, `shell-trap`, `sky-drop`, `swords-dance`, `vital-throw`, `wish`, `copycat`, `instruct`, `metronome`, `mirror-move`, `nature-power`, `sleep-talk`, `mimic`, `last-resort`, `throat-chop`.
+`beak-blast`, `bide`, `bounce`, `dig`, `dive`, `doom-desire`, `fly`, `future-sight`, `outrage`, `phantom-force`, `shadow-force`, `shell-trap`, `sky-drop`, `swords-dance`, `vital-throw`, `wish`, `copycat`, `instruct`, `metronome`, `mirror-move`, `nature-power`, `sleep-talk`, `mimic`, `throat-chop`.
 
 Within this list, `bounce`, `dig`, `dive`, `fly`, `phantom-force`, `shadow-force` and `sky-drop` require the states worker's untargetable/placement contract. Do not implement a second airborne/underground/vanishing state.
 
@@ -49,6 +50,7 @@ Source decisions to preserve: Bide's optional second charge turn and the typeles
 - `node scripts/check-worker-batch.cjs charge tests/move-amnesia.test.cjs` — PASS: Amnesia move choice, restriction, saving throw bonus, PP use and unaffected moves; coverage is 523/673, with 150 pending.
 - `node scripts/check-worker-batch.cjs charge tests/move-tickle.test.cjs tests/move-amnesia.test.cjs` — PASS: Tickle prerequisite, bonus action, CON save success/failure and PP, plus Amnesia regression; coverage is 524/673, with 149 pending.
 - `node scripts/check-worker-batch.cjs charge tests/move-fusion-history.test.cjs tests/move-tickle.test.cjs` — PASS: same-round Fusion Bolt/Flare multiplier, Fusion Flare thaw, Tickle regression; coverage is 526/673, with 147 pending.
+- `node scripts/check-worker-batch.cjs charge tests/move-last-resort.test.cjs tests/move-fusion-history.test.cjs` — PASS: Last Resort history requirement and direct damage, Fusion same-round regression; coverage is 528/673, with 145 pending.
 - `node tests/move-coverage.test.cjs --audit` — PASS: 502/673 executable, 171 pending.
 - `node scripts/audit-move-capabilities.cjs --write` — PASS; catalog validator confirms 179 source hashes and 171 current pending IDs.
 - Expanded deterministic parity — PASS: all 5,817 prior cases and all 496 previous IDs preserved; 72 new cases across the six moves; zero mismatches.
@@ -68,5 +70,6 @@ Source decisions to preserve: Bide's optional second charge turn and the typeles
 - `214ed09` — `feat(moves): implement Sky Attack and Skull Bash charge releases` (focused worker gate passed).
 - `0757566` — `fix(ai): select charged attacks for release` (focused charge AI gate passed).
 - `b7fa29a` — `feat(moves): implement Tickle turn-gated flinch` (focused Tickle and Amnesia regression gate passed).
-- Pending local commit: same-round Fusion Bolt/Flare damage multiplier and thaw behavior.
+- `ab25752` — `feat(moves): implement Fusion move round history` (focused area and history gate passed).
+- Pending local commit: Last Resort move-use history and switch reset.
 - Earlier charge primitives are present in the branch history; their source and tests are summarized above.

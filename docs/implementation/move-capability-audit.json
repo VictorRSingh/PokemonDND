@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 526,
-    "pending": 147,
+    "automatedExecution": 527,
+    "pending": 146,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 369
+    "executableAwaitingParityReview": 370
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -526,7 +526,7 @@
     {"id":"knock-off","name":"Knock Off","path":"compiled-direct","starterPriority":false,"sourceHash":"304ad68dce8042246ab53ac73671fa9fa2b10f86662a19624e4b9d91623a5f79","components":["damage","damage-roll","attack-roll","inventory-interaction","level-scaling"],"verification":"automated-execution"},
     {"id":"lands-wrath","name":"Land's Wrath","path":"compiled-area","starterPriority":false,"sourceHash":"999ba9d21c23147a3caea8c6d7e21e2d7f19ed6915003980bd2d711da931c8ed","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"laser-focus","name":"Laser Focus","path":"shared-or-custom","starterPriority":false,"sourceHash":"fe0feb2bb2319cb5cb96114ccbf5fafe7a19faaf1245860afac6ef036d382133","components":["concentration"],"verification":"original-handbook-pokemon-only"},
-    {"id":"last-resort","name":"Last Resort","path":"pending","starterPriority":false,"sourceHash":"37fb4660c54347c27848b75dc2f62b3898ce8571e8758a9ad4dc4ac80b2635fe","components":["damage","damage-roll","attack-roll","recall-lifecycle","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"last-resort","name":"Last Resort","path":"compiled-direct","starterPriority":false,"sourceHash":"37fb4660c54347c27848b75dc2f62b3898ce8571e8758a9ad4dc4ac80b2635fe","components":["damage","damage-roll","attack-roll","recall-lifecycle","level-scaling"],"verification":"automated-execution"},
     {"id":"lava-plume","name":"Lava Plume","path":"compiled-area","starterPriority":false,"sourceHash":"6f67e5cf005ce7f7d60ee0b71a98c927bbb0134ca4e8c3000a784c46efc8b59d","components":["damage","damage-roll","save","save-half","conditions","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"leaf-blade","name":"Leaf Blade","path":"compiled-direct","starterPriority":false,"sourceHash":"ffdc79afd8f2060abab1b56365781f2557dfe59ae75a922740ed1a8f3efb4021","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"leaf-storm","name":"Leaf Storm","path":"compiled-area","starterPriority":false,"sourceHash":"41f2bab5d1581149aa6c670f613aba85c1025df8afc0d11e5c1bfd25c4ec4059","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},

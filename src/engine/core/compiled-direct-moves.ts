@@ -2660,5 +2660,15 @@ export const compiledDirectMoves = {
       "kind": "prone",
       "mode": "on-hit"
     }
+  },
+  "last-resort": {
+    "range": 5,
+    "type": "normal",
+    "dice": [
+      "2d12",
+      "3d10",
+      "7d6",
+      "8d8"
+    ]
   }
 } as const;
