@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 496,
+    "automated": 504,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -300,14 +300,6 @@
       "starterMove": false
     },
     {
-      "id": "dual-chop",
-      "name": "Dual Chop",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "earthquake",
       "name": "Earthquake",
       "timing": "1 action",
@@ -361,14 +353,6 @@
       "timing": "1 bonus action",
       "range": "Self (40ft circle)",
       "duration": "1 round",
-      "starterMove": false
-    },
-    {
-      "id": "fire-blast",
-      "name": "Fire Blast",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -449,14 +433,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "3 rounds, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "gear-grind",
-      "name": "Gear Grind",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -552,14 +528,6 @@
       "name": "Horn Attack",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "hyperspace-fury",
-      "name": "Hyperspace Fury",
-      "timing": "1 action",
-      "range": "60ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -780,14 +748,6 @@
       "starterMove": false
     },
     {
-      "id": "origin-pulse",
-      "name": "Origin Pulse",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "outrage",
       "name": "Outrage",
       "timing": "1 action",
@@ -849,14 +809,6 @@
       "timing": "1 bonus action",
       "range": "40ft",
       "duration": "1 round",
-      "starterMove": false
-    },
-    {
-      "id": "precipice-blades",
-      "name": "Precipice Blades",
-      "timing": "1 action",
-      "range": "100ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {
@@ -1348,14 +1300,6 @@
       "starterMove": false
     },
     {
-      "id": "twineedle",
-      "name": "Twineedle",
-      "timing": "1 action",
-      "range": "40ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "u-turn",
       "name": "U-Turn",
       "timing": "1 action",
@@ -1425,14 +1369,6 @@
       "timing": "1 action",
       "range": "30ft",
       "duration": "1 minute",
-      "starterMove": false
-    },
-    {
-      "id": "zing-zap",
-      "name": "Zing Zap",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "Instantaneous",
       "starterMove": false
     }
   ]

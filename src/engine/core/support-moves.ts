@@ -48,7 +48,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  guillotine:customSupportRules['guillotine'],'horn-drill':customSupportRules['horn-drill'],'sheer-cold':customSupportRules['sheer-cold'],
  ...Object.fromEntries(Object.keys(defensiveMoves).map(id=>[id,{range:0,target:'self',effect:'defense' as const}]))
 });
-export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['switcheroo','trick','present','pollen-puff'].includes(moveId)?'other':'enemy')}
+export function battleTargetMode(moveId:string):TargetMode{return supportMoves[moveId]?.target??(['hyperspace-fury'].includes(moveId)?'any':['switcheroo','trick','present','pollen-puff'].includes(moveId)?'other':'enemy')}
 export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0)return false;
  switch(battleTargetMode(moveId)){

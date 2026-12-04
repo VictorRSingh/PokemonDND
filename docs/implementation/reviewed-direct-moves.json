@@ -1037,6 +1037,38 @@
     "sourceHash": "073898fce7404df119e96bdfa4a90144412b030c275d93ca090754be04797c9a",
     "loyaltyBonus": "positive"
   },
+  "Dual Chop": {
+    "sourceHash": "8bc98f15aff7f6a8992e52c5fa6d4fcb685f8a5dfa15b9dbd489f25ef384244e"
+  },
+  "Fire Blast": {
+    "sourceHash": "93a759d8a4ff3319b1d3626827f692c76b1d5bbbe8312e7856dd8cad4f6c3728",
+    "save": {
+      "ability": "dex",
+      "kind": "burned",
+      "mode": "damage"
+    }
+  },
+  "Gear Grind": {
+    "sourceHash": "2a6229683f242b21672a0374159632ea9e5a3f561477214bc2b365c59dd2bf50"
+  },
+  "Origin Pulse": {
+    "sourceHash": "a8e4777599f8ab97e7057a41ed69c4f36efd5a4ae91f632cf378c590c07b0395"
+  },
+  "Precipice Blades": {
+    "sourceHash": "501affd2da41c570ae8713d468745655f9d5187ef19395a3b453cb956be676d0"
+  },
+  "Twineedle": {
+    "sourceHash": "8df32eb23a8aaf83620c81f06fcdd499a1bfffa23ce8a577e9592b6d7ca0b57c",
+    "status": "poisoned",
+    "threshold": 19,
+    "onMiss": true
+  },
+  "Zing Zap": {
+    "sourceHash": "1e178b1283537f9e8b96dbc37e7a4cd0fb4b992f7ade2e4eaa19537ba26ced19",
+    "status": "flinched",
+    "threshold": 18,
+    "onMiss": true
+  },
   "Frustration": {
     "sourceHash": "838f317fed3085b32499cd1a79b092f38a2b9045fe557ea104e849c89ea64d10",
     "loyaltyBonus": "negative"

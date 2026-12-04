@@ -2494,6 +2494,89 @@ export const compiledDirectMoves = {
     ],
     "loyaltyBonus": "positive"
   },
+  "dual-chop": {
+    "range": 5,
+    "type": "dragon",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ]
+  },
+  "fire-blast": {
+    "range": 40,
+    "type": "fire",
+    "dice": [
+      "3d6",
+      "3d8",
+      "6d6",
+      "7d8"
+    ],
+    "save": {
+      "ability": "dex",
+      "kind": "burned",
+      "mode": "damage"
+    }
+  },
+  "gear-grind": {
+    "range": 40,
+    "type": "steel",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ]
+  },
+  "origin-pulse": {
+    "range": 100,
+    "type": "water",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ]
+  },
+  "precipice-blades": {
+    "range": 100,
+    "type": "ground",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ]
+  },
+  "twineedle": {
+    "range": 40,
+    "type": "bug",
+    "dice": [
+      "1d4",
+      "2d4",
+      "1d12",
+      "4d4"
+    ],
+    "status": {
+      "kind": "poisoned",
+      "threshold": 19
+    }
+  },
+  "zing-zap": {
+    "range": 30,
+    "type": "electric",
+    "dice": [
+      "1d10",
+      "2d8",
+      "4d6",
+      "6d6"
+    ],
+    "status": {
+      "kind": "flinched",
+      "threshold": 18
+    }
+  },
   "frustration": {
     "range": 5,
     "type": "normal",
