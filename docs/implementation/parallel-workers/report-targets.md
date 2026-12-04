@@ -75,5 +75,6 @@ Passed on this checkpoint:
 - Test: `tests/move-spore-reactions.test.cjs` covers both failed saves, ranged exclusion, reaction and PP debit, attack resolution and deterministic command replay.
 - Overall automation: 522/673 (77.6%); 151 pending.
 - Assigned IDs: 2/34 complete; 32 remain.
+- Implementation commit: `1b417c7` (`feat(moves): add spore reaction moves`).
 - Cross-worker contracts: none.
 
