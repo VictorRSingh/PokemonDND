@@ -16,6 +16,7 @@ import { tacticalCover, coverBonus } from "../targeting";
 import { getAbilityModifier } from "../ability-scores";
 import { evaluateAbility,attackDamageBonus } from "../ability-effects";
 import { activePoisonClouds, areaMoves, areaTargets, directionalArea } from "../area-moves";
+import {boardPosition} from '../v2/placement';
 import { grantNextRoll, nextOffensePenalty } from "../next-attack-effects";
 import type { EncounterState, PokemonCombatant } from "../types";
 import { completeEncounter } from "../encounter";
@@ -120,8 +121,11 @@ export function resolveAreaMove(context: MoveContext) {
     return {p,targetSpecies,save,success:save!==undefined&&save.total>=stats.saveDC};
    });
    let subtotal=rule.fixed??0;
-   if(rule.dice&&saves.some(x=>!x.success||rule.half)){
-    const [count,sides]=rule.dice[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);
+   const magnitudeRoll=rule.randomDamage?diceOwner(used.name,'Magnitude d100',()=>rng.nextInt(1,100)):undefined;
+   const damageExpression=magnitudeRoll===undefined?rule.dice?.[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0]:rule.randomDamage?.find(entry=>magnitudeRoll>=entry.min&&magnitudeRoll<=entry.max)?.dice;
+   if(magnitudeRoll!==undefined)messages.push('Magnitude rolled '+magnitudeRoll+' on d100 ('+damageExpression+')');
+   if(damageExpression&&saves.some(x=>!x.success||rule.half)){
+    const [count,sides]=damageExpression.split('d').map(Number);
     const boost=evaluateAbility({hook:'before-attack',state,owner:used,moveId:input.moveId,damageType:rule.type},registry).some(e=>e.kind==='double-stab');
     const stab=stats.stab+(boost||rule.doubleStabFull&&used.currentHP===used.maximumHP||concentrating(used,'calm-mind')||concentrating(used,'tail-glow')||chargeReady(used,state)?stats.stab:0);
     const sharedDamage=diceOwner(used.name,definition.name+' shared area damage',()=>resolveDamage({count,sides,modifier:0},stats.modifier+stab+statDamageBonus(used)+rageDamageBonus(used)+attackDamageBonus(state,used,registry),1,false,rng,{burned:used.nonvolatile?.kind==='burned',digital:true}));
@@ -133,7 +137,8 @@ export function resolveAreaMove(context: MoveContext) {
     if(!rule.statusOnly&&(!success||rule.half)){
      const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,p,rule.type,targetSpecies,registry,useForesight));
      const extraMove=(rule.doubleMoveMargin!==undefined&&stats.saveDC-(save?.total??stats.saveDC)>=rule.doubleMoveMargin?stats.modifier:0)+(rule.doubleMoveSunlight&&environmentAt(state).weather==='sun'?stats.modifier:0);
-     const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
+     const burrowed=rule.burrowDouble&&p.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId==='dig'&&m.amount===1||m.kind==='raised'&&m.moveId==='dig');
+     const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(burrowed?2:1)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
      amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type,registry));
      for(const effect of rule.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
      amount=moveDamageAfterDefense(p,amount,rule.type,mult,state);
@@ -166,6 +171,14 @@ export function resolveAreaMove(context: MoveContext) {
   if(rule.nextOffensePenalty){
    state={...state,combatants:state.combatants.map(c=>c.kind==='pokemon'&&c.id===caster.id&&c.currentHP>0?grantNextRoll(c,nextOffensePenalty):c)};
    messages.push(caster.name+' has a penalty on its next offensive move');
+  }
+  if(rule.difficultTerrainRadius!==undefined&&used.position&&s.rules.battlefield==='grid'){
+   const terrain={...(state.battlefieldTerrain??{})};
+   for(let x=used.position.x-rule.difficultTerrainRadius;x<=used.position.x+rule.difficultTerrainRadius;x+=5)for(let y:number=used.position.y-rule.difficultTerrainRadius;y<=used.position.y+rule.difficultTerrainRadius;y+=5){
+    const position={x,y,elevation:0};if(!boardPosition(position)||Math.max(Math.abs(x-used.position.x),Math.abs(y-used.position.y))>rule.difficultTerrainRadius)continue;
+    const key=x+','+y;if(terrain[key]!=='wall'&&terrain[key]!=='blocked')terrain[key]='difficult';
+   }
+   state={...state,battlefieldTerrain:terrain};
   }
   if(context.chargeRelease)state={...state,combatants:state.combatants.map(c=>c.id===actor.id&&c.kind==='pokemon'?finishChargedMove(c,input.moveId):c)};
   state=freeze(normalizeConcentration({...state,rngState:rng.snapshot()},s));const outcome=battleOutcome(state);

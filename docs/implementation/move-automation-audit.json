@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 526,
+    "automated": 528,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -276,14 +276,6 @@
       "starterMove": false
     },
     {
-      "id": "earthquake",
-      "name": "Earthquake",
-      "timing": "1 action",
-      "range": "Self (20ft circle)",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "electric-terrain",
       "name": "Electric Terrain",
       "timing": "1 action",
@@ -537,14 +529,6 @@
       "timing": "1 action",
       "range": "Self (50ft circle)",
       "duration": "5 rounds, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "magnitude",
-      "name": "Magnitude",
-      "timing": "1 action",
-      "range": "Self (30ft circle)",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

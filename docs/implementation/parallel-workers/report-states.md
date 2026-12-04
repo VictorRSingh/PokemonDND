@@ -18,7 +18,7 @@ Local implementation commit: `b9e420e` (`feat(moves): implement Smack Down groun
 
 ## Remaining assigned IDs
 
-`earthquake`, `fissure`, `hyperspace-hole`, `magnitude`, `sky-uppercut`, `spacial-rend`, `splash`,  `teleport`, `thousand-arrows`, `after-you`,  `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,    `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
+ `fissure`, `hyperspace-hole`,  `sky-uppercut`, `spacial-rend`, `splash`,  `teleport`, `thousand-arrows`, `after-you`,  `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,    `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
 
 Known source/contract blockers are limited to affected moves: Splash has unspecified landing/elevation duration; Teleport needs a chosen point command and wild-flee outcome; charge-stage targeting depends on charge/target integration; several area Ground moves need consistent area/save/terrain behavior; switch and roster moves need movement/history/entry callback contracts. Implement compatible moves and contracts as their focused tests permit; do not mark source-conflicted moves executable.
 
@@ -57,4 +57,13 @@ Completed:  `lunar-dance`.
 Mechanic: both moves faint their user and retain a one-use pending effect on that owner's battle record. On the next conscious teammate release, Healing Wish restores HP equal to the user's remaining HP at activation and clears status; Lunar Dance fully restores HP and clears status. The pending effect is removed after application. V1 replacement and V2 reserve activation share `applySwitchEntryEffects`.
 
 Focused test: `node tests/move-roster-transition-family.test.cjs` — passed fainting, reserve release, healing amount/full healing, status cleanup, one-use consumption and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-roster-transition-family.test.cjs` — passed. Current catalog count: 526/673 executable; 147 pending.
+
+
+## Checkpoint: Earthquake and Magnitude
+
+Completed:  `magnitude`.
+
+Mechanic: Earthquake affects its 20-foot radius with DEX saves, 4d4 + MOVE ground damage, half damage on a save, prone on a failure, and doubles damage to a Dig-stage target. It permanently marks traversed area tiles difficult in grid encounters. Magnitude affects its 30-foot radius with DEX saves, half damage on a save, and the source d100 table (1d4, 1d8, 1d10, 1d12, 2d6, 2d8 or 2d12, each plus MOVE).
+
+Focused test: `node tests/move-ground-area-family.test.cjs` — passed saves, damage, prone rider, terrain mutation, Dig double damage and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-ground-area-family.test.cjs` — passed. Current catalog count: 528/673 executable; 145 pending.
 

@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 526,
-    "pending": 147,
+    "automatedExecution": 528,
+    "pending": 145,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 369
+    "executableAwaitingParityReview": 371
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -34,15 +34,15 @@
     {
       "capability": "persistent-zone",
       "state": "partial",
-      "affectedMoves": 11,
+      "affectedMoves": 10,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 1
     },
     {
       "capability": "untargetability",
       "state": "missing",
-      "affectedMoves": 11,
-      "possibleSingleDependencyMoves": 5,
+      "affectedMoves": 9,
+      "possibleSingleDependencyMoves": 4,
       "pendingStarters": 0
     },
     {
@@ -364,7 +364,7 @@
     {"id":"dual-chop","name":"Dual Chop","path":"compiled-direct","starterPriority":false,"sourceHash":"1882c530bfc05fd2157af312ecc0298b742204947af294dba814d6a2ad4fc6c9","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"dynamic-punch","name":"Dynamic Punch","path":"compiled-direct","starterPriority":false,"sourceHash":"df5b28c326c92406212473a8d63135a6a4837dcedb36b80c1d37390f4658118a","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"earth-power","name":"Earth Power","path":"compiled-direct","starterPriority":false,"sourceHash":"d5302cf140b378344986f18a249964b0a00cf83ae552016cc097f3cb17471ead","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
-    {"id":"earthquake","name":"Earthquake","path":"pending","starterPriority":false,"sourceHash":"f7fffed408520d237a84844157b5b9816c0c98a0efdd2c8bd117468eb863ad8b","components":["damage","damage-roll","save","conditions","persistent-zone","circle-targeting","untargetability","level-scaling"],"candidateDependencies":["persistent-zone","untargetability"],"review":"whole-description-required"},
+    {"id":"earthquake","name":"Earthquake","path":"shared-or-custom","starterPriority":false,"sourceHash":"f7fffed408520d237a84844157b5b9816c0c98a0efdd2c8bd117468eb863ad8b","components":["damage","damage-roll","save","conditions","persistent-zone","circle-targeting","untargetability","level-scaling"],"verification":"automated-execution"},
     {"id":"echoed-voice","name":"Echoed Voice","path":"compiled-direct","starterPriority":false,"sourceHash":"0ee09a2634aa7d059f106214db0641e074cc536e1867fa28760f7382955ce715","components":["damage","damage-roll","attack-roll","turn-boundary","persistent-zone","level-scaling"],"verification":"automated-execution"},
     {"id":"eerie-impulse","name":"Eerie Impulse","path":"compiled-area","starterPriority":false,"sourceHash":"dde74404264bb4396798690ca4447160c577e9e8e54550684d07ca1c062c6a38","components":["save","conditions","circle-targeting"],"verification":"original-handbook-pokemon-only"},
     {"id":"egg-bomb","name":"Egg Bomb","path":"compiled-direct","starterPriority":false,"sourceHash":"bdea57091729eb427dba87a8efd2558ed7d883dcf2ae8b3735eb85573558e4f7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
@@ -555,7 +555,7 @@
     {"id":"magnet-bomb","name":"Magnet Bomb","path":"compiled-direct","starterPriority":false,"sourceHash":"22f9f72b433e25751c21a0a2c7f9058cfbddf8a81fa41fad0564e5c1cd298995","components":["damage","damage-roll","untargetability","level-scaling"],"verification":"automated-execution"},
     {"id":"magnet-rise","name":"Magnet Rise","path":"shared-or-custom","starterPriority":false,"sourceHash":"11fc374e9a3cee198c418e9cf2810e22120861189d9a83ad30974f4919cd58d2","components":["concentration"],"verification":"original-handbook-pokemon-only"},
     {"id":"magnetic-flux","name":"Magnetic Flux","path":"shared-or-custom","starterPriority":false,"sourceHash":"0e38949d17bfa09d9d7bf22228e09ea6aa54cea9c8ebd22d4b411b34ae1bbbca","components":["advantage","stat-modifiers","turn-boundary","persistent-zone"],"verification":"original-handbook-pokemon-only"},
-    {"id":"magnitude","name":"Magnitude","path":"pending","starterPriority":false,"sourceHash":"f97c375612edbf1059958206ece1bcbb872737a3fb74aba3266bb9a8a39bcf3d","components":["damage","damage-roll","save","save-half","circle-targeting","untargetability","level-scaling"],"candidateDependencies":["untargetability"],"review":"whole-description-required"},
+    {"id":"magnitude","name":"Magnitude","path":"shared-or-custom","starterPriority":false,"sourceHash":"f97c375612edbf1059958206ece1bcbb872737a3fb74aba3266bb9a8a39bcf3d","components":["damage","damage-roll","save","save-half","circle-targeting","untargetability","level-scaling"],"verification":"automated-execution"},
     {"id":"mat-block","name":"Mat Block","path":"shared-or-custom","starterPriority":false,"sourceHash":"cacdb77637e693542d1afa4d48318065542b8facaed6ba3f21ee87a2c7dfd084","components":["damage","turn-boundary","circle-targeting"],"verification":"original-handbook-pokemon-only"},
     {"id":"me-first","name":"Me First","path":"pending","starterPriority":false,"sourceHash":"4da754f927a87619f4e63d9d3b2347fad47c1dbd110746a88d3ce428d3f6d93f","components":["damage","disadvantage","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["move-targeted"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
     {"id":"mean-look","name":"Mean Look","path":"shared-or-custom","starterPriority":false,"sourceHash":"4553d16d34b813404808d92e04dae9d0a7bd87c093737e0b7a10a2bd735fd3b8","components":["save","flee-or-force-switch","recall-lifecycle"],"verification":"automated-execution"},
