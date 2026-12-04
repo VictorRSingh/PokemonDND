@@ -18,7 +18,7 @@ Local implementation commit: `b9e420e` (`feat(moves): implement Smack Down groun
 
 ## Remaining assigned IDs
 
-`earthquake`, `fissure`, `hyperspace-hole`, `magnitude`, `sky-uppercut`, `spacial-rend`, `splash`,  `teleport`, `thousand-arrows`, `after-you`,  `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,  `healing-wish`, `lunar-dance`, `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
+`earthquake`, `fissure`, `hyperspace-hole`, `magnitude`, `sky-uppercut`, `spacial-rend`, `splash`,  `teleport`, `thousand-arrows`, `after-you`,  `assist`, `baton-pass`, `beat-up`, `circle-throw`, `dragon-tail`,    `memento`, `parting-shot`, `quash`, `thousand-waves`, `trick-room`, `u-turn`, `volt-switch`, `whirlwind`, `horn-attack`, `megahorn`, `destiny-bond`.
 
 Known source/contract blockers are limited to affected moves: Splash has unspecified landing/elevation duration; Teleport needs a chosen point command and wild-flee outcome; charge-stage targeting depends on charge/target integration; several area Ground moves need consistent area/save/terrain behavior; switch and roster moves need movement/history/entry callback contracts. Implement compatible moves and contracts as their focused tests permit; do not mark source-conflicted moves executable.
 
@@ -48,4 +48,13 @@ Mechanic: targets another creature within 20 feet with a CON save. On failure, t
 
 Focused test: `node tests/move-concentration-family.test.cjs` — passed save success/failure, linked state, concentration interruption cleanup and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-concentration-family.test.cjs` — passed. Current catalog count: 524/673 executable; 149 pending.
 
+
+
+## Checkpoint: Healing Wish and Lunar Dance
+
+Completed:  `lunar-dance`.
+
+Mechanic: both moves faint their user and retain a one-use pending effect on that owner's battle record. On the next conscious teammate release, Healing Wish restores HP equal to the user's remaining HP at activation and clears status; Lunar Dance fully restores HP and clears status. The pending effect is removed after application. V1 replacement and V2 reserve activation share `applySwitchEntryEffects`.
+
+Focused test: `node tests/move-roster-transition-family.test.cjs` — passed fainting, reserve release, healing amount/full healing, status cleanup, one-use consumption and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-roster-transition-family.test.cjs` — passed. Current catalog count: 526/673 executable; 147 pending.
 

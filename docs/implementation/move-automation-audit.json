@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 524,
+    "automated": 526,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -420,14 +420,6 @@
       "starterMove": false
     },
     {
-      "id": "healing-wish",
-      "name": "Healing Wish",
-      "timing": "1 action",
-      "range": "Self",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "heart-swap",
       "name": "Heart Swap",
       "timing": "1 action",
@@ -520,14 +512,6 @@
       "name": "Leech Seed",
       "timing": "1 action",
       "range": "80ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "lunar-dance",
-      "name": "Lunar Dance",
-      "timing": "1 action",
-      "range": "Self",
       "duration": "Instantaneous",
       "starterMove": false
     },

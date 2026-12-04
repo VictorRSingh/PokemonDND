@@ -11,6 +11,8 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
  'fairy-lock':{range:0,target:'self',effect:'switch-lock'},
  'ally-switch':{range:50,target:'ally',effect:'position-swap'},
+ 'healing-wish':{range:0,target:'self',effect:'concentration'},
+ 'lunar-dance':{range:0,target:'self',effect:'concentration'},
  'reflect-type':customSupportRules['reflect-type'],
  'worry-seed':customSupportRules['worry-seed'],
  'explosion':{range:80,target:'enemy'},

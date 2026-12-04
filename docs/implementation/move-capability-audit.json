@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 524,
-    "pending": 149,
+    "automatedExecution": 526,
+    "pending": 147,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 367
+    "executableAwaitingParityReview": 369
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -53,13 +53,6 @@
       "pendingStarters": 1
     },
     {
-      "capability": "condition-cure",
-      "state": "partial",
-      "affectedMoves": 4,
-      "possibleSingleDependencyMoves": 3,
-      "pendingStarters": 1
-    },
-    {
       "capability": "damage-type-change",
       "state": "partial",
       "affectedMoves": 8,
@@ -93,6 +86,13 @@
       "affectedMoves": 3,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 0
+    },
+    {
+      "capability": "condition-cure",
+      "state": "partial",
+      "affectedMoves": 3,
+      "possibleSingleDependencyMoves": 2,
+      "pendingStarters": 1
     },
     {
       "capability": "move-copying",
@@ -471,7 +471,7 @@
     {"id":"heal-block","name":"Heal Block","path":"pending","starterPriority":false,"sourceHash":"61e41aec1c7bc9cb42002de81e4fd70c4ea3f69450c86bd9535c727d11dd0ba5","components":["reaction-window","optional-effect"],"reactionWindows":["recovery-or-buff"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
     {"id":"heal-order","name":"Heal Order","path":"shared-or-custom","starterPriority":false,"sourceHash":"d09facc8048cd69888fe7d0ae1577da6eed077a8ad3509ff41b0331ae34b6e89","components":["healing","level-scaling"],"verification":"automated-execution"},
     {"id":"heal-pulse","name":"Heal Pulse","path":"shared-or-custom","starterPriority":false,"sourceHash":"150e080049df11cb314d04538c884264570a3aa5353ddf99a310d29b69951b90","components":["healing","level-scaling"],"verification":"automated-execution"},
-    {"id":"healing-wish","name":"Healing Wish","path":"pending","starterPriority":false,"sourceHash":"a851836a9c629616a4844dfac9e032a95809829fb757939cad309caf57d5b375","components":["healing"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"healing-wish","name":"Healing Wish","path":"shared-or-custom","starterPriority":false,"sourceHash":"a851836a9c629616a4844dfac9e032a95809829fb757939cad309caf57d5b375","components":["healing"],"verification":"automated-execution"},
     {"id":"heart-stamp","name":"Heart Stamp","path":"shared-or-custom","starterPriority":false,"sourceHash":"ed210ac3a1fa460aa28b3d84415c3d9932d09419d31a34fb2512df41e2d4f5e7","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"heart-swap","name":"Heart Swap","path":"pending","starterPriority":false,"sourceHash":"9a6347135263c8bf70db560d982834885f887ecf3ee998bf7c0c7aa8c2992bad","components":["damage","save","stat-modifiers","stat-editing"],"candidateDependencies":["stat-editing"],"review":"whole-description-required"},
     {"id":"heat-crash","name":"Heat Crash","path":"compiled-direct","starterPriority":false,"sourceHash":"320e47c7b43d1e63c24be48e03881f76909ebc5eff17e5b31891969dc938a789","components":["damage","damage-roll","damage-formula","attack-roll","level-scaling"],"verification":"automated-execution"},
@@ -544,7 +544,7 @@
     {"id":"low-kick","name":"Low Kick","path":"shared-or-custom","starterPriority":false,"sourceHash":"d0402fa7c5fb4f3ae586a7b2f54c81bf74b91e2d023e9331def84a044a66936e","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"low-sweep","name":"Low Sweep","path":"compiled-direct","starterPriority":false,"sourceHash":"48afae8370fe977f426eafbf7a332a19516f6f05da0f189e14d49e90f9a8713b","components":["damage","damage-roll","save","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"lucky-chant","name":"Lucky Chant","path":"compiled-reaction","starterPriority":false,"sourceHash":"fccd222289cdd4d3b38c3c467b124aa46edd14179b5834e173e585e91a5c6710","components":["damage","reaction-window","optional-effect"],"reactionWindows":["critical-hit"],"verification":"original-handbook-pokemon-only"},
-    {"id":"lunar-dance","name":"Lunar Dance","path":"pending","starterPriority":false,"sourceHash":"e27dca3861812998e5a02f6f883b61d4da2ecb094374503c5fa6171c20fafcf7","components":["healing","condition-cure"],"candidateDependencies":["condition-cure"],"review":"whole-description-required"},
+    {"id":"lunar-dance","name":"Lunar Dance","path":"shared-or-custom","starterPriority":false,"sourceHash":"e27dca3861812998e5a02f6f883b61d4da2ecb094374503c5fa6171c20fafcf7","components":["healing","condition-cure"],"verification":"automated-execution"},
     {"id":"lunge","name":"Lunge","path":"pending","starterPriority":false,"sourceHash":"24c6bd01cd3a7a155975b0add1bbc8ccd911f2ebc1c8587266d5931bdec62911","components":["damage","damage-roll","attack-roll","disadvantage","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"luster-purge","name":"Luster Purge","path":"compiled-area","starterPriority":false,"sourceHash":"75bba8ee8b29f6a8a21328950254fb0d6514f9109238b7ec96a4dc8a39068ec1","components":["damage","damage-roll","save","save-half","advantage","turn-boundary","circle-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"mach-punch","name":"Mach Punch","path":"compiled-direct","starterPriority":false,"sourceHash":"9083d33082b408209e8316629e40cb0b4068e4ad61dd6e9e0f0b8a779ad05ee8","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
