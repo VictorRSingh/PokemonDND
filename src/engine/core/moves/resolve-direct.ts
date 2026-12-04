@@ -215,7 +215,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
    }else if(!pollenHealing&&input.selectMoveReaction&&amount>0&&!continuation){
     const beforeDamage={...next,combatants:next.combatants.map(c=>c.id===updatedActor.id?updatedActor:c.id===updatedTarget.id?updatedTarget:c)};
     const rerollDamage=damage?.rolls.length?()=>{const repeated=diceOwner(actor.name,definition.name+' damage reroll',()=>resolveDamage(damage!.rolls[0].expression,0,damage!.multiplier,false,rng,{...(damage!.preTypeMultiplier!==undefined?{preTypeMultiplier:damage!.preTypeMultiplier}:{}),burned:damage!.rolls.length>1,digital:true}));let repeatedAmount=repeated.amount;if(leafPenalty)repeatedAmount=Math.floor(repeatedAmount/2);if(!(handler?.ignoreDefense||input.moveId==='psychic-fangs'))repeatedAmount=moveDamageAfterDefense(updatedTarget,repeatedAmount,handler?.type??'typeless',damage!.multiplier,currentState);if(handler?.nonlethal)repeatedAmount=Math.min(repeatedAmount,updatedTarget.temporaryHP+Math.max(0,updatedTarget.currentHP-1));return repeatedAmount;}:undefined;
-    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,registry,handler?.ignoreDefense||input.moveId==='psychic-fangs',rerollDamage);
+    const reactions=beforeAttackDamage(beforeDamage,updatedActor,updatedTarget,input.selectMoveReaction,i,attackKind==='melee'?'melee':'ranged',amount,rng,registry,handler?.ignoreDefense||input.moveId==='psychic-fangs',rerollDamage,input.moveId);
     next=reactions.state;
     updatedActor=pokemon(next,updatedActor.id);
     updatedTarget=pokemon(next,updatedTarget.id);

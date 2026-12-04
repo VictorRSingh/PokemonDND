@@ -134,3 +134,7 @@ Passed on this checkpoint:
 - Select Attract and confirm the attacker rolls CHA against the user's Move DC; on failure, compare the original and rerolled damage totals and use the lower after defenses.
 - Confirm success and decline preserve original damage, selected reactions spend one PP/reaction, and all results replay identically.
 
+
+## Coordinator completion: Grudge
+
+Focused gate and Grudge direct/area lethal reaction tests passed. 528/673 registered on this branch; combined regression pending.

@@ -2,25 +2,25 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 527,
-    "pending": 146,
+    "automatedExecution": 528,
+    "pending": 145,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 370
+    "executableAwaitingParityReview": 371
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 26,
+      "affectedMoves": 25,
       "possibleSingleDependencyMoves": 8,
       "pendingStarters": 1
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 33,
+      "affectedMoves": 32,
       "possibleSingleDependencyMoves": 7,
       "pendingStarters": 2
     },
@@ -102,13 +102,6 @@
       "pendingStarters": 0
     },
     {
-      "capability": "pp-effect",
-      "state": "partial",
-      "affectedMoves": 3,
-      "possibleSingleDependencyMoves": 2,
-      "pendingStarters": 0
-    },
-    {
       "capability": "stat-editing",
       "state": "missing",
       "affectedMoves": 3,
@@ -118,6 +111,13 @@
     {
       "capability": "battle-reward",
       "state": "missing",
+      "affectedMoves": 2,
+      "possibleSingleDependencyMoves": 2,
+      "pendingStarters": 0
+    },
+    {
+      "capability": "pp-effect",
+      "state": "partial",
       "affectedMoves": 2,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 0
@@ -452,7 +452,7 @@
     {"id":"gravity","name":"Gravity","path":"pending","starterPriority":false,"sourceHash":"85770e28cb92f35df773930f02605ee03b258e1795845ec9e9cb3481389c793f","components":["concentration","circle-targeting","action-selection-or-denial"],"candidateDependencies":["action-selection-or-denial"],"review":"whole-description-required"},
     {"id":"growl","name":"Growl","path":"shared-or-custom","starterPriority":false,"sourceHash":"b436fdf58219f9af9d6fc38492928a9b69784cc4c75529d6081a26a59c99dc6f","components":["save"],"verification":"automated-execution"},
     {"id":"growth","name":"Growth","path":"shared-or-custom","starterPriority":false,"sourceHash":"8d913b91eb703fb1e05dec9f9fbf88abe77472931b20205173fedf2ab0a69339","components":["attack-roll","concentration","level-scaling"],"verification":"automated-execution"},
-    {"id":"grudge","name":"Grudge","path":"pending","starterPriority":false,"sourceHash":"e8a5f836668a829d2a0f8615310d701b6789024050b527d7959ce03277339268","components":["damage","save","reaction-window","optional-effect","pp-effect"],"reactionWindows":["faint"],"candidateDependencies":["reaction-window","optional-effect","pp-effect"],"review":"whole-description-required"},
+    {"id":"grudge","name":"Grudge","path":"compiled-reaction","starterPriority":false,"sourceHash":"e8a5f836668a829d2a0f8615310d701b6789024050b527d7959ce03277339268","components":["damage","save","reaction-window","optional-effect","pp-effect"],"reactionWindows":["faint"],"verification":"automated-execution"},
     {"id":"guard-split","name":"Guard Split","path":"shared-or-custom","starterPriority":false,"sourceHash":"4249e588dace2a46fde0ce128ba9a126c9eb67e7263098e09a28bf1ccfc42ced","components":["save","concentration"],"verification":"original-handbook-pokemon-only"},
     {"id":"guard-swap","name":"Guard Swap","path":"shared-or-custom","starterPriority":false,"sourceHash":"c271477462e0086f212eda4d3893b074729d1af43c5c66f5da19cbb048f9e7d0","components":["save","concentration"],"verification":"original-handbook-pokemon-only"},
     {"id":"guillotine","name":"Guillotine","path":"shared-or-custom","starterPriority":false,"sourceHash":"c3a95c8d6a6734804c3308fc7d84cfe7e214ebabc21a99e81c04a197514d723a","components":["instant-faint"],"verification":"original-handbook-pokemon-only"},

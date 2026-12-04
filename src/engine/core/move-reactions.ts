@@ -150,10 +150,10 @@ function resolveRetaliatoryShield(state:EncounterState,target:PokemonCombatant,m
 }
 
 export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatant,target:PokemonCombatant,
- select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false,rerollDamage?:()=>number):{state:EncounterState;amount:number;message?:string}{
+ select:SelectMoveReaction,strike:number,attack:AttackKind,amount:number,rng:RandomSource,registry:GameDataRegistry,ignoreDamageReduction=false,rerollDamage?:()=>number,incomingMoveId?:string):{state:EncounterState;amount:number;message?:string}{
  const lethalThreshold=target.currentHP+target.temporaryHP;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee':rule.effect==='damage-reroll'?amount>0&&!!rerollDamage:rule.attack===attack),
+  rule=>rule.stage==='before-attack-damage'&&(rule.effect==='endure'?amount>=lethalThreshold:rule.effect==='damage-retaliation'?amount>0&&attack==='melee':rule.effect==='damage-reroll'?amount>0&&!!rerollDamage:rule.effect==='deplete-attacking-move-pp'?amount>=lethalThreshold&&!!incomingMoveId&&attacker.pokemon.learnedMoves.some(m=>m.moveId===incomingMoveId&&m.pp.kind==='limited'&&m.pp.remaining>0):rule.attack===attack),
   {incomingDamage:amount});
  const chosen=result.effects[0];
  if(chosen==='attract'){
@@ -164,6 +164,15 @@ export function beforeAttackDamage(state:EncounterState,attacker:PokemonCombatan
   const save=diceOwner(attacker.name,'CHA saving throw vs Attract DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(attacker,'save'),disadvantage:statusDisadvantages(attacker,'save','cha'),bonusDice:concentrationRollDice(attacker,'save',result.state)},'digital'));
   if(save.total<dc){const reroll=rerollDamage(),lower=Math.min(amount,reroll);return {state:result.state,amount:lower,message:'Attract: '+attacker.name+' CHA '+save.total+' vs DC '+dc+' failed; damage '+amount+' rerolled to '+reroll+', using '+lower};}
   return {state:result.state,amount,message:'Attract: '+attacker.name+' CHA '+save.total+' vs DC '+dc+' succeeded'};
+ }
+ if(chosen==='grudge'){
+  const rule=compiledReactionMoves[chosen],source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
+  if(rule.effect!=='deplete-attacking-move-pp'||!source||!victim||!definition||!incomingMoveId)throw Error('Invalid Grudge reaction');
+  const dc=getMoveStats(target.level,effectiveScores(target),definition.movePower,effectivePokemonTypes(target,source.types),'ghost').saveDC;
+  const bonus=getAbilityModifier(effectiveScores(attacker).wis)+(victim.savingThrows.includes('wis')?getProficiencyBonus(attacker.level)*(concentrating(attacker,'meditate')?2:1):0)+saveBoost(attacker);
+  const save=diceOwner(attacker.name,'WIS saving throw vs Grudge DC '+dc,()=>rollD20(bonus,rng,{advantage:concentrationAdvantage(attacker,'save'),disadvantage:statusDisadvantages(attacker,'save','wis'),bonusDice:concentrationRollDice(attacker,'save',result.state)},'digital'));
+  const updated=save.total<dc?{...attacker,pokemon:{...attacker.pokemon,learnedMoves:attacker.pokemon.learnedMoves.map(m=>m.moveId===incomingMoveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:0}}:m)}}:attacker;
+  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?updated:p)},amount,message:'Grudge: '+attacker.name+' WIS '+save.total+' vs DC '+dc+(save.total<dc?' failed; '+registry.getMove(incomingMoveId)?.name+' PP depleted':' succeeded')};
  }
  if(chosen==='metal-burst'){
   const rule=compiledReactionMoves[chosen];
@@ -236,7 +245,7 @@ function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,tar
   const moveIds=reactionMoveIds.filter(id=>{
    const rule=compiledReactionMoves[id];
    if(!eligible(rule)||!next.reactionAvailable[actorId]&&id!=='quick-guard'||id==='quick-guard'&&(reactor.openingGuardUsed||effects.includes('quick-guard')))return false;
-   if(rule.target==='self'?reactor.id!==target.id:reactor.sideId!==target.sideId||!withinField(next,reactor,target,rule.range))return false;
+   if(rule.target==='self'?reactor.id!==target.id:rule.target==='self-range'?reactor.id!==target.id||!withinField(next,reactor,attacker,rule.range):reactor.sideId!==target.sideId||!withinField(next,reactor,target,rule.range))return false;
    const learned=reactor.pokemon.learnedMoves.find(m=>m.moveId===id);
    return learned&&(!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
   });

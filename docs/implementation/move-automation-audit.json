@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 527,
+    "automated": 528,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -385,14 +385,6 @@
       "timing": "1 action",
       "range": "40 foot sphere",
       "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "grudge",
-      "name": "Grudge",
-      "timing": "1 reaction",
-      "range": "50ft",
-      "duration": "Instantaneous",
       "starterMove": false
     },
     {

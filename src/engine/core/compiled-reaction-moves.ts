@@ -55,6 +55,13 @@ export const compiledReactionMoves = {
     "effect": "endure",
     "repeatThreshold": 15
   },
+  "grudge": {
+    "stage": "before-attack-damage",
+    "target": "self-range",
+    "range": 50,
+    "effect": "deplete-attacking-move-pp",
+    "ability": "wis"
+  },
   "kings-shield": {
     "stage": "before-attack-roll",
     "target": "self",

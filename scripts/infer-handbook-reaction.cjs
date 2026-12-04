@@ -7,6 +7,9 @@ function inferReaction(move){
  if(move.name==='Attract'&&range==='Self'&&clean(move.move_power)==='CHA'&&clean(move.pp)==='5'&&!clean(move.higher_levels)
    &&/^As a reaction, when dealt damage by an attack, you may force the attacker to make a CHA save against your Move DC\. On a fail, the creature must roll the damage again and use the lower result\.$/.test(text))
   return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-reroll',ability:'cha'};
+ if(move.name==='Grudge'&&range==='50ft'&&clean(move.move_power)==='WIS/CHA'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
+   &&/^When you take damage from a move that reduces you to zero hit points, you may use your reaction to force the attacker to make a WIS saving throw against your Move DC\. On a failure, all PP from the move that caused you to faint is depleted\s+\.$/.test(text))
+  return {stage:'before-attack-damage',target:'self-range',range:50,effect:'deplete-attacking-move-pp',ability:'wis'};
  if(move.name==='Metal Burst'&&range==='Melee'&&clean(move.move_power)==='STR/DEX'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
    &&/^You lash out in retaliation with a bust of harsh metal shards\. As a reaction, when you are hit with a melee attack that deals damage, make a melee attack roll against your attacker, with disadvantage\. On a hit, deal the same amount of steel type damage back at your attacker \(maximum of 5x your current level\)\.$/.test(text))
   return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-retaliation',attack:'melee',type:'steel',disadvantage:true,maximumLevelMultiplier:5};
