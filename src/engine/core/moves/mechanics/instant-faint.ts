@@ -13,7 +13,8 @@ export function instantFaint(id:string,range:number):CustomSupportDefinition{
   caster=recordActivity(caster);
   if(target.level-actor.level>=10)return {next,caster,recipient,message:definition.name+' automatically failed: level difference'};
   const roll=s.rules.rollMode==='manual'?recordManualD20(0,input.manualAttack??[]):diceOwner(actor.name,definition.name+' d20',()=>rollD20(0,rng,{},'digital'));
-  const succeeds=roll.natural===20&&(id!=='fissure'||!isRaised(s,target,registry));
+  const airborne=(target.speed.flying??0)>0||isRaised(s,target,registry);
+  const succeeds=roll.natural===20&&(id!=='fissure'||!airborne);
   if(succeeds)recipient=withoutWorkUp(recordActivity(stopConcentration({...recipient,currentHP:0,temporaryHP:0})));
   if(id==='fissure'&&succeeds&&target.position&&s.rules.battlefield==='grid'){
    const terrain={...(next.battlefieldTerrain??{})};

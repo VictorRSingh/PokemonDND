@@ -23,7 +23,7 @@ import { battleMoveTargetEligible } from "./support-moves";
 import { sketchActivation, fireActivationPowder, beforeMoveEffect, type SelectMoveReaction } from "./move-reactions";
 import { rollDice } from "./dice";
 import { environmentAt, environmentMultiplier, terrainPreventsBonusAction, tickEnvironment, tickGrassyTerrain } from "./environment";
-import { triggerZones } from './persistent-zones';
+import { expireSludgeAtTurnStart, triggerZones } from './persistent-zones';
 import { tacticalCover } from "./targeting";
 import { getAbilityModifier } from "./ability-scores";
 import { evaluateAbility } from "./ability-effects";
@@ -50,7 +50,7 @@ import { statusRestrictions, statusDisadvantages, paralysisBlocksTurn, sleepReco
 import { createRulesetSnapshot, type RulesetOverrides, type RulesetPreset } from "./rules";
 import { freeze, active, pokemon, battlefieldDistance, inflictStatus, startRecharge, applyDamage, battleOutcome, concentrationDamage, statusFace, applyVolatile, recover } from "./moves/mechanics";
 import { handlers, statusSaves, debuffs } from "./moves/definitions";
-import { getMovePlan, resolveMove, battleMoveRange, moveBlockedByRecharge, canThawWithMove } from './moves/MoveManager';
+import { getMovePlan, resolveMove, battleMoveRange, moveBlockedByRecharge, canThawWithMove, type MovePlan } from './moves/MoveManager';
 import { chargedMoveReady,finishChargedMove } from './moves/mechanics/charged-move';
 import type { BattleMoveInput } from './moves/context';
 import { chosenTargetMoves, chosenTargetCount, chosenTargetMinimum } from './moves/multi-target';
@@ -69,10 +69,12 @@ export function disengageBattlePokemon(s:EncounterState,v:number,id:string):Enco
 export function moveOnGrid(s:EncounterState,v:number,id:string,destination:Position){active(s,v);const c=s.combatants.find(c=>c.id===id);if(s.rules.battlefield!=='grid'||!c?.position||destination.elevation!==c.position.elevation)throw new Error('Unsupported movement');if(s.rules.opportunityAttacks&&s.rules.reactions&&!s.turn?.disengagedIds?.includes(id))throw new Error('Manual resolution required: opportunity attacks');if(c.kind==='pokemon'&&(phaseState(c)||statusRestrictions(c).incapacitated))throw new Error('Incapacitated');const next=spendMovement(s,v,id,Math.ceil(battlefieldDistance(c.position,destination)/(c.kind==='pokemon'?statusRestrictions(c).movementMultiplier:1))); return freeze({...next,combatants:next.combatants.map(x=>x.id===id?recordApproach(s,x,destination):x)});}
 
 function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true,sleepDelegated=false,grantedAction=false){
- active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);const plan=getMovePlan(input.moveId);const sunnyImmediate=!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===input.moveId)&&['solar-beam','solar-blade'].includes(input.moveId)&&environmentAt(s).weather==='sun';if(!battleMoveTargetEligible(actor,target,input.moveId,sunnyImmediate))throw new Error('Invalid move target');
+ active(s,v);const actor=pokemon(s,input.actorId);let target=pokemon(s,input.targetId);let plan:MovePlan=getMovePlan(input.moveId);const sunnyImmediate=!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===input.moveId)&&['solar-beam','solar-blade'].includes(input.moveId)&&environmentAt(s).weather==='sun';if(!battleMoveTargetEligible(actor,target,input.moveId,sunnyImmediate))throw new Error('Invalid move target');
  if(concentrating(actor,'uproar'))throw Error('Uproar prevents using other moves');
- const {handler,struggle}=plan;
  const chargeRelease=chargedMoveReady(actor,input.moveId);
+ if(input.moveId==='vital-throw'&&!chargeRelease&&input.buffChoice!=='hold')plan={...plan,kind:'direct',support:undefined,handler:plan.handler?{...plan.handler,charge:false}:undefined} as unknown as MovePlan;
+ const {handler,struggle}=plan;
+ if(input.moveId==='vital-throw'&&chargeRelease&&actor.modifiers?.find(m=>m.kind==='vital-throw')?.targetId!==target.id)throw Error('Vital Throw must release against its original target');
  const definition=registry.getMove(input.moveId);if(!definition||plan.kind==='reaction'||plan.kind==='unsupported')throw new Error('Manual resolution required: unsupported move');
  if(definition.actionKind==='bonus-action'&&terrainPreventsBonusAction(s,actor,registry))throw Error('Psychic Terrain prevents bonus actions for grounded creatures in the area');
  const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||(handler.damageFormula==='target-level'||handler.damageFormula==='actor-hp'))&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler.charge||chargeRelease)||struggle,input.buffChoice);if(restriction)throw Error(restriction);
@@ -84,8 +86,9 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  if(input.moveId==='amnesia'&&(input.buffChoice==='amnesia'||!input.buffChoice||!actor.pokemon.learnedMoves.some(m=>m.moveId===input.buffChoice)))throw new Error('Choose another learned move to forget');
  if(input.moveId==='bulk-up'&&(input.buffChoice!=='attack'&&input.buffChoice!=='ac'))throw new Error('Choose Bulk Up attack or AC');
  if(input.moveId==='power-trick'&&!powerChoices.some(k=>k===input.buffChoice))throw new Error('Choose a non-Constitution ability score');
- if(!['bulk-up','power-trick','amnesia','power-split','power-swap','belch','super-fang','psycho-shift','smokescreen','teleport','mimic','whirlwind','future-sight'].includes(input.moveId)&&input.buffChoice!==undefined&&(input.moveId!=='strength'||input.buffChoice!=='no-push'))throw new Error('Invalid buff choice');
+ if(!['bulk-up','power-trick','amnesia','power-split','power-swap','belch','super-fang','psycho-shift','smokescreen','teleport','mimic','whirlwind','future-sight','vital-throw'].includes(input.moveId)&&input.buffChoice!==undefined&&(input.moveId!=='strength'||input.buffChoice!=='no-push'))throw new Error('Invalid buff choice');
  if(input.moveId==='future-sight'&&input.buffChoice!==undefined&&(input.buffChoice!=='delay'||chargeRelease))throw Error('Invalid Future Sight delay');
+ if(input.moveId==='vital-throw'&&input.buffChoice!==undefined&&(input.buffChoice!=='hold'||chargeRelease))throw Error('Vital Throw can only choose hold when first used');
  if(input.moveId==='whirlwind'&&input.buffChoice!==undefined&&(input.buffChoice!=='escape'||s.kind!=='wild'||actor.sideId!=='side-0'||actor.wildEscapeCredit))throw Error('Whirlwind escape credit requires a wild encounter and no prior credit');
  if(input.moveId==='belch'&&input.buffChoice!==undefined&&(input.buffChoice!=='consume-berry'||!berryType(activeHeldItem(s,actor))))throw Error('Belch requires a held berry to consume');
  if(input.moveId==='super-fang'&&input.buffChoice!==undefined&&input.buffChoice!=='half-hp')throw Error('Invalid Super Fang choice');
@@ -565,7 +568,7 @@ function resolvePoisonClouds(s:EncounterState,ids:readonly string[],registry?:Ga
  return {...state,rngState:rng.snapshot(),concentrationEvents:[...(state.concentrationEvents??[]),...events.slice(s.concentrationEvents?.length??0)]};
 }
 export function resolveBattleTurnStart(s:EncounterState,ids:readonly string[],manual:Readonly<Record<string,StatusTurnRolls>>={},registry?:GameDataRegistry,select?:SelectMoveReaction){
- s=preparePhaseTurn(s,ids);
+ s=expireSludgeAtTurnStart(preparePhaseTurn(s,ids),ids);
  s={...s,combatants:s.combatants.map(c=>c.modifiers?.some(m=>m.kind==='ethereal'&&m.sourceId&&ids.includes(m.sourceId))?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='ethereal'||!m.sourceId||!ids.includes(m.sourceId))}:c)};
  s={...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='move-charge'&&['future-sight','swords-dance'].includes(m.moveId??''))?{...c,modifiers:c.modifiers.map(m=>m.kind==='move-charge'&&['future-sight','swords-dance'].includes(m.moveId??'')?{...m,amount:1}:m)}:c)};
  if(s.combatants.some(c=>ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='vital-throw')))s={...s,combatants:s.combatants.map(c=>ids.includes(c.id)&&c.modifiers?.some(m=>m.kind==='vital-throw')?{...c,modifiers:c.modifiers!.map(m=>m.kind==='vital-throw'?{...m,amount:1}:m)}:c)};

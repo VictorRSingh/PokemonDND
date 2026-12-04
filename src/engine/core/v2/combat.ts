@@ -123,8 +123,8 @@ function editSetup(state: V2Encounter,c: Extract<V2Command,{action:'deploy-setup
   }
 }
 
-function currentActor(state: V2Encounter,id: string) {
-  if (state.status !== 'active' || !state.turn || state.initiative[state.turn.slotIndex]?.id !== id) throw Error('Pokémon is not in its turn');
+function currentActor(state: V2Encounter,id: string,freeFutureSight=false) {
+  if (state.status !== 'active' || !state.turn || state.initiative[state.turn.slotIndex]?.id !== id&&!freeFutureSight) throw Error('Pokémon is not in its turn');
   const actor = findActor(state,id);
   if (!deployed(actor)) throw Error('Pokémon unavailable');
   return actor;
@@ -228,7 +228,8 @@ function resolveMoveSwitches(state:V2Encounter,context:Context,entries:EntryEven
 }
 function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'attack'|'move'|'ai'|'end-turn'|'dash'|'dodge'|'disengage'|'ruling'|'escape-strings'|'end-concentration'|'stand'|'clear-mud'|'escape-web'|'remove-web'|'warm-up'|'remove-threads'}>,
   context:Context,entries:EntryEvent[]): {state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown} {
-  const actor = currentActor(state,c.actorId);
+  const futureSightFree= c.action==='attack'&&c.moveId==='future-sight'&&state.combatants.some(p=>p.id===c.actorId&&p.kind==='pokemon'&&p.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId==='future-sight'&&m.amount===1));
+  const actor = currentActor(state,c.actorId,futureSightFree);
   const view = battleView(state);
   const terrain = (state.battlefieldTerrain ?? {}) as TerrainMap;
   const registry = context.registry;

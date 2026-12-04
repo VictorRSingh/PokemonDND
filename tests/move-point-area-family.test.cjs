@@ -100,3 +100,41 @@ const plume=command(flying,{action:'attack',actorId:'a',targetId:'a',moveId:'lav
 assert.equal(actor(plume,'b').nonvolatile.kind,'burned');
 assert.equal(actor(plume,'c').nonvolatile,undefined);
 assert.equal(actor(plume,'c').currentHP,200);
+
+{
+ const state=create({
+  a:{moves:['psywave']},b:{species:'ditto',position:at(40)},
+  extra:[{id:'ally',side:0,spec:{species:'ditto',position:at(15)}},{id:'off-line',side:1,spec:{position:at(15,5)}}],
+  initiative:[20,1,2,3]
+ });
+ const input={action:'attack',actorId:'a',targetId:'a',moveId:'psywave',areaPoint:at(5)};
+ const {state:result}=command(state,input,{faces:[20,1]}).result;
+ assert(actor(result,'b').volatile.some(m=>m.kind==='confused'));
+ for(const id of ['a','ally','off-line'])assert.deepEqual(actor(result,id).volatile,[]);
+ for(const id of ['a','ally','b','off-line'])assert.equal(actor(result,id).currentHP,200);
+ assert.equal(actor(result,'a').pokemon.learnedMoves[0].pp.remaining,9);
+ assert.equal(result.turn.resources.actionAvailable,false);
+}
+
+for(const [moveId,dice,status] of [['blizzard','3d6','frozen'],['bolt-strike','5d4','paralyzed'],['blue-flare','5d4','burned']]){
+ const state=create({a:{moves:[moveId],scores:{dex:14},position:at(-15)},b:{species:'ditto',position:at(20)}});
+ const input={action:'attack',actorId:'a',targetId:'a',moveId,areaPoint:at(20)};
+ const count=Number(dice.split('d')[0]);
+ for(const [face,expected] of [[7,status],[8,undefined],[12,undefined]]){
+  const result=command(state,input,{faces:[face,...Array(count).fill(2)]}).result.state;
+  const target=actor(result,'b');
+  assert.equal(target.nonvolatile?.kind,expected,moveId);
+  assert.equal(target.currentHP,200-(face===12?count+1:count*2+2),moveId);
+ }
+}
+console.log('Psywave: directional confusion without damage. Blizzard, Bolt Strike and Blue Flare: exact save-margin riders PASS');
+
+{
+ const state=create({a:{moves:['toxic'],scores:{con:18},position:at(-25)},b:{species:'squirtle',scores:{con:1},position:at(5)},initiative:[20,1]});
+ const attack={action:'attack',actorId:'a',targetId:'a',moveId:'toxic',areaPoint:at(0)};
+ const poisoned=command(state,attack,{faces:[1]}).result.state;
+ assert.equal(actor(poisoned,'b').nonvolatile.poisonDamageMultiplier,2);
+ const turn=command(command(poisoned,{action:'end-turn',actorId:'a'}).result.state,{action:'end-turn',actorId:'b'}).result.state;
+ assert.equal(actor(turn,'b').currentHP,196,'Toxic doubles the ordinary level-one poison tick');
+}
+console.log('Toxic: failed CON save doubles the following poison tick PASS');

@@ -10,4 +10,19 @@ const run=(level)=>{
  assert.equal(lock(r.combatants.find(p=>p.id==='b')).expiresAtEnd,true);
 };
 for(const level of [1,5,10,17])run(level);
-console.log('Fairy Lock: 40 ft area, in/out of radius, next-turn switch lock and all four levels PASS');
+{
+ const {normalizeConcentration}=require('../src/engine/core/concentration.ts');
+ const state=create({a:{moves:['fairy-lock']},extra:[{id:'reserve',side:0,reserve:true,spec:{}}]});
+ const end=(s,actorId)=>command(s,{action:'end-turn',actorId}).result.state;
+ const ready=end(end(state,'a'),'b');
+ const cast=command(ready,{action:'attack',actorId:'a',targetId:'a',moveId:'fairy-lock'}).result.state;
+ const hasLock=(s,id)=>s.combatants.find(c=>c.id===id).modifiers?.some(m=>m.moveId==='fairy-lock');
+ const departed=normalizeConcentration({...cast,combatants:cast.combatants.map(c=>c.id==='a'?{...c,currentHP:0}:c)});
+ assert(hasLock(departed,'b'),'Fairy Lock does not depend on the caster surviving');
+ const next=end(end(cast,'a'),'b');
+ assert(!hasLock(next,'b'),'the opposing lock expires at the end of its next turn');
+ assert.throws(()=>command(next,{action:'switch',actorId:'a',incomingId:'reserve'}),/Trapped/);
+ const expired=end(end(next,'a'),'b');
+ assert.equal(command(expired,{action:'switch',actorId:'a',incomingId:'reserve'},{faces:[15]}).result.state.combatants.find(c=>c.id==='reserve').deployment,'active');
+}
+console.log('Fairy Lock: 40 ft area, in/out of radius, source independence, switching restriction, expiry and replay PASS');

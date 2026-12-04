@@ -40,6 +40,19 @@ for(const [i,level] of [1,5,10,17].entries()){
  }
 }
 const result=batch(cases);assert.equal(result.failed,0,JSON.stringify(result.results.filter(x=>!x.pass),null,2));
+for(const [level,count,sides] of [[1,2,8],[5,2,10],[10,3,10],[17,4,12]]){
+ for(const [id,zoneKind,targetId] of [['floral-healing','grassy-terrain','b'],['shore-up','sandstorm','a']]){
+  const base=create({rules:{terrain:true,weather:true},a:{level,scores,hp:50,moves:[id]},b:{hp:50}});
+  const source=base.combatants.find(c=>c.id==='b');
+  const concentration=zoneKind==='sandstorm';
+  const prepared={...base,combatants:base.combatants.map(c=>c.id===source.id&&concentration?{...c,modifiers:[{kind:zoneKind,expiresRound:4}]}:c)};
+  for(const [x,expiresRound,bonus] of [[0,4,4],[45,4,2],[0,1,2]]){
+   const state={...prepared,zones:[{id:'fixture-zone',kind:zoneKind,ownerId:'b',point:{x,y:0,elevation:0},radius:40,expiresRound,createdTurn:1,concentration,triggered:[]}]};
+   const result=command(state,{action:'attack',actorId:'a',targetId,moveId:id},{faces:Array(count).fill(sides)}).result.state;
+   assert.equal(summary(result).pokemon[targetId].hp,50+count*sides+bonus,id);
+  }
+ }
+}
 let s=create({a:{moves:['v-create'],scores}});s=command(s,{action:'attack',actorId:'a',targetId:'b',moveId:'v-create'},{faces:[1]}).result.state;assert.equal(summary(s).pokemon.a.ac,8);s=command(s,{action:'end-turn',actorId:'a'}).result.state;assert.equal(summary(s).pokemon.a.ac,8);s=command(s,{action:'end-turn',actorId:'b'}).result.state;assert.equal(summary(s).pokemon.a.ac,10);
 s=create({a:{moves:['superpower'],scores}});s=command(s,{action:'attack',actorId:'a',targetId:'b',moveId:'superpower'},{faces:[1]}).result.state;assert.equal(effectiveScores(s.combatants.find(c=>c.id==='a')).str,10);assert.equal(effectiveScores(s.combatants.find(c=>c.id==='a')).dex,10);assert.equal(effectiveScores(s.combatants.find(c=>c.id==='a')).con,14);
 console.log('Handbook conditional expansion: '+result.passed+' scenarios plus self-effect expiry PASS');
