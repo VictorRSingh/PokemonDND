@@ -16,7 +16,7 @@ import { statusDisadvantages } from './status-rules';
 import { rollD20 } from './d20';
 import { inflictStatus } from './moves/mechanics';
 
-export type PersistentZoneKind = 'diamond-storm'|'hail'|'sandstorm'|'magma-storm'|'sludge-bomb'|'smokescreen'|'misty-terrain'|'electric-terrain'|'grassy-terrain'|'psychic-terrain'|'gravity'|'magic-room'|'wonder-room'|'ion-deluge';
+export type PersistentZoneKind = 'diamond-storm'|'hail'|'sandstorm'|'magma-storm'|'sludge-bomb'|'smokescreen'|'misty-terrain'|'electric-terrain'|'grassy-terrain'|'psychic-terrain'|'rototiller'|'gravity'|'magic-room'|'wonder-room'|'ion-deluge';
 export type PersistentZone = {
  readonly id:string; readonly kind:PersistentZoneKind; readonly ownerId:string;
  readonly point:Position; readonly radius:number; readonly expiresRound:number;

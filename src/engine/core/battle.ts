@@ -10,7 +10,7 @@ import { effectiveSpeed, moveDamageAfterDefense, moveResource, sportEffectivenes
 import { battleMoveTargetEligible } from "./support-moves";
 import { beforeMoveEffect, type SelectMoveReaction } from "./move-reactions";
 import { rollDice } from "./dice";
-import { environmentAt, environmentMultiplier, tickEnvironment } from "./environment";
+import { environmentAt, environmentMultiplier, terrainPreventsBonusAction, tickEnvironment } from "./environment";
 import { triggerZones } from './persistent-zones';
 import { tacticalCover } from "./targeting";
 import { getAbilityModifier } from "./ability-scores";
@@ -54,6 +54,7 @@ function executeBattleMoveCore(s:EncounterState,v:number,registry:GameDataRegist
  const {handler,struggle}=plan;
  const chargeRelease=chargedMoveReady(actor,input.moveId);
  const definition=registry.getMove(input.moveId);if(!definition||plan.kind==='reaction'||plan.kind==='unsupported')throw new Error('Manual resolution required: unsupported move');
+ if(definition.actionKind==='bonus-action'&&terrainPreventsBonusAction(s,actor,registry))throw Error('Psychic Terrain prevents bonus actions for grounded creatures in the area');
  const restriction=moveRestriction(s,actor,input.moveId,target.id,!!handler&&(handler.dice.length>0||(handler.damageFormula==='target-level'||handler.damageFormula==='actor-hp'))&&!['string-shot','spider-web'].includes(input.moveId)&&(!handler.charge||chargeRelease)||struggle,input.buffChoice);if(restriction)throw Error(restriction);
  for(const [owner,counterpart] of (plan.area?.ignoreAbilities||handler?.ignoreAbilities?[[actor,target]]:[[actor,target],[target,actor]])){const effects=evaluateAbility({hook:'before-attack',state:s,owner,counterpart,moveId:input.moveId},registry);const manual=effects.find(effect=>effect.kind==='manual');if(manual?.kind==='manual')throw new Error(`Manual resolution required: ${manual.reason}`);}
  const thawUser=!input.reaction&&canThawWithMove(actor,input.moveId);

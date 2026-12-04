@@ -3,6 +3,7 @@ import {damageAfterDefense} from './defensive-effects';
 import type { Combatant, EncounterState } from './types';
 import type { GameDataRegistry } from '../data/registry';
 import {isGrounded} from './grounding';
+import {effectivePokemonTypes} from './effective-types';
 export const weatherKinds=['clear','sun','rain','sandstorm','hail','snow'] as const;
 export const terrainKinds=['none','electric','grassy','misty','psychic'] as const;
 export type Weather=typeof weatherKinds[number];
@@ -18,10 +19,11 @@ export function setEnvironment(s:EncounterState,version:number,kind:'weather'|'t
 }
 export function environmentAt(s:EncounterState):Environment {const e=s.environment??emptyEnvironment;const round=s.turn?.round??0;return {...e,weather:s.rules.weather&&round<e.weatherUntil?e.weather:'clear',terrain:s.rules.terrain&&round<e.terrainUntil?e.terrain:'none'};}
 
-function inTerrainZone(s:EncounterState,c:Combatant,kind:'electric-terrain'|'misty-terrain',registry?:GameDataRegistry){
+function inTerrainZone(s:EncounterState,c:Combatant,kind:'electric-terrain'|'misty-terrain'|'psychic-terrain'|'rototiller',registry?:GameDataRegistry){
  const round=s.turn?.round??0;
  return (s.zones??[]).some(z=>{
   if(z.kind!==kind||round>=z.expiresRound)return false;
+  if(kind==='psychic-terrain'&&z.createdTurn>=(s.turnNumber??1))return false;
   if(z.concentration){const owner=s.combatants.find(x=>x.id===z.ownerId);if(!owner||owner.currentHP<=0||owner.kind==='pokemon'&&owner.deployment!=='active'||!owner.modifiers?.some(m=>m.kind===z.kind))return false;}
   if(s.rules.battlefield!=='grid')return true;
   return !!c.position&&c.position.elevation===z.point.elevation&&Math.max(Math.abs(c.position.x-z.point.x),Math.abs(c.position.y-z.point.y))<=z.radius;
@@ -32,6 +34,17 @@ function inTerrainZone(s:EncounterState,c:Combatant,kind:'electric-terrain'|'mis
 export function terrainMovePowerMultiplier(s:EncounterState,actor:Combatant,type:string,registry?:GameDataRegistry){
  if(actor.kind!=='pokemon'||!isGrounded(s,actor,registry))return 1;
  return type==='electric'&&inTerrainZone(s,actor,'electric-terrain',registry)?2:1;
+}
+
+/** Rototiller doubles only the STAB portion for Grass-type users making Grass moves. */
+export function terrainStabMultiplier(s:EncounterState,actor:Combatant,type:string,registry?:GameDataRegistry){
+ if(actor.kind!=='pokemon'||type!=='grass')return 1;
+ const types=effectivePokemonTypes(actor,registry?.getSpecies(actor.pokemon.speciesId)?.types??[]);
+ return types.includes('grass')&&inTerrainZone(s,actor,'rototiller',registry)?2:1;
+}
+
+export function terrainPreventsBonusAction(s:EncounterState,actor:Combatant,registry?:GameDataRegistry){
+ return actor.kind==='pokemon'&&isGrounded(s,actor,registry)&&inTerrainZone(s,actor,'psychic-terrain',registry);
 }
 
 export function environmentMultiplier(s:EncounterState,actor:Combatant,target:Combatant,type:string,registry?:GameDataRegistry):number {const e=environmentAt(s);let n=1;if(e.weather==='sun')n*=type==='fire'?1.5:type==='water'?0.5:1;if(e.weather==='rain')n*=type==='water'?1.5:type==='fire'?0.5:1;if(isGrounded(s,actor,registry)&&((e.terrain==='electric'&&type==='electric')||(e.terrain==='grassy'&&type==='grass')||(e.terrain==='psychic'&&type==='psychic')))n*=1.3;if(isGrounded(s,target,registry)&&e.terrain==='misty'&&type==='dragon')n*=0.5;return n;}

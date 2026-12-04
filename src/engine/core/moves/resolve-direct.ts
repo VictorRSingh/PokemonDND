@@ -10,7 +10,7 @@ import { statAttackBonus, statDamageBonus, boostDamageDice } from "../special-mo
 import { effectiveAC, effectiveSpeed, damageAfterDefense, moveDamageAfterDefense, kingsShieldActive, matBlockActive, sportEffectiveness } from "../defensive-effects";
 import { pushAway } from "../forced-movement";
 import { afterAttackRoll, beforeAttackDamage, beforeAttackRoll, beforeMoveEffect } from "../move-reactions";
-import { environmentAt, environmentMultiplier, terrainMovePowerMultiplier } from "../environment";
+import { environmentAt, environmentMultiplier, terrainMovePowerMultiplier, terrainStabMultiplier } from "../environment";
 import { coverBonus } from "../targeting";
 import { getAbilityModifier } from "../ability-scores";
 import { evaluateAbility,attackDamageBonus } from "../ability-effects";
@@ -179,7 +179,7 @@ const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower
     const extraPP=handler.ppDamage&&s.rules.trackPP&&ppBefore?.kind==='limited'&&definition.pp.kind==='limited'?Math.max(0,definition.pp.maximum-ppBefore.remaining)*stats.modifier:0;
     const targetPower=handler.targetMovePower?getMoveStats(updatedTarget.level,effectiveScores(updatedTarget),definition.movePower,defender.types,handler.type).modifier:stats.modifier;
     const moveBonus=handler.damageFormula==='user-level-dice'?updatedActor.level:!handler?.noMoveBonus&&(!multi||multi.moveBonus&&(multi.kind==='fixed'||i===0))?targetPower:0;
-    const stab=!stabUsed?stats.stab+(boosted||concentrating(updatedActor,'calm-mind')||concentrating(updatedActor,'tail-glow')||chargeReady(updatedActor,currentState)?stats.stab:0):0;stabUsed=true;
+    const terrainStab=terrainStabMultiplier(currentState,updatedActor,handler.type,registry),stab=!stabUsed?stats.stab*terrainStab+(boosted||concentrating(updatedActor,'calm-mind')||concentrating(updatedActor,'tail-glow')||chargeReady(updatedActor,currentState)?stats.stab*terrainStab:0):0;stabUsed=true;
     damage=diceOwner(actor.name,multi?'Strike '+(i+1)+' damage roll':'Damage roll',()=>resolveDamage({count:(count+Math.min(count,punchHits)+bonusDice)*conditional.dice*echoMultiplier,sides,modifier:0},bonusContinuation?0:moveBonus*terrainMovePowerMultiplier(currentState,updatedActor,handler.type,registry)*conditional.move*(handler.sunDoubleMove&&environmentAt(currentState).weather==='sun'?2:1)+loyaltyBonus+extraPP+fellBonus+sizeBonus+stab+abilityBonus+(handler.highHpProficiency&&before.currentHP*2>before.maximumHP?stats.proficiency:0)+statDamageBonus(updatedActor)+(rageUsed?0:rageDamageBonus(updatedActor))+(input.moveId==='charge-beam'&&attack.roll.natural>=10?stats.proficiency:0),sportEffectiveness(updatedTarget,handler.type,handler.freezeDry&&defender.types.includes('water')?(defender.types.some(t=>t!=='water'&&registry.species.find(p=>p.types.length===1&&p.types[0]===t)?.resistances.includes('ice'))?1:2):moveEffectiveness(currentState,updatedActor,updatedTarget,handler.type,defender,registry,useForesight)),critical,rng,{preTypeMultiplier:conditional.total,burned:updatedActor.nonvolatile?.kind==='burned',manual:s.rules.rollMode==='manual'?input.manualDamage??[]:undefined,digital:s.rules.rollMode==='digital'}));
     rageUsed=true;
     }

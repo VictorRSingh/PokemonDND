@@ -2,10 +2,11 @@ import { customSupportRules } from './moves/definitions/custom-support';
 import {concentrationMoves,moveRestriction} from './concentration';
 import {defensiveMoves} from './defensive-effects';
 import {areaMoves,type AreaRule} from './area-moves';
-import {environmentAt} from './environment';
+import {environmentAt,terrainPreventsBonusAction} from './environment';
 import type {Combatant,EncounterState} from './types';
+import type {GameDataRegistry} from '../data/registry';
 type TargetMode='self'|'any'|'other'|'ally'|'enemy';
-export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'effective-type'|'effective-ability'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment'|'instant-faint'|'charge'|'zone'|'terrain-zone'|'clear-zones';offensive?:boolean;grassy?:boolean;chargeAcBonus?:number;pointRange?:number;radius?:number;rounds?:number;zoneKind?:'diamond-storm'|'hail'|'sandstorm'|'magma-storm'|'electric-terrain'|'misty-terrain';zoneDamageType?:'ice'|'rock'|'fire';zoneExcludedTypes?:readonly ('ice'|'rock'|'ground'|'steel')[];zoneDiceByLevel?:readonly [string,string,string,string];zoneAcBonus?:number;zoneSave?:'con';zoneHalfOnSave?:boolean;zoneMoveBonus?:boolean};
+export type SupportRule={range:number;target:TargetMode;heal?:readonly string[];effect?:'howl'|'focus-energy'|'refresh'|'purify'|'defense'|'stat-buff'|'advanced'|'concentration'|'field'|'effective-type'|'effective-ability'|'delayed'|'ingrain'|'stockpile'|'weather'|'timed-buff'|'foresight'|'miracle-eye'|'odor-sleuth'|'aim'|'aromatic-mist'|'hp-assignment'|'instant-faint'|'charge'|'zone'|'terrain-zone'|'clear-zones';offensive?:boolean;grassy?:boolean;chargeAcBonus?:number;pointRange?:number;radius?:number;rounds?:number;zoneKind?:'diamond-storm'|'hail'|'sandstorm'|'magma-storm'|'electric-terrain'|'misty-terrain'|'psychic-terrain'|'rototiller';zoneDamageType?:'ice'|'rock'|'fire';zoneExcludedTypes?:readonly ('ice'|'rock'|'ground'|'steel')[];zoneDiceByLevel?:readonly [string,string,string,string];zoneAcBonus?:number;zoneSave?:'con';zoneHalfOnSave?:boolean;zoneMoveBonus?:boolean};
 export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
@@ -47,6 +48,8 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  'mat-block':customSupportRules['mat-block'],
  'electric-terrain':{range:0,target:'self',effect:'terrain-zone',radius:40,rounds:3,zoneKind:'electric-terrain'},
  'misty-terrain':{range:0,target:'self',effect:'terrain-zone',radius:60,rounds:3,zoneKind:'misty-terrain'},
+ 'psychic-terrain':{range:0,target:'self',effect:'terrain-zone',radius:40,rounds:3,zoneKind:'psychic-terrain'},
+ rototiller:{range:0,target:'self',effect:'terrain-zone',radius:50,rounds:3,zoneKind:'rototiller'},
  'slack-off':customSupportRules['slack-off'],
  'follow-me':customSupportRules['follow-me'],'flower-shield':customSupportRules['flower-shield'],
  'laser-focus':customSupportRules['laser-focus'],
@@ -91,4 +94,4 @@ export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId
  default:return target.sideId!==actor.sideId;
  }
 }
-export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string){const sunnyImmediate=actor.kind==='pokemon'&&!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===moveId)&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';return s.combatants.filter(t=>battleMoveTargetEligible(actor,t,moveId,sunnyImmediate)&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}
+export function battleMoveTargets(s:EncounterState,actor:Combatant,moveId:string,registry?:GameDataRegistry){const sunnyImmediate=actor.kind==='pokemon'&&!actor.modifiers?.some(m=>m.kind==='move-charge'&&m.moveId===moveId)&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';if(registry?.getMove(moveId)?.actionKind==='bonus-action'&&terrainPreventsBonusAction(s,actor,registry))return [];return s.combatants.filter(t=>battleMoveTargetEligible(actor,t,moveId,sunnyImmediate)&&!moveRestriction(s,actor,moveId,t.id,!supportMoves[moveId]&&!['string-shot','growl','leer','tail-whip','sand-attack','charm','hypnosis','thunder-wave','supersonic','scary-face','fake-tears','metal-sound','sweet-scent','confide','grass-whistle','lovely-kiss','poison-powder','sleep-powder','sweet-kiss','glare','swagger','venom-drench','mean-look','spider-web','switcheroo','trick'].includes(moveId)))}

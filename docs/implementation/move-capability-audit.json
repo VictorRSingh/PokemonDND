@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 524,
-    "pending": 149,
+    "automatedExecution": 526,
+    "pending": 147,
     "starterPending": 6,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 367
+    "executableAwaitingParityReview": 369
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -643,7 +643,7 @@
     {"id":"psych-up","name":"Psych Up","path":"pending","starterPriority":false,"sourceHash":"9bf7d1b67c332dc2768792982409b9ef39a12402bf578fa3bbc772ce22e503f1","components":["stat-modifiers","weather-or-terrain"],"candidateDependencies":["weather-or-terrain"],"review":"whole-description-required"},
     {"id":"psychic","name":"Psychic","path":"compiled-direct","starterPriority":false,"sourceHash":"793eb26e4fa4322490a264d88d5fa8fea8b8340201004617ad1263a29eae22cc","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"psychic-fangs","name":"Psychic Fangs","path":"compiled-direct","starterPriority":false,"sourceHash":"d5a12c4c0e3649688b23a81c1781ebe39ca259fd8e7177edd869bc7b98f6c308","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"psychic-terrain","name":"Psychic Terrain","path":"pending","starterPriority":false,"sourceHash":"6fb30af482b39760af89d03511694322319ea7c3ec32282df0647050315ef724","components":["damage","turn-boundary","circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"psychic-terrain","name":"Psychic Terrain","path":"shared-or-custom","starterPriority":false,"sourceHash":"6fb30af482b39760af89d03511694322319ea7c3ec32282df0647050315ef724","components":["damage","turn-boundary","circle-targeting"],"verification":"automated-execution"},
     {"id":"psycho-boost","name":"Psycho Boost","path":"compiled-area","starterPriority":false,"sourceHash":"2572732a8191e2f586a73db39f8890f7b2ae593250836fcd01de1c8990200427","components":["damage","damage-roll","save","save-half","advantage","disadvantage","save-or-attack-next-roll","cone-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"psycho-cut","name":"Psycho Cut","path":"shared-or-custom","starterPriority":false,"sourceHash":"61a915001bed9a926ad6ef2ef46de6f1e26423b33a9552a37d4ec9f02064fbd6","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"psycho-shift","name":"Psycho Shift","path":"pending","starterPriority":false,"sourceHash":"518cd583596e2dc76ed0d855f59529e0f7dd4889dd5cc520594ae3c94b19c15f","components":["save","condition-transfer"],"candidateDependencies":["condition-transfer"],"review":"whole-description-required"},
@@ -690,7 +690,7 @@
     {"id":"rolling-kick","name":"Rolling Kick","path":"compiled-direct","starterPriority":false,"sourceHash":"a4106850b2653a184e65915fdb11d9537116196cac25fae7f3cb9cce1f2a9994","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"rollout","name":"Rollout","path":"compiled-direct","starterPriority":false,"sourceHash":"ba22de3effddf842e5e0945e786e196100492af68eec1dad7acc8286c88715ab","components":["damage","damage-roll","attack-roll","stat-modifiers","move-history","level-scaling"],"verification":"automated-execution"},
     {"id":"roost","name":"Roost","path":"shared-or-custom","starterPriority":false,"sourceHash":"02b63de0f3695c64a9cc17394a983441885e5e7b149b3f0e03de9dd9ab1716c1","components":["damage","healing","turn-boundary","level-scaling"],"verification":"original-handbook-pokemon-only"},
-    {"id":"rototiller","name":"Rototiller","path":"pending","starterPriority":false,"sourceHash":"444133ddfdaa4ec23e1c29047d2c2b7437b3041600a3cd67bce499d7fc239457","components":["circle-targeting"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"rototiller","name":"Rototiller","path":"shared-or-custom","starterPriority":false,"sourceHash":"444133ddfdaa4ec23e1c29047d2c2b7437b3041600a3cd67bce499d7fc239457","components":["circle-targeting"],"verification":"automated-execution"},
     {"id":"round","name":"Round","path":"pending","starterPriority":false,"sourceHash":"1e96169accdaa697b4eeee940b37d0ca529119cebafc0213fe0565405d35fcae","components":["damage","damage-roll","save","reaction-window","level-scaling"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
     {"id":"sacred-fire","name":"Sacred Fire","path":"compiled-direct","starterPriority":false,"sourceHash":"ea24a31142ee63ea88d89a9796786c12d591bbeebd367166e03fafbb6a3d4ec1","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"sacred-sword","name":"Sacred Sword","path":"compiled-direct","starterPriority":false,"sourceHash":"ee1b90a9d76952f76d60433fa6e377f71352489b1bd467a2bbf658fbdc443491","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
