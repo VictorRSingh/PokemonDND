@@ -2504,5 +2504,43 @@ export const compiledDirectMoves = {
       "5d4"
     ],
     "loyaltyBonus": "negative"
+  },
+  "focus-punch": {
+    "range": 5,
+    "type": "fighting",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "charge": true
+  },
+  "freeze-shock": {
+    "range": 50,
+    "type": "ice",
+    "dice": [
+      "3d8",
+      "5d6",
+      "4d12",
+      "8d8"
+    ],
+    "charge": true,
+    "status": {
+      "kind": "paralyzed",
+      "threshold": 15
+    }
+  },
+  "solar-blade": {
+    "range": 5,
+    "type": "grass",
+    "dice": [
+      "2d10",
+      "3d8",
+      "4d10",
+      "7d8"
+    ],
+    "charge": true,
+    "sunDoubleMove": true
   }
 } as const;

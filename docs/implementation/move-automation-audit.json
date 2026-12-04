@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 496,
+    "automated": 502,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -404,27 +404,11 @@
       "starterMove": false
     },
     {
-      "id": "focus-punch",
-      "name": "Focus Punch",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "forests-curse",
       "name": "Forest's Curse",
       "timing": "1 action",
       "range": "30ft",
       "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
-      "id": "freeze-shock",
-      "name": "Freeze Shock",
-      "timing": "1 action, charge",
-      "range": "50ft",
-      "duration": "1 round, Concentration",
       "starterMove": false
     },
     {
@@ -569,14 +553,6 @@
       "timing": "1 action",
       "range": "40ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "ice-burn",
-      "name": "Ice Burn",
-      "timing": "1 action",
-      "range": "Self (30ft circle)",
-      "duration": "1 round, Concentration",
       "starterMove": false
     },
     {
@@ -900,14 +876,6 @@
       "starterMove": false
     },
     {
-      "id": "razor-wind",
-      "name": "Razor Wind",
-      "timing": "1 action, charge",
-      "range": "Self (20ft circle)",
-      "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "recycle",
       "name": "Recycle",
       "timing": "1 bonus action",
@@ -1113,22 +1081,6 @@
       "timing": "1 action",
       "range": "50ft",
       "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
-      "id": "solar-beam",
-      "name": "Solar Beam",
-      "timing": "1 action, charge",
-      "range": "Self (80ft line)",
-      "duration": "1 round, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "solar-blade",
-      "name": "Solar Blade",
-      "timing": "1 action, charge",
-      "range": "Melee",
-      "duration": "1 round, Concentration",
       "starterMove": false
     },
     {

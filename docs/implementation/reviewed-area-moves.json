@@ -452,5 +452,30 @@
     "statusOnly": true,
     "timedDuration": "3 rounds",
     "perishSong": true
+  },
+  "Ice Burn": {
+    "sourceHash": "53206fb8eb4f507778f622b24a793e528fd71d852b2b086369b61c52392f80f6",
+    "charge": true,
+    "chargeTiming": "1 action",
+    "ability": "dex",
+    "half": true,
+    "status": "burned",
+    "margin": 5,
+    "includeCaster": true
+  },
+  "Razor Wind": {
+    "sourceHash": "c71746a693a68fe88e26187938b5158480afdf46ed9be5d6075005df194e0ccf",
+    "charge": true,
+    "ability": "dex",
+    "half": true,
+    "includeCaster": true
+  },
+  "Solar Beam": {
+    "sourceHash": "77426b2d6be6a0d34a04722b117e75269da30752d80dbd3734fa29365db3f7a0",
+    "charge": true,
+    "line": true,
+    "ability": "dex",
+    "half": true,
+    "doubleMoveSunlight": true
   }
 }

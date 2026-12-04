@@ -1,4 +1,5 @@
 import {releaseBindings,spinBindings} from './mechanics/bindings';
+import {finishChargedMove} from './mechanics/charged-move';
 import {applyAreaRider} from './mechanics/area-riders';
 import {grantTimed,nextOwnRound} from './mechanics/timed-effects';
 import { moveEffectiveness } from "../immunity-effects";
@@ -10,7 +11,7 @@ import { moveDamageAfterDefense, sportEffectiveness } from "../defensive-effects
 import { pushAway } from "../forced-movement";
 import { beforeMoveEffect } from "../move-reactions";
 import { rollDice, recordManualRoll } from "../dice";
-import { environmentMultiplier } from "../environment";
+import { environmentAt, environmentMultiplier } from "../environment";
 import { tacticalCover, coverBonus } from "../targeting";
 import { getAbilityModifier } from "../ability-scores";
 import { evaluateAbility,attackDamageBonus } from "../ability-effects";
@@ -31,7 +32,7 @@ export function resolveAreaMove(context: MoveContext) {
  let { s, next, v, registry, input, actor, acting, target, definition, species, rng, penaltySources, useForesight, completeOnOutcome } = context;
 
   const rule=areaMoves[input.moveId];
-  const used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
+  const used:PokemonCombatant={...recordActivity(acting),pokemon:{...actor.pokemon,learnedMoves:actor.pokemon.learnedMoves.map(m=>s.rules.trackPP&&!context.chargeRelease&&m.moveId===input.moveId&&m.pp.kind==='limited'?{...m,pp:{kind:'limited' as const,remaining:m.pp.remaining-1}}:m)}};
   const caster:PokemonCombatant=rule.releaseBindings?releaseBindings(used,spinBindings):rule.recharge?startRecharge(used,rule.recharge,input.moveId,s.turn!.round):used;
   let state:EncounterState={...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)};
   let targets=areaTargets(state,used,rule,registry,input.areaPoint);
@@ -130,7 +131,7 @@ export function resolveAreaMove(context: MoveContext) {
     let amount=0,updated=p;
     if(!rule.statusOnly&&(!success||rule.half)){
      const mult=sportEffectiveness(p,rule.type,moveEffectiveness(state,used,p,rule.type,targetSpecies,registry,useForesight));
-     const extraMove=rule.doubleMoveMargin!==undefined&&stats.saveDC-(save?.total??stats.saveDC)>=rule.doubleMoveMargin?stats.modifier:0;
+     const extraMove=(rule.doubleMoveMargin!==undefined&&stats.saveDC-(save?.total??stats.saveDC)>=rule.doubleMoveMargin?stats.modifier:0)+(rule.doubleMoveSunlight&&environmentAt(state).weather==='sun'?stats.modifier:0);
      const perTargetSubtotal=Math.max(0,Math.floor((subtotal+extraMove)*(rule.selfDestruct&&used.currentHP*2<used.maximumHP?0.5:1)));
      amount=Math.floor(Math.floor(Math.floor(perTargetSubtotal*(success?0.5:1))*mult)*environmentMultiplier(state,used,p,rule.type));
      for(const effect of rule.ignoreAbilities?[]:evaluateAbility({hook:'before-damage',state,owner:p,counterpart:used,moveId:input.moveId,damageType:rule.type,amount},registry))if(effect.kind==='damage-multiplier')amount=Math.floor(amount*effect.multiplier);
@@ -165,6 +166,7 @@ export function resolveAreaMove(context: MoveContext) {
    state={...state,combatants:state.combatants.map(c=>c.kind==='pokemon'&&c.id===caster.id&&c.currentHP>0?grantNextRoll(c,nextOffensePenalty):c)};
    messages.push(caster.name+' has a penalty on its next offensive move');
   }
+  if(context.chargeRelease)state={...state,combatants:state.combatants.map(c=>c.id===actor.id&&c.kind==='pokemon'?finishChargedMove(c,input.moveId):c)};
   state=freeze(normalizeConcentration({...state,rngState:rng.snapshot()},s));const outcome=battleOutcome(state);
   if(completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
   return freeze({state,attack:undefined,damage:undefined,save:undefined,amount:0,supportMessage:messages.length?messages.join(' | '):'No creatures in area',outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
