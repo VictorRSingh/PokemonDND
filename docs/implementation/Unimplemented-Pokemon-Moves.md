@@ -1,6 +1,6 @@
 # Unimplemented Pokémon Moves
 
-Pending moves: **102 of 673**. Source: move-capability-audit.json.
+Pending moves: **98 of 673**. Source: move-capability-audit.json.
 
 - After You
 - Assist
@@ -28,7 +28,6 @@ Pending moves: **102 of 673**. Source: move-capability-audit.json.
 - Fling
 - Fly
 - Future Sight
-- Grassy Terrain
 - Gravity
 - Happy Hour
 - Heal Block
@@ -48,7 +47,6 @@ Pending moves: **102 of 673**. Source: move-capability-audit.json.
 - Mimic
 - Mirror Coat
 - Mirror Move
-- Multi-Attack
 - Natural Gift
 - Nature Power
 - Nightmare
@@ -66,7 +64,6 @@ Pending moves: **102 of 673**. Source: move-capability-audit.json.
 - Quash
 - Recycle
 - Retaliate
-- Revelation Dance
 - Revenge
 - Roar of Time
 - Round
@@ -93,7 +90,6 @@ Pending moves: **102 of 673**. Source: move-capability-audit.json.
 - Swords Dance
 - Techno Blast
 - Teleport
-- Throat Chop
 - Topsy-Turvy
 - Toxic Spikes
 - Transform

@@ -2746,5 +2746,15 @@ export const compiledDirectMoves = {
       "kind": "prone",
       "mode": "on-approach"
     }
+  },
+  "throat-chop": {
+    "range": 5,
+    "type": "dark",
+    "dice": [
+      "2d6",
+      "2d8",
+      "4d6",
+      "6d6"
+    ]
   }
 } as const;

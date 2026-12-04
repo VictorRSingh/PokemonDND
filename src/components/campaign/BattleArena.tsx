@@ -44,6 +44,7 @@ import {startRosterPrototype,startGroupPrototype,type RosterEntry} from '@/engin
 import {tacticalRoutes,tacticalRoute,routeCandidates,type TacticalMode,tacticalReactionMoves,tacticalCost,tacticalAction,terrainKey,terrainMultiplier,type Terrain,type TerrainMap} from '@/engine/core/tactical-prototype';
 import {concentrating,concentration,cancelConcentration,moveRestriction} from '@/engine/core/concentration';
 import {effectiveScores} from '@/engine/core/advanced-modifiers';
+import {currentAttackTypes} from '@/engine/core/moves/mechanics/dynamic-typing';
 import {attackApproachPath,moveApproach,type BuffChoice} from '@/engine/core/special-moves';
 import {effectiveAC,effectiveSpeed,moveResourceAvailable,moveResource} from '@/engine/core/defensive-effects';
 import {battleMoveTargets,battleTargetMode,battleMoveTargetEligible,battleAreaSelectionRule} from '@/engine/core/support-moves';
@@ -365,7 +366,7 @@ function Battle({initial,saved,campaignId,campaignActive,campaignName,roster,dmM
  const [inspection,setInspection]=useState('');
  const [selectedMove,setSelectedMove]=useState('');
  const [buffChoice,setBuffChoice]=useState<BuffChoice|''>('');
- const [damageTypeChoice,setDamageTypeChoice]=useState<'fighting'|'flying'|''>('');
+ const [damageTypeChoice,setDamageTypeChoice]=useState<ElementalType|''>('');
  const [defensiveTypeChoice,setDefensiveTypeChoice]=useState<ElementalType|''>('');
  const [selectedTrainer,setSelectedTrainer]=useState<'attack'|'help'|'potion'>();
  const choosingTarget=!!(selectedMove||selectedTrainer);
@@ -637,7 +638,8 @@ function cancelTargeting(){setSelectedPoint(undefined);setBuffChoice('');setDama
  {selectedMove==='power-trick'&&<label>Swap AC with <select value={buffChoice} onChange={e=>setBuffChoice(e.target.value as BuffChoice|'')}><option value="">Choose ability</option>{['str','dex','int','wis','cha'].map(k=><option key={k} value={k}>{k.toUpperCase()}</option>)}</select></label>}
  {selectedMove==='strength'&&<label><input type="checkbox" checked={buffChoice!=='no-push'} onChange={event=>setBuffChoice(event.target.checked?'':'no-push')}/> Push on hit</label>}
  {selectedMove==='bulk-up'&&<label>Boost <select value={buffChoice} onChange={e=>setBuffChoice(e.target.value as BuffChoice|'')}><option value="">Choose boost</option><option value="attack">+1 Attack rolls</option><option value="ac">+1 AC</option></select></label>}
- {selectedMove==='flying-press'&&<label>Damage type <select value={damageTypeChoice} onChange={e=>setDamageTypeChoice(e.target.value as 'fighting'|'flying'|'')}><option value="">Choose type</option><option value="fighting">Fighting</option><option value="flying">Flying</option></select></label>}
+ {selectedMove==='flying-press'&&<label>Damage type <select value={damageTypeChoice} onChange={e=>setDamageTypeChoice(e.target.value as ElementalType|'')}><option value="">Choose type</option><option value="fighting">Fighting</option><option value="flying">Flying</option></select></label>}
+ {selectedMove==='multi-attack'&&actor.kind==='pokemon'&&<label>Damage type <select value={damageTypeChoice} onChange={e=>setDamageTypeChoice(e.target.value as ElementalType|'')}><option value="">Primary current type</option>{currentAttackTypes(actor,registry).map(type=><option key={type} value={type}>{type}</option>)}</select></label>}
  {selectedMove==='conversion'&&actor.kind==='pokemon'&&<label>Defensive type <select value={defensiveTypeChoice} onChange={e=>setDefensiveTypeChoice(e.target.value as ElementalType|'')}><option value="">Choose type from a known move</option>{[...new Set(actor.pokemon.learnedMoves.flatMap(m=>{const typing=registry.getMove(m.moveId)?.typing;return typing?.kind==='fixed'&&typing.type!=='typeless'?[typing.type]:[]}))].map(type=><option key={type} value={type}>{type}</option>)}</select></label>}
  {selectedMove==='camouflage'&&<label>Defensive type (DM ruling) <select value={defensiveTypeChoice} onChange={e=>setDefensiveTypeChoice(e.target.value as ElementalType|'')}><option value="">Choose type</option>{['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'].map(type=><option key={type} value={type}>{type}</option>)}</select></label>}
  {selectedMove==='amnesia'&&actor.kind==='pokemon'&&<label>Temporarily forget <select value={buffChoice} onChange={e=>setBuffChoice(e.target.value as BuffChoice|'')}><option value="">Choose a move</option>{actor.pokemon.learnedMoves.filter(m=>m.moveId!=='amnesia').map(m=><option key={m.moveId} value={m.moveId}>{registry.getMove(m.moveId)?.name??m.moveId}</option>)}</select></label>}

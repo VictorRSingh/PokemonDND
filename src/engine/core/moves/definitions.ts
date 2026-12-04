@@ -13,6 +13,8 @@ export const handlers:Readonly<Record<string,{range:number;dice:readonly string[
  'thunder-shock':{range:20,dice:['1d6','1d12','2d8','4d6'],type:'electric'},gust:{range:40,dice:['1d6','1d12','2d8','4d6'],type:'flying'},'fairy-wind':{range:30,dice:['1d6','1d12','2d8','4d6'],type:'fairy'},
  bite:{range:5,dice:['1d10','2d8','5d4','4d8'],type:'dark',status:{kind:'flinched',threshold:19}},astonish:{range:20,dice:['1d6','1d10','2d8','5d4'],type:'ghost',status:{kind:'flinched',threshold:15}},'poison-sting':{range:5,dice:['1d4','1d6','1d8','2d6'],type:'poison',status:{kind:'poisoned',threshold:18}},confusion:{range:50,dice:['1d8','2d6','4d4','3d10'],type:'psychic',status:{kind:'confused',threshold:15}},'powder-snow':{range:40,dice:['1d6','1d12','2d8','4d6'],type:'ice',status:{kind:'frozen',threshold:18}},lick:{range:5,dice:['1d6','1d10','2d8','5d4'],type:'ghost',status:{kind:'paralyzed',threshold:18}},'low-kick':{range:5,dice:['1d8','1d10','2d8','5d4'],type:'fighting',status:{kind:'flinched',threshold:19}},spark:{range:5,dice:['1d10','2d8','5d4','4d8'],type:'electric',status:{kind:'paralyzed',threshold:18}},
  ...multiHitMoves,
+ 'multi-attack':{range:5,type:'normal',dice:['2d8','2d10','3d10','4d12']},
+ 'revelation-dance':{range:5,type:'normal',dice:['2d8','2d10','3d10','4d12']},
  'beat-up':{range:5,type:'dark',dice:['1d6','1d6','1d6','1d6'],multi:{kind:'roster',moveBonus:true}},
  ...compiledDirectMoves,
  ...multiTargetDirectRules,

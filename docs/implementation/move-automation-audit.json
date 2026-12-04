@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 571,
+    "automated": 575,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 149,
     "starterMoves": 80
@@ -228,14 +228,6 @@
       "starterMove": false
     },
     {
-      "id": "grassy-terrain",
-      "name": "Grassy Terrain",
-      "timing": "1 action",
-      "range": "Self (40ft circle)",
-      "duration": "3 rounds",
-      "starterMove": false
-    },
-    {
       "id": "gravity",
       "name": "Gravity",
       "timing": "1 action",
@@ -388,14 +380,6 @@
       "starterMove": false
     },
     {
-      "id": "multi-attack",
-      "name": "Multi-Attack",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
       "id": "natural-gift",
       "name": "Natural Gift",
       "timing": "1 action",
@@ -527,14 +511,6 @@
       "id": "retaliate",
       "name": "Retaliate",
       "timing": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "revelation-dance",
-      "name": "Revelation Dance",
-      "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
@@ -746,14 +722,6 @@
       "range": "40ft",
       "duration": "Instantaneous",
       "starterMove": true
-    },
-    {
-      "id": "throat-chop",
-      "name": "Throat Chop",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
     },
     {
       "id": "topsy-turvy",

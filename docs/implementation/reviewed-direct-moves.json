@@ -1148,5 +1148,8 @@
       "kind": "prone",
       "mode": "on-approach"
     }
+  },
+  "Throat Chop": {
+    "sourceHash": "86d674350a58359eb71d35d2e99552808fb63769b12c1bc6628e181860a63b53"
   }
 }

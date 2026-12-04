@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 131 newly executable, 102 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 135 newly executable, 98 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
 
-Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch, Horn Attack, Megahorn.
+Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch, Horn Attack, Megahorn, Throat Chop, Multi-Attack, Revelation Dance, Grassy Terrain.
 
 ## turn-switch-delegation (12)
 
@@ -31,12 +31,11 @@ Teleport destination or vertical movement, movement-aware targeting, untargetabi
 - Splash (splash)
 - Teleport (teleport)
 
-## ready-follow-up (3)
+## ready-follow-up (2)
 
 Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description.
 
 - Destiny Bond (destiny-bond)
-- Throat Chop (throat-chop)
 - Wonder Room (wonder-room)
 
 ## reaction-extension (21)
@@ -105,15 +104,13 @@ Pokémon-only campaign economy/loyalty policy and authoritative reward or held i
 - Happy Hour (happy-hour)
 - Pay Day (pay-day)
 
-## type-ability-mutation (8)
+## type-ability-mutation (6)
 
 Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed.
 
 - Burn Up (burn-up)
 - Conversion 2 (conversion-2)
 - Ion Deluge (ion-deluge)
-- Multi-Attack (multi-attack)
-- Revelation Dance (revelation-dance)
 - Simple Beam (simple-beam)
 - Techno Blast (techno-blast)
 - Transform (transform)
@@ -147,11 +144,10 @@ Resolve contradictory/truncated range, type, scaling or rule text against origin
 - Signal Beam (signal-beam)
 - Spacial Rend (spacial-rend)
 
-## persistent-area (3)
+## persistent-area (2)
 
 Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction.
 
-- Grassy Terrain (grassy-terrain)
 - Gravity (gravity)
 - Smokescreen (smokescreen)
 

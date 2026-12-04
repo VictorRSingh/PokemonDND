@@ -1,4 +1,5 @@
 import {hasPlusMinus} from './ability-effects';
+import {soundMoveBlocked} from './sound-moves';
 import { effectiveAbilityId } from './effective-abilities';
 import type {GameDataRegistry} from '../data/registry';
 import {handlers} from './moves/definitions';
@@ -51,6 +52,7 @@ export function odorBlocksMove(s:EncounterState,actor:Combatant,moveId:string,bu
 }
 export function ragePowderSources(s:EncounterState,actor:Combatant){return (actor.modifiers??[]).filter(m=>m.kind==='rage-powder'&&s.combatants.some(c=>c.id===m.sourceId&&c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0));}
 export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,targetId?:string,damaging=true,buffChoice?:string):string|undefined{
+ if(soundMoveBlocked(actor,moveId))return 'Throat Chop prevents sound-based moves';
  if(targetId!==undefined){const handler=handlers[moveId];const attack=moveId==='struggle'||!!handler&&handler.save?.mode!=='damage'&&handler.itemEffect!=='swap-on-failed-save';if(attack){const lures=s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId!==actor.sideId&&c.modifiers?.some(m=>m.kind==='follow-me')&&withinField(s,c,actor,50));if(lures.length&&!lures.some(c=>c.id===targetId))return 'Follow Me requires attacking its caster';}}
  const lures=ragePowderSources(s,actor);const attackRule=handlers[moveId];
  const damagingSingle=moveId==='struggle'||!!attackRule&&!attackRule.statusOnly&&!!(attackRule.dice.length||attackRule.damageFormula);

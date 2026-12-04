@@ -525,21 +525,37 @@
     {
       "id": "megahorn",
       "name": "Megahorn"
+    },
+    {
+      "id": "throat-chop",
+      "name": "Throat Chop"
+    },
+    {
+      "id": "multi-attack",
+      "name": "Multi-Attack"
+    },
+    {
+      "id": "revelation-dance",
+      "name": "Revelation Dance"
+    },
+    {
+      "id": "grassy-terrain",
+      "name": "Grassy Terrain"
     }
   ],
-  "remaining": 102,
+  "remaining": 98,
   "categoryCounts": {
     "turn-switch-delegation": 12,
     "movement-untargetable": 5,
-    "ready-follow-up": 3,
+    "ready-follow-up": 2,
     "reaction-extension": 21,
     "charge-release": 11,
     "inventory-consent": 11,
     "economy-loyalty": 3,
-    "type-ability-mutation": 8,
+    "type-ability-mutation": 6,
     "choice-copy-history": 14,
     "source-reconciliation": 5,
-    "persistent-area": 3,
+    "persistent-area": 2,
     "special-state": 3,
     "multi-target-selection": 3
   },
@@ -1010,23 +1026,6 @@
       "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
-      "id": "grassy-terrain",
-      "name": "Grassy Terrain",
-      "starterPriority": false,
-      "sourceHash": "9d09c39049f3768f8839151f17183700f5532fb662d5fdf9d17ffc760fe54390",
-      "moveTime": "1 action",
-      "range": "Self (40ft circle)",
-      "duration": "3 rounds",
-      "components": [
-        "damage",
-        "healing",
-        "turn-boundary",
-        "circle-targeting"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
       "id": "gravity",
       "name": "Gravity",
       "starterPriority": false,
@@ -1341,24 +1340,6 @@
       "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
-      "id": "multi-attack",
-      "name": "Multi-Attack",
-      "starterPriority": false,
-      "sourceHash": "bf9193f965d782b10be604febbac874668ba1b61aa33031718484058e1d3af0d",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "damage-type-change",
-        "level-scaling"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
-    },
-    {
       "id": "natural-gift",
       "name": "Natural Gift",
       "starterPriority": false,
@@ -1649,23 +1630,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "revelation-dance",
-      "name": "Revelation Dance",
-      "starterPriority": false,
-      "sourceHash": "83544a10ab10b0161197788db0004f22b01881c6c159ba2d86ae3d31e6b48c14",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "type-ability-mutation",
-      "reason": "Temporary typing/ability changes, dynamic STAB and all affected immunity/status/ability hooks; choice where prescribed."
     },
     {
       "id": "revenge",
@@ -2151,23 +2115,6 @@
       ],
       "category": "movement-untargetable",
       "reason": "Teleport destination or vertical movement, movement-aware targeting, untargetability exceptions or grounded state."
-    },
-    {
-      "id": "throat-chop",
-      "name": "Throat Chop",
-      "starterPriority": false,
-      "sourceHash": "e526dd8abbf5b74afdcbb22e0396dc1df804397bdba16a15e613b6a753d2fe42",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "level-scaling"
-      ],
-      "category": "ready-follow-up",
-      "reason": "Existing-system extension candidates; not yet implemented or verified. Do not mark blocked by new subsystem without reviewing the full description."
     },
     {
       "id": "topsy-turvy",

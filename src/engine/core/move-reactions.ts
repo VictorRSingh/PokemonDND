@@ -19,6 +19,7 @@ import {parseDiceExpression} from './dice';
 import {effectivePokemonTypes} from './effective-types';
 import type {EncounterState,PokemonCombatant} from './types';
 import {nextOwnRound} from './moves/mechanics/timed-effects';
+import {soundMoveBlocked} from './sound-moves';
 import {resolveDirectMove} from './moves/resolve-direct';
 import {tacticalCover} from './targeting';
 
@@ -271,7 +272,7 @@ function resolveMoveReactions(state:EncounterState,attacker:PokemonCombatant,tar
     ||(!next.reactionAvailable[actorId]&&!earlyQuickGuard(next,reactor))||!statusRestrictions(reactor).reactions||concentrating(reactor,'uproar')||ragePowderSources(next,reactor).length)continue;
   const moveIds=reactionMoveIds.filter(id=>{
    const rule=compiledReactionMoves[id];
-   if(!eligible(rule)||!next.reactionAvailable[actorId]&&id!=='quick-guard'||id==='quick-guard'&&(reactor.openingGuardUsed||effects.includes('quick-guard')))return false;
+   if(soundMoveBlocked(reactor,id)||!eligible(rule)||!next.reactionAvailable[actorId]&&id!=='quick-guard'||id==='quick-guard'&&(reactor.openingGuardUsed||effects.includes('quick-guard')))return false;
    if(rule.target==='self'?reactor.id!==target.id:rule.target==='self-range'?reactor.id!==target.id||!withinField(next,reactor,attacker,rule.range):reactor.sideId!==target.sideId||!withinField(next,reactor,target,rule.range))return false;
    const learned=reactor.pokemon.learnedMoves.find(m=>m.moveId===id);
    return learned&&(!next.rules.trackPP||learned.pp.kind!=='limited'||learned.pp.remaining>0);
