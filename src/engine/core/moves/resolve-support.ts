@@ -108,6 +108,11 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    next={...next,combatants:next.combatants.map(c=>c.kind==='pokemon'&&ids.has(c.id)?throughNextTurn(c,s,'switch-lock',{sourceId:actor.id,moveId:input.moveId,appliedRound:s.turn!.round}):c)};
    recipient=next.combatants.find((c):c is PokemonCombatant=>c.kind==='pokemon'&&c.id===actor.id)!;
    message='Fairy Lock prevents '+affected.map(c=>c.name).join(', ')+' from switching until their next turn';
+  }else if(support.effect==='position-swap'){
+   if(actor.id===target.id||!actor.position||!recipient.position)throw Error('Ally Switch requires another positioned ally');
+   const actorPosition=actor.position,targetPosition=recipient.position;
+   caster={...used,position:targetPosition};recipient={...recipient,position:actorPosition};
+   message=actor.name+' and '+recipient.name+' switched battlefield positions';
   }else if(support.heal){
    const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
    const [baseCount,sides]=support.heal[actor.level>=17?3:actor.level>=10?2:actor.level>=5?1:0].split('d').map(Number);const count=baseCount*(input.moveId==='swallow'?recipient.modifiers?.filter(m=>m.kind==='stockpile').length??0:1);

@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 522,
+    "automated": 523,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -23,14 +23,6 @@
       "id": "after-you",
       "name": "After You",
       "timing": "1 bonus action",
-      "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "ally-switch",
-      "name": "Ally Switch",
-      "timing": "1 action",
       "range": "50ft",
       "duration": "Instantaneous",
       "starterMove": false

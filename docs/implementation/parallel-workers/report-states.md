@@ -30,3 +30,12 @@ Mechanic: bonus action creates a 40-foot radius centered on the user. Every livi
 
 Focused test: `node tests/move-switch-lock-family.test.cjs` — passed in/out of radius, expiry metadata and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-switch-lock-family.test.cjs` — passed. Current catalog count: 522/673 executable; 151 pending.
 
+
+## Checkpoint: Ally Switch
+
+Completed: `ally-switch`.
+
+Mechanic: targets one other active ally within 50 feet and atomically exchanges their serializable battlefield positions. Self and non-ally targets are rejected by existing target eligibility plus the move-specific guard. PP and action use the normal move path.
+
+Focused test: `node tests/move-position-swap-family.test.cjs` — passed target selection, 50-foot placement swap, PP and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-position-swap-family.test.cjs` — passed. Current catalog count: 523/673 executable; 150 pending.
+
