@@ -5,7 +5,7 @@ import {grantTimed,nextOwnRound,throughNextTurn} from './mechanics/timed-effects
 import { moveEffectiveness } from "../immunity-effects";
 import { linkedSaveAdvantage, concentrationAdvantage, rageDamageBonus, chargeReady, concentrationRollDice, concentrating, stopConcentration, normalizeConcentration } from "../concentration";
 import { clearHazeEffects } from "../advanced-modifiers";
-import { effectiveScores, saveBoost, recordActivity } from "../advanced-modifiers";
+import { effectiveScores, effectiveAttackScores, saveBoost, recordActivity } from "../advanced-modifiers";
 import { statDamageBonus } from "../special-moves";
 import { moveDamageAfterDefense, sportEffectiveness } from "../defensive-effects";
 import { pushAway } from "../forced-movement";
@@ -30,6 +30,7 @@ import { statusDisadvantages, sleepRecovery } from "../status-rules";
 import { freeze, pokemon, inflictStatus, grantTargetNextRoll, startRecharge, applyDamage, battleOutcome, knockProne, concentrationDamage, statusFace, recover } from "./mechanics";
 import type { MoveContext } from './context';
 
+function areaAttackStats(actor:PokemonCombatant,used:PokemonCombatant,definition:MoveContext['definition'],species:MoveContext['species'],type:import('../../data/types').DamageType,choice:MoveContext['input']['movePower']){const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,effectivePokemonTypes(used,species.types),type,choice);return used.modifiers?.some(m=>m.kind==='power-swap')?{...getMoveStats(actor.level,effectiveAttackScores(used),definition.movePower,effectivePokemonTypes(used,species.types),type,choice),saveDC:stats.saveDC}:stats;}
 export function resolveAreaMove(context: MoveContext) {
  let { s, next, v, registry, input, actor, acting, target, definition, species, rng, penaltySources, useForesight, completeOnOutcome } = context;
 
@@ -67,7 +68,7 @@ export function resolveAreaMove(context: MoveContext) {
     }else messages.push('The explosion did not go off');
    }
   }else if(rule.cloud){
-   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,effectivePokemonTypes(used,species.types),rule.type,input.movePower);
+   const stats=areaAttackStats(actor,used,definition,species,rule.type,input.movePower);
    const expiresRound=s.turn!.round+(rule.cloud==='smog'?1:10);
    if(rule.cloud==='poison-gas'){
     const owner=stopConcentration(used);
@@ -113,7 +114,7 @@ export function resolveAreaMove(context: MoveContext) {
     return rule.resetAll?clearHazeEffects(cleared):cleared;
    })};
   }else{
-   const stats=getMoveStats(actor.level,effectiveScores(used),definition.movePower,effectivePokemonTypes(used,species.types),rule.type,input.movePower),ability=rule.ability??'dex';
+   const stats=areaAttackStats(actor,used,definition,species,rule.type,input.movePower),ability=rule.ability??'dex';
    const saves=targets.map(p=>{
     const targetSpecies=registry.getSpecies(p.pokemon.speciesId);if(!targetSpecies)throw Error('Unknown species');
     const origin=directionalArea(rule)?used.position:input.areaPoint??used.position;

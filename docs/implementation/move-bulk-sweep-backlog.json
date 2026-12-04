@@ -577,22 +577,46 @@
     {
       "id": "hyperspace-hole",
       "name": "Hyperspace Hole"
+    },
+    {
+      "id": "power-split",
+      "name": "Power Split"
+    },
+    {
+      "id": "power-swap",
+      "name": "Power Swap"
+    },
+    {
+      "id": "belly-drum",
+      "name": "Belly Drum"
+    },
+    {
+      "id": "leech-seed",
+      "name": "Leech Seed"
+    },
+    {
+      "id": "gravity",
+      "name": "Gravity"
+    },
+    {
+      "id": "vital-throw",
+      "name": "Vital Throw"
     }
   ],
-  "remaining": 89,
+  "remaining": 83,
   "categoryCounts": {
     "turn-switch-delegation": 12,
     "movement-untargetable": 3,
     "ready-follow-up": 2,
     "reaction-extension": 21,
-    "charge-release": 5,
+    "charge-release": 4,
     "inventory-consent": 11,
-    "economy-loyalty": 3,
+    "economy-loyalty": 2,
     "type-ability-mutation": 6,
-    "choice-copy-history": 14,
+    "choice-copy-history": 12,
     "source-reconciliation": 5,
-    "persistent-area": 2,
-    "special-state": 3,
+    "persistent-area": 1,
+    "special-state": 2,
     "multi-target-selection": 2
   },
   "entries": [
@@ -660,22 +684,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "belly-drum",
-      "name": "Belly Drum",
-      "starterPriority": false,
-      "sourceHash": "81008b4c9e78eb1422d6d94a2ce658158c2168f7effbf0deca67f77c6bc317ad",
-      "moveTime": "1 action",
-      "range": "Self",
-      "duration": "While in battle",
-      "components": [
-        "damage",
-        "damage-formula",
-        "healing"
-      ],
-      "category": "economy-loyalty",
-      "reason": "Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement."
     },
     {
       "id": "bestow",
@@ -979,22 +987,6 @@
       "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
-      "id": "gravity",
-      "name": "Gravity",
-      "starterPriority": false,
-      "sourceHash": "85770e28cb92f35df773930f02605ee03b258e1795845ec9e9cb3481389c793f",
-      "moveTime": "1 action",
-      "range": "40 foot sphere",
-      "duration": "1 minute, Concentration",
-      "components": [
-        "concentration",
-        "circle-targeting",
-        "action-selection-or-denial"
-      ],
-      "category": "persistent-area",
-      "reason": "Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction."
-    },
-    {
       "id": "happy-hour",
       "name": "Happy Hour",
       "starterPriority": false,
@@ -1144,25 +1136,6 @@
       ],
       "category": "inventory-consent",
       "reason": "Held-item metadata, berry identification/effects, consent, restorative history or item suppression."
-    },
-    {
-      "id": "leech-seed",
-      "name": "Leech Seed",
-      "starterPriority": false,
-      "sourceHash": "92e96b3453ab68c6e3716c10707907a78af3af11ff41f0bc1c0c6c10a783523a",
-      "moveTime": "1 action",
-      "range": "80ft",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "attack-roll",
-        "turn-boundary",
-        "recall-lifecycle",
-        "level-scaling"
-      ],
-      "category": "special-state",
-      "reason": "Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics."
     },
     {
       "id": "magic-coat",
@@ -1413,37 +1386,6 @@
       ],
       "category": "reaction-extension",
       "reason": "A new authorized trigger, pre/post-roll timing, retaliation, healing/status or damage modification, switch entry/exit or reaction replay."
-    },
-    {
-      "id": "power-split",
-      "name": "Power Split",
-      "starterPriority": false,
-      "sourceHash": "2b74c67b49d5de9a9ed83a845d9b88bc350c0a07f5be3276fa87a65f629066c5",
-      "moveTime": "1 action",
-      "range": "30ft",
-      "duration": "1 minute, Concentration",
-      "components": [
-        "save",
-        "concentration"
-      ],
-      "category": "choice-copy-history",
-      "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
-    },
-    {
-      "id": "power-swap",
-      "name": "Power Swap",
-      "starterPriority": false,
-      "sourceHash": "b1463ec8faee843f3192bbe37a17098650329145ddf88877c56d3f3ddfec1fbd",
-      "moveTime": "1 bonus action",
-      "range": "40ft",
-      "duration": "1 round",
-      "components": [
-        "damage",
-        "save",
-        "turn-boundary"
-      ],
-      "category": "choice-copy-history",
-      "reason": "Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision."
     },
     {
       "id": "psych-up",
@@ -2052,24 +1994,6 @@
       ],
       "category": "turn-switch-delegation",
       "reason": "Scheduler, forced switching, entry/exit targeting, roster or action delegation; preserve player authority."
-    },
-    {
-      "id": "vital-throw",
-      "name": "Vital Throw",
-      "starterPriority": false,
-      "sourceHash": "a81b6d8137b300fa162ccfc4047f533d333692328853fcd31ccbfab6213c74b4",
-      "moveTime": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "components": [
-        "damage",
-        "damage-roll",
-        "charge-release",
-        "optional-effect",
-        "level-scaling"
-      ],
-      "category": "charge-release",
-      "reason": "Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release."
     },
     {
       "id": "volt-switch",

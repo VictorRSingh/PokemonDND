@@ -300,6 +300,7 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, reque
     const result:{state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown;targetResults?:import('../attack-breakdown').MoveTargetResolution[]}=command.action==='use-potion'?(()=>{
       const actor=currentActor(executionState,command.actorId),target=findActor(executionState,command.targetId);
       if(!context.potion||actor.teamId!==context.potion.trainerId||target.teamId!==actor.teamId||actor.sideId!=='side-0'||target.sideId!==actor.sideId||!deployed(target)||!actor.position||!target.position||battlefieldDistance(actor.position,target.position)>5||target.currentHP<=0||target.currentHP>=target.maximumHP)throw Error('Select an injured conscious allied Pokemon within 5 ft');
+      if(target.modifiers?.some(m=>m.kind==='belly-drum-item-lock'))throw Error('Belly Drum prevents healing items this encounter');
       const spent=payAction(executionState,actor),random=restoreRandom(spent.rngState);
       const medicine=command.item??'potion',rule=medicines[medicine];
       const healed=medicineHealing(medicine,target.currentHP,target.maximumHP,diceOwner(actor.name,medicineNames[medicine]+' recovery',()=>Array.from({length:rule.healingDice},()=>random.nextInt(1,rule.healingSides))));

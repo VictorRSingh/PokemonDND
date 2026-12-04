@@ -1,3 +1,4 @@
+import {gravityActive} from './gravity-field';
 import {bindingPenalty} from './moves/mechanics/bindings';
 import {acupuncture,powerSwap,stringPenalty} from './advanced-modifiers';
 import {barrierBonus,flowerShieldBonus,tailwindActive,withinField,magneticFluxActive} from './concentration';
@@ -28,7 +29,7 @@ export function resetArmorChanges<T extends Combatant>(p:T,positiveOnly:boolean)
  });
  return {...p,modifiers};
 }
-export function effectiveSpeed(p:Combatant,mode:keyof Combatant['speed']='walking',s?:EncounterState){const base=p.speed[mode];return p.modifiers?.some(m=>m.kind==='phase-charge')||!base||mode==='flying'&&p.modifiers?.some(m=>m.kind==='grounded')||p.modifiers?.some(m=>['ingrain','grapple','restrain','anchor','spider-web','mud-shot'].includes(m.kind))?0:Math.floor(Math.max(0,base+(p.modifiers??[]).reduce((n,m)=>n+(m.kind==='geomancy'?10:m.kind==='kinesis'&&['walking','flying','swimming'].includes(mode)?20:m.kind==='agility'?20:m.kind==='shift-gear'?10:m.kind==='flame-charge'?(m.amount??0):m.kind==='cotton-spore'?-10:mode==='walking'&&(m.kind==='speed-swap'||m.kind==='speed-swap-target')?(m.amount??0):defensiveMoves[m.kind]?.speed??0),0)-stringPenalty(p)-bindingPenalty(p))*(tailwindActive(p,s)?2:1)*(p.modifiers?.some(m=>m.kind==='hammer-slow')?0.5:1))}
+export function effectiveSpeed(p:Combatant,mode:keyof Combatant['speed']='walking',s?:EncounterState){const base=p.speed[mode];return mode==='flying'&&!!s&&gravityActive(s,p)||p.modifiers?.some(m=>m.kind==='phase-charge')||!base||mode==='flying'&&p.modifiers?.some(m=>m.kind==='grounded')||p.modifiers?.some(m=>['ingrain','grapple','restrain','anchor','spider-web','mud-shot'].includes(m.kind))?0:Math.floor(Math.max(0,base+(p.modifiers??[]).reduce((n,m)=>n+(m.kind==='geomancy'?10:m.kind==='kinesis'&&['walking','flying','swimming'].includes(mode)?20:m.kind==='agility'?20:m.kind==='shift-gear'?10:m.kind==='flame-charge'?(m.amount??0):m.kind==='cotton-spore'?-10:mode==='walking'&&(m.kind==='speed-swap'||m.kind==='speed-swap-target')?(m.amount??0):defensiveMoves[m.kind]?.speed??0),0)-stringPenalty(p)-bindingPenalty(p))*(tailwindActive(p,s)?2:1)*(p.modifiers?.some(m=>m.kind==='hammer-slow')?0.5:1))}
 export function kingsShieldActive(p:Combatant){return !!p.modifiers?.some(m=>m.kind==='kings-shield');}
 export function matBlockActive(p:Combatant,s?:EncounterState){
  if(p.kind!=='pokemon'||p.currentHP<=0||p.deployment!=='active')return false;

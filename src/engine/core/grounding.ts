@@ -2,10 +2,11 @@ import type { GameDataRegistry } from '../data/registry';
 import type { Combatant, EncounterState, PokemonCombatant } from './types';
 import {effectiveDefensivePokemonTypes} from './effective-types';
 import {effectiveAbilityId} from './effective-abilities';
+import {gravityActive} from './gravity-field';
 
 /** Shared raised/grounded predicates for terrain, Ground moves and state effects. */
 export function isRaised(state: EncounterState, target: Combatant, registry?: GameDataRegistry): boolean {
-  void state;
+  if(gravityActive(state,target))return false;
   if (target.kind !== 'pokemon' || target.currentHP <= 0) return false;
   if (target.modifiers?.some(effect => effect.kind === 'grounded')) return false;
   if (target.modifiers?.some(effect => effect.kind === 'raised' || effect.kind === 'magnet-rise')) return true;
@@ -16,7 +17,7 @@ export function isRaised(state: EncounterState, target: Combatant, registry?: Ga
 
 export function isGrounded(state: EncounterState, target: Combatant, registry?: GameDataRegistry): boolean {
   if (target.kind !== 'pokemon' || target.currentHP <= 0) return false;
-  if (target.modifiers?.some(effect => effect.kind === 'grounded')) return true;
+  if (gravityActive(state,target)||target.modifiers?.some(effect => effect.kind === 'grounded')) return true;
   return (target.position?.elevation ?? 0) === 0 && !isRaised(state, target, registry);
 }
 

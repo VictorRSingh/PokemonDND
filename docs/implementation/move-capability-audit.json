@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 584,
-    "pending": 89,
+    "automatedExecution": 590,
+    "pending": 83,
     "starterPending": 4,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 427
+    "executableAwaitingParityReview": 433
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -18,18 +18,18 @@
       "pendingStarters": 0
     },
     {
-      "capability": "optional-effect",
-      "state": "partial",
-      "affectedMoves": 26,
-      "possibleSingleDependencyMoves": 5,
-      "pendingStarters": 1
-    },
-    {
       "capability": "inventory-interaction",
       "state": "partial",
       "affectedMoves": 12,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 0
+    },
+    {
+      "capability": "optional-effect",
+      "state": "partial",
+      "affectedMoves": 25,
+      "possibleSingleDependencyMoves": 4,
+      "pendingStarters": 1
     },
     {
       "capability": "flee-or-force-switch",
@@ -44,13 +44,6 @@
       "affectedMoves": 5,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 1
-    },
-    {
-      "capability": "damage-formula",
-      "state": "partial",
-      "affectedMoves": 4,
-      "possibleSingleDependencyMoves": 2,
-      "pendingStarters": 0
     },
     {
       "capability": "combat-order",
@@ -95,18 +88,18 @@
       "pendingStarters": 0
     },
     {
+      "capability": "damage-formula",
+      "state": "partial",
+      "affectedMoves": 3,
+      "possibleSingleDependencyMoves": 1,
+      "pendingStarters": 0
+    },
+    {
       "capability": "teleport-or-jump",
       "state": "missing",
       "affectedMoves": 3,
       "possibleSingleDependencyMoves": 1,
       "pendingStarters": 2
-    },
-    {
-      "capability": "action-selection-or-denial",
-      "state": "partial",
-      "affectedMoves": 2,
-      "possibleSingleDependencyMoves": 1,
-      "pendingStarters": 0
     },
     {
       "capability": "condition-cure",
@@ -156,6 +149,13 @@
       "affectedMoves": 5,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 1
+    },
+    {
+      "capability": "action-selection-or-denial",
+      "state": "partial",
+      "affectedMoves": 1,
+      "possibleSingleDependencyMoves": 0,
+      "pendingStarters": 0
     },
     {
       "capability": "blinded-or-deafened",
@@ -228,7 +228,7 @@
     {"id":"beak-blast","name":"Beak Blast","path":"compiled-direct","starterPriority":false,"sourceHash":"a0d2deb20fdcae84a5af3f4d82a4c139d00599472d840d8c5f8388c8c3bdcd12","components":["damage","damage-roll","attack-roll","conditions","charge-release","level-scaling"],"verification":"automated-execution"},
     {"id":"beat-up","name":"Beat Up","path":"shared-or-custom","starterPriority":false,"sourceHash":"0081bcdbfb1aad264435d476202bcf447127ca87fbe91056a531b18e581bb404","components":["damage","damage-roll","attack-roll","multi-hit"],"verification":"automated-execution"},
     {"id":"belch","name":"Belch","path":"pending","starterPriority":false,"sourceHash":"80efb87fbe1e3c7b5695226a35fe3ce4021940f02ddc688b85b5963fc4dd1bc3","components":["damage","damage-roll","save","save-half","inventory-interaction","optional-effect","level-scaling"],"candidateDependencies":["inventory-interaction","optional-effect"],"review":"whole-description-required"},
-    {"id":"belly-drum","name":"Belly Drum","path":"pending","starterPriority":false,"sourceHash":"81008b4c9e78eb1422d6d94a2ce658158c2168f7effbf0deca67f77c6bc317ad","components":["damage","damage-formula","healing"],"candidateDependencies":["damage-formula"],"review":"whole-description-required"},
+    {"id":"belly-drum","name":"Belly Drum","path":"shared-or-custom","starterPriority":false,"sourceHash":"81008b4c9e78eb1422d6d94a2ce658158c2168f7effbf0deca67f77c6bc317ad","components":["damage","damage-formula","healing"],"verification":"automated-execution"},
     {"id":"bestow","name":"Bestow","path":"pending","starterPriority":false,"sourceHash":"702f2c232d19714c12ec7295ff9e63c49f7c7724f3fb45624e26ca583fb97843","components":["inventory-interaction","optional-effect"],"candidateDependencies":["inventory-interaction","optional-effect"],"review":"whole-description-required"},
     {"id":"bide","name":"Bide","path":"shared-or-custom","starterPriority":true,"sourceHash":"e7dcdf400224ead8ca15f258573597c397f8b58d145ee24432c38c4717f823f7","components":["damage","attack-roll","charge-release","damage-type-change","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"bind","name":"Bind","path":"compiled-direct","starterPriority":false,"sourceHash":"d90e533fd20c616759bb851e94ee5d7f3240dbec001eac2eb814871bbc7dacd3","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","optional-effect","level-scaling"],"verification":"automated-execution"},
@@ -421,7 +421,7 @@
     {"id":"grass-pledge","name":"Grass Pledge","path":"compiled-direct","starterPriority":false,"sourceHash":"6d27f3255900788866b2288f4ebdc3363ebad89b9c358943fc50664fa8ecba52","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"grass-whistle","name":"Grass Whistle","path":"shared-or-custom","starterPriority":false,"sourceHash":"7ed4d2fdeba8612fde7b68e85c65c33a32d672be7b41b86fa0e58cbf25da3338","components":["save","conditions"],"verification":"automated-execution"},
     {"id":"grassy-terrain","name":"Grassy Terrain","path":"shared-or-custom","starterPriority":false,"sourceHash":"9d09c39049f3768f8839151f17183700f5532fb662d5fdf9d17ffc760fe54390","components":["damage","healing","turn-boundary","circle-targeting"],"verification":"automated-execution"},
-    {"id":"gravity","name":"Gravity","path":"pending","starterPriority":false,"sourceHash":"85770e28cb92f35df773930f02605ee03b258e1795845ec9e9cb3481389c793f","components":["concentration","circle-targeting","action-selection-or-denial"],"candidateDependencies":["action-selection-or-denial"],"review":"whole-description-required"},
+    {"id":"gravity","name":"Gravity","path":"shared-or-custom","starterPriority":false,"sourceHash":"85770e28cb92f35df773930f02605ee03b258e1795845ec9e9cb3481389c793f","components":["concentration","circle-targeting","action-selection-or-denial"],"verification":"automated-execution"},
     {"id":"growl","name":"Growl","path":"shared-or-custom","starterPriority":false,"sourceHash":"b436fdf58219f9af9d6fc38492928a9b69784cc4c75529d6081a26a59c99dc6f","components":["save"],"verification":"automated-execution"},
     {"id":"growth","name":"Growth","path":"shared-or-custom","starterPriority":false,"sourceHash":"8d913b91eb703fb1e05dec9f9fbf88abe77472931b20205173fedf2ab0a69339","components":["attack-roll","concentration","level-scaling"],"verification":"automated-execution"},
     {"id":"grudge","name":"Grudge","path":"compiled-reaction","starterPriority":false,"sourceHash":"e8a5f836668a829d2a0f8615310d701b6789024050b527d7959ce03277339268","components":["damage","save","reaction-window","optional-effect","pp-effect"],"reactionWindows":["faint"],"verification":"automated-execution"},
@@ -505,7 +505,7 @@
     {"id":"leaf-tornado","name":"Leaf Tornado","path":"compiled-direct","starterPriority":false,"sourceHash":"aa04a7d3fd23056da3a67fd074ef5b86304b0cf55000449b05523c2bbcc700fe","components":["damage","damage-roll","attack-roll","advantage","disadvantage","save-or-attack-next-roll","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"leafage","name":"Leafage","path":"shared-or-custom","starterPriority":false,"sourceHash":"655831f19ff5fb2873fab4d6404a3a1e3647c4eefd263a7f14bc0e0a31d04bac","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"leech-life","name":"Leech Life","path":"shared-or-custom","starterPriority":false,"sourceHash":"d304c1475c3155adb9f96d2cd9b49956d407ad061d531540943fa45b58eb14b4","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"leech-seed","name":"Leech Seed","path":"pending","starterPriority":false,"sourceHash":"92e96b3453ab68c6e3716c10707907a78af3af11ff41f0bc1c0c6c10a783523a","components":["damage","damage-roll","attack-roll","turn-boundary","recall-lifecycle","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"leech-seed","name":"Leech Seed","path":"shared-or-custom","starterPriority":false,"sourceHash":"92e96b3453ab68c6e3716c10707907a78af3af11ff41f0bc1c0c6c10a783523a","components":["damage","damage-roll","attack-roll","turn-boundary","recall-lifecycle","level-scaling"],"verification":"automated-execution"},
     {"id":"leer","name":"Leer","path":"shared-or-custom","starterPriority":false,"sourceHash":"e42f6b950474cf31ad5037732df7b8ce8f5bd00136b408e241374d569740a4ff","components":["save"],"verification":"automated-execution"},
     {"id":"lick","name":"Lick","path":"shared-or-custom","starterPriority":false,"sourceHash":"dd15dea55c8dfe583bf82af9924b59328409376f7c43b06f84e44bfc2da86ab1","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"light-of-ruin","name":"Light of Ruin","path":"compiled-area","starterPriority":false,"sourceHash":"c7ea452e7ce6e6057c01334a5b3357fd3f3d610e4d7648be733c2ed36c0128ad","components":["damage","damage-roll","damage-formula","save","save-half","recoil","line-targeting","damage-type-change","level-scaling"],"verification":"original-handbook-pokemon-only"},
@@ -608,8 +608,8 @@
     {"id":"powder","name":"Powder","path":"pending","starterPriority":false,"sourceHash":"bf970d288bedfcd5d3642ff095c7e6f3dbcf34e7d207ad18d06ed8a612f757fc","components":["damage","damage-roll","reaction-window","damage-type-change","optional-effect","level-scaling"],"reactionWindows":["move-activated"],"candidateDependencies":["reaction-window","damage-type-change","optional-effect"],"review":"whole-description-required"},
     {"id":"powder-snow","name":"Powder Snow","path":"shared-or-custom","starterPriority":false,"sourceHash":"b8575930fa84ca7bcdc0186655c908c0b37d5ee69b706130b29a63556fd7e799","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"power-gem","name":"Power Gem","path":"shared-or-custom","starterPriority":false,"sourceHash":"214d14a881406d24843b42a5e1c501d247c08b624448327c1bab6136864b2575","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"power-split","name":"Power Split","path":"pending","starterPriority":false,"sourceHash":"2b74c67b49d5de9a9ed83a845d9b88bc350c0a07f5be3276fa87a65f629066c5","components":["save","concentration"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"power-swap","name":"Power Swap","path":"pending","starterPriority":false,"sourceHash":"b1463ec8faee843f3192bbe37a17098650329145ddf88877c56d3f3ddfec1fbd","components":["damage","save","turn-boundary"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"power-split","name":"Power Split","path":"shared-or-custom","starterPriority":false,"sourceHash":"2b74c67b49d5de9a9ed83a845d9b88bc350c0a07f5be3276fa87a65f629066c5","components":["save","concentration"],"verification":"automated-execution"},
+    {"id":"power-swap","name":"Power Swap","path":"shared-or-custom","starterPriority":false,"sourceHash":"b1463ec8faee843f3192bbe37a17098650329145ddf88877c56d3f3ddfec1fbd","components":["damage","save","turn-boundary"],"verification":"automated-execution"},
     {"id":"power-trick","name":"Power Trick","path":"shared-or-custom","starterPriority":false,"sourceHash":"38ef998ab9b657fa715a5e4d0228b2b0be03436fa63a9686980d7c6721c9d224","components":["turn-boundary"],"verification":"automated-execution"},
     {"id":"power-trip","name":"Power Trip","path":"compiled-direct","starterPriority":false,"sourceHash":"ad96c99f232dbbce3cf2cf803db4c8ac5ba51a49ac0d4ba4e9c187c1dbcf36a9","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
     {"id":"power-whip","name":"Power Whip","path":"shared-or-custom","starterPriority":false,"sourceHash":"7a7e03ad586c9b0b9926019d54f24375cb6bd5073b523d98cf2dc99e9d1c4e77","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
@@ -829,7 +829,7 @@
     {"id":"venoshock","name":"Venoshock","path":"compiled-direct","starterPriority":false,"sourceHash":"e8d1ef1731b896df73b2aa7aa874c858d350534567493299b1dbadc1ce5202c2","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"vice-grip","name":"Vice Grip","path":"compiled-direct","starterPriority":false,"sourceHash":"ee5d2fae31b19a209d456cff5ae15c2b4264b5798082188bf6b747532956ea98","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"vine-whip","name":"Vine Whip","path":"shared-or-custom","starterPriority":false,"sourceHash":"cc3230c1145e8e495e4ab82868850e384d08407d93b253c4f58b03ec9dec4243","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"vital-throw","name":"Vital Throw","path":"pending","starterPriority":false,"sourceHash":"a81b6d8137b300fa162ccfc4047f533d333692328853fcd31ccbfab6213c74b4","components":["damage","damage-roll","charge-release","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
+    {"id":"vital-throw","name":"Vital Throw","path":"shared-or-custom","starterPriority":false,"sourceHash":"a81b6d8137b300fa162ccfc4047f533d333692328853fcd31ccbfab6213c74b4","components":["damage","damage-roll","charge-release","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"volt-switch","name":"Volt Switch","path":"pending","starterPriority":false,"sourceHash":"27b12dc7443d45881466c7c97307ffc77567692dcfb0a481cbd71bf304a52129","components":["damage","damage-roll","attack-roll","flee-or-force-switch","recall-lifecycle","level-scaling"],"candidateDependencies":["flee-or-force-switch"],"review":"whole-description-required"},
     {"id":"volt-tackle","name":"Volt Tackle","path":"compiled-direct","starterPriority":false,"sourceHash":"d2c3176f8a99d430173cae59996be0a4f67a31629ca7eb9dd647bdc721be47ac","components":["damage","damage-roll","attack-roll","recoil","damage-type-change","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"wake-up-slap","name":"Wake-Up Slap","path":"compiled-direct","starterPriority":false,"sourceHash":"01e7d40d5c74de75c8b2a961677b62b355f8b07c2d8d4855a5a26a62ae8b5996","components":["damage","damage-roll","attack-roll","conditions","condition-cure","level-scaling"],"verification":"automated-execution"},

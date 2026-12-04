@@ -3,6 +3,7 @@ import type { GameDataRegistry } from '../data/registry';
 import type { AbilityDefinition, DamageType } from '../data/types';
 import type { EncounterState, PokemonCombatant, NonvolatileStatus, VolatileStatus } from './types';
 import { effectiveAbilityId } from './effective-abilities';
+import {gravityActive} from './gravity-field';
 
 export type AbilityHook = 'before-attack' | 'before-damage' | 'after-damage' | 'turn-start' | 'turn-end' | 'switch-in' | 'switch-out' | 'before-status';
 export interface AbilityContext {
@@ -71,6 +72,7 @@ export function passiveStatusImmune(state: EncounterState, owner: PokemonCombata
 export function evaluateAbility(context: AbilityContext, data: GameDataRegistry, effects: AbilityEffectRegistry = defaultAbilityEffects): readonly AbilityEffect[] {
  const {state, owner} = context;
  const id = effectiveAbilityId(owner);
+ if(id==='levitate'&&gravityActive(state,owner))return Object.freeze([]);
  if (owner.modifiers?.some(m=>m.kind==='ability-suppression') || !state.rules.abilities || !id || owner.currentHP <= 0 || owner.deployment !== 'active') return Object.freeze([]);
  const species = data.getSpecies(owner.pokemon.speciesId);
  if (!species) return Object.freeze([{kind:'manual', reason:'Unknown ability owner species'}]);

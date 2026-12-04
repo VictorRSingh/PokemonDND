@@ -1,8 +1,8 @@
 # Bulk move sweep: dependency backlog
 
-Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 144 newly executable, 89 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
+Baseline: 38314f9 (440/673). All 233 originally pending IDs accounted for: 150 newly executable, 83 deferred. Source hashes retained. Categories are triage, not proof a capability is absent.
 
-Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch, Horn Attack, Megahorn, Throat Chop, Multi-Attack, Revelation Dance, Grassy Terrain, Bounce, Dig, Dive, Fly, Phantom Force, Shadow Force, Sky Uppercut, Swift, Hyperspace Hole.
+Newly executable: Clanging Scales, Clear Smog, Crush Grip, Darkest Lariat, Disarming Voice, Eerie Impulse, Electroweb, Eruption, Explosion, Final Gambit, Fire Lash, First Impression, Flash, Flatter, Flower Shield, Follow Me, Frustration, Gear Up, Glaciate, Guard Split, Guard Swap, Haze, High Horsepower, Infestation, Laser Focus, Leaf Storm, Light of Ruin, Luster Purge, Magnet Rise, Magnetic Flux, Mat Block, Moongeist Beam, Perish Song, Petal Dance, Play Nice, Pollen Puff, Present, Psychic Fangs, Rage Powder, Rapid Spin, Return, Roost, Screech, Seed Flare, Self-Destruct, Shock Wave, Slack Off, Snarl, Snore, Speed Swap, Storm Throw, Sunsteel Strike, Tearful Look, Thrash, Toxic Thread, Tri Attack, Defog, Diamond Storm, Dual Chop, Fire Blast, Focus Punch, Forest's Curse, Freeze Shock, Gear Grind, Hail, Hyperspace Fury, Ice Burn, Magma Storm, Origin Pulse, Precipice Blades, Razor Wind, Reflect Type, Sandstorm, Soak, Solar Beam, Solar Blade, Trick-or-Treat, Twineedle, Worry Seed, Zing Zap, Ally Switch, Amnesia, Attract, Beak Blast, Bide, Camouflage, Conversion, Counter, Crafty Shield, Curse, Doom Desire, Earthquake, Electric Terrain, Entrainment, Fairy Lock, Fissure, Flying Press, Fusion Bolt, Fusion Flare, Grudge, Healing Wish, Hidden Power, Last Resort, Lunar Dance, Lunge, Magnitude, Memento, Metal Burst, Misty Terrain, Psychic Terrain, Role Play, Rototiller, Skill Swap, Skull Bash, Sky Attack, Sludge Bomb, Smack Down, Spore, Struggle Bug, Stun Spore, Telekinesis, Thousand Arrows, Thousand Waves, Tickle, Weather Ball, Wish, Beat Up, Encore, Sucker Punch, Horn Attack, Megahorn, Throat Chop, Multi-Attack, Revelation Dance, Grassy Terrain, Bounce, Dig, Dive, Fly, Phantom Force, Shadow Force, Sky Uppercut, Swift, Hyperspace Hole, Power Split, Power Swap, Belly Drum, Leech Seed, Gravity, Vital Throw.
 
 ## turn-switch-delegation (12)
 
@@ -62,7 +62,7 @@ A new authorized trigger, pre/post-roll timing, retaliation, healing/status or d
 - Toxic Spikes (toxic-spikes)
 - Wide Guard (wide-guard)
 
-## charge-release (5)
+## charge-release (4)
 
 Two-turn commitment, continuation target selection and interruption; may require untargetable state, delayed or optional release.
 
@@ -70,7 +70,6 @@ Two-turn commitment, continuation target selection and interruption; may require
 - Outrage (outrage)
 - Sky Drop (sky-drop)
 - Swords Dance (swords-dance)
-- Vital Throw (vital-throw)
 
 ## inventory-consent (11)
 
@@ -88,11 +87,10 @@ Held-item metadata, berry identification/effects, consent, restorative history o
 - Pluck (pluck)
 - Recycle (recycle)
 
-## economy-loyalty (3)
+## economy-loyalty (2)
 
 Pokémon-only campaign economy/loyalty policy and authoritative reward or held item healing enforcement.
 
-- Belly Drum (belly-drum)
 - Happy Hour (happy-hour)
 - Pay Day (pay-day)
 
@@ -107,7 +105,7 @@ Temporary typing/ability changes, dynamic STAB and all affected immunity/status/
 - Techno Blast (techno-blast)
 - Transform (transform)
 
-## choice-copy-history (14)
+## choice-copy-history (12)
 
 Explicit move/ability choices, historical usage and replay, move copy authorization or optional roll-stage decision.
 
@@ -118,8 +116,6 @@ Explicit move/ability choices, historical usage and replay, move copy authorizat
 - Mimic (mimic)
 - Mirror Move (mirror-move)
 - Nature Power (nature-power)
-- Power Split (power-split)
-- Power Swap (power-swap)
 - Psych Up (psych-up)
 - Sketch (sketch)
 - Sleep Talk (sleep-talk)
@@ -136,19 +132,17 @@ Resolve contradictory/truncated range, type, scaling or rule text against origin
 - Signal Beam (signal-beam)
 - Spacial Rend (spacial-rend)
 
-## persistent-area (2)
+## persistent-area (1)
 
 Spatial area ownership, lifetime, movement entry/start/end events and terrain or grounding interaction.
 
-- Gravity (gravity)
 - Smokescreen (smokescreen)
 
-## special-state (3)
+## special-state (2)
 
 Dedicated combatant/encounter state, atomic effects, or condition exceptions beyond current narrow mechanics.
 
 - Double Team (double-team)
-- Leech Seed (leech-seed)
 - Substitute (substitute)
 
 ## multi-target-selection (2)

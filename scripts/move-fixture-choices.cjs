@@ -7,6 +7,6 @@ function setup(id,spec){
  if(['electric-terrain','misty-terrain','psychic-terrain','rototiller','grassy-terrain'].includes(id))spec.rules={...spec.rules,terrain:true};
  return spec;
 }
-function choices(id){return id==='flying-press'?{damageTypeChoice:'fighting'}:id==='conversion'||id==='camouflage'?{defensiveTypeChoice:'normal'}:id==='amnesia'?{buffChoice:'tackle'}:{}}
+function choices(id){return ['power-split','power-swap'].includes(id)?{buffChoice:'str'}:id==='flying-press'?{damageTypeChoice:'fighting'}:id==='conversion'||id==='camouflage'?{defensiveTypeChoice:'normal'}:id==='amnesia'?{buffChoice:'tackle'}:{}}
 function steps(id){return id==='tickle'?[{command:{action:'attack',actorId:'a',targetId:'b',moveId:'tackle'},policy:'seeded'}]:[]}
 module.exports={setup,choices,steps};

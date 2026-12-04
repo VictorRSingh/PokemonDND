@@ -5,6 +5,7 @@ import type {GameDataRegistry} from '../data/registry';
 import type {Combatant,EncounterState} from './types';
 import { effectiveDefensivePokemonTypes,effectiveTypeMultiplier } from './effective-types';
 import {isRaised} from './grounding';
+import {gravityActive} from './gravity-field';
 
 export function foresightType(type:DamageType){return type==='normal'||type==='fighting'||type==='ghost'}
 export function moveEffectiveness(state:EncounterState,actor:Combatant,target:Combatant,type:DamageType,species:PokemonSpeciesDefinition,registry:GameDataRegistry,foresight=!!actor.modifiers?.some(m=>m.kind==='foresight')){
@@ -12,7 +13,7 @@ export function moveEffectiveness(state:EncounterState,actor:Combatant,target:Co
  const native=target.kind==='pokemon'?effectiveTypeMultiplier(type,target,species,registry):typeMultiplier(type,species);
  const personal=foresightType(type)&&(foresight||concentrating(actor,'odor-sleuth')&&withinField(state,actor,target,30));
  const marked=types.some(t=>t==='dark'||t==='ghost')&&target.modifiers?.some(m=>m.kind==='miracle-eye');
- const forcedGrounded=target.modifiers?.some(m=>m.kind==='grounded')===true;
+ const forcedGrounded=gravityActive(state,target)||target.modifiers?.some(m=>m.kind==='grounded')===true;
  const roostingFlying=type==='ground'&&types.includes('flying')&&target.modifiers?.some(m=>m.kind==='roost');
  if(type==='ground'&&!forcedGrounded&&!marked&&(concentrating(target,'magnet-rise')||isRaised(state,target,registry)&&!roostingFlying))return 0;
  if(native!==0)return native;

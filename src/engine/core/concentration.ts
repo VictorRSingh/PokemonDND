@@ -1,12 +1,13 @@
 import {hasPlusMinus} from './ability-effects';
 import {soundMoveBlocked} from './sound-moves';
 import {phaseState,clearPhase} from './phase-state';
+import {gravityBlocksMove} from './gravity-field';
 import { effectiveAbilityId } from './effective-abilities';
 import type {GameDataRegistry} from '../data/registry';
 import {handlers} from './moves/definitions';
 import {effectiveSpeed,defensiveMoves} from './defensive-effects';
 import type {Combatant,EncounterState} from './types';
-export const concentrationMoves=['curse','uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth','spotlight','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','gear-up','reflect-type','diamond-storm','hail','sandstorm','magma-storm','smokescreen','telekinesis'] as const;
+export const concentrationMoves=['curse','uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth','spotlight','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','gear-up','reflect-type','diamond-storm','hail','sandstorm','magma-storm','smokescreen','telekinesis','power-split','gravity'] as const;
 export type ConcentrationMove=typeof concentrationMoves[number];
 export function concentration(p:Combatant){return p.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId!=='beak-blast'||concentrationMoves.some(k=>k===m.kind))}
 export function concentrating(p:Combatant,kind:ConcentrationMove){return concentration(p)?.kind===kind}
@@ -53,6 +54,7 @@ export function odorBlocksMove(s:EncounterState,actor:Combatant,moveId:string,bu
 }
 export function ragePowderSources(s:EncounterState,actor:Combatant){return (actor.modifiers??[]).filter(m=>m.kind==='rage-powder'&&s.combatants.some(c=>c.id===m.sourceId&&c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0));}
 export function moveRestriction(s:EncounterState,actor:Combatant,moveId:string,targetId?:string,damaging=true,buffChoice?:string):string|undefined{
+ if(gravityBlocksMove(s,actor,moveId))return 'Gravity prevents this move';
  const phase=phaseState(actor);if(phase&&(phase.moveId!==moveId||phase.amount!==1))return 'Finish the phased move on your next turn';
  if(soundMoveBlocked(actor,moveId))return 'Throat Chop prevents sound-based moves';
  if(targetId!==undefined){const handler=handlers[moveId];const attack=moveId==='struggle'||!!handler&&handler.save?.mode!=='damage'&&handler.itemEffect!=='swap-on-failed-save';if(attack){const lures=s.combatants.filter(c=>c.kind==='pokemon'&&c.deployment==='active'&&c.currentHP>0&&c.sideId!==actor.sideId&&c.modifiers?.some(m=>m.kind==='follow-me')&&withinField(s,c,actor,50));if(lures.length&&!lures.some(c=>c.id===targetId))return 'Follow Me requires attacking its caster';}}
@@ -116,7 +118,7 @@ export function normalizeConcentration(s:EncounterState,before:EncounterState=s)
  })}:c);
  const lures=linked.map(c=>c.modifiers?.some(m=>m.kind==='rage-powder')?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='rage-powder'||linked.some(p=>p.id===m.sourceId&&p.kind==='pokemon'&&p.deployment==='active'&&p.currentHP>0))}:c);
  const flux=lures.map(c=>c.modifiers?.some(m=>m.kind==='magnetic-flux')?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='magnetic-flux'||lures.some(p=>p.id===m.sourceId&&p.kind==='pokemon'&&p.currentHP>0&&p.deployment==='active'))}:c);
- const withCombatants={...s,combatants:flux.map(c=>phaseState(c)&&(s.status==='completed'||c.currentHP<=0||c.kind==='pokemon'&&(c.deployment!=='active'||c.nonvolatile?.kind==='frozen'||c.paralysisBlocked||c.volatile.some(m=>m.kind==='asleep')))?clearPhase(c):c)};
+ const withCombatants={...s,combatants:flux.map(c=>phaseState(c)&&(s.status==='completed'||c.currentHP<=0||gravityBlocksMove(s,c,phaseState(c)?.moveId??'')||c.kind==='pokemon'&&(c.deployment!=='active'||c.nonvolatile?.kind==='frozen'||c.paralysisBlocked||c.volatile.some(m=>m.kind==='asleep')))?clearPhase(c):c)};
  const zones=(withCombatants.zones??[]).filter(z=>{
   if((withCombatants.turn?.round??0)>=z.expiresRound)return false;
   const owner=flux.find(c=>c.id===z.ownerId);

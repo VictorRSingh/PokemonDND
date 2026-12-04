@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 584,
+    "automated": 590,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 149,
     "starterMoves": 80
@@ -49,14 +49,6 @@
       "timing": "1 action",
       "range": "15ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "belly-drum",
-      "name": "Belly Drum",
-      "timing": "1 action",
-      "range": "Self",
-      "duration": "While in battle",
       "starterMove": false
     },
     {
@@ -196,14 +188,6 @@
       "starterMove": false
     },
     {
-      "id": "gravity",
-      "name": "Gravity",
-      "timing": "1 action",
-      "range": "40 foot sphere",
-      "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
       "id": "happy-hour",
       "name": "Happy Hour",
       "timing": "1 action",
@@ -272,14 +256,6 @@
       "name": "Judgment",
       "timing": "1 action",
       "range": "100ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "leech-seed",
-      "name": "Leech Seed",
-      "timing": "1 action",
-      "range": "80ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -401,22 +377,6 @@
       "timing": "1 reaction",
       "range": "30ft",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "power-split",
-      "name": "Power Split",
-      "timing": "1 action",
-      "range": "30ft",
-      "duration": "1 minute, Concentration",
-      "starterMove": false
-    },
-    {
-      "id": "power-swap",
-      "name": "Power Swap",
-      "timing": "1 bonus action",
-      "range": "40ft",
-      "duration": "1 round",
       "starterMove": false
     },
     {
@@ -686,14 +646,6 @@
     {
       "id": "u-turn",
       "name": "U-Turn",
-      "timing": "1 action",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "vital-throw",
-      "name": "Vital Throw",
       "timing": "1 action",
       "range": "Melee",
       "duration": "Instantaneous",

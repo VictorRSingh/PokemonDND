@@ -44,7 +44,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    caster=beginChargedMove(used,input.moveId,s.turn!.round,support.chargeAcBonus??0);
    if(input.moveId==='bide')caster={...caster,modifiers:caster.modifiers?.map(m=>m.kind==='move-charge'&&m.moveId==='bide'?{...m,kind:'bide' as const,expiresRound:s.turn!.round+(actor.level>=10?3:2),expiresOnTurn:false,expiresAtEnd:false,appliedRound:s.turn!.round}:m)};
    recipient=caster;
-   message=isPhaseMove(input.moveId)?definition.name+' phased; reappear and attack on your next turn':definition.name+' charged; release it as an action on your next turn while concentration holds';
+   message=input.moveId==='vital-throw'?'Vital Throw held until your next turn':isPhaseMove(input.moveId)?definition.name+' phased; reappear and attack on your next turn':definition.name+' charged; release it as an action on your next turn while concentration holds';
   }else if(support.effect==='move-lock'){
    const chosen=input.buffChoice;if(!chosen||chosen==='amnesia'||!actor.pokemon.learnedMoves.some(m=>m.moveId===chosen))throw new Error('Choose another learned move to forget');
    caster={...recordActivity(used),modifiers:[...(used.modifiers??[]).filter(m=>m.kind!=='amnesia'),{kind:'amnesia',targetId:chosen,amount:2,expiresRound:s.turn!.round+10,expiresOnTurn:true}]};recipient=caster;message=definition.name+' grants +2 to saving throws; '+chosen+' is forgotten for 10 rounds';
@@ -180,7 +180,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
   }
   let state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===recipient.id?recipient:c.id===caster.id?caster:c)},s));
   const outcome=battleOutcome(state);
-  if((support.effect==='instant-faint'||input.moveId==='natures-madness')&&context.completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:context.v+1});
+  if((support.effect==='instant-faint'||input.moveId==='natures-madness'||input.moveId==='belly-drum')&&context.completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:context.v+1});
   return freeze({state,save:customSave,attack:undefined,damage:undefined,amount:0,supportMessage:message,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});
 
 }

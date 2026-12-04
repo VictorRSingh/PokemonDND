@@ -1,12 +1,11 @@
 # Unimplemented Pokémon Moves
 
-Pending moves: **89 of 673**. Source: move-capability-audit.json.
+Pending moves: **83 of 673**. Source: move-capability-audit.json.
 
 - After You
 - Assist
 - Baton Pass
 - Belch
-- Belly Drum
 - Bestow
 - Block
 - Bug Bite
@@ -24,7 +23,6 @@ Pending moves: **89 of 673**. Source: move-capability-audit.json.
 - Embargo
 - Fling
 - Future Sight
-- Gravity
 - Happy Hour
 - Heal Block
 - Heart Swap
@@ -34,7 +32,6 @@ Pending moves: **89 of 673**. Source: move-capability-audit.json.
 - Instruct
 - Ion Deluge
 - Judgment
-- Leech Seed
 - Magic Coat
 - Magic Room
 - Me First
@@ -50,8 +47,6 @@ Pending moves: **89 of 673**. Source: move-capability-audit.json.
 - Pay Day
 - Pluck
 - Powder
-- Power Split
-- Power Swap
 - Psych Up
 - Psycho Shift
 - Pursuit
@@ -86,7 +81,6 @@ Pending moves: **89 of 673**. Source: move-capability-audit.json.
 - Transform
 - Trick Room
 - U-Turn
-- Vital Throw
 - Volt Switch
 - Whirlwind
 - Wide Guard

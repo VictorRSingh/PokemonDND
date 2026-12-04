@@ -12,6 +12,8 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  ...Object.fromEntries(Object.entries(areaMoves).map(([id,rule])=>[id,{range:rule.pointRange??0,target:'self' as const}])),
  'forests-curse':customSupportRules['forests-curse'],'soak':customSupportRules['soak'],'trick-or-treat':customSupportRules['trick-or-treat'],
  'conversion':customSupportRules['conversion'],
+ 'power-split':customSupportRules['power-split'],'power-swap':customSupportRules['power-swap'],'belly-drum':customSupportRules['belly-drum'],gravity:customSupportRules.gravity,
+ 'vital-throw':{range:5,target:'self',effect:'charge'},
  'camouflage':customSupportRules['camouflage'],
  'fairy-lock':{range:0,target:'self',effect:'switch-lock'},
  'ally-switch':{range:50,target:'ally',effect:'position-swap'},
@@ -57,7 +59,7 @@ export const supportMoves:Readonly<Record<string,SupportRule>>=Object.freeze({
  safeguard:{range:0,target:'self',effect:'field'},mist:{range:30,target:'any',effect:'field'},
  refresh:{range:0,target:'self',effect:'refresh'},
  purify:{range:15,target:'other',effect:'purify'},
- ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&id!=='odor-sleuth'&&id!=='spotlight'&&!['curse','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','reflect-type','hail','sandstorm','diamond-storm','magma-storm','smokescreen'].includes(id)&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
+ ...Object.fromEntries(concentrationMoves.filter(id=>id!=='fire-spin'&&id!=='odor-sleuth'&&id!=='spotlight'&&!['curse','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','reflect-type','hail','sandstorm','diamond-storm','magma-storm','smokescreen','power-split','gravity'].includes(id)&&!areaMoves[id]).map(id=>[id,{range:({growth:30,disable:60,'feather-dance':50,imprison:30,taunt:40} as Record<string,number>)[id]??0,target:['disable','feather-dance','imprison','taunt'].includes(id)?'other':id==='growth'?'any':'self',effect:'concentration' as const}])),
  curse:customSupportRules.curse,ingrain:customSupportRules['ingrain'],
  yawn:customSupportRules['yawn'],
  'pain-split':customSupportRules['pain-split'],endeavor:customSupportRules['endeavor'],
@@ -93,7 +95,7 @@ export function battleAreaSelectionRule(s:EncounterState,actor:Combatant,moveId:
  const support=supportMoves[moveId],rule=areaMoves[moveId];
  if(support?.effect==='zone'&&support.pointRange!==undefined&&support.radius!==undefined&&support.zoneDamageType)return {pointRange:support.pointRange,radius:support.radius,type:support.zoneDamageType,includeCaster:true};
  if(support?.effect==='charge'){
-  const charged=actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge')&&m.moveId===moveId);
+  const charged=actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge'||m.kind==='vital-throw')&&m.moveId===moveId);
   const instant=!charged&&['solar-beam','solar-blade'].includes(moveId)&&environmentAt(s).weather==='sun';
   if(charged?.amount!==1&&!instant)return undefined;
  }
@@ -103,7 +105,7 @@ export function battleTargetMode(moveId:string):TargetMode{return supportMoves[m
 export function battleMoveTargetEligible(actor:Combatant,target:Combatant,moveId:string,allowImmediateChargeTarget=false){
  if(target.kind!=='pokemon'||target.deployment!=='active'||target.currentHP<=0||target.id!==actor.id&&!phaseTargetAllowed(target,moveId))return false;
  if(phaseState(actor)&&phaseState(actor)?.moveId!==moveId)return false;
- const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge')&&m.moveId===moveId):undefined;
+ const charged=actor.kind==='pokemon'?actor.modifiers?.find(m=>(m.kind==='move-charge'||m.kind==='bide'||m.kind==='phase-charge'||m.kind==='vital-throw')&&m.moveId===moveId):undefined;
  if(charged)return charged.amount===1?(areaMoves[moveId]?target.id===actor.id:target.id!==actor.id):target.id===actor.id;
  if(allowImmediateChargeTarget&&moveId==='solar-beam')return true;
  if(allowImmediateChargeTarget&&moveId==='solar-blade')return target.id!==actor.id;
