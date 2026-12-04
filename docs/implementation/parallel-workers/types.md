@@ -1,6 +1,6 @@
 # Worker: Dynamic types, abilities, items and rewards
 
-Branch: feat/move-types | 21 exclusive pending moves | shared baseline 566/673.
+Branch: feat/move-types | 21 exclusive pending moves | shared baseline 571/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -48,3 +48,5 @@ Use focused gate: node scripts/check-worker-batch.cjs types tests/move-<family>.
 At checkpoint/end update report-types.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs types --finish tests/move-<family>.test.cjs
 
 Integrated wave 2: 9 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.
+
+Coordinator continuation: 0 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.

@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "snapshot": "bulk-completion-wave-3",
-  "baseGameplayCommit": "d019637e5bdd0b9a51fc0f75771ffb93f7e188da",
-  "baseExecutable": 566,
-  "pendingAtStart": 107,
-  "assignedCount": 107,
+  "snapshot": "bulk-completion-wave-3-coordinator",
+  "baseGameplayCommit": "cc63d19e078c12cb2e2fa8b9c29dc1e517bd2124",
+  "baseExecutable": 571,
+  "pendingAtStart": 102,
+  "assignedCount": 102,
   "unassignedCount": 0,
-  "parityBaseline": "wave2-baseline-parity.json",
+  "parityBaseline": "wave3-coordinator-baseline-parity.json",
   "workers": [
     {
       "key": "charge",
@@ -106,7 +106,6 @@
         "swift",
         "block",
         "captivate",
-        "encore",
         "heal-block",
         "hold-hands",
         "magic-coat",
@@ -122,7 +121,6 @@
         "stealth-rock",
         "sticky-web",
         "strength-sap",
-        "sucker-punch",
         "toxic-spikes",
         "wide-guard",
         "round",
@@ -130,16 +128,9 @@
         "super-fang"
       ],
       "starterPriority": [
-        "encore",
         "helping-hand"
       ],
       "families": [
-        {
-          "name": "Complete multi-target correctness and simple reactions",
-          "ids": [
-            "sucker-punch"
-          ]
-        },
         {
           "name": "Hit/damage/healing/status windows",
           "ids": [
@@ -157,7 +148,6 @@
             "hold-hands",
             "strength-sap",
             "snatch",
-            "encore",
             "wide-guard",
             "helping-hand",
             "round",
@@ -207,7 +197,9 @@
         "metal-burst",
         "spore",
         "struggle-bug",
-        "stun-spore"
+        "stun-spore",
+        "encore",
+        "sucker-punch"
       ]
     },
     {
@@ -313,7 +305,6 @@
         "after-you",
         "assist",
         "baton-pass",
-        "beat-up",
         "circle-throw",
         "dragon-tail",
         "parting-shot",
@@ -322,8 +313,6 @@
         "u-turn",
         "volt-switch",
         "whirlwind",
-        "horn-attack",
-        "megahorn",
         "destiny-bond"
       ],
       "starterPriority": [
@@ -362,15 +351,12 @@
             "u-turn",
             "volt-switch",
             "parting-shot",
-            "whirlwind",
-            "horn-attack",
-            "megahorn"
+            "whirlwind"
           ]
         },
         {
           "name": "Owner/roster and faint transitions",
           "ids": [
-            "beat-up",
             "destiny-bond",
             "baton-pass",
             "assist"
@@ -389,7 +375,10 @@
         "healing-wish",
         "lunar-dance",
         "memento",
-        "thousand-waves"
+        "thousand-waves",
+        "beat-up",
+        "horn-attack",
+        "megahorn"
       ]
     },
     {
