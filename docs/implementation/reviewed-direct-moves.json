@@ -1095,5 +1095,9 @@
     "timedHit": "attack-disadvantage",
     "timedThreshold": 15,
     "timedOnRoll": true
+  },
+  "Weather Ball": {
+    "sourceHash": "ddbdac241b64fe0fc81cbe08249c15e460136e533d712f627fcbfae78826c953",
+    "weatherBall": true
   }
 }

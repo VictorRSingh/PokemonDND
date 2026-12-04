@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 524,
-    "pending": 149,
+    "automatedExecution": 525,
+    "pending": 148,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 367
+    "executableAwaitingParityReview": 368
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -27,7 +27,7 @@
     {
       "capability": "persistent-zone",
       "state": "partial",
-      "affectedMoves": 13,
+      "affectedMoves": 12,
       "possibleSingleDependencyMoves": 6,
       "pendingStarters": 1
     },
@@ -130,14 +130,14 @@
       "pendingStarters": 0
     },
     {
-      "capability": "weather-or-terrain",
+      "capability": "multi-hit",
       "state": "partial",
-      "affectedMoves": 3,
+      "affectedMoves": 2,
       "possibleSingleDependencyMoves": 1,
       "pendingStarters": 0
     },
     {
-      "capability": "multi-hit",
+      "capability": "weather-or-terrain",
       "state": "partial",
       "affectedMoves": 2,
       "possibleSingleDependencyMoves": 1,
@@ -861,7 +861,7 @@
     {"id":"water-sport","name":"Water Sport","path":"compiled-area","starterPriority":false,"sourceHash":"97d940b15a54e5e4d640c4cef61489abe026b0ae9c14c85d6d1d0d5eb51d075c","components":["damage","circle-targeting"],"verification":"automated-execution"},
     {"id":"water-spout","name":"Water Spout","path":"compiled-direct","starterPriority":false,"sourceHash":"df833532f02e1cf1597dd289b7911a141fcb065e7cab0fdccbd20ef89eebcc5b","components":["damage","damage-roll","healing","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"waterfall","name":"Waterfall","path":"compiled-area","starterPriority":false,"sourceHash":"c2588094bfdb16f6b30b9e1263d368ebf44308f92630066ac1f32baf7f3d6d5c","components":["damage","damage-roll","save","save-half","conditions","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
-    {"id":"weather-ball","name":"Weather Ball","path":"pending","starterPriority":false,"sourceHash":"b7246d625b3a089445a7706a840b381405d4dd535816a44a2e9d86863ffc4b77","components":["damage","damage-roll","persistent-zone","weather-or-terrain","level-scaling"],"candidateDependencies":["persistent-zone","weather-or-terrain"],"review":"whole-description-required"},
+    {"id":"weather-ball","name":"Weather Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"b7246d625b3a089445a7706a840b381405d4dd535816a44a2e9d86863ffc4b77","components":["damage","damage-roll","persistent-zone","weather-or-terrain","level-scaling"],"verification":"automated-execution"},
     {"id":"whirlpool","name":"Whirlpool","path":"compiled-direct","starterPriority":false,"sourceHash":"cffaca679323c45ef30f04f7f9a59b4a43a7f9ccab2fd64a49a5e035eaaa1d53","components":["damage","damage-roll","save","attack-roll","conditions","turn-boundary","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"whirlwind","name":"Whirlwind","path":"pending","starterPriority":false,"sourceHash":"9e98f6d307e0e8bd76788037cf5a98d228f265eaaa3b3b071fca99132a188b75","components":["save","conditions","stat-modifiers","turn-boundary","circle-targeting","flee-or-force-switch"],"candidateDependencies":["flee-or-force-switch"],"review":"whole-description-required"},
     {"id":"wide-guard","name":"Wide Guard","path":"pending","starterPriority":false,"sourceHash":"08e0830bba6f7e129f2fa9d38d2400e4865f60e75e73585095494889674d083e","components":["damage","reaction-window","optional-effect"],"reactionWindows":["damage-proposed","move-activated"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},

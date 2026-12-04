@@ -2638,5 +2638,16 @@ export const compiledDirectMoves = {
     "timedHit": "attack-disadvantage",
     "timedThreshold": 15,
     "timedOnRoll": true
+  },
+  "weather-ball": {
+    "range": 30,
+    "type": "normal",
+    "dice": [
+      "1d8",
+      "2d6",
+      "4d4",
+      "3d10"
+    ],
+    "weatherBall": true
   }
 } as const;

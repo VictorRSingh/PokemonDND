@@ -3,9 +3,11 @@ import {damageAfterDefense} from './defensive-effects';
 import type { Combatant, EncounterState } from './types';
 import type { GameDataRegistry } from '../data/registry';
 import {isGrounded} from './grounding';
+import type {DamageType} from '../data/types';
 export const weatherKinds=['clear','sun','rain','sandstorm','hail','snow'] as const;
 export const terrainKinds=['none','electric','grassy','misty','psychic'] as const;
 export type Weather=typeof weatherKinds[number];
+export function weatherBallType(weather:Weather):DamageType{return weather==='sun'?'fire':weather==='rain'?'water':weather==='sandstorm'?'rock':weather==='hail'||weather==='snow'?'ice':'normal';}
 export type FieldTerrain=typeof terrainKinds[number];
 export interface Environment { readonly weather:Weather; readonly terrain:FieldTerrain; readonly weatherUntil:number; readonly terrainUntil:number }
 export const emptyEnvironment:Environment={weather:'clear',terrain:'none',weatherUntil:0,terrainUntil:0};

@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 524,
+    "automated": 525,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -1168,14 +1168,6 @@
       "name": "Volt Switch",
       "timing": "1 action",
       "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "weather-ball",
-      "name": "Weather Ball",
-      "timing": "1 action",
-      "range": "30ft",
       "duration": "Instantaneous",
       "starterMove": false
     },

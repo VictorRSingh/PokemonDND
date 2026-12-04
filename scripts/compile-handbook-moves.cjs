@@ -31,6 +31,11 @@ function compile(x,review){
   tiers=review.reconciledTiers;
  }
  const type=normalize(x.type).toLowerCase();
+ if(review.weatherBall){
+  const base=d.match(/dealing (\d+d\d+) \+ MOVE damage of that type/i),weatherTiers=higher.match(/^The damage dice roll for this move changes to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17\.$/i);
+  if(x.name!=='Weather Ball'||type!=='normal'||normalize(x.move_time)!=='1 action'||normalize(x.duration)!=='Instantaneous'||normalize(x.range)!=='30ft'||!base||!weatherTiers||!/Harsh Sunlight\|Fire/.test(d)||!/Rain\|Water/.test(d)||!/Sandstorm\|Rock/.test(d)||!/Hail or Snow\|Ice/.test(d)||!/Foggy or Cloudy\|Normal/.test(d))throw Error('Unsupported Weather Ball source: '+x.name);
+  return {range:30,type,dice:[base[1],...weatherTiers.slice(1)],weatherBall:true};
+ }
  if(review.charge){
   const base=d.match(/(\d+d\d+)\s*\+\s*MOVE\s+(\w+)\s+damage/i),chargedTiers=higher.match(/changes? to (\d+d\d+) at level 5, (\d+d\d+) at level 10, and (\d+d\d+) at level 17/i);
   if(!base||!chargedTiers||normalize(x.duration).toLowerCase()!=='1 round, concentration'||normalize(x.move_time)!==(review.chargeTiming??'1 action, charge')||!validTypes.has(type)||base[2].toLowerCase()!==type)throw Error('Unsupported charged direct attack: '+x.name);

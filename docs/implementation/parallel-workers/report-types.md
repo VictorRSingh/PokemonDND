@@ -4,9 +4,9 @@
 
 Previously implemented IDs: `forests-curse`, `soak`, `trick-or-treat`, `reflect-type`, and `worry-seed`.
 
-Focused checkpoints complete `entrainment`, `role-play`, `skill-swap`, and `lunge`. Pending assigned IDs are `burn-up`, `camouflage`, `conversion`, `conversion-2`, `electrify`, `flying-press`, `hidden-power`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `simple-beam`, `techno-blast`, `transform`, `weather-ball`, `belch`, `bestow`, `bug-bite`, `embargo`, `fling`, `happy-hour`, `incinerate`, `pay-day`, `pluck`, `recycle`, and `spectral-thief`.
+Focused checkpoints complete `entrainment`, `role-play`, `skill-swap`, `lunge`, and `weather-ball`. Pending assigned IDs are `burn-up`, `camouflage`, `conversion`, `conversion-2`, `electrify`, `flying-press`, `hidden-power`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `simple-beam`, `techno-blast`, `transform`, `belch`, `bestow`, `bug-bite`, `embargo`, `fling`, `happy-hour`, `incinerate`, `pay-day`, `pluck`, `recycle`, and `spectral-thief`.
 
-The active capability audit reports 524/673 executable (77.9%), with 149 pending globally and 26 in this worker's allocation.
+The active capability audit reports 525/673 executable (78.0%), with 148 pending globally and 25 in this worker's allocation.
 
 ## Implemented mechanics
 
@@ -47,8 +47,9 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 - `simple-beam` remains pending because the assigned Simple ability's stat-stage behavior is not implemented; assigning that ability without its effect would be an incomplete move.
 - Gate: `node scripts/check-worker-batch.cjs types tests/move-types-ability-family.test.cjs` passed. The focused table covers levels 1, 5, 10, and 17, save success/failure, each transfer pattern, ten-round modifier duration, catalog ranges, and deterministic V2 replay through the sandbox helper.
 - Lunge uses Water damage because that is the explicit damage type in its description, although the move catalog labels the move Bug. On a natural roll of 15 or higher, the target receives next-attack disadvantage even if the attack misses.
-- Gate: `node scripts/check-worker-batch.cjs types tests/move-types-dynamic-family.test.cjs` passed. The focused table covers natural rolls 14/15, hit and miss outcomes, levels 1, 5, 10, and 17, and deterministic V2 replay.
-- Checkpoint total after regeneration: 524/673 executable (77.9%); 149 remain globally, 26 remain in this worker's allocation.
+- Weather Ball follows its source table: sun Fire, rain Water, sandstorm Rock, hail/snow Ice, otherwise Normal. Foggy/cloudy states are absent from the encounter weather model and are not invented.
+- Gate: `node scripts/check-worker-batch.cjs types tests/move-types-dynamic-family.test.cjs` passed. Focused cases cover Lunge's natural 14/15 threshold on hit and miss, Weather Ball's six modeled weather states, levels 1/5/10/17, effectiveness, and deterministic V2 replay.
+- Checkpoint total after regeneration: 525/673 executable (78.0%); 148 remain globally, 25 remain in this worker's allocation.
 
 ### Prior type-effect checkpoint
 
@@ -66,6 +67,7 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 ## Manual acceptance checklist
 
 - [ ] Verify Entrainment, Role Play, and Skill Swap against a Pokémon with a different selected ability; failed WIS saves should produce the described copy or exchange, and successful saves should leave both abilities unchanged.
+- [ ] Use Weather Ball in clear weather, sun, rain, sandstorm, hail, and snow; confirm the resulting attack uses Normal, Fire, Water, Rock, Ice, and Ice damage respectively.
 - [ ] End ten rounds and confirm temporary ability overrides expire. Confirm the species catalog remains unchanged.
 
 - [ ] In a battle, fail each type-replacement save and confirm the type affects incoming effectiveness and matching outgoing STAB; pass each save and confirm no type change.
