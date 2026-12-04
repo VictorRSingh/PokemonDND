@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 520,
+    "automated": 523,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -322,14 +322,6 @@
       "range": "100ft",
       "duration": "Instantaneous",
       "starterMove": true
-    },
-    {
-      "id": "entrainment",
-      "name": "Entrainment",
-      "timing": "1 action",
-      "range": "60ft",
-      "duration": "1 minute",
-      "starterMove": false
     },
     {
       "id": "fairy-lock",
@@ -828,14 +820,6 @@
       "starterMove": false
     },
     {
-      "id": "role-play",
-      "name": "Role Play",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "1 minute",
-      "starterMove": false
-    },
-    {
       "id": "rototiller",
       "name": "Rototiller",
       "timing": "1 action",
@@ -889,14 +873,6 @@
       "timing": "1 reaction",
       "range": "Self",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "skill-swap",
-      "name": "Skill Swap",
-      "timing": "1 action",
-      "range": "50ft",
-      "duration": "1 minute",
       "starterMove": false
     },
     {

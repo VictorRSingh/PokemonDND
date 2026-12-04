@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 520,
-    "pending": 153,
+    "automatedExecution": 523,
+    "pending": 150,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 363
+    "executableAwaitingParityReview": 366
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -140,13 +140,6 @@
       "capability": "multi-hit",
       "state": "partial",
       "affectedMoves": 2,
-      "possibleSingleDependencyMoves": 1,
-      "pendingStarters": 0
-    },
-    {
-      "capability": "ability-interaction",
-      "state": "missing",
-      "affectedMoves": 1,
       "possibleSingleDependencyMoves": 1,
       "pendingStarters": 0
     },
@@ -378,7 +371,7 @@
     {"id":"endeavor","name":"Endeavor","path":"shared-or-custom","starterPriority":false,"sourceHash":"0ad48d6a1d8cb3b128328e42909dd2938433b75273b9ff54620f02019cfc6ec5","components":["hp-assignment","save"],"verification":"original-handbook-pokemon-only"},
     {"id":"endure","name":"Endure","path":"compiled-reaction","starterPriority":false,"sourceHash":"4441d160c7012d51b13b53e6e7d887ba80d7d46d937e2e53ee669790d3332494","components":["reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["damage-proposed","faint"],"verification":"original-handbook-pokemon-only"},
     {"id":"energy-ball","name":"Energy Ball","path":"compiled-direct","starterPriority":false,"sourceHash":"56b674a4e77e2e19d0576398a76c33dda68992ae1947dccec92a5209b4328ee4","components":["damage","damage-roll","attack-roll","advantage","level-scaling"],"verification":"automated-execution"},
-    {"id":"entrainment","name":"Entrainment","path":"pending","starterPriority":false,"sourceHash":"e9cfe2c92eb0832891c4cb56b1d50a2d507211960f1ea6c5277891f475498ef7","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"entrainment","name":"Entrainment","path":"shared-or-custom","starterPriority":false,"sourceHash":"e9cfe2c92eb0832891c4cb56b1d50a2d507211960f1ea6c5277891f475498ef7","components":["save"],"verification":"automated-execution"},
     {"id":"eruption","name":"Eruption","path":"compiled-area","starterPriority":false,"sourceHash":"75e96b6347d585802914cb8bf81578c0af6d3b38befb48abe04d372f5bc9b8cc","components":["damage","damage-roll","healing","save","save-half","conditional-stab","cone-targeting","level-scaling"],"verification":"original-handbook-pokemon-only"},
     {"id":"explosion","name":"Explosion","path":"compiled-area","starterPriority":false,"sourceHash":"b35043867fd1fee7e205af0f9fa8d829d4a487439e47c276dd83386e4ba3c18e","components":["circle-targeting"],"verification":"original-handbook-pokemon-only"},
     {"id":"extrasensory","name":"Extrasensory","path":"compiled-direct","starterPriority":false,"sourceHash":"f6757e936e89fffbd03b1a4a3924dfe18e39ab576c3537762b7c6bcd7117c02f","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
@@ -693,7 +686,7 @@
     {"id":"rock-throw","name":"Rock Throw","path":"shared-or-custom","starterPriority":false,"sourceHash":"00346a99b8220a84bac4106a1c109084bfb4305f3500cfd6461b881eff906fe2","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"rock-tomb","name":"Rock Tomb","path":"compiled-direct","starterPriority":false,"sourceHash":"1461834a459d122d525f2af194bc97ae8b3d20404ceddbbcc424011920fa6cdd","components":["damage","damage-roll","save","save-half","conditions","turn-boundary","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"rock-wrecker","name":"Rock Wrecker","path":"compiled-direct","starterPriority":false,"sourceHash":"9f32215e5409beac6877c376c33dd17012051ecd527d0342d81943fbd4529ced","components":["damage","damage-roll","attack-roll","turn-boundary","recharge","optional-effect","level-scaling"],"verification":"automated-execution"},
-    {"id":"role-play","name":"Role Play","path":"pending","starterPriority":false,"sourceHash":"2ba867e98fd7f42d26e9493afbc47b638e5d3834d9b3d6bccfd4c53c174c1e9e","components":["save","ability-interaction"],"candidateDependencies":["ability-interaction"],"review":"whole-description-required"},
+    {"id":"role-play","name":"Role Play","path":"shared-or-custom","starterPriority":false,"sourceHash":"2ba867e98fd7f42d26e9493afbc47b638e5d3834d9b3d6bccfd4c53c174c1e9e","components":["save","ability-interaction"],"verification":"automated-execution"},
     {"id":"rolling-kick","name":"Rolling Kick","path":"compiled-direct","starterPriority":false,"sourceHash":"a4106850b2653a184e65915fdb11d9537116196cac25fae7f3cb9cce1f2a9994","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"rollout","name":"Rollout","path":"compiled-direct","starterPriority":false,"sourceHash":"ba22de3effddf842e5e0945e786e196100492af68eec1dad7acc8286c88715ab","components":["damage","damage-roll","attack-roll","stat-modifiers","move-history","level-scaling"],"verification":"automated-execution"},
     {"id":"roost","name":"Roost","path":"shared-or-custom","starterPriority":false,"sourceHash":"02b63de0f3695c64a9cc17394a983441885e5e7b149b3f0e03de9dd9ab1716c1","components":["damage","healing","turn-boundary","level-scaling"],"verification":"original-handbook-pokemon-only"},
@@ -734,7 +727,7 @@
     {"id":"simple-beam","name":"Simple Beam","path":"pending","starterPriority":false,"sourceHash":"bce583e9de607c85450e34d1d5a79ce79f7ece671abfada86accb7b124c94bb0","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
     {"id":"sing","name":"Sing","path":"compiled-area","starterPriority":false,"sourceHash":"0e4973dd4b304cd799c0d9759d1b6b96ed76db50ea1e454afa2a5f43d9ce4bfc","components":["conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"sketch","name":"Sketch","path":"pending","starterPriority":false,"sourceHash":"e0964f5ca70150102c49eb906ec37906c97f2ff7243080ca31c9fb1dd2bee022","components":["reaction-window"],"reactionWindows":["move-activated"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
-    {"id":"skill-swap","name":"Skill Swap","path":"pending","starterPriority":false,"sourceHash":"d64a6442225148e61c424872536fc44cac03f7b11207c306d63e680f74fb8d38","components":["save"],"candidateDependencies":[],"review":"whole-description-required"},
+    {"id":"skill-swap","name":"Skill Swap","path":"shared-or-custom","starterPriority":false,"sourceHash":"d64a6442225148e61c424872536fc44cac03f7b11207c306d63e680f74fb8d38","components":["save"],"verification":"automated-execution"},
     {"id":"skull-bash","name":"Skull Bash","path":"pending","starterPriority":false,"sourceHash":"56ed96e94889da7f83122d4214f41763796ec5608f966d0f2aa627f1137b5798","components":["damage","damage-roll","save","attack-roll","conditions","concentration","charge-release","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
     {"id":"sky-attack","name":"Sky Attack","path":"pending","starterPriority":false,"sourceHash":"add015fb1dcadb075ed5636fa44dcebb9515a874f5404fb0d24a696993e10e3c","components":["damage","damage-roll","attack-roll","concentration","charge-release","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
     {"id":"sky-drop","name":"Sky Drop","path":"pending","starterPriority":false,"sourceHash":"2bc0037bd36624141201cd138034370a76bd1c59f7d2858e6d2247a2379b5eb9","components":["damage","damage-roll","save","attack-roll","conditions","concentration","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},

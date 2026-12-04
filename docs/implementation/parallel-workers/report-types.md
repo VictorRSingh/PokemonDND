@@ -2,11 +2,11 @@
 
 ## Result
 
-Implemented these assigned IDs: `forests-curse`, `soak`, `trick-or-treat`, `reflect-type`, and `worry-seed`.
+Previously implemented IDs: `forests-curse`, `soak`, `trick-or-treat`, `reflect-type`, and `worry-seed`.
 
-Pending assigned IDs: `burn-up`, `camouflage`, `conversion`, `conversion-2`, `electrify`, `entrainment`, `flying-press`, `hidden-power`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `role-play`, `simple-beam`, `skill-swap`, `techno-blast`, `transform`, and `weather-ball`.
+The current focused checkpoint completes `entrainment`, `role-play`, and `skill-swap`. Pending assigned IDs are `burn-up`, `camouflage`, `conversion`, `conversion-2`, `electrify`, `flying-press`, `hidden-power`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `simple-beam`, `techno-blast`, `transform`, `weather-ball`, `belch`, `bestow`, `bug-bite`, `embargo`, `fling`, `happy-hour`, `incinerate`, `pay-day`, `pluck`, `recycle`, `lunge`, and `spectral-thief`.
 
-Coverage is 501/673 executable (74.4%), with 172 moves pending. These totals are relative to the 496-move worker baseline and must not be added to another branch's count.
+The active capability audit reports 523/673 executable (77.7%), with 150 pending globally and 27 in this worker's allocation.
 
 ## Implemented mechanics
 
@@ -31,14 +31,22 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 
 - Burn Up remains pending because the source range header says Self (15-foot circle), while the prose says a 5-foot radius centered on a point in range. Its combat-long type removal also needs the agreed point-area contract.
 - Camouflage needs a DM terrain ruling and validated selected-type command input. Conversion needs validated type choice from known moves. Conversion 2 needs typed attack-damage history and a choice of qualifying attack/type.
-- Electrify needs a post-hit reaction hook that can rewrite the triggering move's damage type. Entrainment and Role Play need a validated ability-choice contract. Skill Swap needs both replacement choices and reliable handling of the active single-ability selections.
+- Electrify needs a post-hit reaction hook that can rewrite the triggering move's damage type. Entrainment, Role Play, and Skill Swap now use the engine's one selected ability per Pokémon; moves that set Simple remain deferred until Simple's stat-stage behavior exists.
 - Flying Press needs a selected damage type and Fighting-only STAB contract. Hidden Power needs random damage-type evidence in attack results and deterministic rerolls. These contracts touch command validation and the player/AI interfaces.
 - Judgment and Techno Blast need verified plate/Drive item mappings and default behavior. Natural Gift needs berry ID reconciliation and a reviewed consumption rule. Transform needs temporary copied-profile, owner-rating and copied-move resource semantics.
-- Multi-Attack does not specify a choice for dual-type users. Revelation Dance does not specify non-Oricorio behavior or a verified form mapping. Weather Ball omits attack/save procedure and a clear-weather default. Simple Beam requires Simple's stat-stage behavior, which is not implemented.
+- Multi-Attack does not specify a choice for dual-type users. Revelation Dance does not specify non-Oricorio behavior or a verified form mapping. Weather Ball omits attack/save procedure and a clear-weather default.
 - Worry Seed wording says “replace the user's choice of ability”; this implementation interprets the singular slot as the target's selected ability, replaced with Insomnia. Ability choice semantics for multi-ability moves remain unresolved.
 - Temporary dual-type effectiveness uses the existing 0.5–2 non-stacking engine scale. Cross-worker combinations with zones and other type-dependent abilities remain integration work.
 
 ## Verification
+
+### Ability replacement family checkpoint
+
+- Implemented `entrainment` (WIS save; copies the user's selected ability to the target), `role-play` (WIS save; copies the target's selected ability to the user), and `skill-swap` (WIS save; exchanges selected abilities). Failed saves apply encounter-local overrides for ten rounds; successful saves leave both selections unchanged. Ranges follow the local descriptions: 60, 50, and 50 feet, respectively.
+- The engine stores one selected ability per Pokémon, so the selected ability is the one replaced/copied. This implementation does not alter species catalog data.
+- `simple-beam` remains pending because the assigned Simple ability's stat-stage behavior is not implemented; assigning that ability without its effect would be an incomplete move.
+- Gate: `node scripts/check-worker-batch.cjs types tests/move-types-ability-family.test.cjs` passed. The focused table covers levels 1, 5, 10, and 17, save success/failure, each transfer pattern, ten-round modifier duration, catalog ranges, and deterministic V2 replay through the sandbox helper.
+- Checkpoint total after regeneration: 523/673 executable (77.7%); 150 remain globally, 27 remain in this worker's allocation.
 
 - `node tests/move-coverage.test.cjs --audit`: 501/673, focused cases exercise levels 1, 5, 10 and 17, save success/failure, temporary typing, effectiveness, STAB, ability replacement and replay paths.
 - `node scripts/audit-move-capabilities.cjs --write`: passed; capability audit reports 501 executable and 172 pending.
@@ -52,6 +60,9 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 - `git diff --check`: passed.
 
 ## Manual acceptance checklist
+
+- [ ] Verify Entrainment, Role Play, and Skill Swap against a Pokémon with a different selected ability; failed WIS saves should produce the described copy or exchange, and successful saves should leave both abilities unchanged.
+- [ ] End ten rounds and confirm temporary ability overrides expire. Confirm the species catalog remains unchanged.
 
 - [ ] In a battle, fail each type-replacement save and confirm the type affects incoming effectiveness and matching outgoing STAB; pass each save and confirm no type change.
 - [ ] Verify Soak works at 50 feet and the other two replacement moves at 30 feet; let three target turns expire and confirm native typing returns.

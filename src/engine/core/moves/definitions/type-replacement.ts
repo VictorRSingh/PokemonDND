@@ -33,4 +33,21 @@ typeReplacements.push({
  }
 });
 
+for (const id of ['entrainment','role-play','skill-swap'] as const) {
+ typeReplacements.push({id,rule:{range:id==='entrainment'?60:50,target:'other',effect:'effective-ability'},resolve({context,next,caster,recipient}){
+  const {s,actor,definition}=context;
+  const save=supportSave(context,'wis','typeless');
+  if(!save.success){
+   const casterAbility=caster.pokemon.abilityId, recipientAbility=recipient.pokemon.abilityId;
+   if(!casterAbility||!recipientAbility)throw Error('Both Pokémon need a selected ability');
+   const shifted=(pokemon:typeof caster,abilityId:string)=>({...pokemon,modifiers:[...(pokemon.modifiers??[]).filter(m=>m.kind!=='ability-shift'),{kind:'ability-shift' as const,abilityId,sourceId:actor.id,moveId:id,expiresRound:s.turn!.round+10,expiresOnTurn:true}]});
+   if(id==='entrainment')recipient=shifted(recipient,casterAbility);
+   else if(id==='role-play')caster=shifted(caster,recipientAbility);
+   else {caster=shifted(caster,recipientAbility);recipient=shifted(recipient,casterAbility);}
+  }
+  const changed=id==='role-play'?caster.name:id==='entrainment'?recipient.name:caster.name+' and '+recipient.name;
+  return {next:{...next,rngState:context.rng.snapshot(),combatants:next.combatants.map(c=>c.id===caster.id?caster:c.id===recipient.id?recipient:c)},caster,recipient,message:save.success?recipient.name+' resisted '+definition.name:changed+' had abilities changed for 10 rounds',save};
+ }});
+}
+
 export {typeReplacements};
