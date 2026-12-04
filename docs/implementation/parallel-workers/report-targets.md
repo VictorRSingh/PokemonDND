@@ -1,0 +1,60 @@
+# Multi-target selection worker report
+
+Branch: `feat/move-targets`
+Base: `7deff63`
+Implementation commit: `0349ff5` (`feat(moves): add chosen-target move resolution`).
+## Assigned move status
+
+Completed (8/10): `dual-chop`, `fire-blast`, `gear-grind`, `hyperspace-fury`, `origin-pulse`, `precipice-blades`, `twineedle`, `zing-zap`.
+
+Pending (2/10):
+
+- `swift`: target selection and per-target automatic projectiles are supported by the new engine path, but move registration remains deferred until the States worker exposes its untargetability predicate and exceptions. Integration contract: export/use a shared target eligibility predicate from the States capability in `battleMoveTargetEligible` (or its owning common eligibility helper); for Swift only, allow targets in Dig/Fly/Bounce-like unavailable states as described by the handbook. Add Swift's automatic 1d4 projectile count, no-MOVE bonus, and focused tests for ordinary target rejection, Swift exception, and source rules before registering it.
+- `psycho-shift`: requires command fields for selected condition and status source, an eligible creature selector, recipient consent for a willing ally, and WIS save/transfer resolution. Carry the fields through `BattleMoveInput`, persistent attack command, API validation, sandbox/saved UI, V1 and V2 combat. Add tests for self source, willing ally source/consent, invalid condition, save outcomes, and one PP/action debit. No other worker capability is currently identified; behavior must follow the local handbook text rather than inferred game behavior.
+
+## Shared engine contract added
+
+- `BattleMoveInput.targetIds?: string[]` is the optional ordered selection; existing `targetId` callers remain valid.
+- `chosenTargetMoves`, `chosenTargetCount`, and `chosenTargetMinimum` in `src/engine/core/moves/multi-target.ts` define projectile count and repeat/distinct policy. The shared battle resolver validates selection before spending resources, resolves each target independently in selection order, advances deterministic RNG per resolution, spends PP/action once, and increments the encounter version once.
+- `MoveTargetResolution` in `src/engine/core/attack-breakdown.ts` carries target-specific evidence through prototype, persistent combat, V1/V2 results/events and saved battle state.
+- API input accepts a bounded `targetIds` array; the battle UI shows the appropriate number of target selectors and submits the same contract for sandbox and saved encounters.
+
+## Source rulings recorded in implementation
+
+- Dual Chop and Gear Grind permit repeating a target; the other implemented multi-target projectiles require distinct targets. Fire Blast accepts one or two targets.
+- Fire Blast burns only on a failed DEX save by at least 5.
+- Hyperspace Fury allows all chosen creature targets, automatically hits with dark damage, bypasses avoidance reaction windows, grants advantage on attacks against its user through the beginning of the user's next turn, and uses 3/4/5/6 projectiles at levels 1/5/10/17.
+- Twineedle and Zing Zap apply their handbook natural-roll status riders on a miss as well as a hit.
+- Swift and Psycho Shift remain unregistered until their stated mechanics are complete.
+
+## Verification
+
+Passed on this checkpoint:
+
+- `node tests/move-multi-target-selection.test.cjs`
+- `node tests/move-coverage.test.cjs --audit` (504/673 automated, 169 pending)
+- `node scripts/audit-move-capabilities.cjs --write`
+- `node scripts/inspect-normalized-pending-moves.cjs --summary` (8 assigned IDs completed; catalog's 2 other non-baseline live moves are outside this assignment)
+- `node scripts/test-move-automation.cjs` (62/62 checks; 1,952/1,952 level smoke cases)
+- `node scripts/test-engine.mjs` (14/14 suites)
+- `node tests/rf2b-v2-combat.test.cjs`
+- `node scripts/test-phase-7a.cjs` (21 lifecycle assertions)
+- `npx.cmd --no-install tsc --noEmit --incremental false`
+- `git diff --check`
+- Expanded parity capture/compare: 5,913 deterministic responses across 504 moves; 496 old IDs retained, 8 added IDs, 5,817 existing cases and 96 new cases; no mismatches.
+
+## Manual acceptance checklist
+
+- In sandbox and saved encounters, select the listed targets in order; verify the selector count, repeat/distinct rules, and primary-target compatibility.
+- Confirm each target gets an independent roll/save/damage/status result and the result/event history identifies each target.
+- Confirm one PP/action debit and one encounter version increment for the whole chosen-target move, including a mix of hit/miss and save outcomes.
+- Replay the same seed and command and confirm identical ordered per-target outcomes.
+- Verify Hyperspace Fury's bypass/advantage duration and Fire Blast's save-margin burn at the encounter UI.
+
+## Resume sequence
+
+1. Merge this worker branch through the coordinator's normal integration process; do not cherry-pick partial generated outputs independently of the manifest/ledger.
+2. For Swift, coordinate the States predicate export, wire the Swift exception into shared target eligibility, add count/bonus behavior and tests, then update manifest/ledger/audits only after implementation is executable.
+3. Implement Psycho Shift's condition/source/consent command path end-to-end across API, UI, sandbox, persistent V1 and V2; verify handbook save and transfer behavior before registration.
+4. Run the worker verification suite and expanded parity comparison, update this report with final commit hashes, and commit locally.
+
