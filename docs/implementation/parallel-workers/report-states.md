@@ -102,3 +102,11 @@ Completed: `thousand-arrows`.
 Mechanic: a 30-foot radius within 100 feet receives a DEX save and 2d8/2d10/3d10/4d12 + MOVE Ground damage, half on a save. The move can affect airborne/Flying targets despite Ground immunity. Failed saves leave a target grounded through the end of its next turn; successful saves do not.
 
 Focused test: `node tests/move-thousand-arrows-family.test.cjs` — passed raised Flying target damage, failed-save grounding, successful-save half damage without grounding, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-thousand-arrows-family.test.cjs` — passed. Current catalog count: 532/673 executable; 141 pending.
+
+## Checkpoint: Thousand Arrows
+
+Completed: `thousand-arrows`.
+
+Mechanic: a 30-foot radius within 100 feet receives a DEX save and 2d8/2d10/3d10/4d12 + MOVE Ground damage, half on a save. Airborne and Flying targets can be hit despite Ground immunity. Failed saves leave the target grounded through the end of its next turn; successful saves do not apply grounded.
+
+Focused test: `node tests/move-thousand-arrows-family.test.cjs` — passed airborne target damage, failed-save grounding, successful-save half damage without grounding, deterministic replay and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-thousand-arrows-family.test.cjs` — passed. Current catalog count: 532/673 executable; 141 pending.
