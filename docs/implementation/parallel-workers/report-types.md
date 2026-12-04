@@ -61,4 +61,4 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 
 ## Commit
 
-Commit: pending local commit.
+Implementation commit: `384deb5` (`feat(moves): implement dynamic type effects`). The report is finalized in a follow-up documentation commit.
