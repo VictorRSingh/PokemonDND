@@ -48,3 +48,4 @@ Mechanic: targets another creature within 20 feet with a CON save. On failure, t
 
 Focused test: `node tests/move-concentration-family.test.cjs` — passed save success/failure, linked state, concentration interruption cleanup and levels 1, 5, 10 and 17. Batch gate: `node scripts/check-worker-batch.cjs states tests/move-concentration-family.test.cjs` — passed. Current catalog count: 524/673 executable; 149 pending.
 
+
