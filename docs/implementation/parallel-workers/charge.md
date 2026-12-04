@@ -1,24 +1,18 @@
 # Worker: Charge, move history and copying
 
-Branch: feat/move-charge | 31 exclusive pending moves | shared baseline 520/673.
+Branch: feat/move-charge | 20 exclusive pending moves | shared baseline 566/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
 Own charge lifecycle and move-use history, validated move-slot choices, safe nested execution and delayed heal/damage. Complete simple ordinary charges and history-dependent moves in bulk, using exact reviewed compiler rules or narrow typed functions. Do not build a duplicate untargetability contract; states owns it. Do not build a new reaction dispatcher: targets owns reaction windows. For Shell Trap and copied reactions, leave the blocked hook until integrated, move to another family. Fix direct charged AI selection and PP-zero release paths. Coordinate history API with others, preserving current deterministic history.
 
-Starter priority: bide.
+Starter priority: none.
 
 ## Family batches
 
 ### Charge releases and delayed effects
 
-- sky-attack
-- skull-bash
-- wish
 - vital-throw (source review required)
-- beak-blast
-- bide (source review required)
-- doom-desire (source review required)
 - future-sight
 - outrage (source review required)
 - swords-dance (source review required)
@@ -26,12 +20,7 @@ Starter priority: bide.
 
 ### Move history and restrictions
 
-- last-resort
-- tickle
 - throat-chop
-- amnesia
-- fusion-bolt (source review required)
-- fusion-flare (source review required)
 
 ### Nested execution and move choices
 
@@ -56,3 +45,5 @@ Starter priority: bide.
 Use focused gate: node scripts/check-worker-batch.cjs charge tests/move-<family>.test.cjs
 
 At checkpoint/end update report-charge.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs charge --finish tests/move-<family>.test.cjs
+
+Integrated wave 2: 11 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.

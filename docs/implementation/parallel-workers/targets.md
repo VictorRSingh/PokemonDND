@@ -1,6 +1,6 @@
 # Worker: Target selection and reaction windows
 
-Branch: feat/move-targets | 34 exclusive pending moves | shared baseline 520/673.
+Branch: feat/move-targets | 26 exclusive pending moves | shared baseline 566/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -12,23 +12,15 @@ Starter priority: encore, helping-hand.
 
 ### Complete multi-target correctness and simple reactions
 
-- counter
-- struggle-bug
-- spore
-- stun-spore
-- crafty-shield
 - sucker-punch
 
 ### Hit/damage/healing/status windows
 
-- attract
 - captivate
 - mirror-coat (source review required)
 - revenge (source review required)
-- metal-burst
 - heal-block
 - magic-coat
-- grudge
 - powder
 
 ### Support and action reactions
@@ -65,3 +57,5 @@ Starter priority: encore, helping-hand.
 Use focused gate: node scripts/check-worker-batch.cjs targets tests/move-<family>.test.cjs
 
 At checkpoint/end update report-targets.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs targets --finish tests/move-<family>.test.cjs
+
+Integrated wave 2: 8 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.

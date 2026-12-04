@@ -1,6 +1,6 @@
 # Worker: Grounding, movement, turn order and switching
 
-Branch: feat/move-states | 32 exclusive pending moves | shared baseline 520/673.
+Branch: feat/move-states | 20 exclusive pending moves | shared baseline 566/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -12,9 +12,6 @@ Starter priority: splash, teleport.
 
 ### Grounding and placement
 
-- smack-down
-- telekinesis
-- thousand-arrows (source review required)
 - hyperspace-hole
 - teleport
 - splash (source review required)
@@ -22,9 +19,6 @@ Starter priority: splash, teleport.
 ### Untargetability contract and exceptions
 
 - sky-uppercut
-- earthquake
-- magnitude
-- fissure (source review required)
 - spacial-rend (source review required)
 
 ### Turn ordering and switch locks
@@ -32,12 +26,9 @@ Starter priority: splash, teleport.
 - after-you
 - quash
 - trick-room (source review required)
-- fairy-lock
-- thousand-waves
 
 ### Forced or voluntary switch and movement
 
-- ally-switch
 - circle-throw
 - dragon-tail
 - u-turn (source review required)
@@ -50,9 +41,6 @@ Starter priority: splash, teleport.
 ### Owner/roster and faint transitions
 
 - beat-up
-- healing-wish
-- lunar-dance
-- memento
 - destiny-bond
 - baton-pass
 - assist (source review required)
@@ -60,3 +48,5 @@ Starter priority: splash, teleport.
 Use focused gate: node scripts/check-worker-batch.cjs states tests/move-<family>.test.cjs
 
 At checkpoint/end update report-states.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs states --finish tests/move-<family>.test.cjs
+
+Integrated wave 2: 12 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.

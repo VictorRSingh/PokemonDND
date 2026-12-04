@@ -1,23 +1,18 @@
 # Worker: Persistent zones, area effects and stat modifiers
 
-Branch: feat/move-zones | 26 exclusive pending moves | shared baseline 520/673.
+Branch: feat/move-zones | 20 exclusive pending moves | shared baseline 566/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
 Own the persistent-zone lifecycle, periodic triggers, stat-change classification/copy/transfer/inversion and decoy interception (targets owns generic reaction offers). Use integrated effective typing and grounding; no second state store. Implement whole terrain families using existing zone patterns, including precise grounded checks and optional effects only if complete. Wonder Room must remap all relevant saves; avoid partial registrations. Share stat transfer contract with types for Spectral Thief and states for Baton Pass. Handle source conflicts explicitly. Compile direct/area moves in bulk only after full behavior fits existing rules.
 
-Starter priority: smokescreen, curse.
+Starter priority: smokescreen.
 
 ## Family batches
 
 ### Existing zone/recurring-effect extensions
 
-- sludge-bomb
-- misty-terrain
-- rototiller
-- electric-terrain
 - grassy-terrain (source review required)
-- psychic-terrain
 - smokescreen
 
 ### Shared zones and save rules
@@ -39,7 +34,6 @@ Starter priority: smokescreen, curse.
 ### Linked ticking / decoy mechanics
 
 - leech-seed (source review required)
-- curse (source review required)
 - substitute (source review required)
 - double-team
 
@@ -54,3 +48,5 @@ Starter priority: smokescreen, curse.
 Use focused gate: node scripts/check-worker-batch.cjs zones tests/move-<family>.test.cjs
 
 At checkpoint/end update report-zones.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs zones --finish tests/move-<family>.test.cjs
+
+Integrated wave 2: 6 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.

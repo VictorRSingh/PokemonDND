@@ -1,6 +1,6 @@
 # Worker: Dynamic types, abilities, items and rewards
 
-Branch: feat/move-types | 30 exclusive pending moves | shared baseline 520/673.
+Branch: feat/move-types | 21 exclusive pending moves | shared baseline 566/673.
 
 Read WORKER-RULES.md and AGENTS.md. Current ownership: bulk-assignments.json. Begin implementation, not another plan. Local commits permitted. Continue from one tested family to the next without stopping for routine approval.
 
@@ -12,26 +12,17 @@ Starter priority: none.
 
 ### Existing type/ability overrides
 
-- conversion
-- hidden-power
-- flying-press
 - simple-beam
-- entrainment
-- role-play
-- skill-swap
-- camouflage
 - conversion-2 (source review required)
 
 ### Dynamic damage typing
 
 - multi-attack (source review required)
 - revelation-dance (source review required)
-- weather-ball (source review required)
 - judgment (source review required)
 - techno-blast (source review required)
 - burn-up (source review required)
 - transform (source review required)
-- lunge (source review required)
 
 ### Item and berry families
 
@@ -55,3 +46,5 @@ Starter priority: none.
 Use focused gate: node scripts/check-worker-batch.cjs types tests/move-<family>.test.cjs
 
 At checkpoint/end update report-types.md with IDs, exact tests, commit and dependency contracts. Finish gate: node scripts/check-worker-batch.cjs types --finish tests/move-<family>.test.cjs
+
+Integrated wave 2: 9 of the previous assigned IDs are now executable in the shared baseline. Treat prior reports as historical. Reuse all integrated contracts; current ownership and remaining family order are in bulk-assignments.json. Start from current pending IDs, not previously completed examples.
