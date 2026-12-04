@@ -31,6 +31,7 @@ import { freeze, active, pokemon, battlefieldDistance, inflictStatus, startRecha
 import { handlers, statusSaves, debuffs } from "./moves/definitions";
 import { getMovePlan, resolveMove, battleMoveRange, moveBlockedByRecharge, canThawWithMove } from './moves/MoveManager';
 import type { BattleMoveInput } from './moves/context';
+import { chosenTargetMoves, chosenTargetCount, chosenTargetMinimum } from './moves/multi-target';
 
 export { battlefieldDistance, applyDamage, applyNonvolatile, applyVolatile, battleOutcome } from './moves/mechanics';
 export { battleMoveRange, battleMoveTiming, moveBlockedByRecharge, supportedBattleMoves } from './moves/MoveManager';
@@ -113,6 +114,28 @@ if(input.moveId==='thrash')used=inflictStatus(used,'confused',used.id,s,registry
 }
 /** Public and reaction entry: direct physical multi-hit callers use one ordered die sequence. */
 function executeBattleMove(s:EncounterState,v:number,registry:GameDataRegistry,input:BattleMoveInput,completeOnOutcome=true){
+ const selected=input.targetIds;
+ if(selected){
+  const rule=chosenTargetMoves[input.moveId];
+  if(!rule)throw Error('This move does not accept multiple target selection');
+  const expectedCount=chosenTargetCount(input.moveId,pokemon(s,input.actorId).level)!;
+  if(selected.length<chosenTargetMinimum(input.moveId,pokemon(s,input.actorId).level)!||selected.length>expectedCount||selected[0]!==input.targetId||selected.some(id=>!id)||rule.distinct&&new Set(selected).size!==selected.length)throw Error('Invalid selected targets');
+  const initialActor=pokemon(s,input.actorId),initialMove=initialActor.pokemon.learnedMoves.find(move=>move.moveId===input.moveId);
+  let state=s;let finalResult:ReturnType<typeof executeBattleMoveCore>|undefined;const results:unknown[]=[];
+  for(const targetId of selected){
+   if(state.status!=='active')break;
+   if(results.length){const key=moveResource(registry.getMove(input.moveId)?.timing??'1 action')==='bonus-action'?'bonusActionAvailable':'actionAvailable';state={...state,turn:{...state.turn!,resources:{...state.turn!.resources,[key]:true}}};
+    const current=pokemon(state,input.actorId);if(initialMove){const restored={...current,pokemon:{...current.pokemon,learnedMoves:current.pokemon.learnedMoves.map(move=>move.moveId===input.moveId?initialMove:move)}};state={...state,combatants:state.combatants.map(combatant=>combatant.id===restored.id?restored:combatant)};}
+   }
+   const {targetIds:_,...single}=input;
+   const beforeTarget=pokemon(state,targetId),result=executeBattleMoveCore(state,state.version,registry,{...single,...(handlers[input.moveId]?.bypassAvoidance?{selectMoveReaction:undefined}:{}),targetId},false);
+   finalResult??=result;state=result.state;const afterTarget=pokemon(state,targetId);results.push({targetId,attack:result.attack,damage:result.damage,save:result.save,amount:result.amount,hpLost:Math.max(0,beforeTarget.currentHP-afterTarget.currentHP),temporaryHpLost:Math.max(0,beforeTarget.temporaryHP-afterTarget.temporaryHP),...('supportMessage'in result&&result.supportMessage?{supportMessage:result.supportMessage}:{})});
+  }
+  state=freeze({...state,version:v+1});
+  if(completeOnOutcome&&battleOutcome(state).finished)state=freeze({...completeEncounter(state,state.version),version:v+1});
+  const last=results[results.length-1] as {targetId?:string}|undefined;
+  return freeze({...finalResult!,state,targetId:last?.targetId??input.targetId,outcome:battleOutcome(state),targetResults:results}) as unknown as ReturnType<typeof executeBattleMoveCore>;
+ }
  if(input.manualSequence!==undefined){
   if(s.rules.rollMode!=='manual'||input.manualAttack||input.manualDamage||input.manualConfusion!==undefined||input.manualSleep!==undefined||input.manualAbility!==undefined||input.manualSequence.includes(null))throw new Error('Invalid multi-hit physical dice sequence');
   const {manualSequence,...rest}=input;

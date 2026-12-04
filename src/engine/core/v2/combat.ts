@@ -185,12 +185,12 @@ function resolvePokemonCommand(state:V2Encounter,c:Extract<V2Command,{action:'at
   const view = battleView(state);
   const terrain = (state.battlefieldTerrain ?? {}) as TerrainMap;
   const registry = context.registry;
-  let effect: {state:EncounterState;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown};
+  let effect: {state:EncounterState;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown;targetResults?:import('../attack-breakdown').MoveTargetResolution[]};
   switch (c.action) {
     case 'end-turn': return {state:finishTurn(state,actor.id,registry),message:`${actor.name} ended its turn`};
     case 'attack':
       findActor(state,c.targetId);
-      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint,context.selectMoveReaction);
+      effect = prototypeAction(view,registry,c.moveId,actor.id,c.targetId,false,c.buffChoice,c.areaPoint,context.selectMoveReaction,c.targetIds);
       break;
     case 'end-concentration': effect=cancelConcentration(view,actor.id);break;
     case 'escape-strings': effect=escapeStringShot(view,registry,actor.id);break;
@@ -293,7 +293,7 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, reque
     const fresh={...state,pendingMoveReaction:undefined,...(state.concentrationEvents?{concentrationEvents:[]}:{})};const executionState = manual ? {...fresh,rules:{...state.rules,rollMode:'digital' as const}} : fresh;
     let capture:V2Events['capture'];
     let item:V2Events['item'];
-    const result:{state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown}=command.action==='use-potion'?(()=>{
+    const result:{state:V2Encounter;message:string;attackBreakdown?:import('../attack-breakdown').AttackBreakdown;targetResults?:import('../attack-breakdown').MoveTargetResolution[]}=command.action==='use-potion'?(()=>{
       const actor=currentActor(executionState,command.actorId),target=findActor(executionState,command.targetId);
       if(!context.potion||actor.teamId!==context.potion.trainerId||target.teamId!==actor.teamId||actor.sideId!=='side-0'||target.sideId!==actor.sideId||!deployed(target)||!actor.position||!target.position||battlefieldDistance(actor.position,target.position)>5||target.currentHP<=0||target.currentHP>=target.maximumHP)throw Error('Select an injured conscious allied Pokemon within 5 ft');
       const spent=payAction(executionState,actor),random=restoreRandom(spent.rngState);
@@ -322,7 +322,7 @@ export function applyV2Combat(input: V2Encounter, expectedVersion: number, reque
     const rules = command.action === 'configure' && command.dice !== undefined ? advanced.rules : state.rules;
     const next = readV2Snapshot({...resolvedState(advanced,normalizeConcentration(battleView(advanced))),rules,version:expectedVersion+1});
     const ended=state.combatants.filter(c=>concentration(c)&&!concentration(next.combatants.find(x=>x.id===c.id)!)).map(c=>c.name+' ended concentration');
-    return {state:next,message:[result.message,...(next.concentrationEvents??[]),...ended].join(' | '),events:{entries,...(result.attackBreakdown?{attackBreakdown:result.attackBreakdown}:{}),...(capture?{capture}:{}),...(item?{item}:{})} satisfies V2Events};
+    return {state:next,message:[result.message,...(next.concentrationEvents??[]),...ended].join(' | '),events:{entries,...(result.attackBreakdown?{attackBreakdown:result.attackBreakdown}:{}),...(result.targetResults?{targetResults:result.targetResults}:{}),...(capture?{capture}:{}),...(item?{item}:{})} satisfies V2Events};
   });}catch(error){
     if(!(error instanceof PendingMoveReaction)||!isV2ReactionTrigger(command))throw error;
     const next=readV2Snapshot({...state,version:expectedVersion+1,pendingMoveReaction:{command,offer:error.offer,choices,faces:error.faces}});

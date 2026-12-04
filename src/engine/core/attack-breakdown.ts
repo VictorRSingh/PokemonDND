@@ -11,5 +11,7 @@ export type AttackBreakdown={
  defenseReduction?:number;
  automaticHit?:boolean;
  multiHit?:{strikes:readonly AttackBreakdown[];controlRolls:readonly {kind:'count'|'continue';value:number;beforeStrike:number}[];total:number};
+ targetResults?:readonly MoveTargetResolution[];
  hpLost:number;temporaryHpLost:number;
 };
+export type MoveTargetResolution={targetId:string;target:string;hit?:boolean;natural?:number;save?:{ability:string;total:number;dc:number;success:boolean};amount:number;hpLost:number;temporaryHpLost:number};

@@ -78,6 +78,7 @@ export function isV2ReactionTrigger(command:V2Command):command is V2ReactionTrig
 
 export interface V2Events {
   readonly attackBreakdown?:import('../attack-breakdown').AttackBreakdown;
+  readonly targetResults?:readonly import('../attack-breakdown').MoveTargetResolution[];
   readonly item?:{item:import('../shop-items').MedicineId;targetId:string;healed:number};
   readonly capture?:{targetId:string;ball:import('../handbook-capture').BallId;dc:number;total:number;success:boolean;advantage?:boolean};
   readonly entries: readonly {actorId: string; initiative: number; eligibleRound: number; rolled: boolean; position: Position}[];
