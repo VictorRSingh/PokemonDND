@@ -19,13 +19,26 @@ export function CombatHealth({ actor }: { actor: Actor }) {
 }
 
 export function CombatConditions({ actor,state }: { actor: Actor;state?:EncounterState }) {
+  const moveTimeline = actor.kind === 'pokemon' ? actor.modifiers?.flatMap(modifier => {
+    if (modifier.kind === 'move-charge' && modifier.moveId === 'doom-desire' && modifier.targetId) {
+      const target = state?.combatants.find(candidate => candidate.id === modifier.targetId);
+      return [`Doom Desire queued for ${target?.name ?? 'its target'} · start of round ${modifier.appliedRound ?? modifier.expiresRound - 1}`];
+    }
+    if (modifier.kind === 'move-charge' && modifier.moveId) {
+      const label = modifier.moveId.split('-').map(word => word[0]?.toUpperCase() + word.slice(1)).join(' ');
+      return [modifier.amount === 1 ? `${label} ready to release` : `${label} charging`];
+    }
+    if (modifier.kind === 'wish') return [`Wish pending · heals ${state?.combatants.find(candidate => candidate.id === modifier.targetId)?.name ?? 'its target'} at end of next turn`];
+    return [];
+  }) : [];
   const conditions = [
     ...(actor.kind === 'pokemon' ? [actor.nonvolatile?.kind, ...actor.volatile.map(condition => condition.kind)] : []),
     ...(barrierBonus(actor,state)&&!concentrating(actor,'barrier')?['Barrier (+2 AC)']:[]),
     ...(tailwindActive(actor,state)&&!concentrating(actor,'tailwind')?['Tailwind (2x speed)']:[]),
     ...(growthSides(actor,state)?['Growth (+d'+growthSides(actor,state)+')']:[]),
     ...(stringPenalty(actor)?['String Shot (-'+stringPenalty(actor)+' ft)'+(stringsRestrained(actor)?' / Restrained':'')]:[]),
-    ...actor.modifiers?.filter(modifier=>modifier.kind!=='string-shot').map(modifier => concentrationMoves.some(k=>k===modifier.kind)?modifier.kind.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')+' (Concentration)':modifier.kind==='acupressure'?'Acupressure ('+(['','Attack +1','Damage +2','Temporary HP','Saves +1','Critical range +1','AC +1'][modifier.amount??0]??'Boost')+')':modifier.kind==='power-trick'?'Power Trick (AC / '+modifier.ability?.toUpperCase()+')':modifier.kind==='work-up'?'Work Up (+2 attack)':modifier.kind==='harden'?'Harden (-'+(modifier.amount??0)+' damage)':modifier.kind.split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ')) ?? [],
+    ...actor.modifiers?.filter(modifier=>!['string-shot','move-charge','wish'].includes(modifier.kind)).map(modifier => concentrationMoves.some(k=>k===modifier.kind)?modifier.kind.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')+' (Concentration)':modifier.kind==='acupressure'?'Acupressure ('+(['','Attack +1','Damage +2','Temporary HP','Saves +1','Critical range +1','AC +1'][modifier.amount??0]??'Boost')+')':modifier.kind==='power-trick'?'Power Trick (AC / '+modifier.ability?.toUpperCase()+')':modifier.kind==='work-up'?'Work Up (+2 attack)':modifier.kind==='harden'?'Harden (-'+(modifier.amount??0)+' damage)':modifier.kind.split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ')) ?? [],
+    ...(moveTimeline ?? []),
     actor.dodging ? 'Dodging' : undefined,
   ].filter(Boolean);
   return conditions.length ? <small title={conditions.join(', ')}>{conditions.join(', ')}</small> : null;
