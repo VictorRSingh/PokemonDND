@@ -477,5 +477,16 @@
     "ability": "dex",
     "half": true,
     "doubleMoveSunlight": true
+  },
+  "Fusion Bolt": {
+    "point": true,
+    "roundMoveBonus": true,
+    "sourceHash": "60323da886080c8469fe26ff936ddb2e9360b34cbbbc2c361a926ce0baf968be"
+  },
+  "Fusion Flare": {
+    "point": true,
+    "roundMoveBonus": true,
+    "thawUser": true,
+    "sourceHash": "37fb17b1b438637c1472027eb64195937b6edaef19f1a67d294bb9aba5a50ff7"
   }
 }

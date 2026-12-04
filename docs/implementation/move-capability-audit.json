@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 524,
-    "pending": 149,
+    "automatedExecution": 526,
+    "pending": 147,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 367
+    "executableAwaitingParityReview": 369
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -53,13 +53,6 @@
       "pendingStarters": 1
     },
     {
-      "capability": "condition-cure",
-      "state": "partial",
-      "affectedMoves": 4,
-      "possibleSingleDependencyMoves": 3,
-      "pendingStarters": 1
-    },
-    {
       "capability": "damage-type-change",
       "state": "partial",
       "affectedMoves": 8,
@@ -86,6 +79,13 @@
       "affectedMoves": 3,
       "possibleSingleDependencyMoves": 2,
       "pendingStarters": 0
+    },
+    {
+      "capability": "condition-cure",
+      "state": "partial",
+      "affectedMoves": 3,
+      "possibleSingleDependencyMoves": 2,
+      "pendingStarters": 1
     },
     {
       "capability": "move-copying",
@@ -434,8 +434,8 @@
     {"id":"fury-attack","name":"Fury Attack","path":"shared-or-custom","starterPriority":false,"sourceHash":"c644f43daa75f1823e458b7d8c6ba09347931c9609d12d6b651b636c82150ae2","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"fury-cutter","name":"Fury Cutter","path":"compiled-direct","starterPriority":false,"sourceHash":"ac3c8af431b36b407c068a7776c3b0ee078d81a2c84367441e8ab27c3cbbafb6","components":["damage","damage-roll","attack-roll","move-history","level-scaling"],"verification":"automated-execution"},
     {"id":"fury-swipes","name":"Fury Swipes","path":"shared-or-custom","starterPriority":false,"sourceHash":"2b69edeaea482eeff2afd045283c0eaa8a0d43553743f5b1ac7bd764312441ae","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},
-    {"id":"fusion-bolt","name":"Fusion Bolt","path":"pending","starterPriority":false,"sourceHash":"3bcb9450bde862240458060b46632e1e3ab008dc82f6e6cb9aca0f6c1ba34a8f","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":[],"review":"whole-description-required"},
-    {"id":"fusion-flare","name":"Fusion Flare","path":"pending","starterPriority":false,"sourceHash":"9532df8b4421e033873404d2495e479eafb30daf76f4e4eac9ffe84e329f0411","components":["damage","damage-roll","save","save-half","conditions","condition-cure","point-targeting","circle-targeting","level-scaling"],"candidateDependencies":["condition-cure"],"review":"whole-description-required"},
+    {"id":"fusion-bolt","name":"Fusion Bolt","path":"compiled-area","starterPriority":false,"sourceHash":"3bcb9450bde862240458060b46632e1e3ab008dc82f6e6cb9aca0f6c1ba34a8f","components":["damage","damage-roll","save","save-half","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
+    {"id":"fusion-flare","name":"Fusion Flare","path":"compiled-area","starterPriority":false,"sourceHash":"9532df8b4421e033873404d2495e479eafb30daf76f4e4eac9ffe84e329f0411","components":["damage","damage-roll","save","save-half","conditions","condition-cure","point-targeting","circle-targeting","level-scaling"],"verification":"automated-execution"},
     {"id":"future-sight","name":"Future Sight","path":"pending","starterPriority":false,"sourceHash":"e1895861b7c50b1053922bb6654b2a69ef34bb4ff71aa060b9ef438577730328","components":["damage","damage-roll","attack-roll","concentration","optional-effect","level-scaling"],"candidateDependencies":["optional-effect"],"review":"whole-description-required"},
     {"id":"gastro-acid","name":"Gastro Acid","path":"compiled-direct","starterPriority":false,"sourceHash":"8437cb04d746872fcbfeda0e7200b54ec6e9d2ceb68e4a946272067506751f89","components":["attack-roll"],"verification":"original-handbook-pokemon-only"},
     {"id":"gear-grind","name":"Gear Grind","path":"compiled-direct","starterPriority":false,"sourceHash":"e72c79741f44412b951c29de00e7a415637cd534e19245a46e5cd1c0ad10c64a","components":["damage","damage-roll","attack-roll","multi-hit","level-scaling"],"verification":"original-handbook-pokemon-only"},

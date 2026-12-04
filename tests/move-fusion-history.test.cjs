@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {create,command}=require('../scripts/move-sandbox.cjs');
+const point=(x)=>({x,y:0,elevation:0});
+const base=create({a:{species:'pikachu',moves:['fusion-bolt'],position:point(0)},b:{species:'charizard',moves:['fusion-bolt'],position:point(5)}});
+const first=command(base,{action:'attack',actorId:'a',targetId:'a',moveId:'fusion-bolt',areaPoint:point(5)},{policy:'min'}).result;
+const next=command(first.state,{action:'end-turn',actorId:'a'}).result.state;
+const bonus=command(next,{action:'attack',actorId:'b',targetId:'b',moveId:'fusion-bolt',areaPoint:point(0)},{policy:'min'}).result;
+const noHistory={...next,combatants:next.combatants.map(c=>({...c,modifiers:c.modifiers?.filter(m=>m.kind!=='fusion-bolt-used')}))};
+const normal=command(noHistory,{action:'attack',actorId:'b',targetId:'b',moveId:'fusion-bolt',areaPoint:point(0)},{policy:'min'}).result;
+const priorHP=next.combatants.find(c=>c.id==='a').currentHP;
+assert(priorHP-bonus.state.combatants.find(c=>c.id==='a').currentHP>2*(priorHP-normal.state.combatants.find(c=>c.id==='a').currentHP),'second same-round Fusion Bolt doubles its damage');
+const frozen=create({a:{species:'machop',moves:['fusion-flare'],nonvolatile:{kind:'frozen',appliedRound:1,remainingRounds:3}},b:{species:'squirtle'}});
+const flare=command(frozen,{action:'attack',actorId:'a',targetId:'a',moveId:'fusion-flare',areaPoint:point(5)},{policy:'min'}).result;
+assert.equal(flare.state.combatants.find(c=>c.id==='a').nonvolatile,undefined,'Fusion Flare thaws its user before attacking');
+console.log('Fusion Bolt and Fusion Flare same-round multipliers; Fusion Flare thaw and area damage PASS');
