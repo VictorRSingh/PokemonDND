@@ -4,9 +4,9 @@
 
 Previously implemented IDs: `forests-curse`, `soak`, `trick-or-treat`, `reflect-type`, and `worry-seed`.
 
-Focused checkpoints complete `entrainment`, `role-play`, `skill-swap`, `lunge`, `weather-ball`, `flying-press`, `conversion`, and `hidden-power`. Pending assigned IDs are `burn-up`, `camouflage`, `conversion-2`, `electrify`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `simple-beam`, `techno-blast`, `transform`, `belch`, `bestow`, `bug-bite`, `embargo`, `fling`, `happy-hour`, `incinerate`, `pay-day`, `pluck`, `recycle`, and `spectral-thief`.
+Focused checkpoints complete `entrainment`, `role-play`, `skill-swap`, `lunge`, `weather-ball`, `flying-press`, `conversion`, `hidden-power`, and `camouflage`. Pending assigned IDs are `burn-up`, `conversion-2`, `electrify`, `judgment`, `multi-attack`, `natural-gift`, `revelation-dance`, `simple-beam`, `techno-blast`, `transform`, `belch`, `bestow`, `bug-bite`, `embargo`, `fling`, `happy-hour`, `incinerate`, `pay-day`, `pluck`, `recycle`, and `spectral-thief`.
 
-The active capability audit reports 528/673 executable (78.5%), with 145 pending globally and 22 in this worker's allocation.
+The active capability audit reports 529/673 executable (78.6%), with 144 pending globally and 21 in this worker's allocation.
 
 ## Implemented mechanics
 
@@ -15,6 +15,7 @@ The active capability audit reports 528/673 executable (78.5%), with 145 pending
 - Worry Seed makes a CON save and replaces the target's currently selected ability with Insomnia for ten rounds on failure. This follows the encounter's single selected-ability model.
 - Conversion selects one elemental type from a move the user currently knows and applies it as a one-turn defensive type. This changes incoming matchup calculations only; native typing and offensive STAB remain unchanged. The choice is validated through local, V1/V2, AI, and persistent command paths.
 - Hidden Power rolls a deterministic d20 for its damage type; results 19 and 20 reroll until a type from the source's 1–18 table is obtained. Attack evidence records the resolved type. Level damage is 1d10, 2d8, 5d4, then 4d8 at levels 1, 5, 10, and 17.
+- Camouflage applies a user-selected DM ruling as a one-turn defensive type. The encounter command validates elemental types, and native offensive typing remains unchanged. The one-turn expiry is a project timing assumption because the move text gives no duration. Terrain-specific automatic mapping remains a DM decision rather than an inferred default.
 - Effective typing is combatant-local. Direct and area move STAB queries and target type-effectiveness queries use the override. No species or catalog definitions are mutated. Dual-type effectiveness uses the existing monotype reference data and clamps to the engine's 0.5–2 scale, retaining immunity at 0.
 - Ability handlers resolve an encounter-local override through `effectiveAbilityId`; suppression still disables the ability. Generic ability resolution uses the catalog definition for a temporary replacement.
 
@@ -32,7 +33,7 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 ## Deferred dependencies and source rulings
 
 - Burn Up remains pending because the source range header says Self (15-foot circle), while the prose says a 5-foot radius centered on a point in range. Its combat-long type removal also needs the agreed point-area contract.
-- Camouflage needs a DM terrain ruling and validated selected-type command input. Conversion 2 needs typed attack-damage history and a choice of qualifying attack/type.
+- Conversion 2 needs typed attack-damage history and a choice of qualifying attack/type.
 - Electrify needs a post-hit reaction hook that can rewrite the triggering move's damage type. Entrainment, Role Play, and Skill Swap now use the engine's one selected ability per Pokémon; moves that set Simple remain deferred until Simple's stat-stage behavior exists.
 - Flying Press needs a selected damage type and Fighting-only STAB contract.
 - Judgment and Techno Blast need verified plate/Drive item mappings and default behavior. Natural Gift needs berry ID reconciliation and a reviewed consumption rule. Transform needs temporary copied-profile, owner-rating and copied-move resource semantics.
@@ -54,7 +55,8 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 - Gate: `node scripts/check-worker-batch.cjs types tests/move-types-dynamic-family.test.cjs` passed. Focused cases cover Lunge's natural 14/15 threshold on hit and miss, Weather Ball's six modeled weather states, Flying Press type selection/effectiveness/STAB/AI, levels 1/5/10/17, and deterministic V2 replay.
 - Conversion: `node scripts/check-worker-batch.cjs types tests/move-types-overrides-family.test.cjs` passed. Cases cover choice validation against known typed moves, defensive matchup changes, unchanged STAB, bonus action/PP, and one-turn expiry.
 - Hidden Power: `node scripts/check-worker-batch.cjs types tests/move-types-hidden-power.test.cjs` passed. Cases cover all 18 table entries, both reroll faces, recorded damage type, level 10 dice, deterministic replay, compilation and TypeScript.
-- Checkpoint total after regeneration: 528/673 executable (78.5%); 145 remain globally, 22 remain in this worker's allocation.
+- Camouflage: `node scripts/check-worker-batch.cjs types tests/move-types-camouflage.test.cjs` passed. Cases cover the DM-selected defensive type, runtime validation, action/PP use, unchanged native typing, one-turn expiry and TypeScript.
+- Checkpoint total after regeneration: 529/673 executable (78.6%); 144 remain globally, 21 remain in this worker's allocation.
 
 ### Prior type-effect checkpoint
 
@@ -76,6 +78,7 @@ Zones can query the current combatant with `effectivePokemonTypes` or `effective
 - [ ] Use Flying Press with Fighting and Flying choices, verify effectiveness and Fighting-only STAB, and confirm missing or invalid choices are rejected by the engine and persistent API.
 - [ ] Use Conversion to choose a type from a currently known move; confirm incoming type effectiveness changes for one turn, offensive STAB stays native, and invalid/unknown types are rejected.
 - [ ] Use Hidden Power and confirm the random type appears in attack evidence, 19/20 reroll, and the damage type is stable when replaying the same encounter command.
+- [ ] Use Camouflage with the DM-selected terrain type; confirm incoming matchup changes for one turn, outgoing STAB stays native, and the original type returns at expiry.
 - [ ] End ten rounds and confirm temporary ability overrides expire. Confirm the species catalog remains unchanged.
 
 - [ ] In a battle, fail each type-replacement save and confirm the type affects incoming effectiveness and matching outgoing STAB; pass each save and confirm no type change.

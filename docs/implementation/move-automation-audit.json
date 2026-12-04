@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 528,
+    "automated": 529,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -145,14 +145,6 @@
       "timing": "1 action",
       "range": "Self (15ft circle)",
       "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "camouflage",
-      "name": "Camouflage",
-      "timing": "1 action",
-      "range": "Self",
-      "duration": "1 minute, Concentration",
       "starterMove": false
     },
     {

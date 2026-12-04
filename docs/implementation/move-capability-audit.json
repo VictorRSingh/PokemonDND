@@ -2,11 +2,11 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 528,
-    "pending": 145,
+    "automatedExecution": 529,
+    "pending": 144,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 371
+    "executableAwaitingParityReview": 372
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
@@ -25,18 +25,18 @@
       "pendingStarters": 2
     },
     {
-      "capability": "persistent-zone",
-      "state": "partial",
-      "affectedMoves": 12,
-      "possibleSingleDependencyMoves": 6,
-      "pendingStarters": 1
-    },
-    {
       "capability": "inventory-interaction",
       "state": "partial",
       "affectedMoves": 12,
       "possibleSingleDependencyMoves": 5,
       "pendingStarters": 0
+    },
+    {
+      "capability": "persistent-zone",
+      "state": "partial",
+      "affectedMoves": 11,
+      "possibleSingleDependencyMoves": 5,
+      "pendingStarters": 1
     },
     {
       "capability": "untargetability",
@@ -280,7 +280,7 @@
     {"id":"bullet-seed","name":"Bullet Seed","path":"shared-or-custom","starterPriority":false,"sourceHash":"07b001b621c87bce0c81761ef2bfaf5ac6ebb6e9b0763cf73849acece9987c5b","components":["damage","damage-roll","attack-roll","multi-hit","optional-effect","level-scaling"],"verification":"automated-execution"},
     {"id":"burn-up","name":"Burn Up","path":"pending","starterPriority":false,"sourceHash":"0f29438a5f0454abf7f74f5db03b68d4725e6b3e7ee7c0f73b671dfbf232e7a8","components":["damage","damage-roll","save","conditions","point-targeting","circle-targeting","damage-type-change","type-immunity-interaction","level-scaling"],"candidateDependencies":["damage-type-change","type-immunity-interaction"],"review":"whole-description-required"},
     {"id":"calm-mind","name":"Calm Mind","path":"shared-or-custom","starterPriority":false,"sourceHash":"dc0bd44d00728b082d125a5e82a7d152ee17b4b5f41a997bffd62f9865c8ee1b","components":["damage","concentration"],"verification":"automated-execution"},
-    {"id":"camouflage","name":"Camouflage","path":"pending","starterPriority":false,"sourceHash":"340dd7fd3ae50e7ccaab603f5853e4d0aca56df88c9cd8dca98496a5ee129b18","components":["concentration","persistent-zone"],"candidateDependencies":["persistent-zone"],"review":"whole-description-required"},
+    {"id":"camouflage","name":"Camouflage","path":"shared-or-custom","starterPriority":false,"sourceHash":"340dd7fd3ae50e7ccaab603f5853e4d0aca56df88c9cd8dca98496a5ee129b18","components":["concentration","persistent-zone"],"verification":"automated-execution"},
     {"id":"captivate","name":"Captivate","path":"pending","starterPriority":false,"sourceHash":"476e353ccf3e139e062fcb36a26cc85b3cfa57a6fe5470899802f5c7fe8da419","components":["save","reaction-window","roll-stage-choice","optional-effect"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
     {"id":"charge","name":"Charge","path":"shared-or-custom","starterPriority":false,"sourceHash":"cb995fe41a09a34e80c0d97ca5a9d5ba63a22f7088b5f761209ce2c3adf2782d","components":["damage","stat-modifiers","concentration"],"verification":"automated-execution"},
     {"id":"charge-beam","name":"Charge Beam","path":"shared-or-custom","starterPriority":false,"sourceHash":"e97580059920ac7cd548e80253888ad2239982d33d51c12985ed0f6908bbc05b","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},

@@ -30,6 +30,13 @@ typeReplacements.push({id:'conversion',rule:{range:0,target:'self',effect:'effec
  return {next:{...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)},caster,recipient:caster,message:caster.name+' adopted '+chosen+' defensive typing until its next turn'};
 }});
 
+typeReplacements.push({id:'camouflage',rule:{range:0,target:'self',effect:'effective-type'},resolve({context,next,caster}){
+ const {s,actor}=context,chosen=context.input.defensiveTypeChoice;
+ if(!chosen)throw Error('Choose a defensive type for Camouflage');
+ caster={...caster,modifiers:[...(caster.modifiers??[]).filter(effect=>effect.kind!=='defensive-type-shift'),{kind:'defensive-type-shift',types:[chosen],sourceId:actor.id,moveId:'camouflage',expiresRound:s.turn!.round+1,expiresOnTurn:true}]};
+ return {next:{...next,combatants:next.combatants.map(c=>c.id===caster.id?caster:c)},caster,recipient:caster,message:caster.name+' adopted '+chosen+' defensive typing until its next turn'};
+}});
+
 typeReplacements.push({
  id:'reflect-type',rule:{range:40,target:'other',effect:'effective-type'},
  resolve({context,next,caster,recipient}){
