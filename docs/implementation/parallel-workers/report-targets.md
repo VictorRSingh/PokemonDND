@@ -78,3 +78,25 @@ Passed on this checkpoint:
 - Implementation commit: `1b417c7` (`feat(moves): add spore reaction moves`).
 - Cross-worker contracts: none.
 
+## Bulk completion checkpoint: multi-target correctness and simple reactions
+
+- Completed IDs: `counter`, `struggle-bug`, `crafty-shield`. Earlier completed IDs remain `spore` and `stun-spore`.
+- `Counter`: offered after a confirmed melee hit; resolves a melee reaction attack and opportunity attack metadata with 1d4/1d6/1d8/2d6 by levels 1/5/10/17 plus MOVE damage on hit.
+- `Struggle Bug`: offered after a confirmed melee hit; resolves a melee reaction attack with 1d6/1d10/2d8/5d4 by levels 1/5/10/17 plus MOVE damage on hit.
+- Both retaliation moves resolve against the attacker using deterministic encounter RNG, damage typing/defenses, one reaction and one PP. An incoming attack miss or ranged attack does not open this window.
+- `Crafty Shield`: offered after save-based move conditions and direct/area move status riders are proposed, before application. The recipient or an ally within 5 feet can cancel the status by spending one reaction and PP.
+- Normalized source hashes were validated by the worker gate; no source rulings were added.
+- Focused gate: `node scripts/check-worker-batch.cjs targets tests/move-simple-reactions.test.cjs` — PASS (compiler, coverage/capability audits, normalized integrity/scope, focused tests, TypeScript, and diff check).
+- Test: `tests/move-simple-reactions.test.cjs` covers level bands 1/5/10/17 for both retaliation moves, PP/reaction costs, save-based and attack-rider Crafty Shield offers/cancellation/decline, and deterministic replay.
+- Overall automation: 525/673 (77.9%); 148 pending.
+- Assigned IDs: 5/34 complete; 29 remain.
+- Local implementation commit: see this checkpoint commit in branch history.
+- Cross-worker contracts: none.
+
+### Manual acceptance checklist
+
+- Confirm a hit from a melee move offers each learned retaliation reaction; miss and ranged attacks offer neither.
+- Select Counter or Struggle Bug and verify the reaction attack roll, correct level dice, MOVE bonus, typing/defenses, one PP/reaction debit, and replayed outcome.
+- Apply a failed-save status move and a direct status rider to a recipient with an allied Crafty Shield user within 5 feet; decline and select the shield, then confirm cancellation and one PP/reaction debit.
+- Repeat the Crafty Shield setup with the user outside 5 feet and confirm no offer.
+

@@ -9,9 +9,13 @@ import type {GameDataRegistry} from '../data/registry';
 import {kingsShieldActive} from './defensive-effects';
 import {spendReaction} from './encounter';
 import {diceInputPrefix,diceOwner,type RandomSource} from './random';
-import {resolveAttack} from './resolution';
+import {resolveAttack,resolveDamage,typeMultiplier} from './resolution';
 import {statusRestrictions,statusDisadvantages} from './status-rules';
 import {inflictStatus} from './moves/mechanics';
+import {applyDamage} from './moves/mechanics';
+import {effectiveAC} from './defensive-effects';
+import {parseDiceExpression} from './dice';
+import {effectivePokemonTypes} from './effective-types';
 import type {EncounterState,PokemonCombatant} from './types';
 
 type ReactionMoveId=keyof typeof compiledReactionMoves;
@@ -88,7 +92,7 @@ export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,t
  const raisedAC=attack.ac+(target.level>=rule.tierLevel?rule.tierBonus:rule.bonus);
  const wouldMiss=!guaranteedHit&&attack.roll.rolls.length>0&&attack.roll.natural!==20&&attack.roll.total<raisedAC;
  const result=resolveMoveReactions(state,attacker,target,select,strike,
-  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:rule.effect==='grass-shield'?damagingMelee:rule.effect==='drain-pp'?state.rules.trackPP&&attacker.pokemon.learnedMoves.some(m=>m.moveId===moveId&&m.pp.kind==='limited'&&m.pp.remaining>0)&&withinField(state,target,attacker,rule.range):rule.effect==='restrict-next-move'?withinField(state,target,attacker,rule.range):wouldMiss&&!odorBlocksMove(state,target,'withdraw')),
+  rule=>rule.stage==='after-attack-roll'&&(rule.effect==='normal-hit'?attack.critical:rule.effect==='counterattack'?attack.hit&&damagingMelee:rule.effect==='grass-shield'?damagingMelee:rule.effect==='drain-pp'?state.rules.trackPP&&attacker.pokemon.learnedMoves.some(m=>m.moveId===moveId&&m.pp.kind==='limited'&&m.pp.remaining>0)&&withinField(state,target,attacker,rule.range):rule.effect==='restrict-next-move'?withinField(state,target,attacker,rule.range):wouldMiss&&!odorBlocksMove(state,target,'withdraw')),
   {incomingMove:moveName},'attack-result');
  const chosen=result.effects[0];
  if(chosen==='spite'||chosen==='torment'){
@@ -116,6 +120,20 @@ export function afterAttackRoll(state:EncounterState,attacker:PokemonCombatant,t
    }
   }
   return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?updated:p)},attack,shield:undefined,message:label+': '+attacker.name+' WIS '+save.total+' vs DC '+dc+detail};
+ }
+ if(chosen==='counter'||chosen==='struggle-bug'){
+  const counterRule=compiledReactionMoves[chosen];
+  if(counterRule.effect!=='counterattack')throw Error('Invalid counterattack reaction rule');
+  const source=registry.getSpecies(target.pokemon.speciesId),victim=registry.getSpecies(attacker.pokemon.speciesId),definition=registry.getMove(chosen);
+  if(!source||!victim||!definition)throw Error('Unknown counterattack species or move');
+  const stats=getMoveStats(target.level,effectiveScores(target),definition.movePower,effectivePokemonTypes(target,source.types),counterRule.type);
+  const roll=diceOwner(target.name,definition.name+' reaction attack',()=>rollD20(stats.attackBonus,rng,{},'digital'));
+  const retaliation=resolveAttack(roll,effectiveAC(attacker,state));
+  if(!retaliation.hit)return {state:result.state,attack,message:definition.name+' reaction attack missed'};
+  const dice=counterRule.dice[target.level>=17?3:target.level>=10?2:target.level>=5?1:0];
+  const damage=diceOwner(target.name,definition.name+' damage',()=>resolveDamage(parseDiceExpression(dice),stats.damageBonus,typeMultiplier(counterRule.type,victim),retaliation.critical,rng,{digital:true}));
+  const updated=applyDamage(attacker,damage.amount,false,state,target.id);
+  return {state:{...result.state,combatants:result.state.combatants.map(p=>p.id===attacker.id?updated:p)},attack,message:definition.name+' reaction attack hit for '+damage.amount+' damage'};
  }
  if(chosen==='lucky-chant')return {state:result.state,attack:{...attack,critical:false},shield:undefined,message:target.name+' used Lucky Chant to prevent the critical hit'};
  if(chosen==='withdraw')return {state:result.state,attack:{...attack,ac:raisedAC,hit:false,critical:false},shield:undefined,message:target.name+' used Withdraw to turn the hit into a miss'};
@@ -158,6 +176,15 @@ export function beforeMoveEffect(state:EncounterState,source:PokemonCombatant,ta
  const attempt=repeatDefense(result.state,target,chosen,rng,forceAvoidanceFailure);
  const message=target.name+(attempt.success?' avoided ':' failed to avoid ')+moveName+' with '+repeatDefenseNames[chosen]+attempt.detail;
  return {avoided:attempt.success,state:{...attempt.state,concentrationEvents:[...(attempt.state.concentrationEvents??[]),message]}};
+}
+
+/** Offers Crafty Shield after a move proposes a condition and before it is applied. */
+export function beforeStatusApplication(state:EncounterState,source:PokemonCombatant,target:PokemonCombatant,
+ select:SelectMoveReaction,moveName:string,scope:string){
+ const result=resolveMoveReactions(state,source,target,select,0,
+  rule=>rule.stage==='before-status-application'&&rule.effect==='cancel-status',
+  {incomingMove:moveName},'status:'+scope);
+ return {state:result.state,cancelled:result.effects.includes('crafty-shield')};
 }
 
 function repeatDefense(state:EncounterState,target:PokemonCombatant,chosen:RepeatDefenseMove,rng:RandomSource,forceFailure=false){

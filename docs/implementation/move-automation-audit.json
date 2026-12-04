@@ -13,7 +13,7 @@
     "starterMoves": 10
   },
   "current": {
-    "automated": 522,
+    "automated": 525,
     "starterWithNativeMove": 156,
     "starterFullyAutomated": 143,
     "starterMoves": 77
@@ -192,22 +192,6 @@
       "name": "Copycat",
       "timing": "1 action",
       "range": "50ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "counter",
-      "name": "Counter",
-      "timing": "1 reaction",
-      "range": "Melee",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "crafty-shield",
-      "name": "Crafty Shield",
-      "timing": "1 reaction",
-      "range": "5ft",
       "duration": "Instantaneous",
       "starterMove": false
     },
@@ -1024,14 +1008,6 @@
       "name": "Strength Sap",
       "timing": "1 reaction",
       "range": "15ft",
-      "duration": "Instantaneous",
-      "starterMove": false
-    },
-    {
-      "id": "struggle-bug",
-      "name": "Struggle Bug",
-      "timing": "1 reaction",
-      "range": "Melee",
       "duration": "Instantaneous",
       "starterMove": false
     },

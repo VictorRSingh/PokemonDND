@@ -2,25 +2,25 @@
   "source": "public/data/move_list.json",
   "counts": {
     "catalog": 673,
-    "automatedExecution": 522,
-    "pending": 151,
+    "automatedExecution": 525,
+    "pending": 148,
     "starterPending": 7,
     "handbookVerifiedPokemonOnly": 157,
-    "executableAwaitingParityReview": 365
+    "executableAwaitingParityReview": 368
   },
   "rankingNote": "Pattern-based estimates for triage. Possible single-dependency moves are candidates for review before claiming an unlock. Non-detected dependencies and cross-cutting cost can change the order.",
   "capabilities": [
     {
       "capability": "reaction-window",
       "state": "partial",
-      "affectedMoves": 31,
-      "possibleSingleDependencyMoves": 10,
+      "affectedMoves": 28,
+      "possibleSingleDependencyMoves": 9,
       "pendingStarters": 1
     },
     {
       "capability": "optional-effect",
       "state": "partial",
-      "affectedMoves": 36,
+      "affectedMoves": 34,
       "possibleSingleDependencyMoves": 7,
       "pendingStarters": 2
     },
@@ -174,7 +174,7 @@
     {
       "capability": "roll-stage-choice",
       "state": "missing",
-      "affectedMoves": 9,
+      "affectedMoves": 8,
       "possibleSingleDependencyMoves": 0,
       "pendingStarters": 1
     },
@@ -312,10 +312,10 @@
     {"id":"cosmic-power","name":"Cosmic Power","path":"shared-or-custom","starterPriority":false,"sourceHash":"7f38524081d34f674300ac7b2db9668cfd5999ef3d5bd636d6b9a966dfa23921","components":["advantage","concentration"],"verification":"automated-execution"},
     {"id":"cotton-guard","name":"Cotton Guard","path":"shared-or-custom","starterPriority":false,"sourceHash":"d86cde54f49ec3791af1111533249ab81cc9a4c3c0818d2b30166f324a1d8aa0","components":["stat-modifiers","concentration"],"verification":"automated-execution"},
     {"id":"cotton-spore","name":"Cotton Spore","path":"shared-or-custom","starterPriority":false,"sourceHash":"454caa50eca9e08c32badcd23df1bee1d4f4bec9cf2af6107ec54c18a98cbd8e","components":["save","conditions","stat-modifiers"],"verification":"original-handbook-pokemon-only"},
-    {"id":"counter","name":"Counter","path":"pending","starterPriority":false,"sourceHash":"5935401fea98686a62cc90e98fbe58efd5f41cf1e1be514f38b11a226a835669","components":["damage","damage-roll","attack-roll","reaction-window","level-scaling"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window"],"review":"whole-description-required"},
+    {"id":"counter","name":"Counter","path":"compiled-reaction","starterPriority":false,"sourceHash":"5935401fea98686a62cc90e98fbe58efd5f41cf1e1be514f38b11a226a835669","components":["damage","damage-roll","attack-roll","reaction-window","level-scaling"],"reactionWindows":["confirmed-hit"],"verification":"automated-execution"},
     {"id":"covet","name":"Covet","path":"compiled-direct","starterPriority":false,"sourceHash":"e7019ae843d3dc1f00dfcaed5dcedc7f1da9461f414240a0b27e7d6d4125df70","components":["damage","damage-roll","attack-roll","inventory-interaction","level-scaling"],"verification":"automated-execution"},
     {"id":"crabhammer","name":"Crabhammer","path":"compiled-direct","starterPriority":false,"sourceHash":"d3dfe2f2023e08ef6bbcb23c363ef0c9ab27f0ee9a5980e75eda104517e371c2","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
-    {"id":"crafty-shield","name":"Crafty Shield","path":"pending","starterPriority":false,"sourceHash":"c871e026224a27f355cc2ac3ff20fe390c9a3e3412a868d3282616067dabd84c","components":["reaction-window","optional-effect"],"reactionWindows":["status-proposed"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
+    {"id":"crafty-shield","name":"Crafty Shield","path":"compiled-reaction","starterPriority":false,"sourceHash":"c871e026224a27f355cc2ac3ff20fe390c9a3e3412a868d3282616067dabd84c","components":["reaction-window","optional-effect"],"reactionWindows":["status-proposed"],"verification":"automated-execution"},
     {"id":"cross-chop","name":"Cross Chop","path":"compiled-direct","starterPriority":false,"sourceHash":"1180744560c4d7d5ce7a357be9ec31a26756aba4b790e7b08ccff14f77bffadf","components":["damage","damage-roll","attack-roll","level-scaling"],"verification":"automated-execution"},
     {"id":"cross-poison","name":"Cross Poison","path":"shared-or-custom","starterPriority":false,"sourceHash":"d0d0d1af2116e9c5b5eed5d9018801f0be5114d89dc5f8acbeed0dd9b206a3ee","components":["damage","damage-roll","attack-roll","conditions","level-scaling"],"verification":"automated-execution"},
     {"id":"crunch","name":"Crunch","path":"compiled-direct","starterPriority":false,"sourceHash":"1eb420ef054275f99ad539a585b932309da914bd19970667aa580c9d1db0d165","components":["damage","damage-roll","attack-roll","stat-modifiers","level-scaling"],"verification":"automated-execution"},
@@ -790,7 +790,7 @@
     {"id":"strength-sap","name":"Strength Sap","path":"pending","starterPriority":false,"sourceHash":"dd15946aee30f296f4e2c71292bfe07266dcf0937b3aa416e385749eeb8a1174","components":["damage","healing","stat-modifiers","reaction-window","optional-effect","level-scaling"],"reactionWindows":["damage-proposed","recovery-or-buff"],"candidateDependencies":["reaction-window","optional-effect"],"review":"whole-description-required"},
     {"id":"string-shot","name":"String Shot","path":"shared-or-custom","starterPriority":false,"sourceHash":"a9189f7ca319318851db67ef5443bdb161680289a6d5e504778d2b1dee343dee","components":["save","attack-roll","conditions","stat-modifiers"],"verification":"automated-execution"},
     {"id":"struggle","name":"Struggle","path":"shared-or-custom","starterPriority":false,"sourceHash":"a436c45e246be2b50b05618bfeca7747b34d785f5b2a184cf526fcd309060016","components":["damage","damage-formula","attack-roll","damage-type-change"],"verification":"automated-execution"},
-    {"id":"struggle-bug","name":"Struggle Bug","path":"pending","starterPriority":false,"sourceHash":"95f5cdf27e59d757d466ac3cd3bb3024106c890b500f7c677ddcb383f686fa3f","components":["damage","damage-roll","attack-roll","reaction-window","roll-stage-choice","optional-effect","level-scaling"],"reactionWindows":["confirmed-hit"],"candidateDependencies":["reaction-window","roll-stage-choice","optional-effect"],"review":"whole-description-required"},
+    {"id":"struggle-bug","name":"Struggle Bug","path":"compiled-reaction","starterPriority":false,"sourceHash":"95f5cdf27e59d757d466ac3cd3bb3024106c890b500f7c677ddcb383f686fa3f","components":["damage","damage-roll","attack-roll","reaction-window","roll-stage-choice","optional-effect","level-scaling"],"reactionWindows":["confirmed-hit"],"verification":"automated-execution"},
     {"id":"stun-spore","name":"Stun Spore","path":"compiled-reaction","starterPriority":false,"sourceHash":"c7e570840d9759c6d619294b8249670320a7d3d2e1ee5854327d22e0f87ce4c8","components":["save","attack-roll","conditions","reaction-window"],"reactionWindows":["move-targeted"],"verification":"automated-execution"},
     {"id":"submission","name":"Submission","path":"compiled-direct","starterPriority":false,"sourceHash":"3d9974c8005c44a57a93c569f56a5f6f6b6372e71e0085b64d0c3f4d299ffe64","components":["damage","damage-roll","save","attack-roll","conditions","recoil","turn-boundary","damage-type-change","level-scaling"],"verification":"automated-execution"},
     {"id":"substitute","name":"Substitute","path":"pending","starterPriority":false,"sourceHash":"118f373a89ac6883b019c83166715c761676f15557d3aa63bc3f1539eb86c47c","components":["damage","concentration"],"candidateDependencies":[],"review":"whole-description-required"},

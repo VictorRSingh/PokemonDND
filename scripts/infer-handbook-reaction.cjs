@@ -2,8 +2,16 @@
 const clean=text=>String(text??'').replace(/\s+/g,' ').trim();
 
 function inferReaction(move){
- if(clean(move.move_time)!=='1 reaction'||clean(move.duration)!=='Instantaneous')return;
+ if(clean(move.move_time)!=='1 reaction'||clean(move.duration).toLowerCase()!=='instantaneous')return;
  const text=clean(move.description),range=clean(move.range);
+ const counterTiers=clean(move.higher_levels).match(/^The damage dice roll for this move changes to (1d6) at level 5, (1d8) at level 10, and (2d6) at level 17\.$/i);
+ if(move.name==='Counter'&&range==='Melee'&&clean(move.move_power)==='DEX/STR'&&clean(move.pp)==='5'&&counterTiers&&/^When you are hit by a melee attack, you can use your reaction to make a melee attack of opportunity against the creature, doing 1d4 \+ MOVE fighting damage on a successful hit\.$/.test(text))
+  return {stage:'after-attack-roll',target:'self',range:0,effect:'counterattack',attack:'melee',opportunity:true,type:'fighting',dice:['1d4',...counterTiers.slice(1)]};
+ const struggleTiers=clean(move.higher_levels).match(/^The damage dice roll for this move changes to (1d10) at level 5, (2d8) at level 10, and (5d4) at level 17\.$/i);
+ if(move.name==='Struggle Bug'&&range==='Melee'&&clean(move.move_power)==='STR/DEX'&&clean(move.pp)==='3'&&struggleTiers&&/^You resist an attack, fighting back against a creature\. When hit by a melee attack, you may use a reaction to immediately retaliate with an attack roll of your own, dealing 1d6 \+ MOVE bug damage on a hit\.$/.test(text))
+  return {stage:'after-attack-roll',target:'self',range:0,effect:'counterattack',attack:'melee',type:'bug',dice:['1d6',...struggleTiers.slice(1)]};
+ if(move.name==='Crafty Shield'&&range==='5ft'&&clean(move.move_power)==='None'&&clean(move.pp)==='3'&&!clean(move.higher_levels)&&/^You summon forth a mysterious power that blocks an incoming status condition\. When you or an ally within 5 feet of you are subject to a status condition from a move, you may use your reaction to nullify the condition\.$/.test(text))
+  return {stage:'before-status-application',target:'ally',range:5,effect:'cancel-status'};
  if(move.name==='Spore'&&range==='Melee'&&clean(move.move_power)==='DEX/CON'&&clean(move.pp)==='3'&&!clean(move.higher_levels)
    &&/^When you are targeted by a melee attack, you can use your reaction to release a spore that attempts to put your attacker to sleep\. The creature must make a WIS save against your Move DC, falling asleep on a fail\.$/.test(text)){
   return {stage:'before-attack-roll',target:'self',range:0,effect:'status-reaction',ability:'wis',status:'asleep'};

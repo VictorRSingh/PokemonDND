@@ -13,6 +13,27 @@ export const compiledReactionMoves = {
     "effect": "poison-shield",
     "repeatThreshold": 15
   },
+  "counter": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "counterattack",
+    "attack": "melee",
+    "opportunity": true,
+    "type": "fighting",
+    "dice": [
+      "1d4",
+      "1d6",
+      "1d8",
+      "2d6"
+    ]
+  },
+  "crafty-shield": {
+    "stage": "before-status-application",
+    "target": "ally",
+    "range": 5,
+    "effect": "cancel-status"
+  },
   "detect": {
     "stage": "before-move-effect",
     "target": "self",
@@ -99,6 +120,20 @@ export const compiledReactionMoves = {
     "effect": "status-reaction",
     "ability": "wis",
     "status": "asleep"
+  },
+  "struggle-bug": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "counterattack",
+    "attack": "melee",
+    "type": "bug",
+    "dice": [
+      "1d6",
+      "1d10",
+      "2d8",
+      "5d4"
+    ]
   },
   "stun-spore": {
     "stage": "before-attack-roll",

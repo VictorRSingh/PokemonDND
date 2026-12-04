@@ -9,7 +9,7 @@ import { effectiveScores, saveBoost, recordActivity } from "../advanced-modifier
 import { statDamageBonus } from "../special-moves";
 import { moveDamageAfterDefense, sportEffectiveness } from "../defensive-effects";
 import { pushAway } from "../forced-movement";
-import { beforeMoveEffect } from "../move-reactions";
+import { beforeMoveEffect, beforeStatusApplication } from "../move-reactions";
 import { rollDice, recordManualRoll } from "../dice";
 import { environmentAt, environmentMultiplier } from "../environment";
 import { tacticalCover, coverBonus } from "../targeting";
@@ -145,7 +145,8 @@ export function resolveAreaMove(context: MoveContext) {
     if(rule.push&&!success&&updated.currentHP>0)updated=pushAway(state,used.position,updated,rule.push);
     if(rule.status&&!success&&stats.saveDC-(save?.total??stats.saveDC)>=(rule.margin??0)&&updated.currentHP>0){
      const previousStatus=updated.nonvolatile;
-     updated=rule.status==='prone'?knockProne(updated):rule.status==='next-attack-disadvantage'?grantTargetNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
+     let allowed=true;if(select){const reaction=beforeStatusApplication(state,used,updated,select,definition.name,input.moveId+':area-status:'+p.id);state=reaction.state;allowed=!reaction.cancelled;const shield=state.combatants.find(c=>c.id===updated.id);if(reaction.cancelled&&shield?.kind==='pokemon')updated={...updated,pokemon:{...updated.pokemon,learnedMoves:shield.pokemon.learnedMoves}};}
+     if(allowed)updated=rule.status==='prone'?knockProne(updated):rule.status==='next-attack-disadvantage'?grantTargetNextRoll(updated,rule.status):inflictStatus(updated,rule.status,used.id,state,registry);
      if(rule.doublePoison&&!previousStatus&&updated.nonvolatile?.kind==='poisoned')updated={...updated,nonvolatile:{...updated.nonvolatile,poisonDamageMultiplier:2}};
     }
     if(rule.perishSong&&!success&&updated.currentHP>0&&!updated.modifiers?.some(m=>m.kind==='perish-song'))updated=grantTimed(updated,{kind:'perish-song',sourceId:used.id,expiresRound:s.turn!.round+3,expiresOnTurn:true});
