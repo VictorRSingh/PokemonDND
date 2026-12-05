@@ -57,6 +57,8 @@ node tests/encounter-history.test.cjs (Join-Path $engineOut 'core/encounter-hist
 
 There is no package-level test command. `npm run lint` and `npm run build` are separate checks. Run `node tests/multiplayer-lobby-ui.test.cjs` for multiplayer step labels, responsive invite placement, and client start-state checks (two ready players required, including host-only and non-playing-DM cases). Authenticated server-side lobby coverage remains in `tests/adventure-lobby.integration.cjs` and requires its disposable database harness. Record the command, commit and working-tree state, exit code and any limitations.
 
+The readiness policy assertions also cover a two-player minimum and require every active player to have a registered, ready team. `tests/adventure-lobby.integration.cjs` exercises invite join, independent readiness, leave/rejoin readiness reset, stale concurrent ready submissions, and host-only start against a disposable database. Saved encounter commands serialize on the campaign and encounter rows; the server rejects stale encounter versions. The disposable runner may require local Docker access.
+
 ## Local integration environment
 
 Use a dedicated local PostgreSQL database, the repository's `docker-compose.dev.yml` if appropriate, and a development Discord OAuth app. Configure `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `DISCORD_CLIENT_ID`, and `DISCORD_CLIENT_SECRET` in local environment configuration. Match `NEXTAUTH_URL` to the dev server origin (typically `http://localhost:3000`) and register the Discord redirect URI `http://localhost:3000/api/auth/callback/discord` for that origin. Keep credentials local. Start the app with `npm run dev` once the database is ready.

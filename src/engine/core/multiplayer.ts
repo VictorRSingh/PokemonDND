@@ -7,6 +7,10 @@ export function multiplayerStartChecks(s:EncounterState,lobby:Lobby){
  return {total:owners.size,ready:[...owners].filter(id=>lobby.ready[id]===true).length,
   ownedActive:s.combatants.some(c=>c.kind==='pokemon'&&c.sideId==='side-0'&&c.deployment==='active'&&lobby.owners[c.id])};
 }
+export function requiredPlayersReady(lobby:Lobby,activePlayers:ReadonlySet<string>){
+ const registered=new Set(Object.values(lobby.owners));
+ return activePlayers.size>=2 && [...activePlayers].every(member=>registered.has(member)&&lobby.ready[member]===true);
+}
 export function registeredTrainersEligible(lobby:Lobby,members:ReadonlySet<string>){
  return Object.values(lobby.owners).every(id=>members.has(id));
 }
@@ -26,7 +30,7 @@ export function authorizeMultiplayer(s:EncounterState,lobby:Lobby,p:Principal,c:
  }
  if(c.action==='start'){
   const checks=multiplayerStartChecks(s,lobby);
-  return !p.manager?'DM permission required':checks.ready<checks.total?'All registered trainers must be ready':!checks.ownedActive?'Owned active ally required':undefined;
+  return !p.manager?'DM permission required':checks.total<2?'At least two player trainers are required':checks.ready<checks.total?'All registered trainers must be ready':!checks.ownedActive?'Owned active ally required':undefined;
  }
  if(c.action==='ai')return p.manager&&p.automated?undefined:'Automated DM permission required';
  if(c.action==='ruling'&&p.automated)return 'Manual ruling disabled in automated multiplayer';

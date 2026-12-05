@@ -22,6 +22,7 @@ import {applyCombat} from '@/engine/core/persistent-combat';
 import {createV2Encounter} from '@/engine/core/v2/snapshot';
 import {applyV2Combat} from '@/engine/core/v2/combat';
 import {publicV2Encounter,v2Lobby} from '@/engine/core/v2/views';
+import {authorizeV2} from '@/engine/core/v2/access';
 const realFetch=fetch;
 const query=new URL(location.href).searchParams;
 const destination=query.has('encounter')&&location.pathname.endsWith('/battle');
@@ -110,6 +111,33 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  window.requests=[];
  window.moveRemoteTrainer=()=>{state={...state,version:state.version+1,combatants:state.combatants.map(actor=>actor.id==='visual-trainer'?{...actor,position:{x:10,y:15,elevation:0}}:actor)};};
  window.advanceRemote=()=>{state={...state,version:state.version+1};return state.version;};
+ window.remoteReadyV2Guest=()=>{
+   if(!v2Multi)throw Error('V2 multiplayer fixture required');
+   const guest={...roster[0],id:'guest-v2-pokemon',trainerId:'guest-v2-trainer',trainerName:'Guest trainer',memberId:'guest'};
+   const principal={memberId:'guest',player:true,manager:false,automated:false};
+   const command={action:'register',side:0,selection:{kind:'roster',pokemonId:guest.id}};
+   const reason=authorizeV2(publicV2Encounter(state),v2Lobby(state,ready),principal,command,'guest');
+   if(reason)throw Error(reason);
+   roster.push(guest);
+   state=applyV2Combat(state,state.version,command,{registry,roster}).result.state;
+   const denied=authorizeV2(publicV2Encounter(state),v2Lobby(state,ready),principal,{action:'ready',ready:true});
+   if(denied)throw Error(denied);
+   ready={...ready,guest:true};
+   state={...state,version:state.version+1};
+ };
+ window.remoteReadyGuest=()=>{
+   const guest={...roster[0],id:'guest-pokemon',trainerId:'guest-trainer',trainerName:'Guest trainer',memberId:'guest'};
+   const principal={memberId:'guest',player:true,manager:false,automated:false};
+   const command={action:'register',side:0,selection:{kind:'roster',pokemonId:guest.id}};
+   const reason=authorizeMultiplayer(state,lobby,principal,command,'guest');
+   if(reason)throw Error('Remote guest registration denied: '+reason);
+   state=applyCombat(state,registry,command,[guest],'normal',false).result.state;
+   lobby={owners:{...lobby.owners,[guest.id]:'guest','trainer-guest-trainer':'guest'},ready:{...lobby.ready,guest:false}};
+   lobby=setReady(state,lobby,principal,true);
+   state={...state,version:state.version+1};
+   saveFixture();
+   return {version:state.version,lobby};
+ };
  window.changeTarget=(fainted)=>{
   state={...state,version:state.version+1,combatants:state.combatants.map(actor=>actor.id===active?actor:{...actor,
    position:{x:40,y:40,elevation:0},currentHP:fainted?0:actor.currentHP})};
@@ -124,7 +152,7 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
  };
  window.fetch=async (url,config)=>{
    if(String(url).startsWith('/api/'))window.requests.push({url,method:config?.method??'GET'});
-   if(String(url).endsWith('/members'))return Response.json(multiFlow?[{id:'gm',name:'Test trainer',status:'active',isPlayer:true,isDm:true}]:[{id:'trainer-member',image:'/fixture-avatar.svg'}]);
+   if(String(url).endsWith('/members'))return Response.json((multiFlow||v2Multi)?[{id:'gm',name:'Test trainer',status:'active',isPlayer:true,isDm:true},{id:'guest',name:'Guest trainer',status:'active',isPlayer:true}]:[{id:'trainer-member',image:'/fixture-avatar.svg'}]);
    if(!String(url).endsWith('/'+id))return realFetch(url,config);
    if(role==='unavailable'||role?.startsWith('http-'))return Response.json({error:'Unavailable'},{status:role==='unavailable'?404:Number(role.slice(5))});
    if(role==='malformed')return Response.json({...payload(),state:{...state,campaignId:'unrelated'}});
@@ -135,8 +163,12 @@ Promise.all(['pokemon_master_list','move_list','nature_list'].map(name=>fetch('/
      if(window.rejectMove||body.expectedVersion!==state.version)return Response.json({error:'Conflict'},{status:409});
      try{
        if(v2){
+        if(body.command.action==='start'){
+          const denied=authorizeV2(publicV2Encounter(state),v2Multi?v2Lobby(state,ready):null,{memberId:'gm',player:true,manager:true,automated:false},body.command);
+          if(denied)throw Error(denied);
+        }
         if(body.command.action==='ready'){
-          ready={gm:body.command.ready};
+          ready={...ready,gm:body.command.ready};
           state={...state,version:state.version+1};
           return Response.json({...payload(),message:'Readiness saved'});
         }
@@ -265,6 +297,9 @@ async function run(){
       await waitFor("!document.querySelector('dialog[open]')");
       await click(button('Ready Up'));
       await waitFor("document.querySelector('.prep-launch').textContent.includes('1 of 1 trainers ready')");
+      assert.equal(await js(button('Start Encounter')+'.disabled'),true,'One registered player must not launch multiplayer combat');
+      await js('window.remoteReadyGuest()');
+      await waitFor("document.querySelector('.prep-launch').textContent.includes('2 of 2 trainers ready')");
       await click(button('Add enemy'));
       await waitFor("!!document.querySelector('dialog[open] .prep-species')");
       await click("document.querySelector('dialog[open] .prep-species')");
@@ -314,10 +349,15 @@ async function run(){
     await checkRosterContrast();
     await click(button('Add active Pokémon'));
     await waitFor("document.body.innerText.includes('3/6 selected · 2 active')");
-    if(role==='v2-multi')await click(button('Ready up'));
+    if(role==='v2-multi'){
+      await click(button('Ready up'));
+      await waitFor("window.commands.some(command=>command.action==='ready')");
+      assert.equal(await js(button('Start battle')+'.disabled'),true,'A single ready player cannot start multiplayer');
+      await js('window.remoteReadyV2Guest()');
+    }
     await waitFor("[...document.querySelectorAll('button')].some(b=>b.textContent==='Start battle'&&!b.disabled)");
     await click(button('Start battle'));
-    await waitFor("document.querySelectorAll('.hud-slot-member').length===3");
+    await waitFor("document.querySelectorAll('.hud-slot-member').length==="+(role==='v2-multi'?4:3));
     assert.equal(await js("document.querySelector('[aria-label=\"Initiative order\"]').innerText.includes('Test trainer')"),true);
     assert.equal(await js("[...document.querySelectorAll('.hud-slot-member strong')].some(node=>node.textContent==='Test trainer')"),false);
   }

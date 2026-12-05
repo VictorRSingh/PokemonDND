@@ -5,6 +5,7 @@ import { campaigns, campaignMembers, campaignInvitations as invites } from '@/db
 import { ApiError } from '@/lib/game-api';
 import { requireCampaignAdmission } from './campaign-start';
 import { requireCampaignMember, campaignPermissions } from './campaign-permissions';
+import { clearEncounterReadiness } from './multiplayer-readiness';
 const hash = (code: string) => createHash('sha256').update(code).digest('hex');
 const fields = { id: invites.id, createdBy: invites.createdBy, expiresAt: invites.expiresAt, maxUses: invites.maxUses, useCount: invites.useCount, revokedAt: invites.revokedAt, createdAt: invites.createdAt };
 export async function listInvitations(userId:string,id:string) {
@@ -50,7 +51,10 @@ export async function joinCampaign(userId:string,code:string) {
   await requireCampaignAdmission(tx,campaign);
   const members=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaign.id),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true)));
   if(members.length>=campaign.settings.maxPlayers) throw new ApiError(409,'Campaign is full');
-  if(existing) await tx.update(campaignMembers).set({status:'active',isPlayer:true,isDm:false,leftAt:null,updatedAt:new Date()}).where(eq(campaignMembers.id,existing.id));
+  if(existing) {
+   await clearEncounterReadiness(tx,campaign.id,existing.id,userId);
+   await tx.update(campaignMembers).set({status:'active',isPlayer:true,isDm:false,leftAt:null,updatedAt:new Date()}).where(eq(campaignMembers.id,existing.id));
+  }
   else await tx.insert(campaignMembers).values({campaignId:campaign.id,userId,isPlayer:true,isDm:false});
   await tx.update(invites).set({useCount:sql`${invites.useCount}+1`}).where(eq(invites.id,invite.id));
   return {campaignId:campaign.id};

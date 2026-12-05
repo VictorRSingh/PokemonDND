@@ -18,6 +18,8 @@ export function startRequirements(state:EncounterState,lobby:Lobby,principal:Pri
  const opponent=sides.has('side-1');
  const readiness=checks.ready===checks.total;
  const eligible=!eligibleMembers||registeredTrainersEligible(lobby,eligibleMembers);
+ const registered=new Set(Object.values(lobby.owners));
+ const participantGate=eligibleMembers!==undefined&&eligibleMembers.size>=2&&[...eligibleMembers].every(member=>registered.has(member));
  const placement=validStartingPlacement(state);
  const ownsActive=state.combatants.some(actor=>actor.kind==='pokemon'&&actor.sideId==='side-0'&&actor.deployment==='active'&&actor.currentHP>0&&lobby.owners[actor.id]===principal.memberId);
  const ownBlock=!ownsActive&&principal.player;
@@ -27,6 +29,7 @@ export function startRequirements(state:EncounterState,lobby:Lobby,principal:Pri
   ...(state.rules.battlefield==='grid'||!placement?[{id:'placement',text:placement?'Starting positions valid':principal.manager?'Fix occupied or blocked starting positions.':'Waiting for the GM to fix starting positions.',status:placement?'ready':principal.manager?'blocked':'waiting'} as const]:[]),
  ];
  if(!eligible)rows.push({id:'trainers',text:'A registered trainer is no longer eligible for this battle.',status:principal.manager?'blocked':'waiting'});
+ if(eligibleMembers!==undefined&&(eligibleMembers.size<2||!participantGate))rows.push({id:'trainers',text:eligibleMembers.size<2?'At least two active player trainers are required.':'Every active player must register a trainer before launch.',status:principal.manager?'blocked':'waiting'});
  // With no team registered, the team row is the actionable prerequisite.
  if(team&&checks.total>0){
   const ownUnready=principal.player&&registeredOwners(lobby).includes(principal.memberId)&&lobby.ready[principal.memberId]!==true;
@@ -39,7 +42,7 @@ export function startBlocker(state:EncounterState,lobby:Lobby,principal:Principa
  if(state.status!=='setup')return 'This encounter is no longer in preparation.';
  if(!principal.manager)return 'DM permission required';
  const rows=startRequirements(state,lobby,principal,eligibleMembers);
- for(const id of ['readiness','team','trainers','placement','opponent']){
+ for(const id of ['trainers','readiness','team','placement','opponent']){
   const row=rows.find(row=>row.id===id&&row.status!=='ready');
   if(row)return id==='readiness'?'All registered trainers must be ready':id==='team'?'Select at least one active allied Pokémon.':row.text;
  }

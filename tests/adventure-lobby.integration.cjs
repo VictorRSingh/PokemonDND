@@ -18,7 +18,7 @@ main(async({host,guest,database})=>{
    return pokemon;
   }
   await expect(guest.request(base+'/lobby'),404);
-  if(multiplayer){const invite=await expect(post(host,base+'/invitations',{hours:1,maxUses:1}),201);await expect(post(guest,'/api/campaigns/join',{code:invite.code}),200);}
+  let invite;if(multiplayer){invite=(await expect(post(host,base+'/invitations',{hours:1,maxUses:2}),201));await expect(post(guest,'/api/campaigns/join',{code:invite.code}),200);}
   const own=await roster(host),other=multiplayer?await roster(guest):null;
   const published=await expect(post(host,base+'/adventure/definitions',{commandId:randomUUID(),expectedRevision:0,template:'bellwater-world'}),201);
   const definitionId=published.definitionId;
@@ -38,6 +38,15 @@ main(async({host,guest,database})=>{
    await begin(host,l.revision,definitionId,409);
    const g=await read(guest);assert.equal(g.players.find(p=>p.host).ready,true);assert.equal(g.players.find(p=>p.host).confirmedSelection,undefined);
    await cmd(guest,g.revision,{kind:'ready',definitionId,ids:[other.id],leader:other.id});l=await read();assert(l.canStart);
+   await expect(guest.request(base+'/leave','DELETE'),204);l=await read();assert(!l.canStart);
+   await expect(post(guest,'/api/campaigns/join',{code:invite.code}),200);l=await read();assert(!l.players.find(p=>p.name===g.players.find(p=>p.own).name)?.ready);assert(!l.canStart);
+   const reconnectRevision=l.revision;
+   const concurrent=await Promise.all([
+    post(guest,base+'/lobby',{commandId:randomUUID(),expectedRevision:reconnectRevision,command:{kind:'ready',definitionId,ids:[other.id],leader:other.id}}),
+    post(guest,base+'/lobby',{commandId:randomUUID(),expectedRevision:reconnectRevision,command:{kind:'ready',definitionId,ids:[other.id],leader:other.id}}),
+   ]);
+   assert.deepEqual(concurrent.map(x=>x.status).sort(),[200,409]);l=await read();assert(l.canStart);
+   await begin(host,reconnectRevision,definitionId,409);
    await begin(guest,l.revision,definitionId,403);
   }
   await cmd(host,l.revision,{kind:'configure',definitionId});l=await read();assert(l.players.filter(p=>p.player).every(p=>!p.ready));assert(!l.canStart);

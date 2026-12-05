@@ -113,3 +113,10 @@ Manual acceptance still required: exercise saved encounter preparation and resum
 ## RF.4B host acceptance follow-up (2026-12-04)
 
 Supersedes the earlier environment blocker above. Host execution on OptiPlex succeeded at checkpoint c4f4f5285616d82388cf0631b284d25ad9f12a1c using the cached postgres:17-alpine image, CHROME_PATH=/snap/bin/chromium and a fresh private TMPDIR under the account home directory. Ran the documented opt-in RF.4B acceptance harness with three fresh loopback-only PostgreSQL containers. All three suites passed: battle XP (reserve weighting, reward transaction, progression/evolution and replay rejection); capture inventory (ownership, action/item consumption, successful roster capture, replay and result settlement); RF.4B baseline (77 authenticated assertions, ownership, onboarding, six slots, stale selection and concurrent launches). Two independent authenticated browser profiles and production/feature-flag/origin gates passed. Exit code 0; no matching disposable containers remained running. No production database was used. Broader manual gameplay and performance profiling remain separate acceptance work.
+
+
+## Host browser and multiplayer acceptance follow-up (2026-12-04 EST)
+
+Fixed V2 start authorization to enforce the two-player minimum only for multiplayer (lobby present); the solo flow remains valid. Expanded the V2 browser fixture to register and ready a distinct guest through engine authorization. Registered the real leave route in the RF3B disposable harness, rather than accepting the generic fallback response.
+
+Host checks: complete combat-hud.browser.cjs exited 0 on Snap Chromium; focused RF2B V2, battle preparation, and berry-critical tests passed. Authenticated adventure-lobby.integration.cjs passed both solo and co-op against a fresh loopback-only postgres:17-alpine container with separate Chrome profiles, including leave/rejoin, readiness invalidation, stale/concurrent requests and host-only launch. No live database or campaign used. Browser coverage still does not independently establish all charge/release, delegated/delayed, multi-target and escape scenarios; these require targeted follow-up.

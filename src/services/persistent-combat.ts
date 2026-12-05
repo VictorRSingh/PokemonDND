@@ -1,4 +1,4 @@
-import {registeredTrainersEligible,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
+import {registeredTrainersEligible,requiredPlayersReady,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
 import {adventureTrainerProfile} from './adventure-trainers';
 import {moveId as normalizeMoveId} from '@/engine/data/normalize/pokemon';
 import {recordCompletion} from './persistent-history';
@@ -75,6 +75,11 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
    const members=new Set(active.map(member=>member.id));
    const eligible=v2?previous.teams.every(team=>members.has(team.memberId)):registeredTrainersEligible(lobby,members);
    if(!eligible)throw new ApiError(409,'Registered trainer is no longer active');
+   const readyMap=lobby?.ready??{};
+   const requiredReady=v2
+    ? members.size>=2&&[...members].every(member=>previous.teams.some(team=>team.memberId===member)&&readyMap[member]===true)
+    : requiredPlayersReady(lobby,members);
+   if(!requiredReady)throw new ApiError(409,'At least two active player trainers must be registered and ready before launch');
   }
 
   const policyRevision=access.campaign.settings.progressionRevision;

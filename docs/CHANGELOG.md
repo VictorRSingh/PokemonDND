@@ -27,6 +27,10 @@ The handoff baseline is branch `feat/core-rules-engine` at `677e50f` plus local 
 - Added inline setup feedback, role-aware readiness and launch controls, and snapshot-order validation for the existing poller.
 - Preserved battle routing, authorizations, state transitions and the existing combat HUD. Authenticated multiplayer acceptance remains pending.
 
+### Multiplayer readiness audit
+
+Saved battle launch now requires at least two active player memberships and a registered, ready team for each active player. V2 and legacy encounter policy checks enforce the two-trainer minimum, and host/GM launch authorization remains server-side. Removing or leaving a player clears their encounter readiness; leaving and invitation-based rejoining also records an adventure-lobby unready event. Local policy, UI, lifecycle, TypeScript and diff checks passed. The authenticated leave/rejoin and concurrent-request fixture is checked in but could not run in this environment because Docker invocation returned `EPERM`.
+
 ### UX.6 immersive active arena
 
 Added the Layout B battlefield-first shell, interactive initiative and inspection, tactical movement dragging, explicit move targeting, reserve cards, and contextual action, log and GM panels. Existing tactical execution, saved encounter commands, dice replay, sandbox and results paths remain in use. Authenticated acceptance is pending.

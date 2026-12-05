@@ -152,8 +152,8 @@ async function main(checkpointC, suite = 'rf2c') {
         dev:require('../src/pages/api/auth/dev-login.ts').default,
         ...(checkpointC && {history:require('../src/pages/api/campaigns/[id]/history.ts').default}),
         ...(['rf3b','rf4b'].includes(suite)&&{captureBag:require('../src/pages/api/campaigns/[id]/capture-bag.ts').default}),
-        ...(suite === 'rf4b' && {progression:require('../src/pages/api/campaigns/[id]/progression.ts').default,
-          leave:require('../src/pages/api/campaigns/[id]/leave.ts').default}),
+        ...(suite === 'rf4b' && {progression:require('../src/pages/api/campaigns/[id]/progression.ts').default}),
+        ...(['rf3b','rf4b','mp1'].includes(suite) && {leave:require('../src/pages/api/campaigns/[id]/leave.ts').default}),
         ...(['rf3b','rf4b','mp1'].includes(suite) && {
           campaignDetail:require('../src/pages/api/campaigns/[id]/index.ts').default,
           lifecycle:require('../src/pages/api/campaigns/[id]/lifecycle.ts').default,

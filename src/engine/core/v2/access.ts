@@ -41,6 +41,7 @@ export function authorizeV2(state: PublicV2Encounter, lobby: Lobby | null, princ
     case 'start': {
       if (!manager) return 'DM permission required';
       const checks = v2Readiness(state, lobby?.ready ?? {});
+      if (lobby && checks.total < 2) return 'At least two player trainers are required';
       if (!checks.ownedActive || !checks.opponentActive) return 'Deploy an owned ally and a generated opponent before launch';
       if (lobby && checks.ready !== checks.total) return 'All registered trainers must be ready';
       return undefined;

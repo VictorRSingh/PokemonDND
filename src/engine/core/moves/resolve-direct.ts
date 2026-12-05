@@ -465,7 +465,7 @@ const initialStats=getMoveStats(actor.level,effectiveScores(actor),input.moveId=
  }
  if(updatedActor.currentHP>0&&['u-turn','volt-switch'].includes(input.moveId))updatedActor={...updatedActor,moveSwitchRequest:{targetId:actor.id,kind:'self'}};
  if(input.moveId==='circle-throw'&&attack.hit&&!substituteHP(target)&&updatedTarget.currentHP>0)updatedActor={...updatedActor,moveSwitchRequest:{targetId:target.id,kind:'forced',sourceLevel:actor.level}};
- if(input.moveId==='fling'||input.moveId==='natural-gift')updatedActor=rememberConsumedItem(withHeldItem(updatedActor,undefined),actor.pokemon.heldItemId!,s);
+ if(input.moveId==='fling')updatedActor=rememberConsumedItem(withHeldItem(updatedActor,undefined),actor.pokemon.heldItemId!,s);
  if(input.moveId==='outrage'&&updatedActor.currentHP>0)updatedActor={...stopConcentration(updatedActor),modifiers:[...(stopConcentration(updatedActor).modifiers??[]),{kind:'outrage',targetId:target.id,amount:1,appliedRound:s.turn!.round,expiresRound:s.turn!.round+3,expiresOnTurn:true}]};
  if(input.moveId==='dragon-ascent')updatedActor=grantTimed(updatedActor,{kind:'hyperspace-fury',expiresRound:s.turn!.round+1,expiresOnTurn:true});
  if(input.moveId==='dragon-hammer'||input.moveId==='dragon-ascent'){

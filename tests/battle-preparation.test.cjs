@@ -13,7 +13,7 @@ Module._resolveFilename = function (request, ...args) {
 };
 
 const { applyCombat } = require('../src/engine/core/persistent-combat.ts');
-const { authorizeMultiplayer, setReady } = require('../src/engine/core/multiplayer.ts');
+const { authorizeMultiplayer, requiredPlayersReady, setReady } = require('../src/engine/core/multiplayer.ts');
 const { createEncounter } = require('../src/engine/core/encounter.ts');
 const { createRulesetSnapshot } = require('../src/engine/core/rules.ts');
 const { createGameDataRegistry } = require('../src/engine/data/registry.ts');
@@ -52,6 +52,10 @@ assert.equal(mapAxis.at(-1), 40);
 
 const player = { memberId: 'one', player: true, manager: false, automated: false };
 const gm = { memberId: 'gm', player: false, manager: true, automated: false };
+assert.equal(requiredPlayersReady({owners:{first:'one'},ready:{one:true}},new Set(['one'])),false);
+assert.equal(requiredPlayersReady({owners:{first:'one'},ready:{one:true}},new Set(['one','other'])),false);
+assert.equal(requiredPlayersReady({owners:{first:'one',second:'other'},ready:{one:true}},new Set(['one','other'])),false);
+assert.equal(requiredPlayersReady({owners:{first:'one',second:'other'},ready:{one:true,other:true}},new Set(['one','other'])),true);
 let lobby = { owners: { 'trainer-trainer-one': 'one', first: 'one', second: 'one' }, ready: {} };
 assert.deepEqual(registeredOwners(lobby), ['one']);
 assert.throws(() => setReady(state, lobby, gm, true), /Select an active/);
@@ -60,6 +64,10 @@ assert.equal(startBlocker(state, lobby, gm), 'All registered trainers must be re
 lobby = setReady(state, lobby, player, true);
 assert.equal(startBlocker(state, lobby, gm, new Set(['another'])), 'A registered trainer is no longer eligible for this battle.');
 assert.equal(startBlocker(state, lobby, gm), 'Add an opponent before starting.');
+assert.match(startBlocker(state, lobby, gm, new Set(['one'])), /At least two active player trainers/);
+assert.match(startBlocker(state, lobby, gm, new Set(['one','other'])), /Every active player must register/);
+const twoPlayerLobby={owners:{'trainer-one':'one',first:'one','trainer-other':'other','guest-pokemon':'other'},ready:{one:true,other:true}};
+assert.equal(startRequirements(state,twoPlayerLobby,gm,new Set(['one','other'])).some(row=>row.id==='trainers'&&row.status!=='ready'),false);
 assert.deepEqual(startRequirements(state,lobby,gm).filter(row=>row.status!=='ready').map(row=>[row.id,row.status]),[['opponent','blocked']]);
 assert.deepEqual(startRequirements(state,lobby,player).filter(row=>row.status!=='ready').map(row=>[row.id,row.status]),[['opponent','waiting']]);
 const onlyReserves={...state,combatants:state.combatants.map(actor=>actor.kind==='pokemon'?{...actor,deployment:'recalled'}:actor)};
@@ -103,7 +111,7 @@ assert.throws(() => applyCombat(painted, registry, {
   ...moveTrainer, position: { ...moveTrainer.position, x: 35 },
 }, roster, 'normal', false), /Invalid or occupied placement/);
 assert.equal(state.battlefieldTerrain['35,-30'], undefined);
-assert.equal(startBlocker(state, lobby, gm), undefined);
+assert.equal(startBlocker(state, twoPlayerLobby, gm, new Set(['one','other'])), undefined);
 const started = apply({ action: 'start' });
 assert.equal(started.status, 'active');
 assert.equal(started.id, encounterId);

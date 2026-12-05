@@ -5,6 +5,7 @@ import { users } from "@/db/schema/auth";
 import { requireCampaignAdmission } from './campaign-start';
 import { ApiError } from "@/lib/game-api";
 import { requireCampaignMember, requireCampaignOwner } from "./campaign-permissions";
+import { clearEncounterReadiness } from './multiplayer-readiness';
 
 export async function listCampaignMembers(userId: string, campaignId: string, trainersOnly=false) {
   const access = await requireCampaignMember(userId, campaignId);
@@ -39,6 +40,7 @@ export async function changeCampaignMember(userId: string, campaignId: string, m
     if (remaining.filter(m => m.isPlayer).length > campaign.settings.maxPlayers) throw new ApiError(409, "Player capacity exceeded");
     if (campaign.dmMode !== "automated" && !remaining.some(m => m.isDm)) throw new ApiError(409, "Campaign requires a DM");
     const now = new Date();
+    if (patch === null || (next && !next.isPlayer)) await clearEncounterReadiness(tx,campaignId,target.id,campaign.playMode==='multiplayer'?target.userId:undefined);
     const [updated] = await tx.update(campaignMembers).set(patch === null
       ? { status: "removed", leftAt: now, isDm: false, isPlayer: false, updatedAt: now }
       : { ...patch, updatedAt: now }).where(eq(campaignMembers.id, target.id)).returning();
@@ -57,6 +59,7 @@ export async function leaveCampaign(userId: string, campaignId: string) {
     const active=await tx.select().from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,"active")));
     if(campaign.dmMode!=="automated" && !active.some(m=>m.id!==membership.id && m.isDm)) throw new ApiError(409,"Campaign requires a DM");
     const now=new Date();
+    await clearEncounterReadiness(tx,campaignId,membership.id,campaign.playMode==='multiplayer'?userId:undefined);
     await tx.update(campaignMembers).set({status:"left",isDm:false,isPlayer:false,leftAt:now,updatedAt:now}).where(eq(campaignMembers.id,membership.id));
     await tx.update(campaignInvitations).set({revokedAt:now}).where(and(eq(campaignInvitations.campaignId,campaignId),eq(campaignInvitations.createdBy,userId),isNull(campaignInvitations.revokedAt)));
   });
@@ -74,6 +77,7 @@ export async function restoreCampaignMember(userId:string,campaignId:string,memb
     await requireCampaignAdmission(tx,campaign);
     const active=await tx.select({id:campaignMembers.id}).from(campaignMembers).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,"active"),eq(campaignMembers.isPlayer,true)));
     if(active.length>=campaign.settings.maxPlayers) throw new ApiError(409,"Campaign is full");
+    await clearEncounterReadiness(tx,campaignId,target.id,target.userId);
     const [updated]=await tx.update(campaignMembers).set({status:"active",isPlayer:true,isDm:false,leftAt:null,updatedAt:new Date()}).where(eq(campaignMembers.id,memberId)).returning();
     return updated;
   });
