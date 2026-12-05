@@ -1,8 +1,19 @@
 # Development roadmap and handoff
 
+## Current status (2026-12-05)
+
+| Area | Status |
+| --- | --- |
+| Move automation | The [catalog audit](implementation/move-automation-audit.json) records 673/673 executable moves. Use the parity ledger for exact handbook verification. |
+| Multiplayer | MP2 is integrated. [QA acceptance](implementation/MP2-QA-Remediation.md) still calls for an authenticated three-profile browser journey on disposable PostgreSQL, plus solo regression. |
+| Backend separation | The [DS1 frontend contract](implementation/DS1-Frontend-Contract.md) is a design checkpoint. The existing Next.js runtime remains in use. |
+| V1 retirement | Requires a saved-encounter inventory and a compatibility plan for existing snapshots and practice battles. |
+
+## Historical audit and Phase 7 planning
+
 The [original roadmap](PokemonDND-Roadmap.md) is preserved with its historical Phase 7A baseline and later plans. The accepted milestone here is the initial audit. Phase 7 packages described below are existing work evidenced in the local checkout. Ticket scopes and ordering in the proposal require approval.
 
-## Current pause and proposed UX work
+### Proposed UX work in the audit
 
 Phase 7E Package A.2 browser acceptance is temporarily paused at the accepted Git checkpoint `6fbc90f`. The immediate focus is Phase 7 UX.0, a source audit of campaign navigation, roster onboarding, team selection and readiness, and the battle experience. See [UX audit](design/UX_AUDIT.md), [player journeys](design/PLAYER_JOURNEYS.md), and [UX roadmap](design/UX_ROADMAP.md). The visual direction and implementation sequence require approval. The A.2 acceptance step below remains pending and should resume against the agreed UX baseline.
 

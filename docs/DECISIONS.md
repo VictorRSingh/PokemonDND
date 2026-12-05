@@ -1,5 +1,11 @@
 # Architectural decisions
 
+## Combat compatibility and multiplayer transport
+
+- Keep saved V1 encounters readable and playable while new saved encounters use V2. Any retirement needs a compatibility plan for saved snapshots and continued sandbox support.
+- Keep authenticated REST commands authoritative for campaign state. Use Socket.IO for revision notices and world presence, with bounded disconnect recovery. See [MP2 integration](implementation/MP2-Realtime-Integration.md).
+- Use the [DS1 contract](implementation/DS1-Frontend-Contract.md) as design input for a separate backend. The current runtime remains Next.js and Socket.IO.
+
 These decisions apply to the local application. Implementation evidence is linked through [Architecture](ARCHITECTURE.md) and [Project state](PROJECT_STATE.md).
 
 | Decision | Verified implementation | Open design or delivery question |

@@ -1,6 +1,14 @@
 # Architecture
 
-This describes the local checkout audited on 2026-11-26. See [project state](PROJECT_STATE.md) for findings and verification.
+## Current runtime (2026-12-05)
+
+Next.js Pages Router and the custom Next.js + Socket.IO launcher run the application. Campaign commands and persistence remain in authenticated REST handlers and services. Socket.IO carries campaign revision notices and server-authoritative world presence. Clients re-read REST projections on revision notices and use bounded recovery when disconnected.
+
+New saved encounters use V2. Existing V1 snapshots still use the compatibility reader and command path, and the local practice sandbox uses shared combat mechanics. See the [realtime integration](implementation/MP2-Realtime-Integration.md) and [frontend migration contract](implementation/DS1-Frontend-Contract.md). The latter describes a separate-server design and does not change the current runtime.
+
+## Historical architecture audit (2026-11-26)
+
+The sections below describe the checkout at the November audit. See [project state](PROJECT_STATE.md) for findings and verification.
 
 ## Application and dependencies
 

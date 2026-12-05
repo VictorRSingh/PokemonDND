@@ -1,7 +1,9 @@
 # PokemonDND documentation
 
-- [Project state](PROJECT_STATE.md), [architecture](ARCHITECTURE.md), and [decisions](DECISIONS.md)
-- [Game rules](GAME_RULES.md) and [testing](TESTING.md)
+Start with [project state](PROJECT_STATE.md) for what ships in the current checkout, [the roadmap](ROADMAP.md) for pending work, and [testing and acceptance](TESTING.md) for verification commands.
+
+- [Architecture](ARCHITECTURE.md) and [decisions](DECISIONS.md)
+- [Game rules](GAME_RULES.md)
 - [Project roadmap](ROADMAP.md) and [refactor roadmaps](roadmaps/)
 - [Engine mechanics and contracts](engine/)
 - [Game data, normalization, and audits](game-data/)

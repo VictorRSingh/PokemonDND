@@ -1,5 +1,7 @@
 # Pokémon DND — Development Roadmap
 
+> Historical Phase 6 and Phase 7 planning record. See the [current roadmap](ROADMAP.md) for the integrated move and multiplayer milestones and the outstanding acceptance work.
+
 **Baseline:** Phase 6 combat prototype  
 **Current milestone:** Phase 7A — implemented, awaiting local integration verification  
 **Source baseline:** `PokemonDND-Phase7-Baseline-20261125-210049.zip`

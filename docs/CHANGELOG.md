@@ -1,5 +1,11 @@
 # Development history
 
+## 2026-12-05 - Move automation, multiplayer integration, and docs
+
+- The checked-in move audit records executable handlers for 673 of 673 catalog moves and 84 of 84 starter moves.
+- Integrated Socket.IO revision notifications and shared Bellwater presence with campaign lobby, adventure, and saved combat screens. The [QA remediation report](implementation/MP2-QA-Remediation.md) records the verification limits.
+- Consolidated the project on `main` and organized the documentation by topic. See the [documentation index](README.md).
+
 ## 2026-12-05 · Reusable DM quest authoring
 
 - Custom immutable adventure definitions now accept objective prerequisite chains, objective-gated choice/skill/encounter actions, and structured speaker dialogue lines.

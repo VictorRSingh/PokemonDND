@@ -1,5 +1,14 @@
 # Project state
 
+## Integrated baseline (2026-12-05)
+
+| Area | Current state |
+| --- | --- |
+| Move automation | The [catalog audit](implementation/move-automation-audit.json) records 673/673 executable moves, including 84/84 starter moves. Individual handbook parity is tracked in the [parity ledger](implementation/verified-handbook-moves.json). |
+| Multiplayer | Lobby, adventure, Bellwater presence, and saved combat are wired to Socket.IO. REST remains authoritative for campaign commands. The [MP2 QA report](implementation/MP2-QA-Remediation.md) records the outstanding authenticated three-profile browser and PostgreSQL acceptance. |
+| Combat compatibility | New saved encounters use V2. Existing V1 snapshots and the practice sandbox retain their current paths. |
+| Backend migration | [DS1 frontend contract](implementation/DS1-Frontend-Contract.md) prepared. The current application still runs on Next.js and the custom Socket.IO launcher. |
+
 ## DM World Quest Studio authoring extension (2026-12-05)
 
 Custom campaign adventure definitions now support prerequisite objective chains, objective-gated story/skill/encounter actions, and structured dialogue lines. The command service checks requirements even for forged or stale UI submissions; player views omit locked actions and return saved objective status. Objective state persists in the existing per-run table and mutation uses campaign revisions, event history, and idempotent command receipts. Owner/DM publication remains campaign-scoped. See [implementation report](implementation/DM-World-Quest-Studio-Capabilities.md).

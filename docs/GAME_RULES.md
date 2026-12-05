@@ -1,5 +1,9 @@
 # Game rules
 
+## Current combat coverage
+
+The [move automation audit](implementation/move-automation-audit.json) records 673 of 673 executable catalog moves and 84 of 84 starter moves. Executable coverage and exact handbook parity are tracked separately. See the [handbook parity ledger](implementation/verified-handbook-moves.json) for individual verifications. Mind Blown and Plasma Fists are referenced by the source material and excluded from the catalog because definitions are unavailable.
+
 This records application behavior for Pokémon D&D 5e. Use the local [canonical data notes](game-data/canonical-game-data.md) and the referenced tabletop handbook and rules sources when resolving interpretations. Items marked for external verification need a rules citation or a documented project ruling before implementation. Video-game mechanics are a separate ruleset.
 
 | Area | Implemented behavior | Requires external tabletop verification or a project ruling |

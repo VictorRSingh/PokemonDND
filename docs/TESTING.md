@@ -1,5 +1,20 @@
 # Testing and acceptance
 
+## Current combat and multiplayer checks
+
+From the repository root, with dependencies installed:
+
+```sh
+npx tsc --noEmit
+node scripts/test-move-automation.cjs
+node tests/realtime-ui-wiring.test.cjs
+node tests/multiplayer-lobby-ui.test.cjs
+node tests/world-adventure-bridge.test.cjs
+node tests/world-multiplayer-render.test.cjs
+```
+
+The focused UI and wiring checks do not exercise authenticated browser sessions or PostgreSQL. The authenticated three-profile journey needs an isolated host and disposable database. See the [MP2 QA report](implementation/MP2-QA-Remediation.md) for prerequisites, prior results, and remaining acceptance work. The [realtime integration notes](implementation/MP2-Realtime-Integration.md) describe the custom local launcher.
+
 Run commands from the repository root using the installed lockfile dependencies. The automated engine and phase checks use local fixtures and need no database or Discord setup. See [project state](PROJECT_STATE.md) for recorded results.
 
 ## TypeScript and automated checks
