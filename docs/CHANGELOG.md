@@ -1,5 +1,11 @@
 # Development history
 
+## 2026-12-05 · Reusable DM quest authoring
+
+- Custom immutable adventure definitions now accept objective prerequisite chains, objective-gated choice/skill/encounter actions, and structured speaker dialogue lines.
+- The campaign-scoped `rf3d-quest-authoring.sql` adds objective dependency storage. Server commands recheck gates, objective completion checks prerequisites, and player views hide locked actions while showing saved objective status and authored dialogue.
+- Permission and domain validation coverage added. Branches use explicit completed-objective conditions; triggers continue through the supported choice, successful skill, and encounter-victory outcome paths. No arbitrary scripts or unsupported reward rules are executed.
+
 Reconstructed from local Git history, migrations, phase reports, tests and source. Commit IDs identify historical changes. Phase reports describe development evidence, and working-tree implementation status is given separately. See [Project state](PROJECT_STATE.md) for current verification.
 
 | Milestone | Local evidence |

@@ -6,7 +6,9 @@ import { encounterTemplateInput } from './adventure-encounter';
 export const worldKey = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/);
 const title = z.string().trim().min(1).max(100);
 const narrative = z.string().trim().min(1).max(3000);
-const choiceBase = { key: worldKey, label: title, outcome: narrative, objective: worldKey.optional() };
+const dialogueLine=z.object({speaker:title,text:narrative}).strict();
+const choiceBase = { key: worldKey, label: title, outcome: narrative, objective: worldKey.optional(),
+  requires:z.array(worldKey).max(30).default([]), dialogue:z.array(dialogueLine).max(12).default([]) };
 
 const choiceInput = z.discriminatedUnion('kind', [
   z.object({ ...choiceBase, kind: z.literal('choice'), finish: z.boolean().optional() }).strict(),
@@ -16,7 +18,7 @@ const choiceInput = z.discriminatedUnion('kind', [
 
 const encounterChoiceInput=z.object({kind:z.literal('encounter'),key:worldKey,label:title,
   trigger:z.enum(['story','random','wild']),chancePercent:z.number().int().min(1).max(100).optional(),
-  template:encounterTemplateInput,
+  template:encounterTemplateInput,requires:z.array(worldKey).max(30).default([]),dialogue:z.array(dialogueLine).max(12).default([]),
 }).strict().refine(choice=>(choice.trigger==='random')===(choice.chancePercent!==undefined),'Random encounters require a chance percentage.');
 
 export const adventureInput = z.object({
@@ -31,13 +33,14 @@ export const adventureInput = z.object({
   scenes: z.array(z.object({
     key: worldKey, location: worldKey, title, narrative, choices: z.array(z.union([choiceInput,encounterChoiceInput])).max(12),
   }).strict()).min(1).max(40),
-  objectives: z.array(z.object({ key: worldKey, title, required: z.boolean() }).strict()).max(30),
+  objectives: z.array(z.object({ key: worldKey, title, required: z.boolean(), dependsOn:z.array(worldKey).max(30).default([]) }).strict()).max(30),
 }).strict().superRefine((input, ctx) => {
   const error = (message: string) => ctx.addIssue({ code: 'custom', message });
   const unique = (keys: string[]) => new Set(keys).size === keys.length;
   const locations = new Set(input.region.locations.map(location => location.key));
   const sceneLocations = input.scenes.map(scene => scene.location);
   const goals = new Set(input.objectives.map(objective => objective.key));
+  const objectives=new Map(input.objectives.map(objective=>[objective.key,objective]));
   const entry = input.scenes.find(scene => scene.key === input.entry);
   if (!unique(input.region.locations.map(location => location.key))
     || !unique(input.region.connections.map(connection => connection.key))
@@ -63,6 +66,14 @@ export const adventureInput = z.object({
       return objective&&!goals.has(objective);}))) {
     error('Scene choice keys must be unique and reference known objectives.');
   }
+  if(input.objectives.some(goal=>!unique(goal.dependsOn??[])||goal.dependsOn?.includes(goal.key)
+    ||goal.dependsOn?.some(key=>!goals.has(key)))) error('Objective dependencies must reference distinct known objectives.');
+  const visiting=new Set<string>(),visited=new Set<string>();
+  const hasCycle=(key:string):boolean=>{if(visiting.has(key))return true;if(visited.has(key))return false;
+    visiting.add(key);const cycle=(objectives.get(key)?.dependsOn??[]).some(hasCycle);visiting.delete(key);visited.add(key);return cycle;};
+  if([...goals].some(hasCycle))error('Objective dependencies cannot contain a cycle.');
+  if(input.scenes.some(scene=>scene.choices.some(choice=>choice.requires.some(key=>!goals.has(key)))))
+    error('Action requirements must reference known objectives.');
   const choices = input.scenes.flatMap(scene => scene.choices);
   if(choices.some(choice=>choice.kind==='skill'&&!choice.ability&&!canonicalTrainerSkill(choice.skill))) {
     error('Custom skill checks need an ability score.');
@@ -75,7 +86,7 @@ export const adventureInput = z.object({
   }
 });
 
-export type AdventureDefinition = z.output<typeof adventureInput>;
+export type AdventureDefinition = z.input<typeof adventureInput>;
 export type AdventureChoice = z.output<typeof choiceInput>;
 export type EncounterChoice=z.output<typeof encounterChoiceInput>;
 export type SceneEntry=AdventureChoice|EncounterChoice;

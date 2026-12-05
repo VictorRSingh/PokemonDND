@@ -121,7 +121,7 @@ async function readWorld(tx:AdventureTx,cursor:Cursor,access:CampaignAccess,prof
   const known=new Set(map.nodes.filter(node=>node.state!=='undiscovered').map(node=>node.id));
   const connections=edges.filter(edge=>known.has(edge.origin)&&known.has(edge.destination));
   const {rows:objectives}=await tx.execute<World['objectives'][number]>(sql`
-    select goal.key,goal.title,goal.required,progress.status
+    select goal.key,goal.title,goal.required,goal.depends_on as "dependsOn",progress.status
     from adventure_objective_progress progress join adventure_objectives goal
       on goal.definition_id=progress.definition_id and goal.key=progress.objective_key
     where progress.run_id=${cursor.runId} order by goal.title,goal.key
@@ -161,13 +161,15 @@ async function readWorld(tx:AdventureTx,cursor:Cursor,access:CampaignAccess,prof
   return {...visible,...(regionSource==='bellwater'&&['The Lamps of Bellwater','The Bellwater Tower Encounter','Bellwater: Marsh Expedition'].includes(cursor.title)?{mapProfile:'bellwater-v1' as const}:{}),narrative:aftermath?.narrative??visible.narrative,map,conclusion:ending,lastEncounter,
     encounterChoices:choices.flatMap(choice=>choice.kind==='encounter'&&choice.trigger!=='random'
       && !spent.has(choice.key) && (manager||permissions.player) && (choice.trigger!=='wild'||permissions.createEncounter)
-      ?[{key:choice.key,label:choice.label}]:[]),
+      && (choice.requires??[]).every(key=>objectives.some(goal=>goal.key===key&&goal.status==='completed'))
+      ?[{key:choice.key,label:choice.label,dialogue:choice.dialogue??[]}]:[]),
     actions:choices.flatMap(choice=>{
       if(choice.kind==='encounter')return [];
+      if(!(choice.requires??[]).every(key=>objectives.some(goal=>goal.key===key&&goal.status==='completed')))return [];
       const request=requests.find(item=>item.own&&item.kind===choice.kind&&item.payload.choiceId===choice.key
         && (item.status==='pending'||item.status==='accepted'));
       const attempt=request?.status==='pending'?'pending' as const:request?'accepted' as const:undefined;
-      const action={key:choice.key,label:choice.label,kind:choice.kind,attempt};
+      const action={key:choice.key,label:choice.label,kind:choice.kind,dialogue:choice.dialogue??[],attempt};
       if(choice.kind!=='skill')return [action];
       return [{...action,skill:choice.skill,dc:manager||!choice.hideDC?choice.dc:undefined,
         check:request?.payload.check??(stats?trainerSkillModifier(stats,choice.skill,choice.ability):undefined)}];

@@ -23,6 +23,7 @@ const compare = tables => 'select jsonb_build_object(' + tables.map(table =>
 
 const migration = readFileSync('migrations/rf3-adventure-foundation.sql', 'utf8');
 const profiles = readFileSync('migrations/rf3b1-trainer-skill-profile.sql', 'utf8');
+const questAuthoring = readFileSync('migrations/rf3d-quest-authoring.sql', 'utf8');
 const phases = [
   'drizzle/0000_tired_purifiers.sql', 'drizzle/0001_clean_squadron_supreme.sql', 'drizzle/0002_careless_penance.sql',
   'migrations/phase-6.5.9.sql', 'migrations/phase-7a.sql', 'migrations/phase-7b.sql',
@@ -83,6 +84,10 @@ async function verifyMigration() {
     assert.equal(psql('rollback', "select count(*) from pg_attribute where attrelid='campaign_characters'::regclass and attname='skill_profile'"),'0');
     psql('clean',profiles);
     psql('upgrade',profiles);
+    psql('clean',questAuthoring);
+    psql('upgrade',questAuthoring);
+    assert.equal(psql('upgrade',"select column_default is not null from information_schema.columns where table_name='adventure_objectives' and column_name='depends_on'"),'t');
+    assert.equal(schema('upgrade'),schema('clean'));
     assert.equal(psql('upgrade', "select to_jsonb(t)-'skill_profile' from campaign_characters t where skill_profile is null"),trainerBefore);
     assert.throws(()=>psql('upgrade', "update campaign_characters set skill_profile='[]'::jsonb"),/campaign_characters_skill_profile_check/);
     assert.equal(schema('upgrade'),schema('clean'));

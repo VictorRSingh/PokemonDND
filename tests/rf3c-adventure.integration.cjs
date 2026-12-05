@@ -114,6 +114,7 @@ async function generation({database,host,guest}){
   const gm=await create(host,'RF.3C GM generation','multiplayer','human',{allowPlayerEncounterCreation:false});
   const invite=await expect(post(host,gm+'/invitations',{hours:1,maxUses:1}),201,'Owner invitation');
   await expect(post(guest,'/api/campaigns/join',{code:invite.code}),200,'Invite redemption');
+  await send(guest,gm,'/adventure/definitions',0,{definition:bellwater},403);
   const wildStart={...bellwater,scenes:bellwater.scenes.map((scene,index)=>index?scene:{...scene,choices:[...scene.choices,authored('wild','wild')]})};
   current=await begin(host,gm,{definition:wildStart});
   await action(guest,gm,current,{kind:'discover-encounter',choiceId:'wild'},403);
@@ -155,9 +156,33 @@ async function integrated({database,host,guest,origin,browser},multi){
   }
   const owned=await roster(database,host,base,'First trainer');
   const second=multi?await roster(database,guest,base,'Second trainer'):[];
-  let current=await begin(host,base,{template:'bellwater-tower'});
+  let definition;
+  if(!multi){
+    const {bellwaterTower}=require('../src/engine/core/adventure.ts');
+    definition=structuredClone(bellwaterTower);
+    definition.objectives.push({key:'clue-found',title:'Find the clue',required:false,dependsOn:[]},
+      {key:'gate-open',title:'Open the old gate',required:false,dependsOn:['clue-found']});
+    const landing=definition.scenes.find(scene=>scene.key==='landing');
+    landing.choices[0].objective='clue-found';
+    landing.choices[0].dialogue=[{speaker:'Ferrymaster',text:'The key is hidden by the landing.'}];
+    landing.choices.push({kind:'choice',key:'open-gate',label:'Open the old gate',outcome:'The gate swings open.',objective:'gate-open',
+      requires:['clue-found'],dialogue:[{speaker:'Ferrymaster',text:'The key turns in the old lock.'}]});
+  }
+  let current=await begin(host,base,definition?{definition}:{template:'bellwater-tower'});
+  if(!multi){
+    assert(!current.world.actions.some(item=>item.key==='open-gate'),'locked action is hidden from players');
+    await action(host,base,current,{kind:'choose',choiceId:'open-gate'},409);
+    await action(host,base,current,{kind:'choose',choiceId:'ask'});
+    current=await read(host,base);
+    assert.equal(current.world.objectives.find(item=>item.key==='clue-found').status,'completed');
+    const gated=current.world.actions.find(item=>item.key==='open-gate');
+    assert(gated);assert.equal(gated.dialogue[0].speaker,'Ferrymaster');
+    await action(host,base,current,{kind:'choose',choiceId:'open-gate'});
+    current=await read(host,base);
+    assert.equal(current.world.objectives.find(item=>item.key==='gate-open').status,'completed');
+  }
   if(multi)await expect(post(host,base+'/invitations',{hours:1,maxUses:1}),409,'Late invite denied');
-  await action(host,base,current,{kind:'choose',choiceId:'ask'});
+  if(multi)await action(host,base,current,{kind:'choose',choiceId:'ask'});
   await action(host,base,await read(host,base),{kind:'travel',connectionId:'east'});
   current=await read(host,base);
   const skill=await action(multi?guest:host,base,current,{kind:'choose',choiceId:'survey'});

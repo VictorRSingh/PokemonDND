@@ -34,23 +34,30 @@ export default function AdventureWorld({view,base,busy,play}:{
       <p className="adventure-narrative">{world.narrative}</p>
       {world.lastEncounter&&<p role="status" className="adventure-skill-result">{world.lastEncounter.message}</p>}
       {live&&world.encounterChoices&&world.encounterChoices.length>0&&<div className="adventure-actions">
-        {world.encounterChoices.map(choice=><GameButton key={choice.key} disabled={busy}
-          onClick={()=>void play({kind:'discover-encounter',visitId:world.visitId,choiceId:choice.key})}>{choice.label}</GameButton>)}
+        {world.encounterChoices.map(choice=><div key={choice.key}>
+          {(choice.dialogue?.length??0)>0&&<blockquote className="adventure-dialogue" aria-label="Scene dialogue">
+            {choice.dialogue?.map((line,index)=><p key={index}><strong>{line.speaker}:</strong> {line.text}</p>)}
+          </blockquote>}
+          <GameButton disabled={busy} onClick={()=>void play({kind:'discover-encounter',visitId:world.visitId,choiceId:choice.key})}>{choice.label}</GameButton>
+        </div>)}
       </div>}
       {live&&view.next.capabilities.player&&!view.trainer&&<GameLink variant="secondary" href={base+'/trainer'}>Set up your trainer</GameLink>}
       {canAct&&world.actions.length>0&&<div className="adventure-scene-actions" aria-label="Scene actions">
         {world.actions.map(action=>{
           const request=ownActions.find(item=>item.kind===action.kind&&item.choiceId===action.key);
           const choose=()=>void play({kind:'choose',visitId:world.visitId,choiceId:action.key});
-          if(action.kind==='skill')return <AdventureSkillCheck key={action.key} action={action} request={request}
-            manual={manual} busy={busy} choose={choose}/>;
+          const dialogue=(action.dialogue?.length??0)>0&&<blockquote className="adventure-dialogue" aria-label="Scene dialogue">
+            {action.dialogue?.map((line,index)=><p key={index}><strong>{line.speaker}:</strong> {line.text}</p>)}
+          </blockquote>;
+          if(action.kind==='skill')return <div key={action.key}>{dialogue}<AdventureSkillCheck action={action} request={request}
+            manual={manual} busy={busy} choose={choose}/></div>;
           if(action.attempt)return <div key={action.key} className="adventure-choice-status" role="status">
             <div><strong>{action.label}</strong>
               <GameBadge tone={action.attempt==='accepted'?'green':'neutral'}>{action.attempt==='accepted'?'Completed':'Awaiting GM'}</GameBadge>
             </div>
             {request?.outcome?.message&&<p>{request.outcome.message}</p>}
           </div>;
-          return <GameButton key={action.key} disabled={busy} onClick={choose}>{action.label}</GameButton>;
+          return <div key={action.key}>{dialogue}<GameButton disabled={busy} onClick={choose}>{action.label}</GameButton></div>;
         })}
       </div>}
       {canAct&&manual&&<details className="adventure-local-action"><summary>Request a local action</summary>

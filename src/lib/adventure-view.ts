@@ -30,15 +30,15 @@ export interface AdventureView {
   world:null|{
     runId:string; visitId:string; title:string; region:string; location:string; mapProfile?:'bellwater-v1';
     mode:'structured'|'open-ended'; status:'running'|'completed'|'ended'; scene:string; narrative:string;
-    actions:{key:string;label:string;kind:'choice'|'skill';skill?:string;dc?:number;check?:TrainerSkillModifier;
+    actions:{key:string;label:string;kind:'choice'|'skill';dialogue?:{speaker:string;text:string}[];skill?:string;dc?:number;check?:TrainerSkillModifier;
       attempt?:'pending'|'accepted'}[];
     map:RegionMap;
     conclusion?:string;
-    encounterChoices?:{key:string;label:string}[];
+    encounterChoices?:{key:string;label:string;dialogue?:{speaker:string;text:string}[]}[];
     lastEncounter?:{message:string};
     locations:{key:string;name:string;description:string;visited:boolean}[];
     connections:{key:string;origin:string;destination:string}[];
-    objectives:{key:string;title:string;required:boolean;status:'open'|'completed'|'failed'}[];
+    objectives:{key:string;title:string;required:boolean;dependsOn?:string[];status:'open'|'completed'|'failed'}[];
     requests:{id:string;kind:'choice'|'travel'|'skill'|'text';label:string;status:string;trainer:string;own:boolean;
       check?:TrainerSkillModifier|null; choiceId?:string;
       outcome:{reason?:string;message?:string;die?:number;modifier?:number;total?:number;dc?:number;success?:boolean;mode?:string;

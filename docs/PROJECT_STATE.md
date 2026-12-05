@@ -1,5 +1,11 @@
 # Project state
 
+## DM World Quest Studio authoring extension (2026-12-05)
+
+Custom campaign adventure definitions now support prerequisite objective chains, objective-gated story/skill/encounter actions, and structured dialogue lines. The command service checks requirements even for forged or stale UI submissions; player views omit locked actions and return saved objective status. Objective state persists in the existing per-run table and mutation uses campaign revisions, event history, and idempotent command receipts. Owner/DM publication remains campaign-scoped. See [implementation report](implementation/DM-World-Quest-Studio-Capabilities.md).
+
+The additive `migrations/rf3d-quest-authoring.sql` is not represented in Drizzle's base journal. Apply it after the RF.3 foundation before deploying this schema-dependent authoring code. Automated disposable PostgreSQL migration verification was attempted but this environment denied Docker (`spawnSync docker EPERM`); do not treat migration execution as verified here.
+
 Audit date 2026-11-26. Local branch `feat/core-rules-engine`, base commit `677e50f`. The starting `git status` showed nine modified source files and untracked phase docs, SQL, scripts, tests, lobby, engine modules, services and routes. This audit includes that working-tree implementation.
 
 ## Current capabilities

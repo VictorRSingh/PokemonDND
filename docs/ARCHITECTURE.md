@@ -27,6 +27,7 @@ Campaign creation inserts an owner membership atomically. Owner settings updates
 | `campaign_characters`, `campaign_pokemon` | One campaign trainer per membership, optional link to source personal trainer, copied Pokémon data. |
 | `campaign_encounters`, `campaign_encounter_events` | Encounter status and version plus JSONB state/lobby. Events identify actor and action, can include structured details, and are unique by encounter/version. |
 | `campaign_encounter_history` | Summary keyed by encounter ID for authoritative writes. Source distinguishes authoritative results from legacy records. |
+| Adventure definitions and progress | Immutable campaign-scoped definitions hold scenes, typed action/dialogue JSON, objective dependency lists, and region graph. Runs store objective state and visits; campaign revision, events, and command receipts make changes persistent and replay-safe. Owner/DM authoring is enforced in `adventure-authoring`; action gates and progression are enforced in `adventure-play`. |
 
 Drizzle schema modules are under `src/db/schema/`. The journal in `drizzle/meta/_journal.json` covers generated migrations 0000 (auth), 0001 (personal records) and 0002 (campaign foundation). Separate phase SQL adds history (6.5.9), encounters and events (7a), event details (7b), history source (7d) and lobby (7e-a). The root `phase7-database-schema.sql` is a schema snapshot that lacks encounter/event tables. The live database migration state was outside this audit.
 

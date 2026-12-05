@@ -77,6 +77,7 @@ export const adventureObjectives = pgTable('adventure_objectives', {
   key: text('key').notNull(),
   title: text('title').notNull(),
   required: boolean('required').notNull(),
+  dependsOn: text('depends_on').array().notNull().default(sql`'{}'::text[]`),
 }, t => [primaryKey({columns:[t.definitionId,t.key]})]);
 
 export const adventureRuns = pgTable('adventure_runs', {

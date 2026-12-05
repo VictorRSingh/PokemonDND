@@ -87,6 +87,7 @@ function getChoice(visit:Visit,key:string|undefined){
 }
 
 async function applyChoice(tx:AdventureTx,visit:Visit,choice:AdventureChoice,requestId:string){
+  if(!await objectiveRequirementsMet(tx,visit.run_id,choice))throw new ApiError(409,'Complete the required objectives before taking this action.');
   if(choice.objective&&!await completeObjective(tx,visit.run_id,choice.objective)) {
     throw new ApiError(409,'That objective has already been resolved.');
   }
@@ -95,9 +96,25 @@ async function applyChoice(tx:AdventureTx,visit:Visit,choice:AdventureChoice,req
 }
 
 async function completeObjective(tx:AdventureTx,runId:string,objective:string) {
+  const {rows:[goal]}=await tx.execute<{depends_on:string[]}>(sql`select goal.depends_on from adventure_objective_progress progress
+    join adventure_objectives goal on goal.definition_id=progress.definition_id and goal.key=progress.objective_key
+    where progress.run_id=${runId} and progress.objective_key=${objective} and progress.status='open'`);
+  if(!goal)return false;
+  const {rows:[unmet]}=await tx.execute(sql`select 1 from unnest(${goal.depends_on}::text[]) dependency(key)
+    where not exists(select 1 from adventure_objective_progress progress where progress.run_id=${runId}
+      and progress.objective_key=dependency.key and progress.status='completed') limit 1`);
+  if(unmet)throw new ApiError(409,'Complete this objective’s prerequisites first.');
   const {rows}=await tx.execute(sql`update adventure_objective_progress set status='completed'
     where run_id=${runId} and objective_key=${objective} and status='open' returning objective_key`);
   return rows.length>0;
+}
+
+async function objectiveRequirementsMet(tx:AdventureTx,runId:string,choice:{requires?:string[]}){
+  for(const key of choice.requires??[]){
+    const {rows}=await tx.execute(sql`select 1 from adventure_objective_progress where run_id=${runId} and objective_key=${key} and status='completed'`);
+    if(!rows.length)return false;
+  }
+  return true;
 }
 
 type SkillChoice = Extract<AdventureChoice,{kind:'skill'}>;
@@ -155,6 +172,7 @@ export function playAdventure(id:string,user:string,input:AdventureCommand){
       await requireNoPending(tx,visit,null);
       const choice=visit.choices.find((item):item is EncounterChoice=>item.kind==='encounter'&&item.key===action.choiceId&&item.trigger!=='random');
       if(!choice)throw new ApiError(404,'Encounter opportunity not found in this scene.');
+      if(!await objectiveRequirementsMet(tx,visit.run_id,choice))throw new ApiError(409,'Complete the required objectives before starting this encounter.');
       if(choice.trigger==='wild'&&!permissions.createEncounter)throw new ApiError(403,'Wild encounter creation permission required.');
       const discovery=await discoverEncounter(tx,visit,choice.trigger,choice.key,choice.template);
       return {kind:'encounter-discovered',detail:{discovery},result:{linkId:discovery.id}};

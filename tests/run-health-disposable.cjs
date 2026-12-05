@@ -1,7 +1,7 @@
 const {execFileSync}=require('node:child_process'),{readFileSync}=require('node:fs'),{randomUUID}=require('node:crypto'),{setTimeout:sleep}=require('node:timers/promises');
 const name='rf4-health-'+randomUUID(),password=randomUUID();
 const docker=(args,input)=>execFileSync('docker',args,{input,encoding:'utf8',stdio:['pipe','pipe','pipe']}).trim();
-const files=['drizzle/0000_tired_purifiers.sql','drizzle/0001_clean_squadron_supreme.sql','drizzle/0002_careless_penance.sql','migrations/phase-6.5.9.sql','migrations/phase-7a.sql','migrations/phase-7b.sql','migrations/phase-7d.sql','migrations/phase-7e-a.sql','migrations/ux-8.1-encounter-archive.sql','migrations/rf3-adventure-foundation.sql','migrations/rf3b1-trainer-skill-profile.sql','migrations/rf4-ownership-progression.sql','migrations/2d-capture-inventory.sql','migrations/2d-shop-inventory.sql','migrations/2d-economy-expansion.sql'];
+const files=['drizzle/0000_tired_purifiers.sql','drizzle/0001_clean_squadron_supreme.sql','drizzle/0002_careless_penance.sql','migrations/phase-6.5.9.sql','migrations/phase-7a.sql','migrations/phase-7b.sql','migrations/phase-7d.sql','migrations/phase-7e-a.sql','migrations/ux-8.1-encounter-archive.sql','migrations/rf3-adventure-foundation.sql','migrations/rf3b1-trainer-skill-profile.sql','migrations/rf3d-quest-authoring.sql','migrations/rf4-ownership-progression.sql','migrations/2d-capture-inventory.sql','migrations/2d-shop-inventory.sql','migrations/2d-economy-expansion.sql'];
 async function run(){
  docker(['run','--rm','--pull=never','-d','--name',name,'-p','127.0.0.1::5432','-e','POSTGRES_PASSWORD='+password,'-e','POSTGRES_DB=rf4b','postgres:17-alpine']);
  try{
