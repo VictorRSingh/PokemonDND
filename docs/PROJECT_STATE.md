@@ -6,6 +6,17 @@ Custom campaign adventure definitions now support prerequisite objective chains,
 
 The additive `migrations/rf3d-quest-authoring.sql` is not represented in Drizzle's base journal. Apply it after the RF.3 foundation before deploying this schema-dependent authoring code. Automated disposable PostgreSQL migration verification was attempted but this environment denied Docker (`spawnSync docker EPERM`); do not treat migration execution as verified here.
 
+## Implementation references
+
+- [Move automation handoff](implementation/Move-Automation-Handoff.md)
+- [Multiplayer gameplay](implementation/MP2-Gameplay.md) and [realtime integration](implementation/MP2-Realtime-Integration.md)
+- [Multiplayer QA status](implementation/MP2-QA-Remediation.md)
+- [Frontend contract](implementation/DS1-Frontend-Contract.md)
+
+## Historical baseline audit (2026-11-26)
+
+The capability and gap tables below record the November audit. Use the implementation references above for subsequent changes.
+
 Audit date 2026-11-26. Local branch `feat/core-rules-engine`, base commit `677e50f`. The starting `git status` showed nine modified source files and untracked phase docs, SQL, scripts, tests, lobby, engine modules, services and routes. This audit includes that working-tree implementation.
 
 ## Current capabilities
