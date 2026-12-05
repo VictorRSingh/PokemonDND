@@ -54,6 +54,7 @@ export interface V2Encounter extends Omit<EncounterState, 'rules' | 'combatants'
   readonly nextIndex: number;
   readonly nextOpponentId: number;
   readonly pendingMoveReaction?:V2PendingMoveReaction;
+  readonly afterYouResume?:{readonly actorId:string;readonly targetId:string;readonly turn:NonNullable<EncounterState['turn']>};
   readonly pendingReplacements: readonly string[];
 }
 

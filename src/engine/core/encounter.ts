@@ -1,3 +1,4 @@
+import {orderForRound} from './initiative-order';
 import {effectiveSpeed} from './defensive-effects';
 import type { Combatant, EncounterState, EncounterKind, InitiativeSlot, RulesetSnapshot, TurnState } from './types';
 import { createRandom, restoreRandom, diceOwner } from './random';
@@ -65,6 +66,19 @@ export function spendMovement(state:EncounterState,version:number,actorId:string
 }
 export function endTurn(state:EncounterState,version:number,actorId:string):EncounterState {
   requireState(state,'active',version); const turn=state.turn!; if(!state.initiative[turn.slotIndex].combatantIds.includes(actorId))throw new Error('Actor is not in current turn'); const count=state.initiative.length;
+  if(state.initiativeReversal||state.initiativeQuashRound!==undefined){
+   for(let pass=0;pass<2;pass++){
+    const round=turn.round+pass,initiative=pass?orderForRound(state.initiative,state,round):state.initiative;
+    const ordered={...state,initiative};
+    for(let index=pass?0:turn.slotIndex+1;index<initiative.length;index++){
+     const members=state.combatants.filter(c=>initiative[index].combatantIds.includes(c.id)&&eligible(c,state));
+     if(!members.length)continue;
+     const reactions={...state.reactionAvailable};for(const c of members)reactions[c.id]=state.rules.reactions;
+     return update(state,{initiative,turnNumber:(state.turnNumber??1)+1,turn:makeTurn(ordered,index,round),reactionAvailable:reactions});
+    }
+   }
+   throw Error('No eligible turn remains');
+  }
   for(let offset=1;offset<=count;offset++){const absolute=turn.slotIndex+offset,index=absolute%count; const slot=state.initiative[index]; const members=state.combatants.filter(c=>slot.combatantIds.includes(c.id)&&eligible(c,state)); if(!members.length) continue; const reactions={...state.reactionAvailable}; for(const c of members) reactions[c.id]=state.rules.reactions; return update(state,{turnNumber:(state.turnNumber??1)+1,turn:makeTurn(state,index,turn.round+Math.floor(absolute/count)),reactionAvailable:reactions});} throw new Error('No eligible turn remains');
 }
 export function pauseEncounter(state:EncounterState,version:number):EncounterState {requireState(state,'active',version);return update(state,{status:'paused'});}

@@ -1,4 +1,6 @@
 import {registeredTrainersEligible,authorizeMultiplayer,setReady} from '@/engine/core/multiplayer';
+import {adventureTrainerProfile} from './adventure-trainers';
+import {moveId as normalizeMoveId} from '@/engine/data/normalize/pokemon';
 import {recordCompletion} from './persistent-history';
 import {encounterProgressionContext,recordProgressionCombat,releaseProgressionRoster,verifyProgressionLaunch,finishProgressionHealth} from './encounter-progression';
 import {assertPokemonFree} from './travelling-team';
@@ -40,7 +42,8 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   if(!v2&&['ruling','configure','map','place','environment'].includes(command.action)&&!campaignPermissions(access).owner&&!campaignPermissions(access).dm)throw new ApiError(403,'DM permission required');
   if(access.campaign.status!=='active')throw new ApiError(409,'Campaign must be active');
   if(row.version!==version)throw new ApiError(409,'Stale encounter version');
-  const roster=command.action==='register'&&command.selection.kind==='roster'?await tx.select({id:campaignPokemon.id,memberId:campaignMembers.id,trainerId:campaignCharacters.id,trainerName:campaignCharacters.name,name:campaignPokemon.name,number:campaignPokemon.number,data:campaignPokemon.data}).from(campaignPokemon).innerJoin(campaignCharacters,eq(campaignPokemon.characterId,campaignCharacters.id)).innerJoin(campaignMembers,eq(campaignCharacters.memberId,campaignMembers.id)).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true),eq(campaignPokemon.id,command.selection.pokemonId))):[];
+  const rosterRows=command.action==='register'&&command.selection.kind==='roster'?await tx.select({id:campaignPokemon.id,memberId:campaignMembers.id,trainerId:campaignCharacters.id,trainerName:campaignCharacters.name,skillProfile:campaignCharacters.skillProfile,name:campaignPokemon.name,number:campaignPokemon.number,data:campaignPokemon.data}).from(campaignPokemon).innerJoin(campaignCharacters,eq(campaignPokemon.characterId,campaignCharacters.id)).innerJoin(campaignMembers,eq(campaignCharacters.memberId,campaignMembers.id)).where(and(eq(campaignMembers.campaignId,campaignId),eq(campaignMembers.status,'active'),eq(campaignMembers.isPlayer,true),eq(campaignPokemon.id,command.selection.pokemonId))):[];
+  const roster=rosterRows.map(({skillProfile,...r})=>({...r,trainerControlLevel:adventureTrainerProfile(skillProfile).level}));
   let lobby=row.lobby;
   let state:StoredCombat;
   let message:string;
@@ -134,6 +137,17 @@ export async function executePersistentCombat(user:string,campaignId:string,id:s
   if(state.version<=version)throw new ApiError(409,'No state transition');
   if(command.action==='start'&&previous.status==='setup'&&state.status==='active') {
    await recordDirectBattleStart(tx,access.campaign,user,id);
+  }
+  // Sketch changes a real roster slot only after the encounter command and its reactions resolve.
+  if(isV2Combat(previous)&&isV2Combat(state)){
+   for(const actor of state.combatants){
+    if(!actor.teamId||!actor.sketchedMoveId||previous.combatants.find(p=>p.id===actor.id)?.sketchedMoveId===actor.sketchedMoveId)continue;
+    const learned=gameData().getMove(actor.sketchedMoveId);
+    const [saved]=await tx.select({data:campaignPokemon.data}).from(campaignPokemon).where(and(eq(campaignPokemon.id,actor.id),eq(campaignPokemon.characterId,actor.teamId))).for('update');
+    const moves=saved?.data.selected_moves;
+    if(!saved||!moves||!learned||!moves.some(m=>normalizeMoveId(m)==='sketch')||moves.some(m=>normalizeMoveId(m)===actor.sketchedMoveId))throw new ApiError(409,'Sketch roster slot changed; review the saved Pokemon.');
+    await tx.update(campaignPokemon).set({data:{...saved.data,selected_moves:moves.map(m=>normalizeMoveId(m)==='sketch'?learned.name:m)},updatedAt:new Date()}).where(and(eq(campaignPokemon.id,actor.id),eq(campaignPokemon.characterId,actor.teamId)));
+   }
   }
   const [updated]=await tx.update(encounters).set({state,lobby,status:state.status,version:state.version,updatedAt:new Date()}).where(and(eq(encounters.id,id),eq(encounters.campaignId,campaignId),eq(encounters.version,version))).returning();
   if(!updated)throw new ApiError(409,'Stale encounter version');

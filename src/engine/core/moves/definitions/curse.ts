@@ -1,3 +1,4 @@
+import {fieldSaveAbility} from '../../battle-fields';
 import type {CustomSupportDefinition} from './custom-support-types';
 import {effectiveScores} from '../../advanced-modifiers';
 import {stopConcentration,concentrationAdvantage,concentrationRollDice,linkedSaveAdvantage} from '../../concentration';
@@ -20,15 +21,16 @@ export const curse:CustomSupportDefinition={id:'curse',rule:{range:10,target:'an
  caster=stopConcentration(caster);
  const concentrationMod={kind:'curse' as const,sourceId:actor.id,targetId:ghostUser?target.id:actor.id,dc:0,...(ghostUser?{}:{amount:1}),expiresRound,expiresOnTurn:true};
  let recipient=actor.id===target.id?caster:target;
- let save:{roll:ReturnType<typeof rollD20>;dc:number;success:boolean;ability:'wis'}|undefined;
+ let save:{roll:ReturnType<typeof rollD20>;dc:number;success:boolean;ability:import('../../../data/types').AbilityKey}|undefined;
  let message:string;
  if(ghostUser){
   const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'ghost',input.movePower),dc=stats.saveDC;
   const targetSpecies=registry.getSpecies(target.pokemon.speciesId);if(!targetSpecies)throw Error('Unknown species');
-  const bonus=getAbilityModifier(effectiveScores(target).wis)+(targetSpecies.savingThrows.includes('wis')?getProficiencyBonus(target.level):0)+saveBoost(target);
-  const sources={advantage:[...concentrationAdvantage(target,'save'),...linkedSaveAdvantage(target,actor)],disadvantage:statusDisadvantages(target,'save','wis'),bonusDice:concentrationRollDice(target,'save',s)};
-  const roll=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,'WIS saving throw',()=>rollD20(bonus,rng,sources,'digital'));
-  save={roll,dc,success:roll.total>=dc,ability:'wis'};
+  const fieldAbility=fieldSaveAbility(s,target,'wis');
+  const bonus=getAbilityModifier(effectiveScores(target)[fieldAbility])+(targetSpecies.savingThrows.includes(fieldAbility)?getProficiencyBonus(target.level):0)+saveBoost(target);
+  const sources={advantage:[...concentrationAdvantage(target,'save'),...linkedSaveAdvantage(target,actor)],disadvantage:statusDisadvantages(target,'save',fieldAbility),bonusDice:concentrationRollDice(target,'save',s)};
+  const roll=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,fieldAbility.toUpperCase()+' saving throw',()=>rollD20(bonus,rng,sources,'digital'));
+  save={roll,dc,success:roll.total>=dc,ability:fieldAbility};
   if(!save.success){
    const [count,sides]=diceByLevel[tier(actor.level)].split('d').map(Number);
    const damage=s.rules.rollMode==='manual'?recordManualRoll({count,sides,modifier:0},input.manualDamage?.[0]??[]):diceOwner(actor.name,'Curse self damage',()=>rollDice({count,sides,modifier:0},rng,'digital'));

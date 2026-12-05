@@ -1,3 +1,4 @@
+import {fieldSaveAbility} from '../../battle-fields';
 import type { MoveContext } from '../context';
 import type { AbilityKey, DamageType } from '../../../data/types';
 import {getMoveStats} from '../../move-power';
@@ -11,6 +12,7 @@ import {diceOwner} from '../../random';
 
 /** Target saves for bespoke support effects, using the shared move DC and dice evidence. */
 export function supportSave({s,actor,target,definition,species,defender,input,rng,penaltySources}:MoveContext,ability:AbilityKey,type:DamageType){
+ ability=fieldSaveAbility(s,target,ability);
  const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,type,input.movePower);
  const bonus=getAbilityModifier(effectiveScores(target)[ability])+(defender.savingThrows.includes(ability)?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
  const sources={advantage:[...concentrationAdvantage(target,'save'),...linkedSaveAdvantage(target,actor),...penaltySources],disadvantage:[...statusDisadvantages(target,'save',ability),...(ability==='wis'&&concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};

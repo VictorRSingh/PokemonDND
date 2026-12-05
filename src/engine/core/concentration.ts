@@ -1,3 +1,8 @@
+import {cleanupTransform} from './transform';
+import {cleanupMimic} from './mimic';
+import {resolveDestinyBonds} from './destiny-bond';
+import {helpingHandDie} from './helping-hand';
+import {clearExpiredSmokeBlind} from './smoke-geometry';
 import {hasPlusMinus} from './ability-effects';
 import {soundMoveBlocked} from './sound-moves';
 import {phaseState,clearPhase} from './phase-state';
@@ -7,11 +12,11 @@ import type {GameDataRegistry} from '../data/registry';
 import {handlers} from './moves/definitions';
 import {effectiveSpeed,defensiveMoves} from './defensive-effects';
 import type {Combatant,EncounterState} from './types';
-export const concentrationMoves=['curse','uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth','spotlight','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','gear-up','reflect-type','diamond-storm','hail','sandstorm','magma-storm','smokescreen','telekinesis','power-split','gravity'] as const;
+export const concentrationMoves=['curse','uproar','agility','aqua-ring','cotton-guard','calm-mind','barrier','tailwind','meditate','growth','sharpen','nasty-plot','minimize','coil','defend-order','dragon-dance','quiver-dance','shift-gear','tail-glow','charge','rage','acid-armor','cosmic-power','disable','feather-dance','imprison','taunt','fire-spin','geomancy','poison-gas','odor-sleuth','spotlight','laser-focus','magnet-rise','guard-split','guard-swap','speed-swap','flower-shield','gear-up','reflect-type','diamond-storm','hail','sandstorm','magma-storm','smokescreen','telekinesis','power-split','gravity','magic-room','wonder-room','double-team','substitute','mimic','outrage','transform'] as const;
 export type ConcentrationMove=typeof concentrationMoves[number];
 export function concentration(p:Combatant){return p.modifiers?.find(m=>m.kind==='move-charge'&&m.moveId!=='beak-blast'||concentrationMoves.some(k=>k===m.kind))}
 export function concentrating(p:Combatant,kind:ConcentrationMove){return concentration(p)?.kind===kind}
-export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?{...p,modifiers:p.modifiers!.filter(m=>m.kind!=='flower-shield-eligible'&&m.kind!=='gear-up-eligible'&&(m.kind!=='move-charge'||m.moveId==='beak-blast')&&!concentrationMoves.some(k=>k===m.kind))}:p}
+export function stopConcentration<T extends Combatant>(p:T):T{return concentration(p)?cleanupTransform({...p,modifiers:p.modifiers!.filter(m=>m.kind!=='flower-shield-eligible'&&m.kind!=='gear-up-eligible'&&(m.kind!=='move-charge'||m.moveId==='beak-blast')&&!concentrationMoves.some(k=>k===m.kind))}):cleanupTransform(p)}
 export function withinField(s:EncounterState,owner:Combatant,target:Combatant,radius:number){return s.rules.battlefield!=='grid'||!!owner.position&&!!target.position&&Math.max(Math.abs(owner.position.x-target.position.x),Math.abs(owner.position.y-target.position.y),Math.abs(owner.position.elevation-target.position.elevation))<=radius}
 export function barrierBonus(p:Combatant,s?:EncounterState){
  if(p.kind!=='pokemon'||p.deployment!=='active'||p.currentHP<=0||p.modifiers?.some(m=>m.kind==='miracle-eye'))return 0;
@@ -39,7 +44,7 @@ export function growthSides(p:Combatant,s?:EncounterState){
 export function concentrationRollDice(p:Combatant,kind:'attack'|'save',s?:EncounterState){
  const growth=growthSides(p,s);
  const mist=kind==='save'?Math.max(0,...(p.modifiers??[]).filter(m=>m.kind==='aromatic-mist').map(m=>m.amount??0)):0;
- return [...(mist?[{label:'Aromatic Mist',sides:mist}]:[]),...(growth?[{label:'Growth',sides:growth}]:[]),...(kind==='attack'&&concentrating(p,'sharpen')?[{label:'Sharpen',sides:p.level>=10?6:4}]:[])];
+ return [...helpingHandDie(p,s),...(mist?[{label:'Aromatic Mist',sides:mist}]:[]),...(growth?[{label:'Growth',sides:growth}]:[]),...(kind==='attack'&&concentrating(p,'sharpen')?[{label:'Sharpen',sides:p.level>=10?6:4}]:[])];
 }
 export function linkedSaveAdvantage(recipient:Combatant,source:Combatant){return source.modifiers?.some(m=>m.kind==='play-nice'&&m.sourceId===recipient.id)?['Play Nice']:[];}
 export function concentrationAdvantage(p:Combatant,kind:'save'|'ability',ability?:string):readonly string[]{return [...(kind==='save'&&magneticFluxActive(p)?['Magnetic Flux']:[]),...(kind==='save'&&concentrating(p,'geomancy')?['Geomancy']:kind==='save'&&concentrating(p,'cosmic-power')?['Cosmic Power']:kind==='ability'&&ability==='str'&&concentrating(p,'rage')?['Rage']:[])]}
@@ -106,14 +111,16 @@ export function withinUproar(s:EncounterState,owner:Combatant,target:Combatant){
 export function uproarPreventsSleep(s:EncounterState,p:Combatant){return s.combatants.some(c=>withinUproar(s,c,p))}
 export function wakeUproar(s:EncounterState):EncounterState{return {...s,combatants:s.combatants.map(c=>c.kind==='pokemon'&&c.volatile.some(x=>x.kind==='asleep')&&uproarPreventsSleep(s,c)?{...c,volatile:c.volatile.filter(x=>x.kind!=='asleep')}:c)}}
 export function normalizeConcentration(s:EncounterState,before:EncounterState=s):EncounterState{
+ if(s.combatants.some(c=>c.kind==='pokemon'&&c.destinyBondFaint))s=resolveDestinyBonds(s);
  const combatants=s.combatants.map(c=>c.kind==='pokemon'&&concentration(c)&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||s.status==='completed'||(concentrating(c,'curse')||concentrating(c,'fire-spin')||concentrating(c,'odor-sleuth')||concentrating(c,'spotlight')||concentrating(c,'guard-split')||concentrating(c,'guard-swap')||concentrating(c,'speed-swap'))&&!s.combatants.some(t=>t.id===concentration(c)?.targetId&&t.kind==='pokemon'&&t.deployment==='active'&&t.currentHP>0))?stopConcentration(c):c);
- const cleaned=combatants.map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>m.kind==='damage-chain')&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||c.modifiers?.some(m=>m.kind==='damage-chain'&&m.moveId==='rollout')&&effectiveSpeed(c,'walking',s)===0)?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='damage-chain')}:c);
+ const cleaned=combatants.map(c=>{const old=before.combatants.find(p=>p.id===c.id);return c.kind==='pokemon'&&c.currentHP>0&&old&&concentrating(old,'outrage')&&!concentrating(c,'outrage')&&!c.volatile.some(m=>m.kind==='confused')?{...c,volatile:[...c.volatile,{kind:'confused' as const,sourceId:c.id,appliedRound:s.turn?.round??1,remainingRounds:3}]}:c;}).map(cleanupMimic).map(cleanupTransform).map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>m.kind==='damage-chain')&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep')||c.modifiers?.some(m=>m.kind==='damage-chain'&&m.moveId==='rollout')&&effectiveSpeed(c,'walking',s)===0)?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='damage-chain')}:c);
  const curseCleaned=cleaned.map(c=>c.modifiers?.some(m=>m.kind==='curse-target')?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='curse-target'||(()=>{const owner=cleaned.find(o=>o.id===m.sourceId);return !!owner&&concentrating(owner,'curse')&&concentration(owner)?.targetId===c.id&&(s.turn?.round??0)<m.expiresRound})())}:c);
  const speedCleaned=curseCleaned.map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>m.kind==='flame-charge')&&(c.currentHP<=0||c.deployment!=='active'||c.paralysisBlocked||c.nonvolatile?.kind==='frozen'||c.volatile.some(m=>m.kind==='asleep'))?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='flame-charge')}:c);
  const exchanges=speedCleaned.map(c=>c.modifiers?.some(m=>m.kind==='guard-swap-target'||m.kind==='speed-swap-target')?{...c,modifiers:c.modifiers.filter(m=>{if(m.kind!=='guard-swap-target'&&m.kind!=='speed-swap-target')return true;const owner=speedCleaned.find(x=>x.id===m.sourceId);return !!owner&&concentration(owner)?.kind===(m.kind==='guard-swap-target'?'guard-swap':'speed-swap')&&concentration(owner)?.targetId===c.id;})}:c);
  const linked=exchanges.map(c=>c.kind==='pokemon'&&c.modifiers?.some(m=>['grapple','restrain','anchor','switch-lock'].includes(m.kind)||m.kind==='raised'&&m.moveId==='telekinesis')?{...c,modifiers:c.modifiers.filter(m=>{
  if(!['grapple','restrain','anchor','switch-lock'].includes(m.kind)&&!(m.kind==='raised'&&m.moveId==='telekinesis'))return true;
  const owner=cleaned.find(p=>p.id===m.sourceId);
+ if(m.moveId==='sky-drop'&&concentration(owner??c)?.moveId!=='sky-drop')return false;
  return c.currentHP>0&&c.deployment==='active'&&owner?.kind==='pokemon'&&owner.currentHP>0&&owner.deployment==='active'&&(m.moveId!=='telekinesis'||concentration(owner)?.kind==='telekinesis')&&(m.kind!=='grapple'||m.moveId==='telekinesis'||!owner.paralysisBlocked&&owner.nonvolatile?.kind!=='frozen'&&!owner.volatile.some(x=>x.kind==='asleep')&&withinField(s,owner,c,m.reach??5));
  })}:c);
  const lures=linked.map(c=>c.modifiers?.some(m=>m.kind==='rage-powder')?{...c,modifiers:c.modifiers.filter(m=>m.kind!=='rage-powder'||linked.some(p=>p.id===m.sourceId&&p.kind==='pokemon'&&p.deployment==='active'&&p.currentHP>0))}:c);
@@ -124,5 +131,5 @@ export function normalizeConcentration(s:EncounterState,before:EncounterState=s)
   const owner=flux.find(c=>c.id===z.ownerId);
   return !!owner&&owner.currentHP>0&&(owner.kind!=='pokemon'||owner.deployment==='active')&&(!z.concentration||!!owner.modifiers?.some(m=>m.kind===z.kind));
  });
- return wakeUproar(reconcileMovement({...withCombatants,...(withCombatants.zones?{zones}:{})},before));
+ return wakeUproar(reconcileMovement(clearExpiredSmokeBlind({...withCombatants,...(withCombatants.zones?{zones}:{})}),before));
 }

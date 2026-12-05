@@ -16,6 +16,7 @@ import { chargedMove, chargedMoveReady } from './mechanics/charged-move';
 import { environmentAt, weatherBallType } from '../environment';
 import type { ElementalType } from '../../data/types';
 import {multiAttackType,revelationDanceType} from './mechanics/dynamic-typing';
+import {activeHeldItem} from '../item-suppression';
 import {naturalGiftType} from './mechanics/berry-types';
 
 const hiddenPowerTypes:readonly ElementalType[]=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
@@ -28,7 +29,7 @@ export function battleMoveRange(registry:GameDataRegistry,actor:PokemonCombatant
  return definition.range.trim().toLowerCase()==='melee'?(species.size==='huge'||species.size==='gargantuan'?10:5):plan.handler?.range??plan.debuff??plan.status?.range??plan.support?.range??60;
 }
 
-export function battleMoveTiming(s:EncounterState,actor:Combatant,moveId:string,timing:string|undefined,targetId?:string){const rule=getMovePlan(moveId).handler;if(rule?.repeat&&rule.repeat!=='scaled'&&s.combatants.some(c=>(targetId===undefined||c.id===targetId)&&c.modifiers?.some(m=>m.kind===rule.trap&&m.sourceId===actor.id&&m.moveId===moveId&&m.lastUseRound!==s.turn?.round)))return '1 bonus action';return timing;}
+export function battleMoveTiming(s:EncounterState,actor:Combatant,moveId:string,timing:string|undefined,targetId?:string){if(actor.kind==='pokemon'&&chargedMoveReady(actor,moveId)){if(moveId==='future-sight')return 'free action';if(moveId==='swords-dance')return '1 bonus action';}const rule=getMovePlan(moveId).handler;if(rule?.repeat&&rule.repeat!=='scaled'&&s.combatants.some(c=>(targetId===undefined||c.id===targetId)&&c.modifiers?.some(m=>m.kind===rule.trap&&m.sourceId===actor.id&&m.moveId===moveId&&m.lastUseRound!==s.turn?.round)))return '1 bonus action';return timing;}
 
 export function moveBlockedByRecharge(actor:Combatant,moveId:string){
  if(actor.modifiers?.some(m=>m.kind==='move-recharge'&&m.moveId===moveId))return true;
@@ -73,7 +74,7 @@ export function canThawWithMove(actor:Combatant,moveId:string){
 /** Called only after common command validation, resource reservation and applicable target reactions. */
 export function resolveMove(plan:MovePlan,context:DirectMoveContext){
  if(plan!==getMovePlan(context.input.moveId))throw Error('Move plan does not match the validated command');
- if(context.input.moveId==='natural-gift'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:naturalGiftType(context.actor.pokemon.heldItemId)}});
+ if(context.input.moveId==='natural-gift'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:naturalGiftType(activeHeldItem(context.s,context.actor))}});
  if(context.input.moveId==='multi-attack'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:multiAttackType(context.actor,context.registry,context.input.damageTypeChoice)}});
  if(context.input.moveId==='revelation-dance'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:revelationDanceType(context.actor)}});
  if(context.input.moveId==='weather-ball'&&plan.handler)return resolveDirectMove({...context,handler:{...plan.handler,type:weatherBallType(environmentAt(context.s).weather)}});
@@ -81,7 +82,7 @@ export function resolveMove(plan:MovePlan,context:DirectMoveContext){
  if(context.input.moveId==='flying-press'&&plan.handler){const type=context.input.damageTypeChoice;if(type!=='fighting'&&type!=='flying')throw Error('Choose Flying Press fighting or flying damage');return resolveDirectMove({...context,handler:{...plan.handler,type}});}
  if(plan.support?.effect==='charge'){
   const ready=chargedMoveReady(context.actor,context.input.moveId);
-  const sunnyInstant=!chargedMove(context.actor,context.input.moveId)&&['solar-beam','solar-blade'].includes(context.input.moveId)&&environmentAt(context.s).weather==='sun';
+  const sunnyInstant=!chargedMove(context.actor,context.input.moveId)&&(['solar-beam','solar-blade'].includes(context.input.moveId)&&environmentAt(context.s).weather==='sun'||context.input.moveId==='future-sight'&&context.input.buffChoice!=='delay');
   if(!ready&&!sunnyInstant)return resolveSupportMove(context,plan.support);
   const release=ready?{...context,chargeRelease:true}:context;
   if(plan.area)return resolveAreaMove(release);
@@ -92,7 +93,7 @@ export function resolveMove(plan:MovePlan,context:DirectMoveContext){
   case 'area': return resolveAreaMove(context);
   case 'support': return resolveSupportMove(context,plan.support);
   case 'status': return resolveStatusMove(context);
-  case 'direct': return resolveDirectMove(context);
+  case 'direct': return resolveDirectMove({...context,chargeRelease:chargedMoveReady(context.actor,context.input.moveId)});
   default: throw Error('Manual resolution required: unsupported move');
  }
 }

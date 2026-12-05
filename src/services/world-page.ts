@@ -12,10 +12,17 @@ export const loadWorldPage:GetServerSideProps=async ctx=>{
   const props=await auth.props;
   if(campaignId){
     const {getAdventure}=await import('@/services/adventure-read');
+    const {getCampaignCharacter}=await import('@/services/campaign-characters');
     const {supportsLiveWorld}=await import('@/lib/bellwater-live');
+    const {eligibleWorldPokemon}=await import('@/lib/world-roster');
     const {ApiError}=await import('@/lib/game-api');
     try{const view=await getAdventure(campaignId,props.session.user.id);
       const base='/campaigns/'+encodeURIComponent(campaignId);
+      if(view.campaign.playMode==='multiplayer'&&view.campaign.status==='active'&&view.next.capabilities.player
+        &&view.world?.mapProfile==='bellwater-v1'&&['scene','exploration'].includes(view.next.state)){
+        const roster=await getCampaignCharacter(props.session.user.id,campaignId);
+        if(!eligibleWorldPokemon(roster).length)return {redirect:{destination:base+'/pokemon',permanent:false}};
+      }
       if(view.world?.status==='completed'||view.world?.status==='ended'||['completed','closed'].includes(view.next.state))return {redirect:{destination:base+(view.campaign.storyVersion&&view.campaign.status==='active'&&view.world?.status==='completed'?'/story':'/history'),permanent:false}};
       if(!supportsLiveWorld(view))return {redirect:{destination:base+'/adventure',permanent:false}};
     }catch(e){if(e instanceof ApiError&&[403,404].includes(e.status))return {notFound:true};throw e;}

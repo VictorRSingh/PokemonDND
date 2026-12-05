@@ -1,4 +1,4 @@
-import { terrainKey, terrainMultiplier, type TerrainMap } from '../tactical-prototype';
+import { terrainKey, terrainMultiplier, type TerrainMap } from '../terrain-grid';
 import type { Position } from '../types';
 import type { V2Encounter, V2Pokemon, V2Policies, V2Side } from './types';
 

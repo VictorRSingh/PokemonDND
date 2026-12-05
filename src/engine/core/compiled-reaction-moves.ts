@@ -20,6 +20,19 @@ export const compiledReactionMoves = {
     "effect": "poison-shield",
     "repeatThreshold": 15
   },
+  "block": {
+    "stage": "before-switch",
+    "target": "any",
+    "range": 50,
+    "effect": "block-switch"
+  },
+  "captivate": {
+    "stage": "after-attack-roll",
+    "target": "self-range",
+    "range": 40,
+    "effect": "captivate",
+    "ability": "cha"
+  },
   "counter": {
     "stage": "after-attack-roll",
     "target": "self",
@@ -48,6 +61,13 @@ export const compiledReactionMoves = {
     "effect": "avoid",
     "repeatThreshold": 15
   },
+  "electrify": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "electrify",
+    "ability": "con"
+  },
   "encore": {
     "stage": "before-move-effect",
     "target": "self-range",
@@ -75,6 +95,18 @@ export const compiledReactionMoves = {
     "effect": "deplete-attacking-move-pp",
     "ability": "wis"
   },
+  "heal-block": {
+    "stage": "before-recovery",
+    "target": "any",
+    "range": 40,
+    "effect": "heal-block"
+  },
+  "hold-hands": {
+    "stage": "before-attack-roll",
+    "target": "ally",
+    "range": 5,
+    "effect": "hold-hands"
+  },
   "kings-shield": {
     "stage": "before-attack-roll",
     "target": "self",
@@ -95,6 +127,18 @@ export const compiledReactionMoves = {
     "range": 0,
     "effect": "normal-hit"
   },
+  "magic-coat": {
+    "stage": "after-status-application",
+    "target": "self-range",
+    "range": 50,
+    "effect": "magic-coat"
+  },
+  "me-first": {
+    "stage": "before-move-effect",
+    "target": "self-range",
+    "range": 40,
+    "effect": "copy-before-attack"
+  },
   "metal-burst": {
     "stage": "before-attack-damage",
     "target": "self",
@@ -105,11 +149,37 @@ export const compiledReactionMoves = {
     "disadvantage": true,
     "maximumLevelMultiplier": 5
   },
+  "mirror-coat": {
+    "stage": "before-attack-damage",
+    "target": "self-range",
+    "range": 40,
+    "effect": "deflect-damage",
+    "attack": "ranged",
+    "type": "psychic",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ]
+  },
   "noble-roar": {
     "stage": "before-attack-roll",
     "target": "self",
     "range": 0,
     "effect": "disadvantage"
+  },
+  "powder": {
+    "stage": "on-fire-activation",
+    "target": "any",
+    "range": 30,
+    "effect": "powder",
+    "dice": [
+      "2d8",
+      "2d10",
+      "3d10",
+      "4d12"
+    ]
   },
   "protect": {
     "stage": "before-move-effect",
@@ -117,6 +187,19 @@ export const compiledReactionMoves = {
     "range": 0,
     "effect": "avoid",
     "repeatThreshold": 15
+  },
+  "pursuit": {
+    "stage": "before-switch",
+    "target": "any",
+    "range": 40,
+    "effect": "switch-attack",
+    "type": "dark",
+    "dice": [
+      "1d6",
+      "1d12",
+      "2d8",
+      "4d6"
+    ]
   },
   "quick-guard": {
     "stage": "before-attack-roll",
@@ -130,6 +213,68 @@ export const compiledReactionMoves = {
     "range": 0,
     "effect": "half-damage",
     "attack": "melee"
+  },
+  "retaliate": {
+    "stage": "after-faint",
+    "target": "ally",
+    "range": 0,
+    "effect": "retaliate",
+    "type": "normal",
+    "dice": [
+      "1d12",
+      "2d8",
+      "2d12",
+      "6d6"
+    ]
+  },
+  "revenge": {
+    "stage": "before-attack-damage",
+    "target": "self",
+    "range": 0,
+    "effect": "damage-retaliation",
+    "attack": "melee",
+    "type": "fighting",
+    "disadvantage": true,
+    "maximumLevelMultiplier": 5
+  },
+  "shell-trap": {
+    "stage": "after-attack-roll",
+    "target": "self",
+    "range": 0,
+    "effect": "detonate-shell-trap",
+    "type": "fire",
+    "dice": [
+      "1d10",
+      "5d6",
+      "4d12",
+      "8d8"
+    ]
+  },
+  "sketch": {
+    "stage": "activation",
+    "target": "any",
+    "range": 0,
+    "effect": "sketch"
+  },
+  "snatch": {
+    "stage": "self-positive-effect",
+    "target": "any",
+    "range": 30,
+    "effect": "snatch",
+    "ability": "wis"
+  },
+  "spikes": {
+    "stage": "after-switch",
+    "target": "any",
+    "range": 80,
+    "effect": "switch-attack",
+    "type": "ground",
+    "dice": [
+      "1d6",
+      "1d10",
+      "2d8",
+      "5d4"
+    ]
   },
   "spiky-shield": {
     "stage": "after-attack-roll",
@@ -157,6 +302,38 @@ export const compiledReactionMoves = {
     "effect": "status-reaction",
     "ability": "wis",
     "status": "asleep"
+  },
+  "stealth-rock": {
+    "stage": "after-switch",
+    "target": "any",
+    "range": 50,
+    "effect": "switch-attack",
+    "type": "rock",
+    "dice": [
+      "1d8",
+      "1d12",
+      "2d8",
+      "4d6"
+    ]
+  },
+  "sticky-web": {
+    "stage": "after-switch",
+    "target": "any",
+    "range": 50,
+    "effect": "switch-restrain",
+    "type": "bug"
+  },
+  "strength-sap": {
+    "stage": "before-stat-increase",
+    "target": "any",
+    "range": 15,
+    "effect": "strength-sap",
+    "dice": [
+      "1d10",
+      "2d8",
+      "5d4",
+      "4d8"
+    ]
   },
   "struggle-bug": {
     "stage": "after-attack-roll",
@@ -198,6 +375,21 @@ export const compiledReactionMoves = {
     "target": "self",
     "range": 30,
     "effect": "restrict-next-move"
+  },
+  "toxic-spikes": {
+    "stage": "after-switch",
+    "target": "any",
+    "range": 50,
+    "effect": "switch-status",
+    "type": "poison",
+    "ability": "con"
+  },
+  "wide-guard": {
+    "stage": "before-area-damage",
+    "target": "ally",
+    "range": 50,
+    "effect": "wide-guard",
+    "repeatThreshold": 15
   },
   "withdraw": {
     "stage": "after-attack-roll",

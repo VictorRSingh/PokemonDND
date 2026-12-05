@@ -40,7 +40,8 @@ export interface StatusEffect<T extends string> {
   readonly poisonDamageMultiplier?: number;
 }
 interface CombatantBase {
-  readonly modifiers?: readonly {kind: "type-shift" | "defensive-type-shift" | "reflect-type" | "ability-shift" | "growl" | "leer" | "tail-whip" | "howl" | "focus-energy" | "sand-attack" | "charm" | "harden" | "defense-curl" | "iron-defense" | "autotomize" | "rock-polish" | "bulk-up-attack" | "bulk-up-ac" | "hone-claws" | "shell-smash" | "string-shot" | "acupressure" | "power-trick" | "work-up" | "uproar" | "agility" | "aqua-ring" | "cotton-guard" | "calm-mind" | "barrier" | "safeguard" | "mist" | "tailwind" | "meditate" | "growth" | "sharpen" | "nasty-plot" | "minimize" | "coil" | "defend-order" | "dragon-dance" | "quiver-dance" | "shift-gear" | "tail-glow" | "charge" | "rage" | "acid-armor" | "cosmic-power" | "disable" | "feather-dance" | "imprison" | "taunt" | "yawn" | "exposed-next-attack" | "next-attack-bonus" | "next-attack-advantage" | "next-attack-disadvantage" | "next-offense-penalty" | "fake-tears" | "metal-sound" | "sweet-scent" | "persistent-ac-penalty" | "persistent-attack-penalty" | "all-score-boost" | "glare-immunity" | "v-create" | "superpower" | "damage-chain" | "ingrain" | "fire-spin" | "stockpile" | "aurora-veil" | "kings-shield" | "kinesis" | "geomancy" | "grapple" | "restrain" | "anchor" | "switch-lock" | "prone" | "mean-look" | "spider-web" | "mud-slap" | "mud-sport" | "water-sport" | "echoed-voice" | "power-up-punch" | "poison-gas" | "attack-recharge" | "move-recharge" | "torment" | "foresight" | "miracle-eye" | "odor-sleuth" | "lock-on" | "mind-reader" | "aromatic-mist" | "roost" | "fire-lash" | "hammer-slow" | "close-combat" | "shadow-ball" | "attack-disadvantage" | "mud-shot" | "crush-claw" | "flame-charge" | "fell-stinger" | "acid-spray" | "ability-suppression" | "cotton-spore" | "spotlight" | "clanging-scales" | "area-exposed" | "flash-blind" | "screech" | "tearful-look" | "leaf-storm" | "laser-focus" | "play-nice" | "snarl" | "magnet-rise" | "guard-split" | "guard-swap" | "guard-swap-target" | "speed-swap" | "speed-swap-target" | "follow-me" | "flower-shield" | "flower-shield-eligible" | "electroweb" | "glaciate" | "toxic-thread" | "slack-off" | "petal-dance-ready" | "petal-dance-confuse" | "infestation" | "mat-block" | "rage-powder" | "gear-up" | "gear-up-eligible" | "magnetic-flux" | "move-charge" | "hyperspace-fury" | "perish-song" | "raised" | "grounded" | "diamond-storm" | "hail" | "sandstorm" | "magma-storm" | "sludge-bomb" | "smokescreen" | "misty-terrain" | "electric-terrain" | "grassy-terrain" | "psychic-terrain" | "gravity" | "magic-room" | "wonder-room" | "ion-deluge" | "telekinesis" | "healing-wish" | "lunar-dance" | "memento" | "curse" | "curse-target" | "rototiller" | "bide" | "wish" | "amnesia" | "fusion-bolt-used" | "fusion-flare-used" | "encore" | "horn-approach" | "throat-chop" | "phase-charge" | "power-split" | "power-swap" | "belly-drum" | "belly-drum-item-lock" | "leech-seed" | "vital-throw"; sourceLevel?:number; damageBonus?:number; suppressAC?:boolean; ignoreTypeImmunity?:boolean; expiresRound: number; expiresOnTurn?:boolean; sourceId?:string; targetId?:string; amount?:number; ability?:AbilityKey; abilityId?:string; types?:readonly ElementalType[]; expiresAtEnd?:boolean; grantedTemp?:boolean; dc?:number; moveId?:string; appliedRound?:number; reach?:number; lastUseRound?:number}[];
+  readonly modifiers?: readonly {kind: "type-shift" | "defensive-type-shift" | "reflect-type" | "ability-shift" | "growl" | "leer" | "tail-whip" | "howl" | "focus-energy" | "sand-attack" | "charm" | "harden" | "defense-curl" | "iron-defense" | "autotomize" | "rock-polish" | "bulk-up-attack" | "bulk-up-ac" | "hone-claws" | "shell-smash" | "string-shot" | "acupressure" | "power-trick" | "work-up" | "uproar" | "agility" | "aqua-ring" | "cotton-guard" | "calm-mind" | "barrier" | "safeguard" | "mist" | "tailwind" | "meditate" | "growth" | "sharpen" | "nasty-plot" | "minimize" | "coil" | "defend-order" | "dragon-dance" | "quiver-dance" | "shift-gear" | "tail-glow" | "charge" | "rage" | "acid-armor" | "cosmic-power" | "disable" | "feather-dance" | "imprison" | "taunt" | "yawn" | "exposed-next-attack" | "next-attack-bonus" | "next-attack-advantage" | "next-attack-disadvantage" | "next-offense-penalty" | "fake-tears" | "metal-sound" | "sweet-scent" | "persistent-ac-penalty" | "persistent-attack-penalty" | "all-score-boost" | "glare-immunity" | "v-create" | "superpower" | "damage-chain" | "ingrain" | "fire-spin" | "stockpile" | "aurora-veil" | "kings-shield" | "kinesis" | "geomancy" | "grapple" | "restrain" | "anchor" | "switch-lock" | "prone" | "mean-look" | "spider-web" | "mud-slap" | "mud-sport" | "water-sport" | "echoed-voice" | "power-up-punch" | "poison-gas" | "attack-recharge" | "move-recharge" | "torment" | "foresight" | "miracle-eye" | "odor-sleuth" | "lock-on" | "mind-reader" | "aromatic-mist" | "roost" | "fire-lash" | "hammer-slow" | "close-combat" | "shadow-ball" | "attack-disadvantage" | "mud-shot" | "crush-claw" | "flame-charge" | "fell-stinger" | "acid-spray" | "ability-suppression" | "cotton-spore" | "spotlight" | "clanging-scales" | "area-exposed" | "flash-blind" | "screech" | "tearful-look" | "leaf-storm" | "laser-focus" | "play-nice" | "snarl" | "magnet-rise" | "guard-split" | "guard-swap" | "guard-swap-target" | "speed-swap" | "speed-swap-target" | "follow-me" | "flower-shield" | "flower-shield-eligible" | "electroweb" | "glaciate" | "toxic-thread" | "slack-off" | "petal-dance-ready" | "petal-dance-confuse" | "infestation" | "mat-block" | "rage-powder" | "gear-up" | "gear-up-eligible" | "magnetic-flux" | "move-charge" | "hyperspace-fury" | "perish-song" | "raised" | "grounded" | "diamond-storm" | "hail" | "sandstorm" | "magma-storm" | "sludge-bomb" | "smokescreen" | "misty-terrain" | "electric-terrain" | "grassy-terrain" | "psychic-terrain" | "gravity" | "magic-room" | "embargo" | "wonder-room" | "ion-deluge" | "move-jump" | "destiny-bond" | "double-team" | "substitute" | "stat-transfer" | "transform" | "mimic" | "parting-shot" | "whirlwind" | "ethereal" | "outrage" | "shell-trap" | "berry-ward" | "telekinesis" | "healing-wish" | "lunar-dance" | "memento" | "curse" | "curse-target" | "rototiller" | "bide" | "wish" | "amnesia" | "fusion-bolt-used" | "fusion-flare-used" | "encore" | "horn-approach" | "throat-chop" | "phase-charge" | "power-split" | "power-swap" | "belly-drum" | "belly-drum-item-lock" | "leech-seed" | "vital-throw"; statDelta?:import('./stat-transfer').StatDelta; sourceLevel?:number; damageBonus?:number; suppressAC?:boolean; ignoreTypeImmunity?:boolean; expiresRound: number; expiresOnTurn?:boolean; sourceId?:string; targetId?:string; amount?:number; ability?:AbilityKey; abilityId?:string; types?:readonly ElementalType[]; expiresAtEnd?:boolean; grantedTemp?:boolean; dc?:number; moveId?:string; appliedRound?:number; reach?:number; lastUseRound?:number}[];
+  readonly burnedUp?:boolean;
   readonly workUpActivity?:boolean;
   readonly dodging?: boolean;
   readonly helped?: boolean;
@@ -66,12 +67,26 @@ export interface PokemonCombatant extends CombatantBase {
   readonly paralysisBlocked?: boolean;
   readonly actionForfeited?: boolean;
   readonly statusGrace?: Readonly<Partial<Record<NonvolatileStatus | VolatileStatus, number>>>;
-  readonly attemptedDefensiveReactions?: readonly ('detect'|'protect'|'endure'|'baneful-bunker'|'spiky-shield'|'kings-shield')[];
+  readonly attemptedDefensiveReactions?: readonly ('detect'|'protect'|'endure'|'baneful-bunker'|'spiky-shield'|'kings-shield'|'wide-guard')[];
+  readonly trainerControlLevel?:number;
+  readonly sketchedMoveId?:string;
+  readonly transformOriginal?:import('./transform').TransformOriginal;
+  readonly mimicSlot?:import('./mimic').MimicSlot;
+  readonly substituteAttempted?:boolean;
+  readonly destinyBondFaint?: import('./destiny-bond').DestinyBondFaint;
+  readonly helpingHand?: import('./helping-hand').HelpingHandGrant;
+  readonly consumedHeldItem?:import('./berry-effects').ConsumedHeldItem;
+  readonly wildEscapeCredit?:boolean;
+  readonly afterYouTargetId?:string;
+  readonly roarOfTime?:{readonly turn:number;readonly remaining:number;readonly targetIds:readonly string[]};
+  readonly moveSwitchRequest?:{readonly targetId:string;readonly kind:'self'|'forced'|'baton';readonly sourceLevel?:number};
   readonly damageHistory?: import('./damage-history').DamageHistory;
   readonly lastFinishedTurn?: number;
   readonly enteredTurn?: number;
   readonly lastAttackHit?: boolean;
   readonly lastMeleeAttackTurn?: number;
+  readonly lastMove?:import('./move-history').LastMove;
+  readonly lastActionMove?:import('./move-history').LastActionMove;
   readonly usedMoveIds?: readonly string[];
   readonly openingGuardUsed?: boolean;
   readonly pledgeHits?: import('./attack-history').PledgeHits;
@@ -94,6 +109,9 @@ export interface TurnState {
 }
 export type BattleResult = { readonly kind: "victory"; readonly winner: string } | { readonly kind: "draw" | "terminated"; readonly winner: null };
 export interface EncounterState {
+  readonly initiativeReversal?: import('./initiative-order').InitiativeReversal;
+  readonly initiativeQuashRound?: number;
+  readonly battleMoneyEffects?: import('./battle-money').BattleMoneyEffects;
   readonly difficultyOverride?: "campaign"|"easy"|"normal"|"hard";
   readonly hybridDice?: boolean;
   readonly environment?: import('./environment').Environment;

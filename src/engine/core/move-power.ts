@@ -11,7 +11,8 @@ export function resolveMovePower(scores: AbilityScores, allowed: readonly Abilit
 }
 export function getApplicableStab(level: number, types: readonly ElementalType[], moveType: DamageType): number {
   const bonus = getStabBonus(level);
-  if (!types.length || types.some(t => !ELEMENTAL_TYPES.includes(t)) || (moveType !== 'typeless' && !ELEMENTAL_TYPES.includes(moveType))) throw new RangeError('Invalid typing');
+  // An empty effective type set is legal after Burn Up.
+  if (types.some(t => !ELEMENTAL_TYPES.includes(t)) || (moveType !== 'typeless' && !ELEMENTAL_TYPES.includes(moveType))) throw new RangeError('Invalid typing');
   return moveType !== 'typeless' && types.includes(moveType) ? bonus : 0;
 }
 export function getMoveStats(level: number, scores: AbilityScores, allowed: readonly AbilityKey[], types: readonly ElementalType[], moveType: DamageType, selected?: AbilityKey) {

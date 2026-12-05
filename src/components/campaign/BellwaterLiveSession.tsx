@@ -8,21 +8,25 @@ import type {ProgressionView} from '@/services/progression-view';
 import type {AdventureView} from '@/lib/adventure-view';
 import type {AdventureLobby} from '@/lib/adventure-lobby';
 import type {AdventureCommand} from '@/lib/adventure-input';
-import {supportsLiveWorld,liveEncounterCommand} from '@/lib/bellwater-live';
+import {supportsLiveWorld,liveEncounterCommand,type WorldPresence} from '@/lib/bellwater-live';
 import WorldEncounterModal from './WorldEncounterModal';
 import type {ShopItem,MedicineId} from '@/engine/core/shop-items';
 import WorldBagModal from './WorldBagModal';
 import WorldRecoveryModal from './WorldRecoveryModal';
 import WorldCompletionModal from './WorldCompletionModal';
 import type {ArenaProps} from './BattleArena';
-import type {PartyPokemon} from '@/lib/bellwater-preview';
+import type {PartyPokemon,Direction} from '@/lib/bellwater-preview';
 import type {SpriteAsset,SheetAsset} from '@/lib/bellwater-motion';
 import BellwaterPreview from './BellwaterPreview';
 import styles from '@/styles/world-preview.module.css';
+import type {ActivityMessage} from '../game/RPGActivityPanel';
+import RPGActivityPanel from '../game/RPGActivityPanel';
 
 export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprites:SpriteAsset[];npcs:Record<number,SheetAsset|null>}){
  const base='/campaigns/'+encodeURIComponent(id),endpoint='/api'+base;
  const [view,setView]=useState<AdventureView>(),[members,setMembers]=useState<PartyPokemon[]>([]),[busy,setBusy]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState<AdventureCommand|null>(null);
+ const [presence,setPresence]=useState<WorldPresence|null>(null),presenceRef=useRef<WorldPresence|null>(null);
+ const selectedPokemonRef=useRef<string|undefined>(undefined);selectedPokemonRef.current=members[0]?.id;
  const [canHeal,setCanHeal]=useState(false),[bagOpen,setBagOpen]=useState(false),[shopOpen,setShopOpen]=useState(false);
  const menu=useRef<HTMLDetailsElement>(null);
 
@@ -68,17 +72,45 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
  const encounter=(kind:'prepare'|'settle'|'decline')=>{if(view&&!busy){try{void send(liveEncounterCommand(view,crypto.randomUUID(),kind));}catch(e){setError(String(e));}}};
  const modal=!!view?.next.encounter&&['discovered','preparation','readiness','battle','battle-paused','results','recovery'].includes(view.next.state);
  const supported=!!view&&supportsLiveWorld(view);
+ const multiplayer=!!view&&view.campaign.playMode==='multiplayer';
+ const presenceScope=view?.world?view.world.runId+':'+view.world.visitId:'';const presenceScopeRef=useRef(presenceScope);presenceScopeRef.current=presenceScope;
  const completed=!!view?.world&&view.world.status==='completed'&&view.next.state==='completed';
  const completionOpen=completed&&!modal&&!bagOpen;
  const recoveryOpen=supported&&!members.length&&!modal&&!completed&&!bagOpen;
  useEffect(()=>{if(modal||!supported)setBagOpen(false);},[modal,supported]);
+ const refreshPresence=useCallback(async()=>{
+   const pokemonId=members[0]?.id;const next=await request<WorldPresence>(endpoint+'/world-presence'+(pokemonId?'?pokemonId='+encodeURIComponent(pokemonId):''));
+   if(alive.current){presenceRef.current=next;setPresence(next);}return next;
+ },[endpoint,members]);
+ useEffect(()=>{
+   if(!supported||!multiplayer||!view?.world)return;
+   let cancelled=false;const scopeKey=view.world.runId+':'+view.world.visitId;
+   const poll=async()=>{try{const pokemonId=selectedPokemonRef.current;const next=await request<WorldPresence>(endpoint+'/world-presence'+(pokemonId?'?pokemonId='+encodeURIComponent(pokemonId):''));if(!cancelled&&alive.current){presenceRef.current=next;setPresence(next);}}catch(e){if(!cancelled&&alive.current){presenceRef.current=null;setPresence(null);setError(e instanceof Error?e.message:'Multiplayer presence unavailable.');}}};
+   void poll();const timer=window.setInterval(()=>void poll(),1000);
+   return()=>{cancelled=true;window.clearInterval(timer);if(presenceScopeRef.current===scopeKey){void fetch(endpoint+'/world-presence',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'leave'})}).catch(()=>undefined);}presenceRef.current=null;setPresence(null);};
+ },[supported,multiplayer,view?.world?.runId,view?.world?.visitId,endpoint]);
+ const sendPresence=useCallback(async(command:{kind:'move';direction:Direction}|{kind:'door';key:string})=>{
+   const current=presenceRef.current??await refreshPresence();
+   try{const next=await request<WorldPresence>(endpoint+'/world-presence','POST',{...command,sequence:current.self.sequence+1});presenceRef.current=next;setPresence(next);return next;}
+   catch(error){await refreshPresence().catch(()=>undefined);throw error;}
+ },[endpoint,refreshPresence]);
+
+ // The adventure endpoint returns server-projected authoritative journal entries.
+ const messages: ActivityMessage[] = (view?.journal ?? []).map(event => ({
+   type: ['campaign-started','campaign-pause','campaign-resume','campaign-complete','campaign-archive'].includes(event.kind) ? 'system' : 'adventure',
+   content: event.message,
+   timestamp: new Date(event.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+ }));
+ if (error) messages.push({ type: 'system', content: error });
+ if (retry) messages.push({ type: 'system', content: 'Previous action not confirmed.' });
+ if (view?.next.recovery && !messages.some(message => message.content === view.next.recovery)) messages.push({ type: 'system', content: view.next.recovery });
  return <div className={styles.shell+' '+styles.liveShell}>
    <header className={styles.liveHeader}><div><small>ADVENTURE</small><strong>{view?.campaign.name??'Opening adventure'}</strong></div><details ref={menu} className={styles.worldMenu}><summary>Menu</summary><div><Link href="/campaigns">Save & exit</Link><Link href={base+'/history'}>Battle journal</Link>{view?.campaign.storyVersion&&<Link href={base+'/story'}>Chapter map</Link>}<button disabled={busy} onClick={()=>void reload()}>Refresh progress</button><button disabled={busy||modal||!supported} onClick={()=>{if(menu.current)menu.current.open=false;setShopOpen(false);setBagOpen(true);}}>Bag</button></div></details></header>
    {!modal&&(error||retry)&&<section className={styles.dialogue} role="alert"><p>{error||'The previous action was not confirmed.'}</p>{retry&&view?.next.revision===retry.expectedRevision&&<><button disabled={busy} onClick={()=>void send(retry)}>Retry same action</button><button disabled={busy} onClick={()=>{setRetry(null);void reload();}}>Discard request and refresh</button></>}</section>}
-   {!view?<p role="status">Load a saved adventure to continue.</p>:!supported?<section className={styles.dialogue}><h2>2D map unavailable</h2><p>Start a published Bellwater template as a player in a solo campaign with a saved roster. Custom maps and multiplayer are not connected yet.</p><Link href={base+'/studio'}>GM Studio</Link></section>:<>
+   {!view?<p role="status">Load a saved adventure to continue.</p>:!supported?<section className={styles.dialogue}><h2>2D map unavailable</h2><p>Start a published Bellwater template as a player with a saved roster in a solo campaign, or in a multiplayer campaign with an eligible owned roster. Other maps are not connected yet.</p><Link href={base+'/studio'}>GM Studio</Link></section>:<>
      
      {view.next.recovery&&<p role="status">{view.next.recovery}</p>}
-     {<BellwaterPreview key={id+':'+view.world!.runId+':'+view.world!.visitId} sprites={sprites} npcs={npcs} live={{view,members:members.length?members:savedParty,busy:busy||!!retry||modal||bagOpen||!members.length,onCommand:send,canHeal,onHeal:heal,onShop:()=>{setShopOpen(true);setBagOpen(true);}}}/> }
+     {<BellwaterPreview key={id+':'+view.world!.runId+':'+view.world!.visitId} sprites={sprites} npcs={npcs} activityPanel={<RPGActivityPanel messages={messages} title="Adventure" />} live={{view,members:members.length?members:savedParty,busy:busy||!!retry||modal||bagOpen||!members.length||multiplayer&&!presence,multiplayer,presence,onMove:direction=>sendPresence({kind:'move',direction}),onDoor:key=>sendPresence({kind:'door',key}),onCommand:send,canHeal,onHeal:heal,onShop:()=>{setShopOpen(true);setBagOpen(true);}}}/> }
      {completionOpen&&<WorldCompletionModal view={view}/>}
      {bagOpen&&!modal&&<WorldBagModal id={id} shop={shopOpen} onBuy={buy} onSell={sell} onUse={useMedicine} targets={members} shopBusy={busy||!!retry} shopError={error} revision={view.next.revision} onClose={()=>setBagOpen(false)} returnFocus={()=>menu.current?.querySelector('summary')}/>}
      {modal&&<WorldEncounterModal key={view.next.encounter!.id} view={view} arena={arena} busy={busy} error={error} retry={!!retry} onRetry={()=>{if(retry)void send(retry)}} onDiscard={()=>{setRetry(null);void reload()}} onRefresh={()=>void reload()} onAction={encounter}/>}

@@ -1,3 +1,22 @@
+import {recycle} from './recycle';
+import {shellTrap} from './shell-trap';
+import {batonPass} from './baton-pass';
+import {afterYou} from './after-you';
+import {simpleBeam} from './simple-beam';
+import {partingShot} from './parting-shot';
+import {transform} from './transform';
+import {mimic} from './mimic';
+import {statTransferMoves} from './stat-transfer';
+import {substitute} from './substitute';
+import {doubleTeam} from './double-team';
+import {destinyBond} from './destiny-bond';
+import {helpingHand} from './helping-hand';
+import {relocationMoves} from './relocation';
+import {smokescreen} from './smokescreen';
+import {psychoShift} from './psycho-shift';
+import {battleFieldMoves} from './battle-fields';
+import {itemSuppressionMoves} from './item-suppression';
+import {initiativeMoves} from './initiative-moves';
 import { gearUp } from './gear-up';
 import { magneticFlux } from './magnetic-flux';
 import { matBlock } from './mat-block';
@@ -41,7 +60,7 @@ import type { CustomSupportDefinition } from './custom-support-types';
 import type { SupportRule } from '../../support-moves';
 
 /** Register one move-specific module here; shared effects remain in mechanics/. */
-const definitions: readonly CustomSupportDefinition[] = [...statSacrificeMoves,bestow,lockOn,mindReader,aromaticMist,curse,...typeReplacements,worrySeed,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn,painSplit,endeavor,guillotine,hornDrill,sheerCold,fissure,telekinesis,sacrificeWish('healing-wish'),sacrificeWish('lunar-dance'),memento,naturesMadness,cottonSpore,spotlight,laserFocus,flatter,playNice,magnetRise,guardSplit,guardSwap,speedSwap,followMe,flowerShield,slackOff,matBlock,gearUp,magneticFlux];
+const definitions: readonly CustomSupportDefinition[] = [recycle,shellTrap,batonPass,afterYou,simpleBeam,partingShot,transform,mimic,...statTransferMoves,substitute,doubleTeam,destinyBond,helpingHand,...relocationMoves,smokescreen,psychoShift,...battleFieldMoves,...itemSuppressionMoves,...initiativeMoves,...statSacrificeMoves,bestow,lockOn,mindReader,aromaticMist,curse,...typeReplacements,worrySeed,foresight,odorSleuth,miracleEye,stockpile,ingrain,yawn,painSplit,endeavor,guillotine,hornDrill,sheerCold,fissure,telekinesis,sacrificeWish('healing-wish'),sacrificeWish('lunar-dance'),memento,naturesMadness,cottonSpore,spotlight,laserFocus,flatter,playNice,magnetRise,guardSplit,guardSwap,speedSwap,followMe,flowerShield,slackOff,matBlock,gearUp,magneticFlux];
 const byId = new Map(definitions.map(definition=>[definition.id,definition]));
 if(byId.size!==definitions.length)throw Error('Duplicate custom support move');
 export const customSupportRules: Readonly<Record<string,SupportRule>> = Object.freeze(Object.fromEntries(definitions.map(d=>[d.id,d.rule])));

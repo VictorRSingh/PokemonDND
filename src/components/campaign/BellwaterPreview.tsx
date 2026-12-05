@@ -1,19 +1,20 @@
 import { useCallback,useEffect,useRef,useState } from 'react';
+import type { ReactNode } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import {FaMap,FaPaw,FaBook,FaTimes,FaCompass} from 'react-icons/fa';
-import { initialPreview,interactPreview,nearby,party,locationNames,currentArea,resizeParty,closeDialogue,WIDTH,HEIGHT,TILE,type Direction,type PartyPokemon } from '@/lib/bellwater-preview';
-import {beginStep,sampleMotion,stepComplete,type MotionStep,type ActorFacing,type SpriteAsset,type LoadedSprite,type SheetAsset} from '@/lib/bellwater-motion';
-import { drawBellwater } from '@/lib/bellwater-canvas';
+import { initialPreview,interactPreview,nearby,party,locationNames,currentArea,resizeParty,closeDialogue,WIDTH,HEIGHT,TILE,type Direction,type PartyPokemon,type Preview } from '@/lib/bellwater-preview';
+import {beginStep,sampleMotion,stepComplete,directionBetween,type MotionStep,type ActorFacing,type SpriteAsset,type LoadedSprite,type SheetAsset} from '@/lib/bellwater-motion';
+import { drawBellwater,drawWorldPokemon } from '@/lib/bellwater-canvas';
 import styles from '@/styles/world-preview.module.css';
 import WorldRosterPicker from './WorldRosterPicker';
 import type {AdventureView} from '@/lib/adventure-view';
 import type {AdventureCommand} from '@/lib/adventure-input';
-import {initialLiveWorld,projectLiveWorld,liveMarkerCommand} from '@/lib/bellwater-live';
+import {initialLiveWorld,projectLiveWorld,liveMarkerCommand,type WorldPresence} from '@/lib/bellwater-live';
 
 const sprite=(number:number)=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+number+'.png';
 const emptySprites:SpriteAsset[]=[]; const emptyNpcs:Record<number,SheetAsset|null>={};
-export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live}:{sprites?:SpriteAsset[];npcs?:Record<number,SheetAsset|null>;live?:{view:AdventureView;members:PartyPokemon[];busy:boolean;canHeal?:boolean;onHeal?:()=>void;onShop?:()=>void;onCommand:(command:AdventureCommand)=>Promise<void>}}){
+export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,activityPanel}:{sprites?:SpriteAsset[];npcs?:Record<number,SheetAsset|null>;activityPanel?:ReactNode;live?:{view:AdventureView;members:PartyPokemon[];busy:boolean;multiplayer?:boolean;presence?:WorldPresence|null;canHeal?:boolean;onHeal?:()=>void;onShop?:()=>void;onCommand:(command:AdventureCommand)=>Promise<void>;onMove?:(direction:Direction)=>Promise<WorldPresence>;onDoor?:(key:string)=>Promise<WorldPresence>}}){
  const [state,setState]=useState(()=>live?initialLiveWorld(live.view,live.members.length):initialPreview()),[log,setLog]=useState<string[]>(['Entered Reed Landing.']),[command,setCommand]=useState<string|null>(null),[panel,setPanel]=useState<'party'|'map'|'journal'>('party');
  const [sampleMembers,setMembers]=useState<PartyPokemon[]>(party),[rosterName,setRosterName]=useState("Sample party"),[picker,setPicker]=useState(false);
  const [panelOpen,setPanelOpen]=useState(false),[stick,setStick]=useState({x:0,y:0});
@@ -22,6 +23,7 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live}:
  const canvas=useRef<HTMLCanvasElement>(null),minimap=useRef<HTMLCanvasElement>(null),stateRef=useRef(state);
  const step=useRef<MotionStep|null>(null),facing=useRef<ActorFacing>(['up','up','up']);
  const held=useRef(new Map<string,Direction>()),queue=useRef<Direction[]>([]),pendingInteraction=useRef(false);
+ const movePending=useRef(false);
  const tap=useCallback((d:Direction)=>{if(!liveRef.current?.busy&&!stateRef.current.gate&&!stateRef.current.dialogue&&queue.current.length<4)queue.current.push(d);},[]);
  const press=useCallback((key:string,d:Direction)=>{if(held.current.has(key))return;held.current.set(key,d);tap(d);},[tap]);
  const release=useCallback((key:string)=>{held.current.delete(key);},[]);
@@ -31,11 +33,17 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live}:
    if(!live)return;clear();step.current=null;pendingInteraction.current=false;
    const next=projectLiveWorld(live.view,stateRef.current,live.members.length,false);stateRef.current=next;setState(next);
  },[live?.view,live?.members,clear]);
+ useEffect(()=>{if(!live?.presence)return;const p=live.presence.self;const next={...stateRef.current,location:(p.area==='clinic'||p.area==='market'?stateRef.current.location:p.area) as Preview['location'],area:p.area,position:{x:p.x,y:p.y},followers:Array.from({length:Math.max(0,live.members.length-1)},()=>({x:p.x,y:p.y}))};stateRef.current=next;setState(next);},[live?.presence?.self.sequence,live?.presence?.self.area,live?.members.length]);
  const performInteraction=useCallback(()=>{
    const session=liveRef.current;
    if(session){
      if(session.busy||stateRef.current.gate)return;
      const marker=nearby(stateRef.current);
+     if(session.multiplayer){
+       if(marker?.kind==='door'&&session.onDoor){void session.onDoor(marker.key).then(p=>{if(liveRef.current){const self=p.self,next={...stateRef.current,area:self.area,position:{x:self.x,y:self.y},dialogue:undefined};stateRef.current=next;setState(next);}}).catch(()=>{});return;}
+       const message='Multiplayer exploration currently supports movement and presence. Adventure actions are unavailable here.';
+       const next={...stateRef.current,dialogue:{speaker:marker?.label??'Bellwater',text:message}};stateRef.current=next;setState(next);return;
+     }
      if(marker&&marker.kind!=='door'&&marker.kind!=='service'){
        try{const command=liveMarkerCommand(session.view,stateRef.current,crypto.randomUUID());if(command)void session.onCommand(command);}catch{/* A stale action must be refreshed. */}
        return;
@@ -54,6 +62,9 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live}:
    const imgs=members.map(p=>{const image=new Image();image.crossOrigin='anonymous';image.onerror=()=>{if(image.crossOrigin!==null){image.crossOrigin=null;image.src=sprite(p.number);}};image.src=sprite(p.number);return image;});
    const load=(asset:SheetAsset|null)=>{if(!asset)return null;const image=new Image();image.src=asset.src;return {...asset,image};};
    const loaded:LoadedSprite[]=members.map(p=>{const s=sprites[[133,7,1,4].indexOf(p.number)];return {walk:load(s?.walk??null),idle:load(s?.idle??null)};});
+   const remoteAssets=new Map<number,{image:HTMLImageElement;sheet:LoadedSprite}>();
+   const remoteMotion=new Map<string,{area:string;from:{x:number;y:number};to:{x:number;y:number};start:number;direction:Direction}>();
+   const getRemote=(number:number)=>{let a=remoteAssets.get(number);if(!a){const image=new Image();image.crossOrigin='anonymous';image.onerror=()=>{if(image.crossOrigin!==null){image.crossOrigin=null;image.src=sprite(number);}};image.src=sprite(number);const s=sprites[[133,7,1,4].indexOf(number)];a={image,sheet:{walk:load(s?.walk??null),idle:load(s?.idle??null)}};remoteAssets.set(number,a);}return a;};
    const loadedNpcs=Object.fromEntries(Object.entries(npcs).map(([key,value])=>[key,load(value)]));
    const ctx=canvas.current?.getContext('2d');if(!ctx)return;
    const mini=minimap.current?.getContext('2d'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -64,14 +75,23 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live}:
        const poses=sampleMotion(stateRef.current,active,now,facing.current);
        facing.current=poses.map(p=>p.direction) as ActorFacing;
        stateRef.current=active.to;setState(active.to);step.current=null;
+       if(liveRef.current?.multiplayer&&liveRef.current.onMove){movePending.current=true;const dx=active.to.position.x-active.from.position.x,dy=active.to.position.y-active.from.position.y,d:Direction=dx>0?'right':dx<0?'left':dy>0?'down':'up';void liveRef.current.onMove(d).then(p=>{const self=p.self,next={...stateRef.current,area:self.area,position:{x:self.x,y:self.y}};stateRef.current=next;setState(next);}).catch(()=>{queue.current=[];held.current.clear();const presence=liveRef.current?.presence?.self;if(presence){const next={...stateRef.current,area:presence.area,position:{x:presence.x,y:presence.y}};stateRef.current=next;setState(next);}}).finally(()=>{movePending.current=false;});}
        if(pendingInteraction.current){pendingInteraction.current=false;performInteraction();}
      }
-     if(!step.current&&!liveRef.current?.busy&&!stateRef.current.gate&&!stateRef.current.dialogue){
+     if(!step.current&&!movePending.current&&!liveRef.current?.busy&&!stateRef.current.gate&&!stateRef.current.dialogue){
        const direction=queue.current.shift()??Array.from(held.current.values()).at(-1);
        if(direction){step.current=beginStep(stateRef.current,direction,now);if(!step.current)facing.current[0]=direction;}
      }
      const poses=sampleMotion(stateRef.current,step.current,now,facing.current);
      drawBellwater(ctx,stateRef.current,imgs,loaded,poses,now,reduced.matches,loadedNpcs);
+     const peers=liveRef.current?.multiplayer?liveRef.current.presence?.players.filter(p=>!p.own&&p.area===currentArea(stateRef.current))??[]:[];
+     for(const key of remoteMotion.keys())if(!peers.some(p=>p.memberId===key))remoteMotion.delete(key);
+     for(const peer of peers){let m=remoteMotion.get(peer.memberId);const target={x:peer.x,y:peer.y};
+       if(!m||m.area!==peer.area){m={area:peer.area,from:target,to:target,start:now,direction:'down'};remoteMotion.set(peer.memberId,m);}
+       else if(m.to.x!==target.x||m.to.y!==target.y){m={area:peer.area,from:m.to,to:target,start:now,direction:directionBetween(m.to,target,m.direction)};remoteMotion.set(peer.memberId,m);}
+       const progress=reduced.matches?1:Math.min(1,(now-m.start)/180);const position={x:m.from.x+(m.to.x-m.from.x)*progress,y:m.from.y+(m.to.y-m.from.y)*progress};const a=getRemote(peer.number);
+       drawWorldPokemon(ctx,{position,direction:m.direction,moving:progress<1&&(m.from.x!==m.to.x||m.from.y!==m.to.y)},a.image,a.sheet,now,reduced.matches);
+     }
      if(mini&&canvas.current){mini.imageSmoothingEnabled=false;mini.drawImage(canvas.current,0,0,WIDTH*4,HEIGHT*4);const p=poses[0].position;mini.fillStyle='#fff3a8';mini.fillRect(Math.round(p.x*4),Math.round(p.y*4),4,4);}
      raf=window.requestAnimationFrame(draw);
    };
@@ -111,12 +131,14 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live}:
    <header className={live?styles.playHeader:styles.header}><div><small>{live?"CAMPAIGN WORLD / SAVED QUESTS":"DEVELOPMENT PREVIEW / NO SAVED PROGRESS"}</small><h1>Bellwater <span> / {locationNames[currentArea(state)]}</span></h1><p>{live?.view.world?.title??"Bellwater: Marsh Expedition"}</p></div>{live?<div className={styles.worldTabs}><button aria-label="Party panel" onClick={()=>openPanel('party')}><FaPaw/> Party</button><button aria-label="Map panel" onClick={()=>openPanel('map')}><FaMap/> Map</button><button aria-label="Journal panel" onClick={()=>openPanel('journal')}><FaBook/> Quests</button></div>:<Link href="/campaigns">Back to adventures</Link>}</header>
    <div className={styles.layout}>
      <main className={styles.world}>
-       <div className={styles.mapframe}>
+   <div className={styles.mapframe}>
          <canvas ref={canvas} width={WIDTH*TILE} height={HEIGHT*TILE} aria-label={'Pixel-art map of '+locationNames[currentArea(state)]} />
+         {live?.multiplayer&&live.presence?.players.filter(p=>!p.own&&p.area===currentArea(state)).map(p=><div key={p.memberId} className={styles.remotePokemon} style={{left:`${(p.x+.5)/WIDTH*100}%`,top:`${(p.y+.8)/HEIGHT*100}%`}} aria-label={`${p.player}: ${p.pokemon}`}><span>{p.player} · {p.pokemon}</span></div>)}
          <div className={styles.quest}><b>Current quest</b><span>{live?(live.view.world?.objectives.find(o=>o.required&&o.status==='open')?.title??'Required objectives complete'):'Restore the signal lamp'}</span><small>{live?(live.view.next.state==='completed'?'Adventure complete':live.view.world?.scene):state.asked?'Find the tower and investigate its entrance.':'Talk to the ferrymaster at the question marker.'}</small></div>
                   {currentArea(state)==='landing'&&<><span className={styles.buildingLabel} style={{left:'44.64%',top:'35.5%'}}>Healing Centre</span><span className={styles.buildingLabel} style={{left:'76.79%',top:'35.5%'}}>Market</span></>}
          {currentArea(state)==='causeway'&&(!state.availableKeys||state.availableKeys.includes('reed-wild'))&&<span className={styles.buildingLabel} style={{left:'60.7%',top:'16.5%'}}>Wild reeds</span>}
          <div className={styles.position}>{locationNames[currentArea(state)]} / {state.position.x}, {state.position.y}</div>
+         {live&&activityPanel}
          {live&&dialoguePanel}
        </div>
        <div className={styles.message} role="status"><b>{state.gate?(live?(live.view.next.state==='completed'?'Adventure complete':live.view.next.state==='paused'?'Campaign paused':'Saved encounter or adventure status'):'Encounter discovered'):action?'Interaction available':'Exploration'}</b><p>{live&&state.dialogue?"Talking to "+state.dialogue.speaker:state.message.includes("no items or currency are granted in this preview")&&live?"Welcome to Bellwater Market.":state.message}</p></div>

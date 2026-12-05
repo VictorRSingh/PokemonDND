@@ -7,10 +7,8 @@ import { opportunityCandidates,statusRestrictions } from './status-rules';
 import { spendMovement,spendTurnResource } from './encounter';
 import type { EncounterState, Position } from './types';
 import type { GameDataRegistry } from '../data/registry';
-export type Terrain = 'normal'|'wall'|'blocked'|'difficult'|'water'|'hazard';
-export type TerrainMap = Readonly<Record<string,Terrain>>;
-export const terrainKey=(p:Position)=>`${p.x},${p.y}`;
-export const terrainMultiplier=(terrain:Terrain)=>terrain==='wall'||terrain==='blocked'?Infinity:terrain==='difficult'||terrain==='water'?2:1;
+import {terrainKey,terrainMultiplier,type Terrain,type TerrainMap} from './terrain-grid';
+export {terrainKey,terrainMultiplier,type Terrain,type TerrainMap} from './terrain-grid';
 type ReactionChoice=Parameters<typeof moveWithOpportunity>[6][number];
 const reachFor=(s:EncounterState,r:GameDataRegistry)=>Object.fromEntries(s.combatants.map(c=>[c.id,c.kind==='pokemon'&&['huge','gargantuan'].includes(r.getSpecies(c.pokemon.speciesId)?.size??'')?10:5]));
 export function tacticalCandidates(s:EncounterState,r:GameDataRegistry,id:string,p:Position){return opportunityCandidates(s,id,p,reachFor(s,r));}

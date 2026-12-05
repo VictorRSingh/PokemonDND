@@ -15,7 +15,7 @@ for(const item of audit.catalog){
  assert.equal(plan.kind!=='unsupported',supported.includes(item.id),item.id+' support');
  assert.equal(plan.kind==='unsupported',item.path==='pending',item.id+' audit');
  if(plan.kind!=='unsupported')routed++;
- if(reactionMoveIds.includes(item.id))assert.equal(plan.kind,'reaction',item.id);
+ if(reactionMoveIds.includes(item.id))assert.equal(plan.kind,item.id==='shell-trap'?'support':'reaction',item.id);
 }
 assert.equal(routed,audit.counts.automatedExecution);
 for(const id of ['unknown-move-id','constructor','toString','__proto__'])assert.equal(manager.getMovePlan(id).kind,'unsupported',id);

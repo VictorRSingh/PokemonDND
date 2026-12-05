@@ -2,6 +2,7 @@
 const clean=text=>String(text??'').replace(/\s+/g,' ').trim();
 
 function inferReaction(move){
+ if(move.name==='Shell Trap'&&clean(move.move_time)==='1 bonus action'&&clean(move.description).includes('Only one trap may be set at a time.'))return {stage:'after-attack-roll',target:'self',range:0,effect:'detonate-shell-trap',type:'fire',dice:['1d10','5d6','4d12','8d8']};
  if(clean(move.move_time)!=='1 reaction'||clean(move.duration).toLowerCase()!=='instantaneous')return;
  const text=clean(move.description),range=clean(move.range);
  if(move.name==='Attract'&&range==='Self'&&clean(move.move_power)==='CHA'&&clean(move.pp)==='5'&&!clean(move.higher_levels)
@@ -15,6 +16,41 @@ function inferReaction(move){
   return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-retaliation',attack:'melee',type:'steel',disadvantage:true,maximumLevelMultiplier:5};
  if(move.name==='Encore'&&range==='100ft'&&clean(move.move_power)==='WIS/CHA'&&clean(move.pp)==='3'&&text==='After being targeted by a move, force a creature to make a WIS save against your Move DC as a reaction. On a fail, the target can only use the move that targeted you for its next turn. level 17.'&&clean(move.higher_levels)==='The number of turns the creature must use the move increases to 2 turns at level 10 and 3 turns at')
   return {stage:'before-move-effect',target:'self-range',range:100,effect:'encore-lock',ability:'wis',turns:[1,1,2,3]};
+ if(move.name==='Revenge'&&range==='Melee'&&clean(move.move_power)==='STR/DEX'&&clean(move.pp)==='3'&&text.includes('same amount of fighting type damage back at your attacker (maximum of 5x your current level)'))
+  return {stage:'before-attack-damage',target:'self',range:0,effect:'damage-retaliation',attack:'melee',type:'fighting',disadvantage:true,maximumLevelMultiplier:5};
+ if(move.name==='Mirror Coat'&&range==='40ft'&&clean(move.pp)==='3'&&text.includes('If this causes the damage to fall below zero')&&clean(move.higher_levels)==='The damage dice roll for this move changes to 1d12 at level 5, 2d8 at level 10, and 4d6 at level 17.')
+  return {stage:'before-attack-damage',target:'self-range',range:40,effect:'deflect-damage',attack:'ranged',type:'psychic',dice:['1d6','1d12','2d8','4d6']};
+ if(move.name==='Hold Hands'&&range==='Melee'&&clean(move.pp)==='20'&&text.includes('add +1 to its attack rolls')&&text.includes('add +1 to its AC'))
+  return {stage:'before-attack-roll',target:'ally',range:5,effect:'hold-hands'};
+ if(move.name==='Electrify'&&range==='Melee'&&clean(move.pp)==='5'&&text.includes("attacking move's type is changed to electric"))
+  return {stage:'after-attack-roll',target:'self',range:0,effect:'electrify',ability:'con'};
+ if(move.name==='Powder'&&range==='30ft'&&clean(move.pp)==='5'&&text.includes('automatically deals 2d8 + MOVE typeless damage'))
+  return {stage:'on-fire-activation',target:'any',range:30,effect:'powder',dice:['2d8','2d10','3d10','4d12']};
+ if(move.name==='Wide Guard'&&range==='50ft'&&clean(move.pp)==='3'&&text.includes('damaging move that damages multiple allies'))
+  return {stage:'before-area-damage',target:'ally',range:50,effect:'wide-guard',repeatThreshold:15};
+ if(move.name==='Heal Block'&&range==='40ft'&&clean(move.pp)==='3'&&text.includes('preventing the recovery of health'))
+  return {stage:'before-recovery',target:'any',range:40,effect:'heal-block'};
+ if(move.name==='Magic Coat'&&range==='50ft'&&clean(move.pp)==='3'&&text.includes('also affected by the same condition'))
+  return {stage:'after-status-application',target:'self-range',range:50,effect:'magic-coat'};
+ if(move.name==='Strength Sap'&&range==='15ft'&&clean(move.pp)==='3'&&text.includes('negate the increase and convert it into healing energy'))
+  return {stage:'before-stat-increase',target:'any',range:15,effect:'strength-sap',dice:['1d10','2d8','5d4','4d8']};
+ if(move.name==='Block'&&range==='50ft'&&clean(move.pp)==='3'&&text.includes('attempts to flee or switch out'))
+  return {stage:'before-switch',target:'any',range:50,effect:'block-switch'};
+ if(move.name==='Pursuit'&&range==='40ft'&&clean(move.pp)==='3'&&text.includes('when a creature is fleeing or is switched out'))
+  return {stage:'before-switch',target:'any',range:40,effect:'switch-attack',type:'dark',dice:['1d6','1d12','2d8','4d6']};
+ if(move.name==='Spikes'&&range==='80ft'&&clean(move.pp)==='5'&&text.includes('ranged attack on the incoming creature'))
+  return {stage:'after-switch',target:'any',range:80,effect:'switch-attack',type:'ground',dice:['1d6','1d10','2d8','5d4']};
+ if(move.name==='Stealth Rock'&&range==='50ft'&&clean(move.pp)==='3'&&text.includes('rock damage to the incoming creature'))
+  return {stage:'after-switch',target:'any',range:50,effect:'switch-attack',type:'rock',dice:['1d8','1d12','2d8','4d6']};
+ if(move.name==='Sticky Web'&&range==='50ft'&&clean(move.pp)==='3'&&text.includes('beginning of each of its turns to escape the web'))
+  return {stage:'after-switch',target:'any',range:50,effect:'switch-restrain',type:'bug'};
+ if(move.name==='Toxic Spikes'&&range==='50ft'&&clean(move.pp)==='3'&&text.includes('becoming poisoned on a failure'))
+  return {stage:'after-switch',target:'any',range:50,effect:'switch-status',type:'poison',ability:'con'};
+ if(move.name==='Captivate'&&range==='40ft'&&clean(move.pp)==='3'&&text.includes('opposite gender'))return {stage:'after-attack-roll',target:'self-range',range:40,effect:'captivate',ability:'cha'};
+ if(move.name==='Me First'&&range==='40ft'&&clean(move.pp)==='3'&&text.includes('copy the target'))return {stage:'before-move-effect',target:'self-range',range:40,effect:'copy-before-attack'};
+ if(move.name==='Retaliate'&&range==='Melee'&&clean(move.pp)==='3'&&text.includes('causes an ally to faint'))return {stage:'after-faint',target:'ally',range:0,effect:'retaliate',type:'normal',dice:['1d12','2d8','2d12','6d6']};
+ if(move.name==='Snatch'&&range==='30ft'&&clean(move.pp)==='5'&&text.includes('gain the positive effect'))return {stage:'self-positive-effect',target:'any',range:30,effect:'snatch',ability:'wis'};
+ if(move.name==='Sketch'&&range==='Self'&&clean(move.pp)==='1'&&text.includes('Legendary-only'))return {stage:'activation',target:'any',range:0,effect:'sketch'};
  const suckerTiers=clean(move.higher_levels).match(/^The damage dice roll for this move changes to (1d12) at level 5, (2d8) at level 10, and (4d6) at level 17\.$/i);
  if(move.name==='Sucker Punch'&&range==='Melee'&&clean(move.move_power)==='STR/DEX'&&clean(move.pp)==='3'&&suckerTiers&&text==='You lay in a quick punch before a creature has a chance to attack. When targeted by a melee attack, you may use your reaction to attempt to strike a creature before its attack is rolled. Make a melee attack, dealing 1d6 + MOVE dark damage on a hit.')
   return {stage:'before-attack-roll',target:'self',range:0,effect:'preemptive-attack',type:'dark',dice:['1d6',...suckerTiers.slice(1)]};

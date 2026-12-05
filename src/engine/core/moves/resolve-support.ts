@@ -1,5 +1,9 @@
+import {postMoveEffectReactions} from '../move-reactions';
+import {fieldSaveAbility} from '../battle-fields';
+import {activateHappyHour} from '../battle-money';
 import { completeEncounter } from '../encounter';
 import type { SupportEffectResult } from './definitions/custom-support-types';
+import {triggerZones} from '../persistent-zones';
 import { customSupportDefinition } from './definitions/custom-support';
 import { linkedSaveAdvantage, concentrationAdvantage, concentrationRollDice, withinField, protectedBy, concentrating, stopConcentration, normalizeConcentration, type ConcentrationMove } from "../concentration";
 import { effectiveScores, saveBoost, recordActivity, clearAcupressure } from "../advanced-modifiers";
@@ -35,6 +39,8 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
   let customSave: SupportEffectResult['save'];
   if(custom){
    ({next,caster,recipient,message,save:customSave}=custom.resolve({context,next,caster,recipient}));
+  }else if(input.moveId==='happy-hour'){
+   next=activateHappyHour(next,caster);recipient=caster;message='Happy Hour doubles this side’s victory prize money';
   }else if(support.effect==='delayed'&&input.moveId==='wish'){
    const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
    caster={...used,modifiers:[...(used.modifiers??[]).filter(m=>m.kind!=='wish'),{kind:'wish',moveId:'wish',targetId:target.id,sourceLevel:actor.level,amount:stats.modifier,expiresRound:s.turn!.round+1,expiresOnTurn:true,expiresAtEnd:true}]};
@@ -52,9 +58,9 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    const kind=input.moveId as ConcentrationMove;
    if(['disable','feather-dance','imprison','taunt'].includes(kind)){
     const stats=getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,'typeless',input.movePower);
-    const ability='wis' as const,bonus=getAbilityModifier(effectiveScores(target).wis)+(defender.savingThrows.includes(ability)?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
-    const sources={advantage:[...concentrationAdvantage(target,'save'),...linkedSaveAdvantage(target,actor),...penaltySources],disadvantage:[...statusDisadvantages(target,'save',ability),...(concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
-    const save=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,'WIS saving throw',()=>rollD20(bonus,rng,sources,'digital'));
+    const ability=fieldSaveAbility(s,target,'wis'),bonus=getAbilityModifier(effectiveScores(target)[ability])+(defender.savingThrows.includes(ability)?getProficiencyBonus(target.level)*(concentrating(target,'meditate')?2:1):0)+saveBoost(target);
+    const sources={advantage:[...concentrationAdvantage(target,'save'),...linkedSaveAdvantage(target,actor),...penaltySources],disadvantage:[...statusDisadvantages(target,'save',ability),...(ability==='wis'&&concentrating(actor,'nasty-plot')?['Nasty Plot']:[])],bonusDice:concentrationRollDice(target,'save',s)};
+    const save=s.rules.rollMode==='manual'?recordManualD20(bonus,input.manualAttack??[],sources):diceOwner(target.name,ability.toUpperCase()+' saving throw',()=>rollD20(bonus,rng,sources,'digital'));
     const success=save.total>=stats.saveDC;let disabled:string|undefined;
     caster=stopConcentration(recordActivity(caster));
     if(!success&&!(kind==='feather-dance'&&protectedBy(target,'mist'))){
@@ -62,7 +68,7 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
      if(kind!=='disable'||disabled)caster={...caster,modifiers:[...(caster.modifiers??[]),{kind,targetId:target.id,expiresRound:s.turn!.round+10,expiresOnTurn:true,...(disabled?{moveId:disabled}:{})}]};
     }
     const state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===caster.id?caster:c)},s));
-    return freeze({state,save:{roll:save,dc:stats.saveDC,success,ability},attack:undefined,damage:undefined,amount:0,supportMessage:target.name+' WIS '+save.total+' vs DC '+stats.saveDC+(success?' resisted':disabled?' - disabled '+disabled:kind==='disable'?' - no learned moves':kind==='feather-dance'&&protectedBy(target,'mist')?' - Mist prevented penalty':' - '+definition.name+' applied'),outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
+    return freeze({state,save:{roll:save,dc:stats.saveDC,success,ability},attack:undefined,damage:undefined,amount:0,supportMessage:target.name+' '+ability.toUpperCase()+' '+save.total+' vs DC '+stats.saveDC+(success?' resisted':disabled?' - disabled '+disabled:kind==='disable'?' - no learned moves':kind==='feather-dance'&&protectedBy(target,'mist')?' - Mist prevented penalty':' - '+definition.name+' applied'),outcome:battleOutcome(state),moveId:input.moveId,actorId:actor.id,targetId:target.id});
    }
    caster=stopConcentration(caster);
    const effect=kind==='uproar'||kind==='acid-armor'?getMoveStats(actor.level,effectiveScores(actor),definition.movePower,species.types,kind==='acid-armor'?'poison':'normal',input.movePower):undefined;
@@ -178,7 +184,8 @@ export function resolveSupportMove(context: MoveContext, support: SupportRule) {
    if(all&&removed.length)caster={...caster,currentHP:Math.min(caster.maximumHP,caster.currentHP+2*caster.level)};
    message=removed.length?recipient.name+' cured '+removed.join(', ')+(all?'; '+caster.name+' restored '+(caster.currentHP-used.currentHP)+' HP':''):'No applicable condition to cure';
   }
-  let state=freeze(normalizeConcentration({...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===recipient.id?recipient:c.id===caster.id?caster:c)},s));
+  let state=freeze(normalizeConcentration(postMoveEffectReactions(s,{...next,rngState:rng.snapshot(),combatants:next.combatants.map(c=>c.id===recipient.id?recipient:c.id===caster.id?caster:c)},actor.id,definition.name,input.selectMoveReaction,rng,registry),s));
+  if((input.moveId==='teleport'||input.moveId==='splash')&&caster.position&&actor.position&&(caster.position.x!==actor.position.x||caster.position.y!==actor.position.y||caster.position.elevation!==actor.position.elevation))state=freeze(triggerZones(state,caster.id,registry,true));
   const outcome=battleOutcome(state);
   if((support.effect==='instant-faint'||input.moveId==='natures-madness'||input.moveId==='belly-drum')&&context.completeOnOutcome&&outcome.finished)state=freeze({...completeEncounter(state,state.version),version:context.v+1});
   return freeze({state,save:customSave,attack:undefined,damage:undefined,amount:0,supportMessage:message,outcome,moveId:input.moveId,actorId:actor.id,targetId:target.id});

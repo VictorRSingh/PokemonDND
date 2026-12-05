@@ -1,4 +1,4 @@
-﻿import Head from 'next/head';
+import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSession, signIn } from 'next-auth/react';
@@ -47,7 +47,8 @@ export default function Join() {
       }
       const result = await request<{ campaignId: string }>('/api/campaigns/join', 'POST', { code: normalized });
       try { sessionStorage.removeItem('campaign-invite'); } catch {}
-      await router.replace(`/campaigns/${result.campaignId}/setup`);
+      const entry=await request<import('@/lib/campaign-client').CampaignEntry>('/api/campaigns/'+encodeURIComponent(result.campaignId)).catch(()=>null);
+      await router.replace('/campaigns/'+encodeURIComponent(result.campaignId)+(entry?.campaign.playMode==='multiplayer'&&entry.campaign.experienceType==='adventure'&&entry.campaign.startState==='pre-game'?'/lobby':'/setup'));
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Unable to join the adventure.');
     } finally {

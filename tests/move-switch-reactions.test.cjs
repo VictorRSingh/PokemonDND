@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {create,command}=require('../scripts/move-sandbox.cjs');
+const get=(s,id)=>s.combatants.find(p=>p.id===id);
+const ready=(move,level=1,a={},c={})=>command(create({a:{moves:['tackle'],...a},b:{moves:[move],level,scores:{str:30,dex:30,con:30}},extra:[{id:'c',side:0,reserve:true,spec:{species:'machop',moves:['tackle'],...c}}],initiative:[1,20]}),{action:'end-turn',actorId:'b'}).result.state;
+const sw=(s)=>command(s,{action:'switch',actorId:'a',incomingId:'c'},{policy:'seeded'}).result;
+const react=(s,moveId,faces=[])=>command(s,{action:'move-reaction',actorId:'b',moveId},{faces,policy:'seeded'}).result;
+const block=ready('block'),bp=sw(block).state;assert.deepEqual(bp.pendingMoveReaction.offer.moveIds,['block']);
+const blocked=react(bp,'block');assert.equal(get(blocked.state,'a').deployment,'active');assert.equal(get(blocked.state,'c').deployment,'recalled');assert.equal(blocked.state.turn.resources.actionAvailable,false);assert.equal(get(blocked.state,'b').pokemon.learnedMoves[0].pp.remaining,2);assert.match(blocked.message,/Switch interrupted/);
+const declined=react(bp,undefined);assert.equal(get(declined.state,'c').deployment,'active');
+for(const [move,tiers] of [['pursuit',[[1,6],[1,12],[2,8],[4,6]]],['spikes',[[1,6],[1,10],[2,8],[5,4]]],['stealth-rock',[[1,8],[1,12],[2,8],[4,6]]]]){
+ for(const [i,level] of [1,5,10,17].entries()){
+  const s=ready(move,level),p=sw(s).state;assert.deepEqual(p.pendingMoveReaction.offer.moveIds,[move]);
+  const [count,sides]=tiers[i],r=react(p,move,[19,...Array(count).fill(sides)]);
+  const target=move==='pursuit'?'a':'c';assert.ok(get(r.state,target).currentHP<get(s,target).currentHP,move+' damaged correct target');assert.equal(get(r.state,'c').deployment,'active');assert.equal(get(r.state,'b').pokemon.learnedMoves[0].pp.remaining,get(s,'b').pokemon.learnedMoves[0].pp.remaining-1);assert.equal(r.state.reactionAvailable.b,r.state.initiative[r.state.turn?.slotIndex]?.id==='b');
+ }
+ const s=ready(move),p=sw(s).state,r=react(p,move,[1]);assert.equal(get(r.state,move==='pursuit'?'a':'c').currentHP,200);
+}
+const lethal=ready('pursuit',1,{hp:1}),lp=sw(lethal).state,lr=react(lp,'pursuit',[19,6]);assert.equal(get(lr.state,'a').currentHP,0);assert.equal(get(lr.state,'c').deployment,'recalled');assert.ok(lr.state.pendingReplacements.includes('a'));
+const web=ready('sticky-web'),wp=sw(web).state,wr=react(wp,'sticky-web',[19]);assert.ok(get(wr.state,'c').modifiers.some(m=>m.kind==='restrain'&&m.moveId==='sticky-web'&&m.dc>0));
+const poison=ready('toxic-spikes'),pp=sw(poison).state,pr=react(pp,'toxic-spikes',[1]);assert.equal(get(pr.state,'c').nonvolatile.kind,'poisoned');assert.equal(get(react(pp,'toxic-spikes',[20]).state,'c').nonvolatile,undefined);
+console.log('Switch reactions: six moves, twelve tiered damage cases, misses, blocked/lethal departure, entry restraint/status, PP and deterministic replay PASS');
