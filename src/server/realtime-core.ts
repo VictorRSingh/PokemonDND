@@ -47,6 +47,13 @@ function apiError(error: unknown): RealtimeError {
 function fail<T>(ack: (result: RealtimeAck<T>) => void, error: unknown) {
   ack({ ok: false, error: apiError(error) });
 }
+function ackFrom(args: unknown[]): ((result: RealtimeAck<WorldSnapshot>) => void) | undefined {
+  const candidate = args.at(-1);
+  return typeof candidate === 'function' ? candidate as (result: RealtimeAck<WorldSnapshot>) => void : undefined;
+}
+function invalidPayload(ack: ((result: RealtimeAck<WorldSnapshot>) => void) | undefined) {
+  ack?.({ ok: false, error: { code: 'invalid_payload', message: 'Invalid realtime payload.' } });
+}
 
 export function createRealtimeServer(httpServer: HttpServer, dependencies: RealtimeDependencies): RealtimeServer {
   const io = new Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>(httpServer, {
@@ -106,18 +113,28 @@ export function createRealtimeServer(httpServer: HttpServer, dependencies: Realt
       return true;
     };
 
-    socket.on('world:join', async ack => {
+    socket.on('world:join', async (...args: unknown[]) => {
+      const ack = ackFrom(args);
+      if (!ack) return;
+      if (args.length !== 1) { invalidPayload(ack); return; }
       if (!requireRoom(ack)) return;
       try { const snapshot = await dependencies.readWorld(socket.data.userId, socket.data.campaignId); sendSnapshot(snapshot, 'world:snapshot'); ack({ ok: true, data: snapshot }); }
       catch (error) { fail(ack, error); }
     });
-    socket.on('world:heartbeat', async ack => {
+    socket.on('world:heartbeat', async (...args: unknown[]) => {
+      const ack = ackFrom(args);
+      if (!ack) return;
+      if (args.length !== 1) { invalidPayload(ack); return; }
       if (!joined) { ack({ ok: false, error: { code: 'unavailable', message: 'Join the world before sending presence heartbeats.' } }); return; }
       if (!rateCheck('world:heartbeat', 5)) { ack({ ok: false, error: { code: 'rate_limited', message: 'Presence heartbeat is arriving too quickly.', retryAfterMs: 1_000 } }); return; }
       try { const snapshot = await dependencies.readWorld(socket.data.userId, socket.data.campaignId); sendSnapshot(snapshot, 'world:snapshot'); ack({ ok: true, data: snapshot }); }
       catch (error) { fail(ack, error); }
     });
-    socket.on('world:move', async (payload, ack) => {
+    socket.on('world:move', async (...args: unknown[]) => {
+      const ack = ackFrom(args);
+      if (!ack) return;
+      if (args.length !== 2) { invalidPayload(ack); return; }
+      const payload = args[0];
       if (!joined || !socket.data.worldRoom) { ack({ ok: false, error: { code: 'unavailable', message: 'Join the world before moving.' } }); return; }
       if (!rateCheck('world:move', LIMIT_MOVES)) { ack({ ok: false, error: { code: 'rate_limited', message: 'Movement is arriving too quickly.', retryAfterMs: 150 } }); return; }
       try {

@@ -114,12 +114,22 @@ try {
   assert.deepEqual(joined.map(result => result.data.self.memberId).sort(), ['member-alpha', 'member-bravo', 'member-charlie']);
   assert(joined.every(result => result.data.players.filter(player => player.own).length === 1), 'each snapshot must personalize its own avatar');
 
+  assert.equal((await ack(alpha, 'world:join', { malformed: true })).error.code, 'invalid_payload', 'join rejects an unexpected payload');
+  assert.equal((await ack(alpha, 'world:heartbeat', { malformed: true })).error.code, 'invalid_payload', 'heartbeat rejects an unexpected payload');
+  await new Promise(resolve => { alpha.emit('world:join', { malformed: true }); setTimeout(resolve, 25); });
+  await new Promise(resolve => { alpha.emit('world:heartbeat', { malformed: true }); setTimeout(resolve, 25); });
+  assert.equal(alpha.connected, true, 'missing ack callback must not throw or disconnect the sender');
+  assert.equal((await ack(alpha, 'world:join')).ok, true, 'healthy traffic continues after malformed ack-less event');
+
   const heartbeats = await Promise.all(Array.from({ length: 6 }, () => ack(alpha, 'world:heartbeat')));
   assert(heartbeats.slice(0, 5).every(result => result.ok), 'presence heartbeats below the bound must succeed');
   assert.equal(heartbeats[5].error.code, 'rate_limited', 'presence heartbeat rate must be bounded');
 
   const invalid = await ack(alpha, 'world:move', { kind: 'move', sequence: 1, direction: 'right', x: 99, userId: 'user-bravo' });
   assert.equal(invalid.ok, false); assert.equal(invalid.error.code, 'invalid_payload', 'identity and coordinates must be rejected');
+  assert.equal((await ack(alpha, 'world:move', null)).error.code, 'invalid_payload', 'malformed move payload is acknowledged safely');
+  await new Promise(resolve => { alpha.emit('world:move', { kind: 'move', sequence: 77, direction: 'right' }); setTimeout(resolve, 25); });
+  assert.equal(alpha.connected, true, 'move without ack callback must not throw or disconnect the sender');
 
   let committedPeer;
   const peerEvent = waitFor(bravo, 'world:committed').then(value => { committedPeer = value; return value; });

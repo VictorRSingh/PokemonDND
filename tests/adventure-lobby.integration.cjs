@@ -57,7 +57,15 @@ main(async({host,guest,database})=>{
   l=await read();assert(!l.canStart);await begin(host,l.revision,definitionId,409);
   await database.update(campaignPokemon).set({data:own.data}).where(eq(campaignPokemon.id,own.id));
   l=await read();await cmd(host,l.revision,ready);l=await read();assert(l.canStart);
-  await begin(host,l.revision,definitionId);l=await read();assert(!l.open);assert.deepEqual(l.players.find(p=>p.own).confirmedSelection,{ids:[own.id],leader:own.id});
+  if(multiplayer){
+   const edited={...own.data,selected_moves:['Ember']};
+   await database.update(campaignPokemon).set({data:edited}).where(eq(campaignPokemon.id,own.id));
+   l=await read();assert(l.players.find(p=>p.own).party.length>0,'still-eligible edited host selection remains visible');assert(!l.players.find(p=>p.own).selectionCurrent);assert(!l.canStart,'eligible but changed host selection requires reconfirmation');await begin(host,l.revision,definitionId,409);
+   await cmd(host,l.revision,{kind:'select',definitionId,ids:[own.id],leader:own.id});l=await read();assert(l.players.find(p=>p.own).selectionCurrent);assert(l.canStart,'host reconfirmation restores start eligibility');
+   await database.update(campaignPokemon).set({data:own.data}).where(eq(campaignPokemon.id,own.id));l=await read();assert(!l.canStart,'another roster fingerprint change invalidates confirmation');await cmd(host,l.revision,{kind:'select',definitionId,ids:[own.id],leader:own.id});l=await read();assert(l.canStart);
+   const starts=await Promise.all([begin(host,l.revision,definitionId).then(()=>200,e=>e.status),begin(host,l.revision,definitionId).then(()=>200,e=>e.status)]);assert.deepEqual(starts.sort(),[200,409],'concurrent starts commit once under campaign serialization');
+  }else await begin(host,l.revision,definitionId);
+  l=await read();assert(!l.open);assert.deepEqual(l.players.find(p=>p.own).confirmedSelection,{ids:[own.id],leader:own.id});
   const v=await expect(host.request(base+'/adventure'),200);assert.equal(v.world.location,'landing');
   await cmd(host,l.revision,{kind:'unready'},409);
   console.log('Authenticated '+(multiplayer?'co-op':'solo')+' lobby: invitation, ownership, revision, readiness invalidation, replay, start gate and resume PASS.');

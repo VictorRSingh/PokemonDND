@@ -36,17 +36,17 @@ export async function readLobby(tx:AdventureTx,access:CampaignAccess):Promise<Ad
  const players=await Promise.all(members.map(async m=>{
   const saved=selections.find(x=>x.detail.memberId===m.id)?.detail;
   const state=states.find(x=>x.detail.memberId===m.id)?.detail;
-  let party:LobbyPokemon[]=[],ready=false;
+  let party:LobbyPokemon[]=[],ready=false,selectionCurrent=false;
   if(m.player&&c&&saved?.configurationRevision===c.revision&&saved.ids&&saved.leader){
-   try{const current=await selectedParty(tx,access,m.id,saved.ids,saved.leader);party=current.party;ready=states.find(x=>x.detail.memberId===m.id)?.kind==='lobby-ready'&&state?.configurationRevision===c.revision&&current.fingerprint===saved.fingerprint&&c.settingsFingerprint===settingsFingerprint(access);}catch(e){if(!(e instanceof ApiError))throw e;}
+   try{const current=await selectedParty(tx,access,m.id,saved.ids,saved.leader);party=current.party;selectionCurrent=current.fingerprint===saved.fingerprint&&c.settingsFingerprint===settingsFingerprint(access);ready=states.find(x=>x.detail.memberId===m.id)?.kind==='lobby-ready'&&state?.configurationRevision===c.revision&&selectionCurrent;}catch(e){if(!(e instanceof ApiError))throw e;}
   }
-  return {memberId:m.id,name:m.name,own:m.id===access.membership.id,host:m.userId===access.campaign.ownerId,player:m.player,ready,party,leader:party[0]?.id??null,...(m.id===access.membership.id&&c&&saved?.configurationRevision===c.revision&&saved.ids&&saved.leader?{confirmedSelection:{ids:saved.ids,leader:saved.leader}}:{})};
+  return {memberId:m.id,name:m.name,own:m.id===access.membership.id,host:m.userId===access.campaign.ownerId,player:m.player,ready,selectionCurrent,party,leader:party[0]?.id??null,...(m.id===access.membership.id&&c&&saved?.configurationRevision===c.revision&&saved.ids&&saved.leader?{confirmedSelection:{ids:saved.ids,leader:saved.leader}}:{})};
  }));
  const all=players.filter(p=>p.player);
  // The host's explicit Start action is the host's readiness signal. A playing
  // host still needs a current, server-validated party selection; a DM host does
  // not appear in this player set and therefore needs no trainer.
- const readyForLaunch=(p:typeof players[number])=>p.ready||p.host&&p.party.length>0;
+ const readyForLaunch=(p:typeof players[number])=>p.host&&p.player?p.selectionCurrent:p.ready;
  const {rows:[definition]}=c?await tx.execute<{title:string}>(sql`select title from adventure_definitions where campaign_id=${id} and id=${c.definitionId}`):{rows:[]};
  const configurationCurrent=!!c&&c.settingsFingerprint===settingsFingerprint(access);
  return {campaignId:id,revision:progress.revision,definitionId:c?.definitionId??null,definitionTitle:definition?.title??null,configurationRevision:c?.revision??null,configurationCurrent,manager:permissions.owner||permissions.dm,open,canStart:open&&configurationCurrent&&all.length>=(access.campaign.playMode==="multiplayer"?2:1)&&all.every(readyForLaunch),players};
