@@ -1,7 +1,23 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {io as createClient} from 'socket.io-client';
-import {createRealtimeServer} from '../src/server/realtime-core.ts';
+import {createRequire} from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import ts from 'typescript';
+
+// Load the TS server module with the same compiler already used by repository tests.
+// Resolve its Next.js @/ alias without adding a runtime dependency.
+const require=createRequire(import.meta.url);
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{
+  fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
+}).outputText,file);
+const Module=require('node:module'),resolve=Module._resolveFilename;
+Module._resolveFilename=function(request,parent,...args){
+  if(request==='@/lib/realtime-protocol')request=path.resolve('src/lib/realtime-protocol.ts');
+  return resolve.call(this,request,parent,...args);
+};
+const {createRealtimeServer}=require('../src/server/realtime-core.ts');
 
 const campaignId='00000000-0000-4000-8000-000000000091';
 const origin='http://127.0.0.1';
@@ -21,7 +37,14 @@ const io=createRealtimeServer(server,{
   async authenticate(request){return sessions.get(request.cookies?.session)?.userId??null;},
   async authorizeCampaign(userId,id){const profile=profiles.find(item=>item.userId===userId);if(id!==campaignId||!profile)throw Object.assign(new Error('Membership required'),{status:403});return {memberId:profile.memberId};},
   async readWorld(userId){return snapshot(profiles.find(profile=>profile.userId===userId));},
-  async moveWorld(){throw new Error('Movement is outside this fixture');},
+  async moveWorld(userId,id,command){
+    const profile=profiles.find(item=>item.userId===userId),player=authority.players.find(item=>item.memberId===profile?.memberId);
+    if(!player||id!==campaignId)throw Object.assign(new Error('Membership required'),{status:403});
+    if(command.sequence!==player.sequence+1)throw Object.assign(new Error('Movement is out of sequence.'),{status:409});
+    const offset={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},[dx,dy]=offset[command.direction]??[0,0],x=player.x+dx,y=player.y+dy;
+    if(x<0||y<0||authority.players.some(other=>other!==player&&other.area===player.area&&other.x===x&&other.y===y))throw Object.assign(new Error('Another Pokemon occupies that tile.'),{status:409});
+    Object.assign(player,{x,y,sequence:command.sequence});return snapshot(profile);
+  },
 });
 const clients=[];
 function connect(profile){const client=createClient(base,{path:'/api/realtime/socket.io',transports:['websocket'],forceNew:true,reconnection:false,auth:{campaignId},extraHeaders:{Cookie:`session=${profile.token}`,Origin:base}});clients.push(client);return client;}
@@ -33,6 +56,15 @@ try{
   const joined=await Promise.all(clientsByProfile.map(client=>acknowledgement(client,'world:join')));
   assert(joined.every(result=>result.ok&&result.data.players.filter(player=>player.own).length===1));
   assert.deepEqual(joined.map(result=>result.data.self.memberId),profiles.map(profile=>profile.memberId));
+  const started=performance.now();
+  const simultaneous=await Promise.all([
+    acknowledgement(clientsByProfile[0],'world:move',{kind:'move',sequence:1,direction:'right'}),
+    acknowledgement(clientsByProfile[1],'world:move',{kind:'move',sequence:1,direction:'right'}),
+  ]);
+  const simultaneousAckMs=performance.now()-started;
+  assert(simultaneous.every(result=>result.ok),'simultaneous non-colliding moves should both be committed');
+  const collision=await acknowledgement(clientsByProfile[2],'world:move',{kind:'move',sequence:1,direction:'left'});
+  assert.equal(collision.ok,false);assert.equal(collision.error.code,'conflict','occupied destinations must be rejected');
   const notices=clientsByProfile.map(client=>{const seen=[];client.on('scope:revision',notice=>seen.push(notice));return seen;});
   io.publishRevisionNotice(campaignId,'battle',8,'encounter-one');
   io.publishRevisionNotice(campaignId,'battle',1,'encounter-two');
@@ -45,7 +77,11 @@ try{
   const resumed=await acknowledgement(rejoined,'world:join');
   assert.equal(resumed.data.self.memberId,'member-player-two');
   assert.equal(resumed.data.visitId,'fixture-visit');
-  console.log('Disposable three-profile session fixture: campaign admission, personalized world scope, per-encounter revision ordering and reconnect resync PASS. Authentication uses injected fixture session tokens; no database or real NextAuth session is involved.');
+  assert.equal(resumed.data.self.x,3,'reconnect must recover committed position');
+  const unauthorized=connect({...profiles[0],token:'unknown-token'});
+  const denied=await new Promise(resolve=>{unauthorized.once('connect',()=>resolve({ok:true}));unauthorized.once('connect_error',error=>resolve({ok:false,error}));});
+  assert.equal(denied.ok,false,'unauthenticated profile must be rejected');
+  console.log(JSON.stringify({result:'PASS',profiles:3,auth:'fixture session adapter',acknowledgedMoves:2,simultaneousAckMs:Number(simultaneousAckMs.toFixed(2)),collision:'rejected',unauthorized:'rejected',reconnect:'authoritative position resync',database:'not used; fixture only'}));
 }finally{
   for(const client of clients)client.disconnect();
   await new Promise(resolve=>io.close(resolve));
