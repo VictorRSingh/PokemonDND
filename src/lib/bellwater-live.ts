@@ -3,8 +3,11 @@ import type {AdventureCommand} from './adventure-input';
 import {worldIntentToCommand} from './world-adventure-bridge';
 import {initialPreview,currentArea,startPoint,type Preview,type Location,type Area,nearby} from './bellwater-preview';
 export function supportsLiveWorld(view:AdventureView){
- const modeSupported=view.campaign.playMode==='solo'||view.campaign.playMode==='multiplayer'&&['scene','exploration'].includes(view.next.state);
- return view.world?.mapProfile==='bellwater-v1'&&modeSupported&&view.next.capabilities.player&&view.trainer&&['landing','causeway','tower'].includes(view.world.location);
+ const inWorld=['scene','exploration','discovered','preparation','readiness','battle','battle-paused','results','recovery'].includes(view.next.state);
+ const modeSupported=view.campaign.playMode==='solo'||view.campaign.playMode==='multiplayer'&&inWorld
+  &&(view.next.capabilities.manager||view.next.capabilities.player&&view.trainer);
+ return view.world?.mapProfile==='bellwater-v1'&&modeSupported&&(view.campaign.playMode==='multiplayer'||view.next.capabilities.player&&view.trainer)
+  &&['landing','causeway','tower'].includes(view.world.location);
 }
 export function projectLiveWorld(view:AdventureView,previous:Preview,count:number,newVisit:boolean):Preview{
  if(!supportsLiveWorld(view)||!view.world)throw Error('This adventure has no supported Bellwater world map.');

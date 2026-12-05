@@ -10,7 +10,7 @@ import {requireCampaignMember,campaignPermissions,type CampaignAccess} from './c
 import {readProgress,writeAdventure,type AdventureTx} from './adventure-store';
 import {readTravellingTeam} from './travelling-team';
 import {campaignStartState} from './campaign-start';
-type Choice={memberId:string;configurationRevision:number;ids?:string[];leader?:string;fingerprint?:string};
+type Choice={kind?:string;memberId:string;configurationRevision:number;ids?:string[];leader?:string;fingerprint?:string};
 type Config={revision:number;definitionId:string;settingsFingerprint:string};
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 async function config(tx:AdventureTx,id:string){
@@ -31,19 +31,25 @@ export async function readLobby(tx:AdventureTx,access:CampaignAccess):Promise<Ad
  const id=access.campaign.id,permissions=campaignPermissions(access),c=await config(tx,id),progress=await readProgress(tx,id);
  const open=access.campaign.status==='active'&&!progress.run_id&&(await campaignStartState(tx,access.campaign))==='pre-game';
  const {rows:members}=await tx.execute<{id:string;name:string;userId:string;player:boolean}>(sql`select m.id,coalesce(u.name,'Player') as name,m.user_id as "userId",m.is_player as player from campaign_members m join users u on u.id=m.user_id where m.campaign_id=${id} and m.status='active' order by m.joined_at,m.id`);
- const {rows:choices}=await tx.execute<{detail:Choice}>(sql`select distinct on (detail->>'memberId') detail from adventure_events where campaign_id=${id} and kind in ('lobby-ready','lobby-unready') order by detail->>'memberId',revision desc`);
+ const {rows:selections}=await tx.execute<{detail:Choice}>(sql`select distinct on (detail->>'memberId') detail from adventure_events where campaign_id=${id} and kind in ('lobby-ready','lobby-selected') order by detail->>'memberId',revision desc`);
+ const {rows:states}=await tx.execute<{kind:string;detail:Choice}>(sql`select distinct on (detail->>'memberId') kind,detail from adventure_events where campaign_id=${id} and kind in ('lobby-ready','lobby-unready','lobby-selected') order by detail->>'memberId',revision desc`);
  const players=await Promise.all(members.map(async m=>{
-  const saved=choices.find(x=>x.detail.memberId===m.id)?.detail;
+  const saved=selections.find(x=>x.detail.memberId===m.id)?.detail;
+  const state=states.find(x=>x.detail.memberId===m.id)?.detail;
   let party:LobbyPokemon[]=[],ready=false;
   if(m.player&&c&&saved?.configurationRevision===c.revision&&saved.ids&&saved.leader){
-   try{const current=await selectedParty(tx,access,m.id,saved.ids,saved.leader);party=current.party;ready=current.fingerprint===saved.fingerprint&&c.settingsFingerprint===settingsFingerprint(access);}catch(e){if(!(e instanceof ApiError))throw e;}
+   try{const current=await selectedParty(tx,access,m.id,saved.ids,saved.leader);party=current.party;ready=states.find(x=>x.detail.memberId===m.id)?.kind==='lobby-ready'&&state?.configurationRevision===c.revision&&current.fingerprint===saved.fingerprint&&c.settingsFingerprint===settingsFingerprint(access);}catch(e){if(!(e instanceof ApiError))throw e;}
   }
   return {memberId:m.id,name:m.name,own:m.id===access.membership.id,host:m.userId===access.campaign.ownerId,player:m.player,ready,party,leader:party[0]?.id??null,...(m.id===access.membership.id&&c&&saved?.configurationRevision===c.revision&&saved.ids&&saved.leader?{confirmedSelection:{ids:saved.ids,leader:saved.leader}}:{})};
  }));
  const all=players.filter(p=>p.player);
+ // The host's explicit Start action is the host's readiness signal. A playing
+ // host still needs a current, server-validated party selection; a DM host does
+ // not appear in this player set and therefore needs no trainer.
+ const readyForLaunch=(p:typeof players[number])=>p.ready||p.host&&p.party.length>0;
  const {rows:[definition]}=c?await tx.execute<{title:string}>(sql`select title from adventure_definitions where campaign_id=${id} and id=${c.definitionId}`):{rows:[]};
  const configurationCurrent=!!c&&c.settingsFingerprint===settingsFingerprint(access);
- return {campaignId:id,revision:progress.revision,definitionId:c?.definitionId??null,definitionTitle:definition?.title??null,configurationRevision:c?.revision??null,configurationCurrent,manager:permissions.owner||permissions.dm,open,canStart:open&&configurationCurrent&&all.length>=(access.campaign.playMode==="multiplayer"?2:1)&&all.every(p=>p.ready),players};
+ return {campaignId:id,revision:progress.revision,definitionId:c?.definitionId??null,definitionTitle:definition?.title??null,configurationRevision:c?.revision??null,configurationCurrent,manager:permissions.owner||permissions.dm,open,canStart:open&&configurationCurrent&&all.length>=(access.campaign.playMode==="multiplayer"?2:1)&&all.every(readyForLaunch),players};
 }
 export function getAdventureLobby(id:string,user:string){return db.transaction(async tx=>{await tx.execute(sql`select id from campaigns where id=${id} for share`);return readLobby(tx,await requireCampaignMember(user,id,tx));});}
 export function lobbyCommand(id:string,user:string,input:LobbyInput){return writeAdventure(id,user,'adventure-lobby',input,async(tx,access,progress)=>{
@@ -56,16 +62,17 @@ export function lobbyCommand(id:string,user:string,input:LobbyInput){return writ
   return {kind:'lobby-configured',detail:{definitionId:command.definitionId,settingsFingerprint:settingsFingerprint(access)}};
  }
  if(!access.membership.isPlayer)throw new ApiError(403,'Player permission required.');
- if(command.kind==='unready')return {kind:'lobby-unready',detail:{memberId:access.membership.id,configurationRevision:lobby.configurationRevision}};
+ if(command.kind==='unready')return {kind:'lobby-unready',detail:{kind:'lobby-unready',memberId:access.membership.id,configurationRevision:lobby.configurationRevision}};
  if(!lobby.definitionId||lobby.definitionId!==command.definitionId||lobby.configurationRevision===null)throw new ApiError(409,'The host must confirm the adventure first.');
  const c=await config(tx,id);if(c.settingsFingerprint!==settingsFingerprint(access))throw new ApiError(409,'Adventure settings changed. Ask the host to confirm again.');
  const selected=await selectedParty(tx,access,access.membership.id,command.ids,command.leader);
- return {kind:'lobby-ready',detail:{memberId:access.membership.id,configurationRevision:lobby.configurationRevision,ids:command.ids,leader:command.leader,fingerprint:selected.fingerprint}};
+ const detail={memberId:access.membership.id,configurationRevision:lobby.configurationRevision,ids:command.ids,leader:command.leader,fingerprint:selected.fingerprint};
+ return command.kind==='select'?{kind:'lobby-selected',detail:{...detail,kind:'lobby-selected'}}:{kind:'lobby-ready',detail:{...detail,kind:'lobby-ready'}};
  });}
 export async function requireLobbyLaunch(tx:AdventureTx,access:CampaignAccess,definitionId:string,explicit:boolean){
  const c=await config(tx,access.campaign.id);
  if(!explicit&&(!c||access.campaign.startedAt)&&!(access.campaign.playMode==="multiplayer"&&access.campaign.experienceType==="adventure"&&!access.campaign.startedAt))return;
  const lobby=await readLobby(tx,access);
- if(lobby.definitionId!==definitionId||!lobby.canStart)throw new ApiError(409,'Confirm the world and wait for every active player to ready up. Multiplayer requires at least two players.');
+ if(lobby.definitionId!==definitionId||!lobby.canStart)throw new ApiError(409,'Confirm the world, choose a valid host party when the host is playing, and wait for every other active player to ready up. Multiplayer requires at least two players.');
  return lobby;
 }

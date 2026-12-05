@@ -38,6 +38,7 @@ export default function CampaignCharacter({ id, policy, active, roster, rosterEr
   const [starters,setStarters] = useState<readonly string[]>([]);
   const [starter,setStarter] = useState('');
   const [pendingImport,setPendingImport] = useState<string>();
+  const [starterBusy,setStarterBusy] = useState(false);
   const canImport = policy === 'unrestricted' || !!progressionEnabled && policy !== 'fresh_start';
   useEffect(()=>{
     if (!progressionEnabled) return;
@@ -87,13 +88,25 @@ export default function CampaignCharacter({ id, policy, active, roster, rosterEr
     }
   }
 
+  async function claimStarter() {
+    if(!starter||starterBusy||!progressionEnabled)return;
+    setStarterBusy(true);setError('');
+    try{
+      await request(`/api/campaigns/${encodeURIComponent(id)}/progression`,'POST',{kind:'starter',speciesId:starter});
+      const updated=await request<CampaignRoster>(`/api/campaigns/${encodeURIComponent(id)}/character`);
+      if(!updated)throw new Error('Campaign trainer could not be reloaded.');
+      onRosterChange(updated);
+    }catch(failure){setError(failure instanceof Error?failure.message:'Unable to claim the campaign starter.');}
+    finally{setStarterBusy(false);}
+  }
+
   if (rosterError) return <p role="alert">Your trainer could not be loaded. Close this dialog and try refreshing headquarters.</p>;
   if (roster === undefined) return <p role="status">Loading your trainer…</p>;
   if (roster) return <>
     <h3>{roster.character.name}</h3>
     <p>Your campaign trainer and Pokémon are separate from your personal collection.</p>
     {roster.pokemon.length ? <GameButton variant="secondary" onClick={onViewTeam}>Return to your team</GameButton>
-      : <><p>Your campaign collection is empty.</p>{progressionEnabled&&<GameButton variant="secondary" onClick={onViewTeam}>Open travelling team</GameButton>}</>}
+      : <><p>Your campaign collection is empty.</p>{progressionEnabled&&<GameButton variant="secondary" onClick={onViewTeam}>Open travelling team</GameButton>}{progressionEnabled&&starters.length>0&&<div className="game-form"><p>Choose one starter offered by this campaign. The campaign policy validates the choice and allows one claim for a fresh, empty trainer.</p><label>Campaign starter<select className="game-field" value={starter} onChange={event=>setStarter(event.target.value)}><option value="">Choose an offered starter</option>{starters.map(key=><option key={key} value={key}>{key.replace(/-/g,' ')}</option>)}</select></label><GameButton disabled={starterBusy||!starter} onClick={()=>void claimStarter()}>{starterBusy?'Claiming…':'Add campaign starter'}</GameButton>{error&&<p role="alert">{error}</p>}</div>}</>}
   </>;
   if (!active) return <p>Trainer setup is available while the campaign is ongoing.</p>;
 

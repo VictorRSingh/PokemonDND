@@ -29,14 +29,14 @@ main(async({host,guest,database})=>{
   assert.equal(l.definitionTitle,'Bellwater: Marsh Expedition');
   await cmd(host,l.revision,{kind:'ready',definitionId,ids:[own.id,own.id],leader:own.id},409);
   if(multiplayer)await cmd(guest,l.revision,{kind:'ready',definitionId,ids:[own.id],leader:own.id},409);
-  const ready={kind:'ready',definitionId,ids:[own.id],leader:own.id};
+  const ready={kind:multiplayer?'select':'ready',definitionId,ids:[own.id],leader:own.id};
   const body={commandId:randomUUID(),expectedRevision:l.revision,command:ready};
   const receipt=await expect(post(host,base+'/lobby',body),200);assert.deepEqual(await expect(post(host,base+'/lobby',body),200),receipt);
-  l=await read();assert.equal(l.players.find(p=>p.own).ready,true);assert.equal(l.canStart,!multiplayer);assert.deepEqual(l.players.find(p=>p.own).party[0].moves,['Scratch']);
+  l=await read();assert.equal(l.players.find(p=>p.own).ready,!multiplayer);assert.equal(l.canStart,false);assert.deepEqual(l.players.find(p=>p.own).party[0].moves,['Scratch']);
   await cmd(host,body.expectedRevision,{kind:'unready'},409);
   if(multiplayer){
    await begin(host,l.revision,definitionId,409);
-   const g=await read(guest);assert.equal(g.players.find(p=>p.host).ready,true);assert.equal(g.players.find(p=>p.host).confirmedSelection,undefined);
+   const g=await read(guest);assert.equal(g.players.find(p=>p.host).ready,false);assert.deepEqual(g.players.find(p=>p.host).confirmedSelection,{ids:[own.id],leader:own.id});
    await cmd(guest,g.revision,{kind:'ready',definitionId,ids:[other.id],leader:other.id});l=await read();assert(l.canStart);
    await expect(guest.request(base+'/leave','DELETE'),204);l=await read();assert(!l.canStart);
    await expect(post(guest,'/api/campaigns/join',{code:invite.code}),200);l=await read();assert(!l.players.find(p=>p.name===g.players.find(p=>p.own).name)?.ready);assert(!l.canStart);
@@ -50,7 +50,7 @@ main(async({host,guest,database})=>{
    await begin(guest,l.revision,definitionId,403);
   }
   await cmd(host,l.revision,{kind:'configure',definitionId});l=await read();assert(l.players.filter(p=>p.player).every(p=>!p.ready));assert(!l.canStart);
-  await cmd(host,l.revision,ready);l=await read();
+  await cmd(host,l.revision,{...ready,kind:multiplayer?'select':'ready'});l=await read();
   if(multiplayer){await cmd(guest,l.revision,{kind:'ready',definitionId,ids:[other.id],leader:other.id});l=await read();}
   assert(l.canStart);
   await database.update(campaignPokemon).set({data:{...own.data,current_hit_points:0}}).where(eq(campaignPokemon.id,own.id));

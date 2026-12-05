@@ -38,7 +38,8 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
    if(next.next.campaignId!==id)throw Error('Unexpected campaign scope.');
    let party:PartyPokemon[]=[],selectedParty:PartyPokemon[]=[],battleArena:ArenaProps|null=null;
    if(supportsLiveWorld(next)){
-     const [roster,progression]=await Promise.all([request<CampaignRoster|null>(endpoint+'/character'),entry.campaign.settings.progressionRevision?request<ProgressionView>(endpoint+'/progression'):Promise.resolve(null)]);
+     const playerWorld=entry.membership.isPlayer;
+     const [roster,progression]=playerWorld?await Promise.all([request<CampaignRoster|null>(endpoint+'/character'),entry.campaign.settings.progressionRevision?request<ProgressionView>(endpoint+'/progression'):Promise.resolve(null)]):[null,null];
      const recoverable=!!progression?.policy?.settings.persistentResources.hp&&progression.policy.settings.permanentDeath==='disabled';
      if(alive.current){setRecoveryAllowed(recoverable);setCanHeal(recoverable&&next.world?.location==='landing'&&['scene','exploration'].includes(next.next.state));}
      const eligible=eligibleWorldPokemon(roster,progression?progression.team?.slots??[]:undefined);party=eligible.slice(0,6);
@@ -76,7 +77,7 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
  const viewRef=useRef(view);viewRef.current=view;
  useEffect(()=>{
    if(!view||view.campaign.playMode!=='multiplayer')return;
-   if(!supported){if(view.next.encounter)window.location.replace(base+'/adventure');return;}
+   if(!supported)return;
    let cancelled=false,polling=false;
    const poll=async()=>{
      if(cancelled||polling||lock.current||document.hidden)return;
@@ -89,6 +90,7 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
    return()=>{cancelled=true;window.clearInterval(timer);};
  },[supported,view?.campaign.playMode,endpoint,base,reload,view?.next.state]);
  const multiplayer=!!view&&view.campaign.playMode==='multiplayer';
+ const multiplayerPlayer=multiplayer&&!!view?.next.capabilities.player;
  const presenceScope=view?.world?view.world.runId+':'+view.world.visitId:'';const presenceScopeRef=useRef(presenceScope);presenceScopeRef.current=presenceScope;
  const completed=!!view?.world&&view.world.status==='completed'&&view.next.state==='completed';
  const completionOpen=completed&&!modal&&!bagOpen;
@@ -99,7 +101,7 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
    if(alive.current){presenceRef.current=next;setPresence(next);}return next;
  },[endpoint,members]);
  useEffect(()=>{
-   if(!supported||!multiplayer||!view?.world)return;
+   if(!supported||!multiplayerPlayer||!view?.world)return;
    let cancelled=false;const scopeKey=view.world.runId+':'+view.world.visitId;
    let polling=false;
    const poll=async()=>{
@@ -112,7 +114,7 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
    };
    void poll();const timer=window.setInterval(()=>void poll(),PRESENCE_POLL_MS);
    return()=>{cancelled=true;window.clearInterval(timer);if(presenceScopeRef.current===scopeKey){void fetch(endpoint+'/world-presence',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'leave'})}).catch(()=>undefined);}presenceRef.current=null;setPresence(null);};
- },[supported,multiplayer,view?.world?.runId,view?.world?.visitId,endpoint]);
+ },[supported,multiplayerPlayer,view?.world?.runId,view?.world?.visitId,endpoint]);
  const sendPresence=useCallback(async(command:{kind:'move';direction:Direction}|{kind:'door';key:string})=>{
    if(presenceMutation.current)throw Error('Movement already pending.');
    presenceMutation.current=true;presenceEpoch.current++;
@@ -141,7 +143,7 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
    {!view?<p role="status">Load a saved adventure to continue.</p>:!supported?<section className={styles.dialogue}><h2>2D map unavailable</h2><p>Start a published Bellwater template as a player with a saved roster in a solo campaign, or in a multiplayer campaign with an eligible owned roster. Other maps are not connected yet.</p><Link href={base+'/studio'}>GM Studio</Link></section>:<>
      
      {view.next.recovery&&<p role="status">{view.next.recovery}</p>}
-     {<BellwaterPreview key={id+':'+view.world!.runId+':'+view.world!.visitId} sprites={sprites} npcs={npcs} activityPanel={<RPGActivityPanel messages={messages} title="Adventure" />} live={{view,members:members.length?members:savedParty,busy:busy||!!retry||modal||bagOpen||!members.length||multiplayer&&!presence,multiplayer,presence,onMove:direction=>sendPresence({kind:'move',direction}),onDoor:key=>sendPresence({kind:'door',key}),onCommand:send,canHeal,onHeal:heal,onShop:()=>{setShopOpen(true);setBagOpen(true);}}}/> }
+     {<BellwaterPreview key={id+':'+view.world!.runId+':'+view.world!.visitId} sprites={sprites} npcs={npcs} activityPanel={<RPGActivityPanel messages={messages} title="Adventure" />} live={{view,members:members.length?members:savedParty,busy:busy||!!retry||modal||bagOpen||(!view.next.capabilities.manager&&!members.length)||multiplayerPlayer&&!presence,multiplayer:multiplayerPlayer,presence,onMove:direction=>sendPresence({kind:'move',direction}),onDoor:key=>sendPresence({kind:'door',key}),onCommand:send,canHeal,onHeal:heal,onShop:()=>{setShopOpen(true);setBagOpen(true);}}}/> }
      {completionOpen&&<WorldCompletionModal view={view}/>}
      {bagOpen&&!modal&&<WorldBagModal id={id} shop={shopOpen} onBuy={buy} onSell={sell} onUse={useMedicine} targets={members} shopBusy={busy||!!retry} shopError={error} revision={view.next.revision} onClose={()=>setBagOpen(false)} returnFocus={()=>menu.current?.querySelector('summary')}/>}
      {modal&&<WorldEncounterModal key={view.next.encounter!.id} view={view} arena={arena} busy={busy} error={error} retry={!!retry} onRetry={()=>{if(retry)void send(retry)}} onDiscard={()=>{setRetry(null);void reload()}} onRefresh={()=>void reload()} onAction={encounter}/>}

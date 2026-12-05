@@ -51,7 +51,7 @@ async function resolveContinue(tx:AdventureTx,access:CampaignAccess,progress:Adv
     encounterId:link.encounter_id??undefined,
     ...(link.status==='discovered'&&link.discovery.trigger==='wild'&&access.campaign.dmMode==='automated'?{opponents:encounterSpecies(link.discovery.template,link.discovery.seed).flatMap(key=>{const species=gameData().getSpecies(key);return species?[{name:species.name,number:species.number,level:species.baseLevel}]:[]})}:{})}:undefined;
   const response={campaignId:id,revision:progress.revision,encounter,
-    ...(cursor&&{context:{title:cursor.title,location:cursor.locationName}}),capabilities:{manager,owner:permissions.owner,player:permissions.player}};
+      ...(cursor&&{context:{title:cursor.title,location:cursor.locationName}}),capabilities:{manager,owner:permissions.owner,player:permissions.player}};
   const base='/campaigns/'+encodeURIComponent(id);
   const adventure={kind:'adventure',href:base+'/adventure'} as const;
   const recovery=(reason:string):ContinueAdventure=>({...response,state:'recovery',target:adventure,recovery:reason});
@@ -62,7 +62,7 @@ async function resolveContinue(tx:AdventureTx,access:CampaignAccess,progress:Adv
   if(cursor?.status==='completed'||cursor?.status==='ended')return {...response,state:'completed',target:adventure};
   if(cursor){
     if(link?.status==='discovered')return {...response,state:'discovered',target:adventure,
-      ...(encounter&&{encounter:{...encounter,canPrepare:true,canDecline:manager}})};
+      ...(encounter&&{encounter:{...encounter,canPrepare:campaign.playMode!=='multiplayer'||manager,canDecline:manager}})};
     if(link){
       if(!manager&&!permissions.player)return recovery('Battle access requires a player or manager role.');
       const [row]=await tx.select().from(campaignEncounters).where(and(eq(campaignEncounters.campaignId,id),eq(campaignEncounters.id,link.encounter_id!)));
@@ -74,7 +74,7 @@ async function resolveContinue(tx:AdventureTx,access:CampaignAccess,progress:Adv
         if(campaign.playMode==='multiplayer'&&!row.lobby&&row.status!=='completed')return recovery('This saved battle has no multiplayer preparation record.');
         const target={kind:'battle',href:savedBattleHref(id,row.id)} as const;
         if(row.status==='completed')return {...response,state:'results',
-          ...(encounter&&{encounter:{...encounter,version:row.version,canSettle:isV2Combat(snapshot)}}),target:{kind:'results',href:base+'/encounters/'+row.id+'/results'}};
+          ...(encounter&&{encounter:{...encounter,version:row.version,canSettle:isV2Combat(snapshot)&&(campaign.playMode!=='multiplayer'||manager)}}),target:{kind:'results',href:base+'/encounters/'+row.id+'/results'}};
         if(row.status==='active'||row.status==='paused')return {...response,state:row.status==='active'?'battle':'battle-paused',target};
         const ready=row.lobby && (isV2Combat(snapshot)?v2Readiness(snapshot,row.lobby.ready):multiplayerStartChecks(snapshot,row.lobby));
         return {...response,state:ready&&ready.total>0?'readiness':'preparation',target};
