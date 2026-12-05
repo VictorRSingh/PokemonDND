@@ -1,5 +1,17 @@
 import type { IncomingMessage } from 'node:http';
 
+export const devTrainerAccounts = [
+  { id: 'dev-test-trainer-001', name: 'Test Trainer' },
+  { id: 'dev-test-trainer-002', name: 'Test Trainer 2' },
+] as const;
+
+export type DevTrainerId = (typeof devTrainerAccounts)[number]['id'];
+
+export function resolveDevTrainerId(value: unknown): DevTrainerId | undefined {
+  if (value === undefined) return devTrainerAccounts[0].id;
+  return devTrainerAccounts.find(account => account.id === value)?.id;
+}
+
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 const loopbackPeers = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 

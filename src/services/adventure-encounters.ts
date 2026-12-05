@@ -112,7 +112,7 @@ export async function settleOccurrence(tx:AdventureTx,visit:EncounterOrigin,id:s
     const {rows:[goal]}=await tx.execute<{depends_on:string[]}>(sql`select goal.depends_on from adventure_objective_progress progress
       join adventure_objectives goal on goal.definition_id=progress.definition_id and goal.key=progress.objective_key
       where progress.run_id=${visit.run_id} and progress.objective_key=${consequences.objective} and progress.status='open'`);
-    const {rows:[unmet]}=goal?await tx.execute(sql`select 1 from unnest(${goal.depends_on}::text[]) dependency(key)
+    const {rows:[unmet]}=goal?await tx.execute(sql`select 1 from unnest(${sql.param(goal.depends_on)}::text[]) dependency(key)
       where not exists(select 1 from adventure_objective_progress progress where progress.run_id=${visit.run_id}
         and progress.objective_key=dependency.key and progress.status='completed') limit 1`):{rows:[]};
     if(goal&&!unmet){

@@ -10,7 +10,7 @@ require.extensions['.ts'] = (module, filename) => {
   }).outputText, filename);
 };
 
-const { multiplayerLaunchState } = require('../src/lib/multiplayer-lobby-ui.ts');
+const { multiplayerLaunchState, ensureBellwaterDestination } = require('../src/lib/multiplayer-lobby-ui.ts');
 const root = path.resolve(__dirname, '..');
 
 async function main() {
@@ -41,6 +41,29 @@ async function main() {
     { player: true, ready: true },
     { player: true, ready: true },
   ], false).canStart, false, 'the UI also respects the server start gate');
+
+  // Simulate a publish that commits, followed by a configure failure.
+  // The retry must reuse the same room and definition rather than duplicate either.
+  const id='room',api='/api/campaigns/'+id;
+  let revision=0,definitions=[],configured=null,publishCount=0,failConfigure=true,uuid=0;
+  const req=async (route,method='GET',body)=>{
+    if(method==='GET'&&route===api+'/lobby')return {campaignId:id,revision,open:true,manager:true,definitionId:configured,configurationCurrent:!!configured};
+    if(method==='GET'&&route===api+'/adventure')return {next:{campaignId:id,revision},definitions};
+    assert.equal(body.expectedRevision,revision);
+    if(route===api+'/adventure/definitions'){publishCount++;definitions=[{id:'world',title:'Bellwater: Marsh Expedition'}];return {definitionId:'world',revision:++revision};}
+    if(route===api+'/lobby'){if(failConfigure)throw Error('configure failed');assert.equal(body.command.definitionId,'world');configured='world';return {revision:++revision};}
+    throw Error('Unexpected request');
+  };
+  await assert.rejects(()=>ensureBellwaterDestination(api,id,req,()=>String(++uuid)),/configure failed/);
+  assert.equal(configured,null);
+  failConfigure=false;
+  assert.equal(await ensureBellwaterDestination(api,id,req,()=>String(++uuid)),'world');
+  assert.equal(publishCount,1);
+  const savedRevision=revision;
+  assert.equal(await ensureBellwaterDestination(api,id,req,()=>String(++uuid)),'world');
+  assert.equal(revision,savedRevision,'confirmed rooms are not configured again');
+  assert.equal(publishCount,1);
+  console.log('Room setup: failed configuration retries existing destination, confirmed room remains unchanged PASS');
 
   const buildLobbyBrowser = require('./lobby-browser-bundle.cjs');
   const bundle = await buildLobbyBrowser(root);

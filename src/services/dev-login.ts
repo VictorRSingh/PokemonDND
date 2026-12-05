@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { authOptions } from '@/lib/auth';
 
-const userId = 'dev-test-trainer-001';
+import { resolveDevTrainerId, type DevTrainerId } from '@/lib/dev-login';
 const sessionSeconds = 60 * 60;
 
-export async function createDevTrainerSession(origin: URL): Promise<string | undefined> {
+export async function createDevTrainerSession(origin: URL, userId: DevTrainerId = 'dev-test-trainer-001'): Promise<string | undefined> {
+  if (!resolveDevTrainerId(userId)) return;
   const { adapter } = authOptions;
   if (!adapter?.getUser || !adapter.createSession || authOptions.session?.strategy !== 'database') {
     throw Error('Development login requires the database session adapter.');

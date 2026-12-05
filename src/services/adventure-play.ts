@@ -100,7 +100,7 @@ async function completeObjective(tx:AdventureTx,runId:string,objective:string) {
     join adventure_objectives goal on goal.definition_id=progress.definition_id and goal.key=progress.objective_key
     where progress.run_id=${runId} and progress.objective_key=${objective} and progress.status='open'`);
   if(!goal)return false;
-  const {rows:[unmet]}=await tx.execute(sql`select 1 from unnest(${goal.depends_on}::text[]) dependency(key)
+  const {rows:[unmet]}=await tx.execute(sql`select 1 from unnest(${sql.param(goal.depends_on)}::text[]) dependency(key)
     where not exists(select 1 from adventure_objective_progress progress where progress.run_id=${runId}
       and progress.objective_key=dependency.key and progress.status='completed') limit 1`);
   if(unmet)throw new ApiError(409,'Complete this objective’s prerequisites first.');

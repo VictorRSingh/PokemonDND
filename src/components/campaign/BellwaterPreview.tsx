@@ -4,7 +4,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import {FaMap,FaPaw,FaBook,FaTimes,FaCompass} from 'react-icons/fa';
 import { initialPreview,interactPreview,nearby,party,locationNames,currentArea,resizeParty,closeDialogue,WIDTH,HEIGHT,TILE,type Direction,type PartyPokemon,type Preview } from '@/lib/bellwater-preview';
-import {beginStep,sampleMotion,stepComplete,directionBetween,type MotionStep,type ActorFacing,type SpriteAsset,type LoadedSprite,type SheetAsset} from '@/lib/bellwater-motion';
+import {beginStep,sampleMotion,stepComplete,directionBetween,interpolatePosition,MULTIPLAYER_STEP_MS,REMOTE_STEP_MS,type MotionStep,type ActorFacing,type SpriteAsset,type LoadedSprite,type SheetAsset} from '@/lib/bellwater-motion';
 import { drawBellwater,drawWorldPokemon } from '@/lib/bellwater-canvas';
 import styles from '@/styles/world-preview.module.css';
 import WorldRosterPicker from './WorldRosterPicker';
@@ -27,7 +27,7 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
  const canvas=useRef<HTMLCanvasElement>(null),minimap=useRef<HTMLCanvasElement>(null),stateRef=useRef(state);
  const step=useRef<MotionStep|null>(null),facing=useRef<ActorFacing>(['up','up','up']);
  const held=useRef(new Map<string,Direction>()),queue=useRef<Direction[]>([]),pendingInteraction=useRef(false);
- const movePending=useRef(false);
+ const movePending=useRef(false),moveAck=useRef<WorldPresence|null>(null),lastMoveStarted=useRef(-Infinity);
  const tap=useCallback((d:Direction)=>{if(!liveRef.current?.busy&&!stateRef.current.gate&&!stateRef.current.dialogue&&queue.current.length<4)queue.current.push(d);},[]);
  const press=useCallback((key:string,d:Direction)=>{if(held.current.has(key))return;held.current.set(key,d);tap(d);},[tap]);
  const release=useCallback((key:string)=>{held.current.delete(key);},[]);
@@ -49,7 +49,7 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
    if(!live||live.multiplayer||!locationScope||!locationReady)return;
    try{writeWorldLocation(window.localStorage,locationScope,state);}catch{/* Map play continues when storage is unavailable. */}
  },[live?.multiplayer,locationScope,locationReady,state]);
- useEffect(()=>{if(!live?.presence)return;const p=live.presence.self;const next={...stateRef.current,location:(p.area==='clinic'||p.area==='market'?stateRef.current.location:p.area) as Preview['location'],area:p.area,position:{x:p.x,y:p.y},followers:live.multiplayer?[]:Array.from({length:Math.max(0,live.members.length-1)},()=>({x:p.x,y:p.y}))};stateRef.current=next;setState(next);},[live?.presence?.self.sequence,live?.presence?.self.area,live?.members.length,live?.multiplayer]);
+ useEffect(()=>{if(!live?.presence||movePending.current||step.current)return;const p=live.presence.self;const next={...stateRef.current,location:(p.area==='clinic'||p.area==='market'?stateRef.current.location:p.area) as Preview['location'],area:p.area,position:{x:p.x,y:p.y},followers:live.multiplayer?[]:Array.from({length:Math.max(0,live.members.length-1)},()=>({x:p.x,y:p.y}))};stateRef.current=next;setState(next);},[live?.presence?.self.sequence,live?.presence?.self.area,live?.members.length,live?.multiplayer]);
  const performInteraction=useCallback(()=>{
    const session=liveRef.current;
    if(session){
@@ -57,8 +57,9 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
      const marker=nearby(stateRef.current);
      if(session.multiplayer){
        if(marker?.kind==='door'&&session.onDoor){void session.onDoor(marker.key).then(p=>{if(liveRef.current){const self=p.self,next={...stateRef.current,area:self.area,position:{x:self.x,y:self.y},dialogue:undefined};stateRef.current=next;setState(next);}}).catch(()=>{});return;}
-       const message='Multiplayer exploration currently supports movement and presence. Adventure actions are unavailable here.';
-       const next={...stateRef.current,dialogue:{speaker:marker?.label??'Bellwater',text:message}};stateRef.current=next;setState(next);return;
+       if(marker&&marker.kind!=='door'&&marker.kind!=='service'&&!session.view.next.capabilities.manager){
+         const next={...stateRef.current,dialogue:{speaker:marker.label,text:'The host controls shared travel and adventure interactions.'}};stateRef.current=next;setState(next);return;
+       }
      }
      if(marker&&marker.kind!=='door'&&marker.kind!=='service'){
        try{const command=liveMarkerCommand(session.view,stateRef.current,crypto.randomUUID());if(command)void session.onCommand(command);}catch{/* A stale action must be refreshed. */}
@@ -71,7 +72,7 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
    stateRef.current=result.state;setState(result.state);if(result.command)setCommand(JSON.stringify(result.command,null,2));setLog(l=>[...l,result.state.message].slice(-8));
  },[]);
  const dismiss=useCallback(()=>{const next=closeDialogue(stateRef.current);stateRef.current=next;setState(next);},[]);
- const interact=useCallback(()=>{clear();if(stateRef.current.dialogue){dismiss();return;}if(step.current)pendingInteraction.current=true;else performInteraction();},[clear,performInteraction,dismiss]);
+ const interact=useCallback(()=>{clear();if(stateRef.current.dialogue){dismiss();return;}if(step.current||movePending.current)pendingInteraction.current=true;else performInteraction();},[clear,performInteraction,dismiss]);
  const reset=()=>{clear();step.current=null;pendingInteraction.current=false;facing.current=['up','up','up'];const next=resizeParty(initialPreview(),members.length);stateRef.current=next;setState(next);setCommand(null);setLog(['Entered Reed Landing.']);};
  const applyParty=(chosen:PartyPokemon[],name:string)=>{clear();step.current=null;pendingInteraction.current=false;facing.current=chosen.map(()=>stateRef.current.direction);const next=resizeParty(stateRef.current,chosen.length);stateRef.current=next;setState(next);setMembers(chosen);setRosterName(name);setPicker(false);};
  useEffect(()=>{
@@ -91,12 +92,30 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
        const poses=sampleMotion(stateRef.current,active,now,facing.current);
        facing.current=poses.map(p=>p.direction) as ActorFacing;
        stateRef.current=active.to;setState(active.to);step.current=null;
-       if(liveRef.current?.multiplayer&&liveRef.current.onMove){movePending.current=true;const dx=active.to.position.x-active.from.position.x,dy=active.to.position.y-active.from.position.y,d:Direction=dx>0?'right':dx<0?'left':dy>0?'down':'up';void liveRef.current.onMove(d).then(p=>{const self=p.self,next={...stateRef.current,area:self.area,position:{x:self.x,y:self.y}};stateRef.current=next;setState(next);}).catch(()=>{queue.current=[];held.current.clear();const presence=liveRef.current?.presence?.self;if(presence){const next={...stateRef.current,area:presence.area,position:{x:presence.x,y:presence.y}};stateRef.current=next;setState(next);}}).finally(()=>{movePending.current=false;});}
-       if(pendingInteraction.current){pendingInteraction.current=false;performInteraction();}
+       if(moveAck.current){const self=moveAck.current.self;moveAck.current=null;const next={...stateRef.current,area:self.area,position:{x:self.x,y:self.y}};stateRef.current=next;setState(next);}
      }
-     if(!step.current&&!movePending.current&&!liveRef.current?.busy&&!stateRef.current.gate&&!stateRef.current.dialogue){
+     if(!step.current&&!movePending.current&&pendingInteraction.current){pendingInteraction.current=false;performInteraction();}
+     const liveSession=liveRef.current;
+     if(!step.current&&!movePending.current&&!liveSession?.busy&&!stateRef.current.gate&&!stateRef.current.dialogue&&(!liveSession?.multiplayer||now-lastMoveStarted.current>=MULTIPLAYER_STEP_MS)){
        const direction=queue.current.shift()??Array.from(held.current.values()).at(-1);
-       if(direction){step.current=beginStep(stateRef.current,direction,now);if(!step.current)facing.current[0]=direction;}
+       if(direction){
+         const nextStep=beginStep(stateRef.current,direction,now,liveSession?.multiplayer?MULTIPLAYER_STEP_MS:undefined);step.current=nextStep;
+         if(!nextStep)facing.current[0]=direction;
+         else if(liveSession?.multiplayer&&liveSession.onMove){
+           // Overlap the round trip with the full multiplayer walking interval. The server
+           // still authorizes every tile; never send another step before its reply.
+           movePending.current=true;lastMoveStarted.current=now;
+           void liveSession.onMove(direction).then(p=>{
+             if(step.current===nextStep){moveAck.current=p;}
+             else {const self=p.self,next={...stateRef.current,area:self.area,position:{x:self.x,y:self.y}};stateRef.current=next;setState(next);}
+           }).catch(()=>{
+             queue.current=[];held.current.clear();pendingInteraction.current=false;step.current=null;moveAck.current=null;
+             const presence=liveRef.current?.presence?.self;
+             const next={...nextStep.from,area:presence?.area??nextStep.from.area,position:presence?{x:presence.x,y:presence.y}:nextStep.from.position};
+             stateRef.current=next;setState(next);
+           }).finally(()=>{movePending.current=false;});
+         }
+       }
      }
      const poses=sampleMotion(stateRef.current,step.current,now,facing.current);
      const session=liveRef.current,indices=worldRenderIndices(session?.members??members,!!session?.multiplayer,session?.presence?.self.pokemonId);
@@ -108,8 +127,12 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
      for(const key of remoteMotion.keys())if(!peers.some(p=>p.memberId===key))remoteMotion.delete(key);
      for(const peer of peers){let m=remoteMotion.get(peer.memberId);const target={x:peer.x,y:peer.y};
        if(!m||m.area!==peer.area){m={area:peer.area,from:target,to:target,start:now,direction:'down'};remoteMotion.set(peer.memberId,m);}
-       else if(m.to.x!==target.x||m.to.y!==target.y){m={area:peer.area,from:m.to,to:target,start:now,direction:directionBetween(m.to,target,m.direction)};remoteMotion.set(peer.memberId,m);}
-       const progress=reduced.matches?1:Math.min(1,(now-m.start)/180);const position={x:m.from.x+(m.to.x-m.from.x)*progress,y:m.from.y+(m.to.y-m.from.y)*progress};const a=getRemote(peer.number);
+       else if(m.to.x!==target.x||m.to.y!==target.y){
+         // Retarget from the actual rendered position, not the previous destination.
+         const from=reduced.matches?m.to:interpolatePosition(m.from,m.to,now-m.start,REMOTE_STEP_MS);
+         m={area:peer.area,from,to:target,start:now,direction:directionBetween(m.to,target,m.direction)};remoteMotion.set(peer.memberId,m);
+       }
+       const progress=reduced.matches?1:Math.min(1,(now-m.start)/REMOTE_STEP_MS);const position={x:m.from.x+(m.to.x-m.from.x)*progress,y:m.from.y+(m.to.y-m.from.y)*progress};const a=getRemote(peer.number);
        drawWorldPokemon(ctx,{position,direction:m.direction,moving:progress<1&&(m.from.x!==m.to.x||m.from.y!==m.to.y)},a.image,a.sheet,now,reduced.matches);
      }
      if(mini&&canvas.current){mini.imageSmoothingEnabled=false;mini.drawImage(canvas.current,0,0,WIDTH*4,HEIGHT*4);const p=poses[0].position;mini.fillStyle='#fff3a8';mini.fillRect(Math.round(p.x*4),Math.round(p.y*4),4,4);}

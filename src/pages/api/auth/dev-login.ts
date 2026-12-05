@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { devLoginOrigin } from '@/lib/dev-login';
+import { devLoginOrigin, resolveDevTrainerId } from '@/lib/dev-login';
 
 export default async function devLogin(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -11,9 +11,12 @@ export default async function devLogin(req: NextApiRequest, res: NextApiResponse
     return;
   }
 
+  const userId = resolveDevTrainerId(req.body?.trainer);
+  if (!userId) { res.status(400).send('Unknown development Test Trainer account.'); return; }
+
   try {
     const { createDevTrainerSession } = await import('@/services/dev-login');
-    const cookie = await createDevTrainerSession(origin);
+    const cookie = await createDevTrainerSession(origin, userId);
     if (!cookie) { res.status(404).send('The development Test Trainer account is missing.'); return; }
     res.setHeader('Set-Cookie', cookie);
     res.redirect(303, '/campaigns');

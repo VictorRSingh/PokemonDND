@@ -22,3 +22,14 @@ assert.equal(animationFrame([4,4,4,4,6,2,2],380),5);
 assert.equal(animationFrame([4,4,4,4,6,2,2],400),6);
 assert.equal(animationFrame([4,4,4,4,6,2,2],450),0);
 console.log('Motion interpolation, follower movement, collisions, encounter lock, and timing PASS.');
+
+const {MULTIPLAYER_STEP_MS,interpolatePosition,REMOTE_STEP_MS}=require('../src/lib/bellwater-motion.ts');
+const multiStep=beginStep(s,'up',100,MULTIPLAYER_STEP_MS);
+assert(multiStep);
+assert(!stepComplete(multiStep,100+MULTIPLAYER_STEP_MS-1));
+assert(stepComplete(multiStep,100+MULTIPLAYER_STEP_MS));
+const halfway=interpolatePosition({x:0,y:0},{x:1,y:0},REMOTE_STEP_MS/2,REMOTE_STEP_MS);
+assert.deepEqual(halfway,{x:0.5,y:0});
+assert.deepEqual(interpolatePosition(halfway,{x:2,y:0},0,REMOTE_STEP_MS),halfway);
+assert.deepEqual(interpolatePosition(halfway,{x:2,y:0},REMOTE_STEP_MS+100,REMOTE_STEP_MS),{x:2,y:0});
+console.log('Multiplayer full-step duration and continuous remote retargeting PASS');

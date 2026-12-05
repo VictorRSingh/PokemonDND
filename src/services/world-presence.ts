@@ -32,7 +32,7 @@ async function scope(tx:AdventureTx, user:string, id:string){
     join campaigns campaign on campaign.id=${id} where v.run_id=${progress.run_id} and v.id=${progress.visit_id}`);
   if(!visit||!(['landing','causeway','tower'] as string[]).includes(visit.location))throw new ApiError(409,'This scene has no Bellwater overworld map.');
   const {rows:[pendingEncounter]}=await tx.execute<{pending:boolean}>(sql`select exists(select 1 from adventure_encounter_links
-    where campaign_id=${id} and run_id=${progress.run_id} and visit_id=${progress.visit_id}) as pending`);
+    where campaign_id=${id} and run_id=${progress.run_id} and visit_id=${progress.visit_id} and status in ('discovered','linked')) as pending`);
   if(pendingEncounter.pending)throw new ApiError(409,'Resolve the saved encounter from the adventure screen before exploring.');
   return {access,runId:progress.run_id,visitId:progress.visit_id,location:visit.location as Location};
 }

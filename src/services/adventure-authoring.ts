@@ -62,7 +62,7 @@ export async function storeAdventureDefinition(tx:AdventureTx,id:string,definiti
     }
     for(const objective of definition.objectives){
       await tx.execute(sql`insert into adventure_objectives(definition_id,key,title,required,depends_on)
-        values (${published.id},${objective.key},${objective.title},${objective.required},${objective.dependsOn})`);
+        values (${published.id},${objective.key},${objective.title},${objective.required},${sql.param(objective.dependsOn)}::text[])`);
     }
     return published;
 }

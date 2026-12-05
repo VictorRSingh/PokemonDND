@@ -1,13 +1,20 @@
 import {movePreview,type Direction,type Point,type Preview} from './bellwater-preview';
 
 export const STEP_MS=150;
-export type MotionStep={from:Preview;to:Preview;started:number};
+export const MULTIPLAYER_STEP_MS=175;
+export const PRESENCE_POLL_MS=175;
+export const REMOTE_STEP_MS=190;
+export function interpolatePosition(from:Point,to:Point,elapsed:number,duration:number):Point {
+ const t=Math.max(0,Math.min(1,elapsed/duration));
+ return {x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t};
+}
+export type MotionStep={from:Preview;to:Preview;started:number;duration?:number};
 export type ActorPose={position:Point;direction:Direction;moving:boolean};
 export type ActorFacing=Direction[];
 
-export function beginStep(state:Preview,direction:Direction,now:number):MotionStep|null {
+export function beginStep(state:Preview,direction:Direction,now:number,duration=STEP_MS):MotionStep|null {
  const to=movePreview(state,direction);
- return to.steps===state.steps?null:{from:state,to,started:now};
+ return to.steps===state.steps?null:{from:state,to,started:now,duration};
 }
 
 export function directionBetween(a:Point,b:Point,fallback:Direction):Direction {
@@ -18,7 +25,7 @@ export function directionBetween(a:Point,b:Point,fallback:Direction):Direction {
 export function sampleMotion(state:Preview,step:MotionStep|null,now:number,facing:ActorFacing):ActorPose[] {
  const from=step?[step.from.position,...step.from.followers]:[state.position,...state.followers];
  const to=step?[step.to.position,...step.to.followers]:from;
- const progress=step?Math.max(0,Math.min(1,(now-step.started)/STEP_MS)):0;
+ const progress=step?Math.max(0,Math.min(1,(now-step.started)/(step.duration??STEP_MS))):0;
  return from.map((p,i)=>{
    const q=to[i],moving=!!step&&(p.x!==q.x||p.y!==q.y);
    return {position:{x:p.x+(q.x-p.x)*progress,y:p.y+(q.y-p.y)*progress},direction:directionBetween(p,q,facing[i]??state.direction),moving};
@@ -26,7 +33,7 @@ export function sampleMotion(state:Preview,step:MotionStep|null,now:number,facin
 }
 
 /** Advance only a collision-validated step. A stalled frame cannot skip tiles. */
-export function stepComplete(step:MotionStep,now:number){return now-step.started>=STEP_MS;}
+export function stepComplete(step:MotionStep,now:number){return now-step.started>=(step.duration??STEP_MS);}
 
 export function animationFrame(durations:readonly number[],elapsedMs:number):number {
  const total=durations.reduce((sum,value)=>sum+value,0);
