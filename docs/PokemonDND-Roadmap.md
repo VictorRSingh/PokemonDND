@@ -48,7 +48,7 @@ npm run dev
 - [ ] Creating an encounter via the authenticated API returns HTTP 201.
 - [ ] Encounter appears in PostgreSQL and persists after refresh.
 - [ ] API does not expose internal RNG state.
-- [ ] Verify lifecycle permissions and stale-version rejection using `docs/phase-7a.md`.
+- [ ] Verify lifecycle permissions and stale-version rejection using `docs/history/phases/phase-7a.md`.
 
 ## Phase 8 — Pokémon progression and recovery
 

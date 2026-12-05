@@ -1,6 +1,6 @@
 # PokémonDND v2.0 gameplay specification
 
-Approved source: [audit handoff](../PokemonDND-V2-Codex-Audit-Handoff.md).
+Approved source: [audit handoff](../history/PokemonDND-V2-Codex-Audit-Handoff.md).
 
 ## Confirmed gameplay requirements (46)
 

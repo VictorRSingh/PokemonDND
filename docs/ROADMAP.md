@@ -4,7 +4,7 @@ The [original roadmap](PokemonDND-Roadmap.md) is preserved with its historical P
 
 ## Current pause and proposed UX work
 
-Phase 7E Package A.2 browser acceptance is temporarily paused at the accepted Git checkpoint `6fbc90f`. The immediate focus is Phase 7 UX.0, a source audit of campaign navigation, roster onboarding, team selection and readiness, and the battle experience. See [UX audit](UX_AUDIT.md), [player journeys](PLAYER_JOURNEYS.md), and [UX roadmap](UX_ROADMAP.md). The visual direction and implementation sequence require approval. The A.2 acceptance step below remains pending and should resume against the agreed UX baseline.
+Phase 7E Package A.2 browser acceptance is temporarily paused at the accepted Git checkpoint `6fbc90f`. The immediate focus is Phase 7 UX.0, a source audit of campaign navigation, roster onboarding, team selection and readiness, and the battle experience. See [UX audit](design/UX_AUDIT.md), [player journeys](design/PLAYER_JOURNEYS.md), and [UX roadmap](design/UX_ROADMAP.md). The visual direction and implementation sequence require approval. The A.2 acceptance step below remains pending and should resume against the agreed UX baseline.
 
 ## Proposed sequence
 
@@ -38,11 +38,11 @@ The Phase 7E checkpoint accepts the existing 36 strict raw-data audit findings f
 
 ## UX.3 implementation handoff
 
-The UX.1 and UX.2 visuals and UX.3 headquarters design are approved. Headquarters implementation now links directly to saved encounters and keeps the existing sandbox separate. See [UX roadmap](UX_ROADMAP.md) and [UX.3 verification](TESTING.md#phase-ux3-headquarters-acceptance). The next milestone requires approval. Phase 7E A.2 browser acceptance remains paused.
+The UX.1 and UX.2 visuals and UX.3 headquarters design are approved. Headquarters implementation now links directly to saved encounters and keeps the existing sandbox separate. See [UX roadmap](design/UX_ROADMAP.md) and [UX.3 verification](TESTING.md#phase-ux3-headquarters-acceptance). The next milestone requires approval. Phase 7E A.2 browser acceptance remains paused.
 
 ## UX.4 handoff
 
-Dedicated campaign and personal collection screens are implemented and awaiting authenticated acceptance. Review the [UX roadmap](UX_ROADMAP.md) and [UX.4 checklist](TESTING.md#phase-ux4-collection-acceptance) before approving UX.5 battle preparation. UX.6 covers combat presentation. Phase 7E A.2 remains paused.
+Dedicated campaign and personal collection screens are implemented and awaiting authenticated acceptance. Review the [UX roadmap](design/UX_ROADMAP.md) and [UX.4 checklist](TESTING.md#phase-ux4-collection-acceptance) before approving UX.5 battle preparation. UX.6 covers combat presentation. Phase 7E A.2 remains paused.
 
 ## UX.5 handoff
 
@@ -74,7 +74,7 @@ The UX.9 implementation is ready for the authenticated checklist in [testing](TE
 
 ## RF.1 review gate
 
-The project owner reported RF.1 routing and preparation manual acceptance passed at RF.2 preflight. See the [RF.1 assignment](PokemonDND-RF1-Baseline-Stabilization.md) and [acceptance checklist](TESTING.md#rf1-baseline-stabilization). B03, B04 and B05 remain open.
+The project owner reported RF.1 routing and preparation manual acceptance passed at RF.2 preflight. See the [RF.1 assignment](roadmaps/PokemonDND-RF1-Baseline-Stabilization.md) and [acceptance checklist](TESTING.md#rf1-baseline-stabilization). B03, B04 and B05 remain open.
 
 ## RF.1.1 review gate
 

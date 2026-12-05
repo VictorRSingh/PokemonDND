@@ -24,7 +24,7 @@ Preserve server-side authorization, state/version checks, encounter persistence,
 
 ## UX.1 and UX.2 campaign entry implementation
 
-The approved field-journal design is implemented on `/campaigns`, `/campaigns/create` and `/campaigns/join`. The adventure menu uses real saved campaigns, party information and the current member's campaign Pokémon previews through existing authorized endpoints. The original reference is at [game-ui-concept.png](design/game-ui-concept.png). Original landscape art supports the menu and cards, and existing Discord avatars and Pokémon sprites provide player identity when available.
+The approved field-journal design is implemented on `/campaigns`, `/campaigns/create` and `/campaigns/join`. The adventure menu uses real saved campaigns, party information and the current member's campaign Pokémon previews through existing authorized endpoints. The original reference is at [game-ui-concept.png](game-ui-concept.png). Original landscape art supports the menu and cards, and existing Discord avatars and Pokémon sprites provide player identity when available.
 
 Campaign continuation opens Campaign Headquarters. Advanced creation settings remain available in a collapsible section. The invitation form accepts the full link or its code and preserves the invitation through sign-in. The remaining UX.2 shared-lobby discovery and team-selection work is outside this package. Phase 7E A.2 browser acceptance stays paused, and UX.3 requires approval.
 
@@ -52,7 +52,7 @@ Personal creation, deletion and HP editing retain their existing routes. The per
 
 ## UX.5 multiplayer battle preparation
 
-UX.5A–E are implemented in the local working tree and awaiting authenticated acceptance. The approved reference is [UX5-Battle-Preparation.html](design/UX5-Battle-Preparation.html). The implementation follows its illustrated header, party-led columns, preparation dialogs and launch bar. The local simulation and illustrative content were replaced by actual campaign members, rosters, encounter combatants, and the existing sprite and registry data.
+UX.5A–E are implemented in the local working tree and awaiting authenticated acceptance. The approved reference is [UX5-Battle-Preparation.html](UX5-Battle-Preparation.html). The implementation follows its illustrated header, party-led columns, preparation dialogs and launch bar. The local simulation and illustrative content were replaced by actual campaign members, rosters, encounter combatants, and the existing sprite and registry data.
 
 The persistent 15×15 grid, versioned deployment commands, readiness ownership and authorized launch remain in place. Deployment, enemy and battlefield edits all save immediately. The map therefore uses Apply and Close with no draft rollback. The preview and keyboard coordinate controls use the existing terrain and placement commands. Start opens the existing combat HUD for the same saved encounter. UX.6 combat presentation, UX.7 results/history and UX.8 GM refinement remain separate. Phase 7E A.2 stays paused.
 
@@ -66,7 +66,7 @@ Implemented locally. The editor fits the board to the measured space between its
 
 ## UX.6 immersive battlefield and combat HUD
 
-The approved [Layout B prototype](design/UX6-Combat-HUD-Immersive.html) guides the active arena. UX.6A adds the measured battlefield, movement routes and drag placement through tactical movement. UX.6B adds interactive initiative portraits and turn ownership. UX.6C adds the bottom action bar and contextual moves and utilities. UX.6D adds explicit target selection and keeps the existing dice and opportunity-resolution paths. UX.6E adds combatant inspection and reserve selection. UX.6F adds the contextual combat log and GM controls. UX.6G covers viewport fit, touch and keyboard inputs. Authenticated acceptance remains pending. Phase 7E A.2 stays paused. UX.7 results/history and UX.8 broader GM work remain separate.
+The approved [Layout B prototype](UX6-Combat-HUD-Immersive.html) guides the active arena. UX.6A adds the measured battlefield, movement routes and drag placement through tactical movement. UX.6B adds interactive initiative portraits and turn ownership. UX.6C adds the bottom action bar and contextual moves and utilities. UX.6D adds explicit target selection and keeps the existing dice and opportunity-resolution paths. UX.6E adds combatant inspection and reserve selection. UX.6F adds the contextual combat log and GM controls. UX.6G covers viewport fit, touch and keyboard inputs. Authenticated acceptance remains pending. Phase 7E A.2 stays paused. UX.7 results/history and UX.8 broader GM work remain separate.
 
 ### UX.6.1 combatant visibility and mobile HUD
 
@@ -74,7 +74,7 @@ The local HUD now keeps token art and HP above the movement overlay. The compact
 
 ## UX.7 battle results and adventure journal
 
-UX.7A–D are implemented against [the approved results and journal prototype](design/UX7-Battle-Results.html) and await authenticated acceptance. The arena offers View Results after completion. Illustrated outcome, final combatant, performance, timeline and progression views share one presentation with local sandbox results. The journal adds server-scoped search, filters, pages and a selected encounter preview. UX.6 acceptance remains recorded separately. Phase 7E A.2 stays paused.
+UX.7A–D are implemented against [the approved results and journal prototype](UX7-Battle-Results.html) and await authenticated acceptance. The arena offers View Results after completion. Illustrated outcome, final combatant, performance, timeline and progression views share one presentation with local sandbox results. The journal adds server-scoped search, filters, pages and a selected encounter preview. UX.6 acceptance remains recorded separately. Phase 7E A.2 stays paused.
 
 ### UX.7.1 results consistency and combat action access
 
@@ -90,7 +90,7 @@ The preparation checklist shows the existing start requirements and links to ava
 
 ### UX.8 GM interface
 
-UX.8A–G branch from the UX.7 baseline `ac2c348`. The [approved prototype](design/UX8-GM-Interface.html) now has a real counterpart at `/campaigns/[id]/gm`, with six URL-addressable sections. Overview and Encounter Management use existing saved encounters. The Bestiary edits only an explicitly selected preparation. Party uses campaign roster visibility, DM Settings uses existing campaign and encounter options, and Live Encounter opens the existing HUD for the exact encounter.
+UX.8A–G branch from the UX.7 baseline `ac2c348`. The [approved prototype](UX8-GM-Interface.html) now has a real counterpart at `/campaigns/[id]/gm`, with six URL-addressable sections. Overview and Encounter Management use existing saved encounters. The Bestiary edits only an explicitly selected preparation. Party uses campaign roster visibility, DM Settings uses existing campaign and encounter options, and Live Encounter opens the existing HUD for the exact encounter.
 
 UX.8B is partial. Lifecycle management and ownership indicators are implemented. Owned removal is blocked pending a durable archive design and separate approval. UX.8A and C–G are implemented and await authenticated acceptance. Phase 7E A.2 remains paused. UX.9 follows UX.8 acceptance and explicit approval.
 

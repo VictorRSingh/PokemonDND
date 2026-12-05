@@ -41,4 +41,4 @@ Start by evaluating polling with coherent snapshot/event revisions, bounded delt
 
 ## Decisions pending
 
-Capture formula and defeat/recovery/permadeath consequences, XP thresholds and rounding, trainer proficiency/skills, exact preset values, entry reroll eligibility and replacement placement, checkpoint crossing semantics, consent withdrawal, safe DM transitions, launch/start definitions, presence timeouts and synchronization choice require approval. Use the local tabletop references in `docs/GAME_RULES.md:3–14` and `docs/canonical-game-data.md:3–5` with explicit v2 project rulings where needed.
+Capture formula and defeat/recovery/permadeath consequences, XP thresholds and rounding, trainer proficiency/skills, exact preset values, entry reroll eligibility and replacement placement, checkpoint crossing semantics, consent withdrawal, safe DM transitions, launch/start definitions, presence timeouts and synchronization choice require approval. Use the local tabletop references in `docs/GAME_RULES.md:3–14` and `docs/game-data/canonical-game-data.md:3–5` with explicit v2 project rulings where needed.
