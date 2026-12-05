@@ -33,6 +33,7 @@ import {withDice,PendingDice,type DicePrompt} from '@/engine/core/random';
 import {trainerAction,trainerActionReason} from '@/engine/core/trainer-prototype';
 import {manualPrototype} from '@/engine/core/manual-prototype';
 import { useState,useEffect,useRef } from 'react';
+import {useRealtime} from '@/hooks/useRealtime';
 import CampaignDialog from "@/components/campaign/CampaignDialog";
 import {GameLink} from "@/components/game/GameUI";
 import Link from 'next/link';
@@ -154,6 +155,7 @@ function Battle({initial,saved,campaignId,campaignActive,campaignName,roster,dmM
  const detail = `${endpoint}/${serverId}`;
  const [archived,setArchived]=useState(Boolean(saved?.archivedAt));
  const [syncFailed,setSyncFailed]=useState(false);
+ const [revisionSignal,setRevisionSignal]=useState(0);
  const [writeUncertain,setWriteUncertain]=useState(false);
  const archiveRevision=useRef({id:'',time:0,version:-1});
  const incompatible = persistent && multiplayer !== Boolean(lobby);
@@ -198,6 +200,9 @@ function Battle({initial,saved,campaignId,campaignActive,campaignName,roster,dmM
   accept(snapshot,true);
   setWriteUncertain(false);
  }
+ const realtime=useRealtime({campaignId,enabled:persistent&&multiplayer,world:false,
+   onRevision:notice=>{if(notice.scope==='battle'||notice.scope==='encounter')setRevisionSignal(value=>value+1);},
+   onFallbackSync:()=>setRevisionSignal(value=>value+1)});
  async function writeSaved(method:'POST'|'PATCH', body:object, onPending?:(prompt:DicePrompt)=>void){
   return guarded(async()=>{
    setError('');
@@ -320,9 +325,9 @@ function Battle({initial,saved,campaignId,campaignActive,campaignName,roster,dmM
     if(!controller.signal.aborted)setSyncFailed(true);
    }finally{inFlight=false;}
   }
-  const timer=setInterval(()=>void poll(),1000);
-  return()=>{controller.abort();clearInterval(timer);};
- },[persistent,serverId,overlay,diceBusy,pending,state.status,archived,detail,campaignId,campaignActive,incompatible,writeUncertain]);
+  void poll();
+  return()=>{controller.abort();};
+ },[persistent,serverId,overlay,diceBusy,pending,state.status,archived,detail,campaignId,campaignActive,incompatible,writeUncertain,revisionSignal,realtime.status]);
  const [manualMove,setManualMove]=useState('');const [manualAmount,setManualAmount]=useState('0');const [manualReason,setManualReason]=useState('');
  const [reactions,setReactions]=useState<Record<string,string>>({});
  const [movementMode,setMovementMode]=useState<TacticalMode>('walking');const [altitude,setAltitude]=useState(0);const [hover,setHover]=useState('');

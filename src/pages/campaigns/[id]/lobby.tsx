@@ -12,6 +12,7 @@ import {GameButton,GameLink,GameLoadingState,PokemonSprite} from '@/components/g
 import Invitations from '@/components/campaign/Invitations';
 import MultiplayerRoom from '@/components/campaign/MultiplayerRoom';
 import {campaignInvitationBlock} from '@/lib/campaign-invite-policy';
+import {useRealtime} from '@/hooks/useRealtime';
 export const getServerSideProps=requireSession;
 export default function LobbyPage(){const router=useRouter();const id=typeof router.query.id==='string'?router.query.id:'';return <Lobby key={id} id={id}/>;}
 function Lobby({id}:{id:string}){
@@ -24,7 +25,10 @@ function Lobby({id}:{id:string}){
   if(view.next.campaignId!==id||lobby.campaignId!==id)throw Error('Unexpected campaign scope.');
   if(alive.current&&g===generation.current){setData({entry,view,lobby});if(retry.current&&retry.current.body.expectedRevision!==lobby.revision)retry.current=null;}
  },[id,api]);
- useEffect(()=>{alive.current=true;try{const s=JSON.parse(sessionStorage.getItem('pokemondnd-world-party:'+id)??'null');if(s&&Array.isArray(s.ids)&&typeof s.leader==='string')setSelection(s)}catch{};const read=()=>{if(!lock.current)void refresh().catch(e=>setError(e.message));};read();const t=setInterval(()=>{if(!document.hidden)read()},2000);return()=>{alive.current=false;generation.current++;clearInterval(t)}},[id,refresh]);
+ const realtime=useRealtime({campaignId:id,enabled:data?.entry.campaign.playMode==='multiplayer',world:false,
+  onRevision:notice=>{if(['lobby','adventure'].includes(notice.scope)&&!lock.current)void refresh().catch(e=>setError(e.message));},
+  onFallbackSync:()=>{if(!lock.current)void refresh().catch(e=>setError(e.message));}});
+ useEffect(()=>{alive.current=true;try{const s=JSON.parse(sessionStorage.getItem('pokemondnd-world-party:'+id)??'null');if(s&&Array.isArray(s.ids)&&typeof s.leader==='string')setSelection(s)}catch{};const read=()=>{if(!lock.current)void refresh().catch(e=>setError(e.message));};read();return()=>{alive.current=false;generation.current++;}},[id,refresh]);
  useEffect(()=>{
   if(!data)return;
   if(data.lobby.open){sawOpen.current=true;return;}

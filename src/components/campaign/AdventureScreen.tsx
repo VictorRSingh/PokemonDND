@@ -8,6 +8,7 @@ import {ProgressionPolicyPanel} from './CampaignProgression';
 import { GameBadge, GameButton, GameLink, GameLoadingState } from '@/components/game/GameUI';
 import { request } from '@/lib/game-client';
 import type { AdventureView } from '@/lib/adventure-view';
+import {useRealtime} from '@/hooks/useRealtime';
 
 const encounterStatusText:Partial<Record<AdventureView['next']['state'],string>>={
   discovered:'The party discovered an encounter.',preparation:'Choose your team for the saved encounter.',
@@ -46,6 +47,9 @@ function AdventureSession({id,screen}:{id:string;screen:View}){
       if(generation.current===attempt)setView(old=>!old||result.next.revision>=old.next.revision?result:old);
     }catch(error){if(generation.current===attempt)throw error;}
   },[endpoint,id]);
+  const realtime=useRealtime({campaignId:id,enabled:view?.campaign.playMode==='multiplayer',world:false,
+    onRevision:notice=>{if(['adventure','lobby','encounter','battle'].includes(notice.scope)&&!lock.current)void refresh().catch(()=>{});},
+    onFallbackSync:()=>{if(!lock.current)void refresh().catch(()=>{});}});
   useEffect(()=>{
     let live=true;
     let reading=false;
@@ -57,9 +61,9 @@ function AdventureSession({id,screen}:{id:string;screen:View}){
       }finally{reading=false;}
     }
     void read();
-    const interval=setInterval(()=>{if(!document.hidden)void read();},2500);
-    return()=>{live=false;generation.current++;clearInterval(interval);};
-  },[refresh,retry]);
+    const interval=view?.campaign.playMode==='multiplayer'?undefined:setInterval(()=>{if(!document.hidden)void read();},2500);
+    return()=>{live=false;generation.current++;if(interval)clearInterval(interval);};
+  },[refresh,retry,view?.campaign.playMode]);
 
   async function send(command:Pending){
     if(lock.current)return false;

@@ -3,6 +3,7 @@ import { gameApi } from '@/lib/game-api';
 import { idInput } from '@/lib/game-validation';
 import { getPersistentEncounter,changePersistentEncounter,setPersistentEncounterArchived } from '@/services/persistent-encounters';
 import { executePersistentCombat, v2GridCells, v2MaxPath, v2MaxFaces } from '@/services/persistent-combat';
+import {publishRealtimeRevision} from '@/server/realtime-hub';
 const actor=z.string().min(1).max(100);
 const position=z.object({x:z.number().int(),y:z.number().int(),elevation:z.number().int()}).strict();
 const selection=z.discriminatedUnion('kind',[z.object({kind:z.literal('species'),speciesId:actor}).strict(),z.object({kind:z.literal('roster'),pokemonId:idInput}).strict()]);
@@ -28,11 +29,11 @@ const input=z.object({action:z.enum(['pause','resume','terminate']),expectedVers
 export default gameApi(['GET','PATCH','POST'],async(req,res,user)=>{
  const id=idInput.parse(req.query.id), encounterId=idInput.parse(req.query.encounterId);
  if(req.method==='GET') {res.status(200).json(await getPersistentEncounter(user,id,encounterId,req.query.preview==='gm'));return;}
- if(req.method==='POST'){const body=combat.parse(req.body);const result=await executePersistentCombat(user,id,encounterId,body.expectedVersion,body.command,body.faces,body.override);res.status("pendingDice" in result?202:200).json(result);return;}
+ if(req.method==='POST'){const body=combat.parse(req.body);const result=await executePersistentCombat(user,id,encounterId,body.expectedVersion,body.command,body.faces,body.override);if(!("pendingDice" in result))publishRealtimeRevision(id,'battle',result.version,encounterId);res.status("pendingDice" in result?202:200).json(result);return;}
  if(req.body?.action==='archive'||req.body?.action==='restore'){
   const body=archiveInput.parse(req.body);
-  res.status(200).json(await setPersistentEncounterArchived(user,id,encounterId,body.action==='archive',body.expectedVersion,body.expectedUpdatedAt));return;
+  const result=await setPersistentEncounterArchived(user,id,encounterId,body.action==='archive',body.expectedVersion,body.expectedUpdatedAt);publishRealtimeRevision(id,'encounter',result.version,encounterId);res.status(200).json(result);return;
  }
  const body=input.parse(req.body);
- res.status(200).json(await changePersistentEncounter(user,id,encounterId,body.action,body.expectedVersion));
+ const result=await changePersistentEncounter(user,id,encounterId,body.action,body.expectedVersion);publishRealtimeRevision(id,'battle',result.version,encounterId);res.status(200).json(result);
 });

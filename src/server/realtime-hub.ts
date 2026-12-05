@@ -14,6 +14,6 @@ export function unregisterRealtimeServer(server: RealtimeServer) {
 }
 
 /** Call only after the owning REST transaction commits. Clients still re-read REST state. */
-export function publishRealtimeRevision(campaignId: string, scope: RealtimeScope, revision: number) {
-  runtime.__pokemonDndRealtimeServer?.publishRevisionNotice(campaignId, scope, revision);
+export function publishRealtimeRevision(campaignId: string, scope: RealtimeScope, revision: number, sourceKey?: string) {
+  runtime.__pokemonDndRealtimeServer?.publishRevisionNotice(campaignId, scope, revision, sourceKey);
 }

@@ -13,7 +13,7 @@ export type RealtimeDependencies = {
   origin: string;
 };
 export type RealtimeServer = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData> & {
-  publishRevisionNotice(campaignId: string, scope: RealtimeScope, revision: number): void;
+  publishRevisionNotice(campaignId: string, scope: RealtimeScope, revision: number, sourceKey?: string): void;
 };
 
 const CAMPAIGN_ROOM = (id: string) => `campaign:${id}`;
@@ -144,9 +144,9 @@ export function createRealtimeServer(httpServer: HttpServer, dependencies: Realt
   });
 
   const lastRevision = new Map<string, number>();
-  io.publishRevisionNotice = (campaignId, scope, revision) => {
+  io.publishRevisionNotice = (campaignId, scope, revision, sourceKey) => {
     if (!realtimeScopes.includes(scope) || !Number.isSafeInteger(revision) || revision < 0) return;
-    const key = `${campaignId}:${scope}`, current = lastRevision.get(key) ?? -1;
+    const key = `${campaignId}:${scope}:${sourceKey ?? 'campaign'}`, current = lastRevision.get(key) ?? -1;
     if (revision <= current) return;
     lastRevision.set(key, revision);
     if (lastRevision.size > 5_000) lastRevision.delete(lastRevision.keys().next().value!);

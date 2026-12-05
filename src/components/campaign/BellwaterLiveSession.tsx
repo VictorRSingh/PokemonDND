@@ -9,7 +9,6 @@ import type {AdventureView} from '@/lib/adventure-view';
 import type {AdventureLobby} from '@/lib/adventure-lobby';
 import type {AdventureCommand} from '@/lib/adventure-input';
 import {supportsLiveWorld,liveEncounterCommand,type WorldPresence} from '@/lib/bellwater-live';
-import {PRESENCE_POLL_MS} from '@/lib/bellwater-motion';
 import WorldEncounterModal from './WorldEncounterModal';
 import type {ShopItem,MedicineId} from '@/engine/core/shop-items';
 import WorldBagModal from './WorldBagModal';
@@ -22,6 +21,7 @@ import BellwaterPreview from './BellwaterPreview';
 import styles from '@/styles/world-preview.module.css';
 import type {ActivityMessage} from '../game/RPGActivityPanel';
 import RPGActivityPanel from '../game/RPGActivityPanel';
+import {useRealtime} from '@/hooks/useRealtime';
 
 export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprites:SpriteAsset[];npcs:Record<number,SheetAsset|null>}){
  const base='/campaigns/'+encodeURIComponent(id),endpoint='/api'+base;
@@ -33,6 +33,7 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
 
  const [arena,setArena]=useState<ArenaProps|null>(null),[savedParty,setSavedParty]=useState<PartyPokemon[]>([]),[recoveryAllowed,setRecoveryAllowed]=useState(false);
  const lock=useRef(false),alive=useRef(false);
+ const viewRef=useRef(view);viewRef.current=view;
  const refresh=useCallback(async()=>{
    const [next,entry]=await Promise.all([request<AdventureView>(endpoint+'/adventure'),getCampaign(id)]);
    if(next.next.campaignId!==id)throw Error('Unexpected campaign scope.');
@@ -59,6 +60,22 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
    try{await refresh();}catch(e){if(alive.current)setError(e instanceof Error?e.message:'Unable to load adventure.');}
    finally{lock.current=false;if(alive.current)setBusy(false);}
  },[refresh]);
+ const multiplayer=!!view&&view.campaign.playMode==='multiplayer';
+ const multiplayerPlayer=multiplayer&&!!view?.next.capabilities.player;
+ const supported=!!view&&supportsLiveWorld(view);
+ const refreshPresence=useCallback(async()=>{
+   const pokemonId=members[0]?.id;const next=await request<WorldPresence>(endpoint+'/world-presence'+(pokemonId?'?pokemonId='+encodeURIComponent(pokemonId):''));
+   if(alive.current){presenceRef.current=next;setPresence(next);}return next;
+ },[endpoint,members]);
+ const realtime=useRealtime({campaignId:id,enabled:multiplayerPlayer&&supported,world:multiplayerPlayer&&supported,
+   worldScope:view?.world?`${view.world.runId}:${view.world.visitId}`:undefined,
+   onWorldSnapshot:snapshot=>{const current=viewRef.current;if(!current?.world||current.world.runId!==snapshot.runId||current.world.visitId!==snapshot.visitId)return;presenceRef.current=snapshot as unknown as WorldPresence;setPresence(snapshot as unknown as WorldPresence);},
+   onRevision:notice=>{if(['adventure','lobby','encounter','battle'].includes(notice.scope))void reload();},
+   onFallbackSync:async()=>{await reload();await refreshPresence().catch(()=>undefined);},
+   onMoveFallback:async command=>{
+     const result=await request<WorldPresence>(endpoint+'/world-presence','POST',command);
+     return {ok:true as const,data:{...result,revision:Math.max(0,...result.players.map(player=>player.sequence))}};
+   }});
  useEffect(()=>{alive.current=true;void reload();return()=>{alive.current=false};},[reload]);
  const send=useCallback(async(command:AdventureCommand)=>{
    if(lock.current||!alive.current)return;
@@ -73,60 +90,31 @@ export default function BellwaterLiveSession({id,sprites,npcs}:{id:string;sprite
  const heal=()=>{if(view?.world&&canHeal&&!busy)void send({commandId:crypto.randomUUID(),expectedRevision:view.next.revision,command:{kind:'heal-party',visitId:view.world.visitId}});};
  const encounter=(kind:'prepare'|'settle'|'decline')=>{if(view&&!busy){try{void send(liveEncounterCommand(view,crypto.randomUUID(),kind));}catch(e){setError(String(e));}}};
  const modal=!!view?.next.encounter&&['discovered','preparation','readiness','battle','battle-paused','results','recovery'].includes(view.next.state);
-  const supported=!!view&&supportsLiveWorld(view);
- const viewRef=useRef(view);viewRef.current=view;
- useEffect(()=>{
-   if(!view||view.campaign.playMode!=='multiplayer')return;
-   if(!supported)return;
-   let cancelled=false,polling=false;
-   const poll=async()=>{
-     if(cancelled||polling||lock.current||document.hidden)return;
-     polling=true;
-     try{const next=await request<AdventureView>(endpoint+'/adventure');const current=viewRef.current;
-       if(!cancelled&&!lock.current&&current&&(next.next.revision>current.next.revision||next.next.state!==current.next.state||next.world?.visitId!==current.world?.visitId))await reload();
-     }catch{/* Keep the last confirmed view. */}finally{polling=false;}
-   };
-   const timer=window.setInterval(()=>void poll(),1000);
-   return()=>{cancelled=true;window.clearInterval(timer);};
- },[supported,view?.campaign.playMode,endpoint,base,reload,view?.next.state]);
- const multiplayer=!!view&&view.campaign.playMode==='multiplayer';
- const multiplayerPlayer=multiplayer&&!!view?.next.capabilities.player;
  const presenceScope=view?.world?view.world.runId+':'+view.world.visitId:'';const presenceScopeRef=useRef(presenceScope);presenceScopeRef.current=presenceScope;
  const completed=!!view?.world&&view.world.status==='completed'&&view.next.state==='completed';
  const completionOpen=completed&&!modal&&!bagOpen;
  const recoveryOpen=supported&&!members.length&&!modal&&!completed&&!bagOpen;
  useEffect(()=>{if(modal||!supported)setBagOpen(false);},[modal,supported]);
- const refreshPresence=useCallback(async()=>{
-   const pokemonId=members[0]?.id;const next=await request<WorldPresence>(endpoint+'/world-presence'+(pokemonId?'?pokemonId='+encodeURIComponent(pokemonId):''));
-   if(alive.current){presenceRef.current=next;setPresence(next);}return next;
- },[endpoint,members]);
  useEffect(()=>{
    if(!supported||!multiplayerPlayer||!view?.world)return;
-   let cancelled=false;const scopeKey=view.world.runId+':'+view.world.visitId;
-   let polling=false;
-   const poll=async()=>{
-     if(polling||presenceMutation.current||document.hidden)return;
-     polling=true;const epoch=presenceEpoch.current;
-     try{const pokemonId=selectedPokemonRef.current;const next=await request<WorldPresence>(endpoint+'/world-presence'+(pokemonId?'?pokemonId='+encodeURIComponent(pokemonId):''));
-       if(!cancelled&&alive.current&&epoch===presenceEpoch.current&&!presenceMutation.current&&next.runId+':'+next.visitId===scopeKey){presenceRef.current=next;setPresence(next);}
-     }catch(e){if(!cancelled&&alive.current&&epoch===presenceEpoch.current&&!presenceMutation.current){if(!presenceRef.current)setError(e instanceof Error?e.message:'Multiplayer presence unavailable.');}}
-     finally{polling=false;}
-   };
-   void poll();const timer=window.setInterval(()=>void poll(),PRESENCE_POLL_MS);
-   return()=>{cancelled=true;window.clearInterval(timer);if(presenceScopeRef.current===scopeKey){void fetch(endpoint+'/world-presence',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'leave'})}).catch(()=>undefined);}presenceRef.current=null;setPresence(null);};
+   const scopeKey=view.world.runId+':'+view.world.visitId;
+   return()=>{if(presenceScopeRef.current===scopeKey){void fetch(endpoint+'/world-presence',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'leave'})}).catch(()=>undefined);}presenceRef.current=null;setPresence(null);};
  },[supported,multiplayerPlayer,view?.world?.runId,view?.world?.visitId,endpoint]);
  const sendPresence=useCallback(async(command:{kind:'move';direction:Direction}|{kind:'door';key:string})=>{
    if(presenceMutation.current)throw Error('Movement already pending.');
    presenceMutation.current=true;presenceEpoch.current++;
    const scope=presenceScopeRef.current;
    try{const current=presenceRef.current??await refreshPresence();
-     const next=await request<WorldPresence>(endpoint+'/world-presence','POST',{...command,sequence:current.self.sequence+1});
+     const intent={...command,sequence:current.self.sequence+1};
+     const receipt=await realtime.move(intent);
+     if(!receipt.ok)throw Error(receipt.error.message);
+     const next=receipt.data as unknown as WorldPresence;
      if(next.runId+':'+next.visitId!==scope||presenceScopeRef.current!==scope)throw Error('Adventure location changed.');
      presenceRef.current=next;setPresence(next);return next;
    }
    catch(error){if(presenceScopeRef.current===scope)await refreshPresence().catch(()=>undefined);throw error;}
    finally{presenceMutation.current=false;}
- },[endpoint,refreshPresence]);
+ },[endpoint,refreshPresence,realtime]);
 
  // The adventure endpoint returns server-projected authoritative journal entries.
  const messages: ActivityMessage[] = (view?.journal ?? []).map(event => ({

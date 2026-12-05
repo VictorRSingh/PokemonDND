@@ -7,6 +7,8 @@ export type RealtimeSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 export type UseRealtimeOptions = {
   campaignId?: string;
   enabled?: boolean;
+  world?: boolean;
+  worldScope?: string;
   heartbeatMs?: number;
   fallbackMs?: number;
   fallbackLimit?: number;
@@ -31,29 +33,48 @@ export function useRealtime(options: UseRealtimeOptions): UseRealtimeResult {
   const [error, setError] = useState<RealtimeError | null>(null);
   const [world, setWorld] = useState<WorldSnapshot | null>(null);
   const socketRef = useRef<RealtimeSocket | null>(null);
+  const worldRef = useRef<WorldSnapshot | null>(null);
+  const joinedWorldScope = useRef('');
+  const acceptWorldRef = useRef<(snapshot: WorldSnapshot) => void>(() => undefined);
   const callbacks = useRef(options);
   callbacks.current = options;
 
   useEffect(() => {
-    if (!enabled || !options.campaignId) { setStatus('disabled'); setWorld(null); return; }
-    let alive = true, fallbackCount = 0, heartbeat: ReturnType<typeof setInterval> | undefined, fallback: ReturnType<typeof setInterval> | undefined;
+    if (!enabled || !options.campaignId) { setStatus('disabled'); setWorld(null); worldRef.current = null; return; }
+    joinedWorldScope.current = '';
+    let alive = true, fallbackCount = 0, fallbackInFlight = false, heartbeat: ReturnType<typeof setInterval> | undefined, fallback: ReturnType<typeof setInterval> | undefined;
     const socket: RealtimeSocket = io({ path: '/api/realtime/socket.io', auth: { campaignId: options.campaignId }, autoConnect: true, reconnection: true, reconnectionDelay: 500, reconnectionDelayMax: 5_000, timeout: 8_000 });
     socketRef.current = socket;
-    const acceptWorld = (snapshot: WorldSnapshot) => { if (!alive) return; setWorld(snapshot); setError(null); callbacks.current.onWorldSnapshot?.(snapshot); };
+    let acceptedScope = '', acceptedRevision = -1;
+    const acceptWorld = (snapshot: WorldSnapshot) => {
+      if (!alive || callbacks.current.world === false || snapshot.self.memberId !== snapshot.players.find(player => player.own)?.memberId) return;
+      const scope = `${snapshot.runId}:${snapshot.visitId}`;
+      if (callbacks.current.worldScope && callbacks.current.worldScope !== scope) return;
+      if (scope === acceptedScope && snapshot.revision < acceptedRevision) return;
+      if (scope !== acceptedScope) { acceptedScope = scope; acceptedRevision = -1; }
+      acceptedRevision = snapshot.revision;
+      worldRef.current = snapshot; setWorld(snapshot); setError(null); callbacks.current.onWorldSnapshot?.(snapshot);
+    };
+    acceptWorldRef.current = acceptWorld;
     const startFallback = () => {
       if (fallback) return;
       fallback = setInterval(async () => {
+        if (fallbackInFlight) return;
         if (fallbackCount >= (callbacks.current.fallbackLimit ?? 6)) { clearInterval(fallback); fallback = undefined; setStatus('offline'); return; }
-        fallbackCount++;
+        fallbackCount++; fallbackInFlight = true;
         try { await callbacks.current.onFallbackSync?.(); } catch { /* retain last confirmed state */ }
+        finally { fallbackInFlight = false; }
       }, Math.max(2_000, callbacks.current.fallbackMs ?? 5_000));
     };
     const onConnect = () => {
       setStatus('connected'); fallbackCount = 0;
-      socket.emit('world:join', result => { if (result.ok) acceptWorld(result.data); else setError(result.error); });
+      if (callbacks.current.world !== false) {
+        joinedWorldScope.current = `${callbacks.current.campaignId}:${callbacks.current.worldScope ?? ''}`;
+        socket.emit('world:join', result => { if (result.ok) acceptWorld(result.data); else setError(result.error); });
+      }
       if (fallback) clearInterval(fallback); fallback = undefined;
       if (heartbeat) clearInterval(heartbeat);
-      heartbeat = setInterval(() => socket.emit('world:heartbeat', result => { if (result.ok) acceptWorld(result.data); else setError(result.error); }), Math.max(1_500, callbacks.current.heartbeatMs ?? 4_000));
+      if (callbacks.current.world !== false) heartbeat = setInterval(() => socket.emit('world:heartbeat', result => { if (result.ok) acceptWorld(result.data); else setError(result.error); }), Math.max(1_500, callbacks.current.heartbeatMs ?? 4_000));
     };
     const onDisconnect = () => {
       setStatus('reconnecting');
@@ -68,13 +89,22 @@ export function useRealtime(options: UseRealtimeOptions): UseRealtimeResult {
     };
     socket.on('connect', onConnect); socket.on('disconnect', onDisconnect); socket.on('connect_error', onConnectError);
     socket.on('world:snapshot', acceptWorld); socket.on('world:committed', acceptWorld);
-    socket.on('scope:revision', (notice: RevisionNotice) => callbacks.current.onRevision?.(notice));
+    socket.on('scope:revision', (notice: RevisionNotice) => { if (notice.campaignId === callbacks.current.campaignId) callbacks.current.onRevision?.(notice); });
     socket.on('realtime:disconnect', () => { setStatus('offline'); socket.disconnect(); });
     return () => {
       alive = false; if (heartbeat) clearInterval(heartbeat); if (fallback) clearInterval(fallback);
       socket.removeAllListeners(); socket.disconnect(); socketRef.current = null;
     };
   }, [enabled, options.campaignId]);
+
+  useEffect(() => {
+    if (!enabled || !options.campaignId || options.world === false || status !== 'connected') return;
+    const key = `${options.campaignId}:${options.worldScope ?? ''}`;
+    if (joinedWorldScope.current === key) return;
+    joinedWorldScope.current = key;
+    const socket = socketRef.current;
+    if (socket?.connected) socket.emit('world:join', result => { if (result.ok) acceptWorldRef.current(result.data); else setError(result.error); });
+  }, [enabled, options.campaignId, options.world, options.worldScope, status]);
 
   const request = useCallback(<T,>(send: (socket: RealtimeSocket, ack: (result: RealtimeAck<T>) => void) => void) => new Promise<RealtimeAck<T>>(resolve => {
     const socket = socketRef.current;
@@ -87,14 +117,20 @@ export function useRealtime(options: UseRealtimeOptions): UseRealtimeResult {
   }), []);
   const joinWorld = useCallback(() => request<WorldSnapshot>((socket, ack) => socket.emit('world:join', ack)), [request]);
   const move = useCallback((command: Parameters<UseRealtimeResult['move']>[0]) => {
+    const preferLatest = (result: RealtimeAck<WorldSnapshot>): RealtimeAck<WorldSnapshot> => {
+      if (!result.ok) return result;
+      const latest = worldRef.current;
+      return latest && latest.runId === result.data.runId && latest.visitId === result.data.visitId && latest.revision > result.data.revision
+        ? { ok: true, data: latest } : result;
+    };
     if (!socketRef.current?.connected) {
       const fallback = callbacks.current.onMoveFallback;
-      if (fallback) return fallback(command).then(result => { if (result.ok) setError(null); else setError(result.error); return result; }).catch(() => {
+      if (fallback) return fallback(command).then(result => { const latest=preferLatest(result); if (latest.ok) setError(null); else setError(latest.error); return latest; }).catch(() => {
         const result: RealtimeAck<WorldSnapshot> = { ok: false, error: { code: 'unavailable', message: 'REST movement fallback failed.' } };
         setError(result.error); return result;
       });
     }
-    return request<WorldSnapshot>((socket, ack) => socket.emit('world:move', command, ack));
+    return request<WorldSnapshot>((socket, ack) => socket.emit('world:move', command, ack)).then(preferLatest);
   }, [request]);
   return { status: enabled ? status : 'disabled', error, world, socket: socketRef.current, joinWorld, move };
 }
