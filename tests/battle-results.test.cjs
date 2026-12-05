@@ -42,7 +42,7 @@ const originalResolve=Module._resolveFilename;
 Module._resolveFilename=function(request,...args){return originalResolve.call(this,request.startsWith('@/')?path.join(__dirname,'../src',request.slice(2)):request,...args);};
 Module._load=function(request,...args){
  if(request==='@/db')return {db:mockDb};
- if(request==='@/services/campaign-permissions')return {requireCampaignMember:async(user,campaignId)=>{
+ if(request==='@/services/campaign-permissions')return {campaignPermissions:()=>({player:true,owner:false,dm:false}),requireCampaignMember:async(user,campaignId)=>{
   if(user!=='member')throw new ApiError(403,'Permission required');
   assert.equal(campaignId,campaign);return {campaign:{name:'Fixture'}};
  }};
