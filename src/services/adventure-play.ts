@@ -148,6 +148,7 @@ export function playAdventure(id:string,user:string,input:AdventureCommand){
     if(action.kind==='medicine-use'){await requireNoPending(tx,visit,null);return useWorldMedicine(tx,access,action.item,action.pokemonId);}
     if(action.kind==='heal-party')return healAtBellwater(tx,access,visit.region_id,visit.location_key);
     if(action.kind==='prepare-encounter'){
+      if(access.campaign.playMode==='multiplayer'&&!manager)throw new ApiError(403,'The campaign manager controls shared encounter preparation.');
       const ongoing=await tx.select({id:campaignEncounters.id}).from(campaignEncounters)
         .where(and(eq(campaignEncounters.campaignId,id),inArray(campaignEncounters.status,['active','paused']))).limit(1);
       if(ongoing.length)throw new ApiError(409,'Resolve the ongoing battle before preparing this encounter.');
@@ -157,7 +158,10 @@ export function playAdventure(id:string,user:string,input:AdventureCommand){
       if(!manager)throw new ApiError(403,'Campaign manager permission required.');
       return declineOccurrence(tx,visit,action.linkId);
     }
-    if(action.kind==='settle-encounter')return settleOccurrence(tx,visit,action.linkId,action.encounterVersion);
+    if(action.kind==='settle-encounter'){
+      if(access.campaign.playMode==='multiplayer'&&!manager)throw new ApiError(403,'The campaign manager controls shared encounter results.');
+      return settleOccurrence(tx,visit,action.linkId,action.encounterVersion);
+    }
     if(action.kind==='gm-encounter'){
       if(!manual)throw new ApiError(403,'A human or assisted GM is required.');
       await requireNoPending(tx,visit,null);
@@ -169,6 +173,7 @@ export function playAdventure(id:string,user:string,input:AdventureCommand){
       return {kind:'encounter-discovered',detail:{discovery},result:{linkId:discovery.id}};
     }
     if(action.kind==='discover-encounter'){
+      if(access.campaign.playMode==='multiplayer'&&!manager)throw new ApiError(403,'The campaign manager controls shared encounter discovery.');
       await requireNoPending(tx,visit,null);
       const choice=visit.choices.find((item):item is EncounterChoice=>item.kind==='encounter'&&item.key===action.choiceId&&item.trigger!=='random');
       if(!choice)throw new ApiError(404,'Encounter opportunity not found in this scene.');

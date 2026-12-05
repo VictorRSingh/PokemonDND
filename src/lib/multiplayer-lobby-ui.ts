@@ -1,8 +1,8 @@
-export type MultiplayerLobbyPlayer = { player: boolean; ready: boolean };
+export type MultiplayerLobbyPlayer = { player: boolean; ready: boolean; host?: boolean; hasParty?: boolean };
 
 export function multiplayerLaunchState(players: MultiplayerLobbyPlayer[], serverCanStart: boolean) {
   const activePlayers = players.filter(player => player.player);
-  const readyCount = activePlayers.filter(player => player.ready).length;
+  const readyCount = activePlayers.filter(player => player.ready || player.host && player.hasParty).length;
   const playerCount = activePlayers.length;
   const canStart = serverCanStart && playerCount >= 2 && readyCount === playerCount;
 
@@ -13,7 +13,7 @@ export function multiplayerLaunchState(players: MultiplayerLobbyPlayer[], server
     message: playerCount < 2
       ? 'Invite at least one more player to begin.'
       : readyCount < playerCount
-        ? 'Waiting for every player to choose and ready their party.'
+        ? 'Waiting for each guest to choose and ready a party.'
         : canStart
           ? 'Everyone is ready. The host can start the adventure.'
           : 'The host is finishing room setup.',

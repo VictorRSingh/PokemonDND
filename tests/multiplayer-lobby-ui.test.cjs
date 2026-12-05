@@ -33,10 +33,15 @@ async function main() {
   assert.equal(waiting.canStart, false, 'every player must ready');
 
   const confirmed = multiplayerLaunchState([
-    { player: true, ready: true },
+    { player: true, ready: false, host: true, hasParty: true },
     { player: true, ready: true },
   ], true);
   assert.equal(confirmed.canStart, true);
+  assert.equal(confirmed.readyCount, 2, 'a valid playing host party makes Start count as readiness');
+  assert.equal(multiplayerLaunchState([
+    { player: true, ready: false, host: true, hasParty: false },
+    { player: true, ready: true },
+  ], true).canStart, false, 'a playing host needs a valid party');
   assert.equal(multiplayerLaunchState([
     { player: true, ready: true },
     { player: true, ready: true },
@@ -72,7 +77,7 @@ async function main() {
     assert.equal(js.includes(text), true, `compiled UI contains ${text}`);
   }
   assert.equal(bundle.html.includes('"invite" "team"'), true, 'narrow layout places invites before player cards');
-  console.log('Multiplayer lobby UI/state: three-step flow, prominent invite placement and two-player/all-ready launch gate PASS.');
+  console.log('Multiplayer lobby UI/state: three-step flow, retry-safe destination, host party readiness, guest readiness and two-player gate PASS.');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
