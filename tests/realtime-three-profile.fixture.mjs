@@ -29,12 +29,20 @@ const players=profiles.map((profile,index)=>({memberId:profile.memberId,player:p
   pokemon:['Pikachu','Eevee','Squirtle'][index],number:[25,133,7][index],area:'landing',x:index*2,y:0,sequence:0,own:false}));
 const authority={runId:'fixture-run',visitId:'fixture-visit',intervalMs:1000,expiresAfterSeconds:12,players};
 const snapshot=profile=>{const list=authority.players.map(player=>({...player,own:player.memberId===profile.memberId}));return {...structuredClone(authority),players:list,self:list.find(player=>player.own),revision:Math.max(...list.map(player=>player.sequence))};};
+function requestCookies(request){
+  const header=request.headers.cookie;
+  const cookie=Array.isArray(header)?header.join('; '):header;
+  return Object.fromEntries(String(cookie??'').split(';').map(part=>part.trim()).filter(Boolean).map(part=>{
+    const separator=part.indexOf('=');
+    return separator<0?[part,'']:[part.slice(0,separator),decodeURIComponent(part.slice(separator+1))];
+  }));
+}
 const server=createServer();
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const address=server.address(),base=`http://127.0.0.1:${address.port}`;
 const io=createRealtimeServer(server,{
   origin:base,
-  async authenticate(request){return sessions.get(request.cookies?.session)?.userId??null;},
+  async authenticate(request){return sessions.get((request.cookies??requestCookies(request)).session)?.userId??null;},
   async authorizeCampaign(userId,id){const profile=profiles.find(item=>item.userId===userId);if(id!==campaignId||!profile)throw Object.assign(new Error('Membership required'),{status:403});return {memberId:profile.memberId};},
   async readWorld(userId){return snapshot(profiles.find(profile=>profile.userId===userId));},
   async moveWorld(userId,id,command){
@@ -49,7 +57,7 @@ const io=createRealtimeServer(server,{
 const clients=[];
 function connect(profile){const client=createClient(base,{path:'/api/realtime/socket.io',transports:['websocket'],forceNew:true,reconnection:false,auth:{campaignId},extraHeaders:{Cookie:`session=${profile.token}`,Origin:base}});clients.push(client);return client;}
 function once(client,event){return new Promise(resolve=>client.once(event,resolve));}
-function acknowledgement(client,event){return new Promise(resolve=>client.emit(event,resolve));}
+function acknowledgement(client,event,payload){return new Promise(resolve=>{if(payload===undefined)client.emit(event,resolve);else client.emit(event,payload,resolve);});}
 try{
   const clientsByProfile=profiles.map(connect);
   await Promise.all(clientsByProfile.map(client=>new Promise((resolve,reject)=>{client.once('connect',resolve);client.once('connect_error',reject);} )));
