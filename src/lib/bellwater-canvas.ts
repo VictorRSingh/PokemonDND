@@ -56,7 +56,8 @@ export function drawWorldPokemon(c:CanvasRenderingContext2D,pose:ActorPose,image
      const rows=Math.floor(sheet.image.naturalHeight/sheet.height),columns=Math.floor(sheet.image.naturalWidth/sheet.width);
      const row=rows>=8?{down:0,right:2,up:4,left:6}[pose.direction]:0;
      const frame=Math.min(columns-1,animationFrame(sheet.durations,reduced&&!pose.moving?0:now+i*90));
-     c.drawImage(sheet.image,frame*sheet.width,row*sheet.height,sheet.width,sheet.height,x-sheet.width/2,y-sheet.height/2-7,sheet.width,sheet.height);
+     const scale=Math.min(24/sheet.width,26/sheet.height,1),w=sheet.width*scale,h=sheet.height*scale;
+     c.drawImage(sheet.image,frame*sheet.width,row*sheet.height,sheet.width,sheet.height,x-w/2,y-h/2-7,w,h);
    }else if(image?.complete&&image?.naturalWidth){
      // Crop the transparent padding of the 96px portrait before scaling; never shrink its entire canvas to 32px.
      const crop=portraitBounds(image!);

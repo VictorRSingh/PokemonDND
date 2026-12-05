@@ -12,6 +12,7 @@ import type {AdventureView} from '@/lib/adventure-view';
 import type {AdventureCommand} from '@/lib/adventure-input';
 import {initialLiveWorld,projectLiveWorld,liveMarkerCommand,type WorldPresence} from '@/lib/bellwater-live';
 import {readWorldLocation,writeWorldLocation,worldLocationKey} from '@/lib/bellwater-location';
+import {worldRenderIndices} from '@/lib/world-render';
 
 const sprite=(number:number)=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+number+'.png';
 const emptySprites:SpriteAsset[]=[]; const emptyNpcs:Record<number,SheetAsset|null>={};
@@ -48,7 +49,7 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
    if(!live||live.multiplayer||!locationScope||!locationReady)return;
    try{writeWorldLocation(window.localStorage,locationScope,state);}catch{/* Map play continues when storage is unavailable. */}
  },[live?.multiplayer,locationScope,locationReady,state]);
- useEffect(()=>{if(!live?.presence)return;const p=live.presence.self;const next={...stateRef.current,location:(p.area==='clinic'||p.area==='market'?stateRef.current.location:p.area) as Preview['location'],area:p.area,position:{x:p.x,y:p.y},followers:Array.from({length:Math.max(0,live.members.length-1)},()=>({x:p.x,y:p.y}))};stateRef.current=next;setState(next);},[live?.presence?.self.sequence,live?.presence?.self.area,live?.members.length]);
+ useEffect(()=>{if(!live?.presence)return;const p=live.presence.self;const next={...stateRef.current,location:(p.area==='clinic'||p.area==='market'?stateRef.current.location:p.area) as Preview['location'],area:p.area,position:{x:p.x,y:p.y},followers:live.multiplayer?[]:Array.from({length:Math.max(0,live.members.length-1)},()=>({x:p.x,y:p.y}))};stateRef.current=next;setState(next);},[live?.presence?.self.sequence,live?.presence?.self.area,live?.members.length,live?.multiplayer]);
  const performInteraction=useCallback(()=>{
    const session=liveRef.current;
    if(session){
@@ -98,7 +99,11 @@ export default function WorldPreview({sprites=emptySprites,npcs=emptyNpcs,live,a
        if(direction){step.current=beginStep(stateRef.current,direction,now);if(!step.current)facing.current[0]=direction;}
      }
      const poses=sampleMotion(stateRef.current,step.current,now,facing.current);
-     drawBellwater(ctx,stateRef.current,imgs,loaded,poses,now,reduced.matches,loadedNpcs);
+     const session=liveRef.current,indices=worldRenderIndices(session?.members??members,!!session?.multiplayer,session?.presence?.self.pokemonId);
+     const localImages=indices.map(index=>imgs[index]).filter(Boolean);
+     const localSprites=indices.map(index=>loaded[index]).filter(Boolean);
+     const localPoses=indices.map(index=>poses[index]).filter(Boolean);
+     drawBellwater(ctx,stateRef.current,localImages,localSprites,localPoses,now,reduced.matches,loadedNpcs);
      const peers=liveRef.current?.multiplayer?liveRef.current.presence?.players.filter(p=>!p.own&&p.area===currentArea(stateRef.current))??[]:[];
      for(const key of remoteMotion.keys())if(!peers.some(p=>p.memberId===key))remoteMotion.delete(key);
      for(const peer of peers){let m=remoteMotion.get(peer.memberId);const target={x:peer.x,y:peer.y};
