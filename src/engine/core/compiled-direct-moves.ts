@@ -2628,7 +2628,7 @@ export const compiledDirectMoves = {
   },
   "lunge": {
     "range": 15,
-    "type": "water",
+    "type": "bug",
     "dice": [
       "2d6",
       "2d8",

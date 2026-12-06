@@ -89,6 +89,35 @@ for(const [moveId,rule] of Object.entries(compiledAreaMoves).filter(([,rule])=>r
 }
 console.log('Directional save areas: four tiers, full line after adjacent aim, allies, width, no backward splash, riders and replay PASS');
 
+{
+ const rule=compiledAreaMoves['dragon-rage'];
+ assert.equal(rule.radius,100);
+ assert.equal(rule.pointRange,100);
+ assert.equal(rule.lineWidth,5);
+ assert.equal(rule.ability,'dex');
+ assert.equal(rule.half,true);
+ assert.deepEqual(rule.dice,['2d10','3d8','4d10','7d8']);
+ for(const [tier,level] of [1,5,10,17].entries()){
+  const state=create({
+   a:{level,moves:[{id:'dragon-rage',pp:3}],position:at(0)},
+   b:{position:at(40),maxHP:500},
+   extra:[{id:'c',side:0,spec:{species:'squirtle',position:at(35),maxHP:500}}],
+   initiative:[20,1,2]
+  });
+  const input={action:'attack',actorId:'a',targetId:'a',moveId:'dragon-rage',areaPoint:at(40)};
+  const count=Number(rule.dice[tier].split('d')[0]);
+  const result=command(state,input,{faces:[1,20,...Array(count).fill(2)]}).result;
+  const full=actor(result.state,'b'),half=actor(result.state,'c');
+  const bonus=getMoveStats(level,stats,registry.getMove('dragon-rage').movePower,registry.getSpecies('exeggcute').types,rule.type).damageBonus;
+  const damage=count*2+bonus;
+  assert.equal(full.currentHP,500-damage,`Dragon Rage tier ${level}: failed DEX save takes full damage`);
+  assert.equal(half.currentHP,500-Math.floor(Math.floor(damage/2)*typeMultiplier(rule.type,registry.getSpecies('squirtle'))),`Dragon Rage tier ${level}: successful DEX save takes half damage`);
+  assert.equal(actor(result.state,'a').pokemon.learnedMoves[0].pp.remaining,2);
+  assert.throws(()=>command(state,{...input,areaPoint:at(45)}),/legal area point/,'Dragon Rage aim point outside the grid is rejected');
+ }
+}
+console.log('Dragon Rage: 100-foot line endpoint, DEX save, half damage and all four dice tiers PASS');
+
 const cylinder=create({
  a:{moves:['lava-plume']},
  b:{position:at(20)},

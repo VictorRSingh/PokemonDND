@@ -53,6 +53,23 @@ for(const [level,count,sides] of [[1,2,8],[5,2,10],[10,3,10],[17,4,12]]){
   }
  }
 }
+// Heat Crash scales by each size category above the target. The bonus never
+// goes below zero when the user is equal to or smaller than the target.
+{
+ const sizes=['tiny','small','medium','large','huge','gargantuan'];
+ const bySize=Object.fromEntries(sizes.map(size=>[size,registry.species.find(p=>p.size===size)?.id]).filter(([,id])=>id));
+ const user=registry.getSpecies('onix');assert.ok(user,'Onix fixture exists');
+ for(const [targetSize,targetId] of [['tiny',bySize.tiny],['equal',user.id],['larger',bySize.gargantuan]]){
+  const target=registry.getSpecies(targetId);assert.ok(target,`species fixture exists for ${targetSize}`);
+  const difference=Math.max(0,sizes.indexOf(user.size)-sizes.indexOf(target.size));
+  const state=create({a:{species:'onix',scores:{...scores,str:18},moves:['heat-crash']},b:{species:target.id}});
+  const response=command(state,{action:'attack',actorId:'a',targetId:'b',moveId:'heat-crash'},{faces:[19,1]});
+  const breakdown=response.result.events.attackBreakdown;
+  assert.ok(breakdown,`Heat Crash attack recorded against ${targetSize}`);
+  assert.equal(breakdown.damage.rolls[0].modifier,4+difference*4,`Heat Crash MOVE scaling against ${targetSize}`);
+  assert.equal(breakdown.damage.subtotal,Math.max(0,1+4+difference*4),`Heat Crash damage floor against ${targetSize}`);
+ }
+}
 let s=create({a:{moves:['v-create'],scores}});s=command(s,{action:'attack',actorId:'a',targetId:'b',moveId:'v-create'},{faces:[1]}).result.state;assert.equal(summary(s).pokemon.a.ac,8);s=command(s,{action:'end-turn',actorId:'a'}).result.state;assert.equal(summary(s).pokemon.a.ac,8);s=command(s,{action:'end-turn',actorId:'b'}).result.state;assert.equal(summary(s).pokemon.a.ac,10);
 s=create({a:{moves:['superpower'],scores}});s=command(s,{action:'attack',actorId:'a',targetId:'b',moveId:'superpower'},{faces:[1]}).result.state;assert.equal(effectiveScores(s.combatants.find(c=>c.id==='a')).str,10);assert.equal(effectiveScores(s.combatants.find(c=>c.id==='a')).dex,10);assert.equal(effectiveScores(s.combatants.find(c=>c.id==='a')).con,14);
 console.log('Handbook conditional expansion: '+result.passed+' scenarios plus self-effect expiry PASS');

@@ -3968,7 +3968,7 @@
         "current_pp": "10",
         "duration": "Instantaneous",
         "range": "15ft",
-        "description": "You make a lunge at the target, attacking with full force. Make a melee attack, doing 2d6 + MOVE Water damage on a hit. If the natural attack roll is 15 or more, the target has disadvantage on its next attack.",
+        "description": "You make a lunge at the target, attacking with full force. Make a melee attack, doing 2d6 + MOVE Bug damage on a hit. If the natural attack roll is 15 or more, the target has disadvantage on its next attack.",
         "higher_levels": "The damage dice roll for this move changes to 2d8 at level 5, 4d6 at level 10, and 6d6 at level 17."
     },
     {
@@ -4832,7 +4832,7 @@
         "current_pp": "10",
         "duration": "Instantaneous",
         "range": "Self (30ft circle)",
-        "description": "You stir up a blizzard of sharp petals that swirl\raround you. Any creature in a 30 ft circle, centered on you, must make a DEX save against your Move DC, taking 2d8 + MOVE grass damage on a failure, or half as much on a success.",
+        "description": "You stir up a blizzard of sharp petals that swirl\raround you. Any other creature in a 30 ft circle, centered on you, must make a DEX save against your Move DC, taking 2d8 + MOVE grass damage on a failure, or half as much on a success.",
         "higher_levels": "The damage dice roll for this move changes to 2d10 at level 5, 3d10 at level 10, and 4d12 at level 17."
     },
     {
@@ -6547,7 +6547,7 @@
         "pp": "3",
         "current_pp": "3",
         "duration": "Instantaneous",
-        "range": "Self (30ft circle)",
+        "range": "Self (50ft circle)",
         "description": "You release a powerful shockwave that tears\rthrough creatures and the space around them. All\rcreatures within 50 feet of you must make a CON save\ragainst your Move DC, taking 5d6 + MOVE dragon damage\ron a failure, or half as much on a success. Creatures that fail this save by 5 or more become uncontrollable and are sucked into the Ethereal Plane until the beginning of your next turn, appearing in the same location when they return.",
         "higher_levels": "The damage dice roll for this move changes to 4d10 at level 5, 6d10 at level 10, and 8d12 at level 17."
     },

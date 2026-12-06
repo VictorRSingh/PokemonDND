@@ -137,6 +137,23 @@ for(const [id,h] of Object.entries(multiHitMoves)){
 let s=fresh('barrage');let hit=use(s,'barrage',[19,3,2,3,4]);assert.equal(hit.amount,9);assert.deepEqual(hit.multiHit.controlRolls,[{kind:'count',value:3,beforeStrike:1}]);
 assert.equal(use(s,'barrage',[1]).multiHit.strikes.length,1);assert.equal(use(s,'barrage',[1]).amount,0);
 s=fresh('bubble');hit=use(s,'bubble',[1,19,4,20,2,3]);assert.deepEqual(hit.multiHit.strikes.map(x=>[x.attack.hit,x.critical]),[[false,false],[true,false],[true,true]]);assert.equal(hit.amount,4);
+{
+ const baseline=registry.getMove('bubble'),spec=multiHitMoves.bubble;
+ assert.equal(battleMoveRange(registry,actor(fresh('bubble')),'bubble'),60);
+ assert.equal(baseline.typing.type,'water');assert.equal(spec.range,60);assert.equal(spec.type,'water');
+ assert.deepEqual(spec.multi,{kind:'fixed',count:3,moveBonus:false,stopOnMiss:false});
+ for(const [i,level] of [1,5,10,17].entries()){
+  const dice=['1d4','1d8','2d6','3d6'][i], [count,sides]=dice.split('d').map(Number),state=fresh('bubble',level);
+  assert.equal(spec.dice[i],dice,'Bubble level '+level+' damage tier');
+  const faces=Array.from({length:3},()=>[10,...Array(count).fill(1)]).flat();
+  const result=use(state,'bubble',faces),strikes=result.multiHit.strikes;
+  assert.equal(strikes.length,3,'three independent Bubble attacks');
+  assert.deepEqual(strikes.map(x=>[x.automatic,x.attack.hit,x.critical]),[[false,true,false],[false,true,false],[false,true,false]]);
+  assert.deepEqual(strikes.map(x=>x.damage.rolls[0].expression.sides),Array(3).fill(sides));
+  assert.deepEqual(strikes.map(x=>x.damage.rolls[0].rolls.length),Array(3).fill(count));
+  assert.deepEqual(JSON.parse(JSON.stringify(use(JSON.parse(JSON.stringify(state)),'bubble',faces))),JSON.parse(JSON.stringify(result)));
+ }
+}
 s=fresh('triple-kick');hit=use(s,'triple-kick',[19,4,1]);assert.equal(hit.multiHit.strikes.length,2);
 s=fresh('fury-swipes');hit=use(s,'fury-swipes',[19,4,2]);assert.equal(hit.multiHit.strikes.length,1);assert.equal(hit.multiHit.controlRolls[0].value,2);
 s=patch(fresh('barrage'),'b',{currentHP:1});hit=use(s,'barrage',[19,4,4]);assert.equal(hit.multiHit.strikes.length,1);assert.equal(hit.state.status,'completed');assert.equal(hit.multiHit.strikes[0].hpLost,1);
@@ -740,6 +757,21 @@ for(const [id,range,type,dice,crit,status,threshold] of directCatalogBatch){
  }
 }
 console.log('Catalog batch: 30 direct moves x four level bands, range, damage, PP, critical thresholds, status thresholds and misses PASS');
+// Psyshock permits either INT or WIS and uses a ranged attack at its 30 ft range.
+for(const [movePower,expectedBonus] of [['int',6],['wis',4]]){
+ let s=fixture('psyshock');
+ s=patch(s,'a',{abilityScores:{...scores,int:18,wis:14},position:{x:0,y:0,elevation:0}});
+ s=patch(s,'b',{position:{x:30,y:0,elevation:0},modifiers:[{kind:'prone',expiresRound:10}]});
+ s={...s,rules:{...s.rules,battlefield:'grid'}};
+ const result=useBattleMove(s,s.version,registry,{actorId:'a',targetId:'b',moveId:'psyshock',movePower,manualAttack:[19,19],manualDamage:[[2,3]]});
+ assert.equal(battleMoveRange(registry,actor(s),'psyshock'),30);
+ assert.equal(result.attack.roll.modifier,expectedBonus,'Psyshock '+movePower.toUpperCase()+' attack choice');
+ assert.equal(result.attack.roll.condition,'disadvantage','Psyshock ranged attack against prone target beyond 5 ft');
+ assert.equal(result.damage.rolls[0].expression.sides,6);
+ assert.equal(result.amount,Math.floor(5+getMoveStats(1,{...scores,int:18,wis:14},registry.getMove('psyshock').movePower,registry.getSpecies('exeggcute').types,'psychic',movePower).damageBonus+getMoveStats(1,{...scores,int:18,wis:14},registry.getMove('psyshock').movePower,registry.getSpecies('exeggcute').types,'psychic',movePower).stab));
+}
+assert.throws(()=>useBattleMove(fixture('psyshock'),fixture('psyshock').version,registry,{actorId:'a',targetId:'b',moveId:'psyshock',movePower:'str',manualAttack:[20],manualDamage:[[2,3]]}),/Invalid Move Power selection/);
+console.log('Psyshock INT/WIS choice, ranged attack at 30 ft, prone ranged disadvantage, damage and invalid choice PASS');
 // Generated handbook rules: every reviewed entry executes against deterministic fixtures.
 const {compiledDirectMoves}=require('../src/engine/core/compiled-direct-moves.ts');
 const reviewedDirectMoves=require('../docs/implementation/reviewed-direct-moves.json');

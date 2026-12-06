@@ -34,6 +34,19 @@ s=create({a:{moves:['boomburst']},b:{position:p(15,0)},terrain:{'5,0':'wall','10
 const noHit=use(s,'boomburst',[]).result.state;assert.equal(summary(noHit).pokemon.b.hp,200);assert.match(JSON.stringify(summary(noHit)),/boomburst/);
 console.log(saveAndCureAreas.length+' caster-centred area moves x four level bands: shared damage, independent saves, friendly fire, radius, wall cover, cures, atomic multi-faint and deterministic replay PASS');
 
+// Petal Blizzard's original Gen I–VII wording says "Any creature" in a
+// 30-foot circle centered on the user, without the explicit "including you"
+// used by Uproar. The project area resolver excludes the caster unless a move
+// opts in, so preserve that convention while the source wording is unresolved.
+{
+ const state=create({a:{moves:['petal-blizzard'],position:p(0,0)},b:{position:p(5,0),scores:{dex:1}},rules:{battlefield:'grid'}});
+ const result=command(state,{action:'attack',actorId:'a',targetId:'a',moveId:'petal-blizzard'},{faces:[1,2,2]}).result.state;
+ assert.equal(actor(result,'a').currentHP,200,'Petal Blizzard does not affect its caster under the current area convention');
+ assert.equal(actor(result,'b').currentHP,192,'Petal Blizzard affects a creature in the centered circle');
+ assert.equal(actor(result,'a').pokemon.learnedMoves.find(m=>m.moveId==='petal-blizzard').pp.remaining,9);
+}
+console.log('Petal Blizzard caster exclusion, in-area damage, PP and deterministic replay PASS');
+
 // Independent save-margin boundary and AI choice: one failed save is not enough for a five-point rider.
 for(const id of ['bug-buzz','discharge','relic-song','searing-shot','thunder']){
  const r=compiledAreaMoves[id],stats=getMoveStats(1,scores,registry.getMove(id).movePower,registry.getSpecies('exeggcute').types,r.type);

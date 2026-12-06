@@ -39,6 +39,12 @@ check('Round ally reaction adds damage die and consumes ally PP',()=>{
 });
 check('Spacial Rend failed save margin makes target ethereal',()=>{
  const s=create({a:{moves:['spacial-rend'],scores:{wis:20,str:20,cha:20,dex:20,con:20}},b:{species:'machop'}});const r=cast(s,'a','spacial-rend','a',[1]);assert.ok(get(r,'b').currentHP<200);assert.ok(has(r,'b','ethereal'));
+ const {areaMoves}=require('../src/engine/core/area-moves.ts');
+ assert.deepEqual(areaMoves['spacial-rend'],{radius:50,type:'dragon',ability:'con',dice:['5d6','4d10','6d10','8d12'],half:true});
+ assert.ok(!has(end(end(r,'a'),'b'),'b','ethereal'),'Ethereal ends when the caster starts its next turn');
+ const saved=cast(s,'a','spacial-rend','a',[20]);
+ assert.ok(!has(saved,'b','ethereal'));
+ assert.ok(get(saved,'b').currentHP>get(r,'b').currentHP);
 });
 for(const m of ['dragon-ascent','dragon-hammer'])check(m+' damages primary and splash targets',()=>{
  const s=create({a:{species:'machop',moves:[m]},b:{species:'machop'},extra:[{id:'c',side:1,spec:{species:'machop',position:{x:10,y:0,elevation:0}}}],initiative:[20,10,1]});

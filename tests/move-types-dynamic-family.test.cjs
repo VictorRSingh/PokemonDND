@@ -4,7 +4,7 @@ const {compiledDirectMoves}=require('../src/engine/core/compiled-direct-moves.ts
 const {weatherBallType}=require('../src/engine/core/environment.ts');
 const {decideEnemy,executeEnemy}=require('../src/engine/core/combat-ai.ts');
 const actor=(s,id)=>s.combatants.find(c=>c.id===id);
-assert.deepEqual(compiledDirectMoves.lunge,{range:15,type:'water',dice:['2d6','2d8','4d6','6d6'],timedHit:'attack-disadvantage',timedThreshold:15,timedOnRoll:true});
+assert.deepEqual(compiledDirectMoves.lunge,{range:15,type:'bug',dice:['2d6','2d8','4d6','6d6'],timedHit:'attack-disadvantage',timedThreshold:15,timedOnRoll:true});
 assert.equal(registry.getMove('lunge').range,'15ft');
 for(const level of [1,5,10,17]){
  const missed=create({a:{level,moves:['lunge']},b:{ac:30}});

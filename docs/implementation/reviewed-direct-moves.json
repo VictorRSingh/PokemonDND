@@ -1090,8 +1090,8 @@
     "sunDoubleMove": true
   },
   "Lunge": {
-    "sourceHash": "2486646774792746d085f03be7a685f80e17c3c0510e889149832d8991196f82",
-    "damageType": "water",
+    "sourceHash": "6a0fb030a34f08a9fe5f917a41a7f3622d4af58fd215c3fac043f70b78dedd6e",
+    "damageType": "bug",
     "timedHit": "attack-disadvantage",
     "timedThreshold": 15,
     "timedOnRoll": true
